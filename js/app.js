@@ -28,14 +28,14 @@
   const ONBOARD_KEY = 'usccg_bank_onboarded_v1';
 
   const TIERS = ['UR', 'SSR', 'SR', 'R', 'N'];
-  const TIER_GLOW = { UR: '#F0C75E', SSR: '#A08BFF', SR: '#5B9BFF', R: '#86C2B8', N: '#B9BDC4' };
+  const TIER_GLOW = { UR: '#EC4899', SSR: '#F0C75E', SR: '#A78BFA', R: '#5B9BFF', N: '#C4C9D4' };
   const TIER_RANK = { UR: 5, SSR: 4, SR: 3, R: 2, N: 1 };
   const CARD_REP_BASE = { N: 90, R: 160, SR: 280, SSR: 480, UR: 800 };
   const BONUS_TIER_MULT = { N: 0.35, R: 0.90, SR: 1.25, SSR: 1.70, UR: 2.35 };
   const SELL_PRICE = { N: 80, R: 160, SR: 320, SSR: 700, UR: 1600 };
   const REFER_BONUS = { N: 250, R: 400, SR: 600, SSR: 900, UR: 1300 };
-  const BASE_W = { N: 42, R: 36, SR: 14, SSR: 6, UR: 2 };
-  const PITY_W = { SR: 80, SSR: 17, UR: 3 };
+  const BASE_W = { N: 44, R: 37, SR: 13, SSR: 5.2, UR: 0.8 };
+  const PITY_W = { SR: 83, SSR: 15.5, UR: 1.5 };
 
   const MAIL_MS = 5 * 60 * 1000;
   const POST_MS = 15 * 60 * 1000;
@@ -92,9 +92,9 @@
     hotel:    { count: 1, price: 850,  allowTen: false, theme: 't-hotel',    icon: '🏨', weights: BASE_W, pool: (c) => c.cats.includes('hotel') },
     airline:  { count: 1, price: 850,  allowTen: false, theme: 't-airline',  icon: '✈️', weights: BASE_W, pool: (c) => c.cats.includes('airline') },
     business: { count: 2, price: 1600, allowTen: false, theme: 't-business', icon: '💼', weights: BASE_W, pool: (c) => c.segment === 'business' },
-    archive:  { count: 1, price: 1800, allowTen: false, theme: 't-archive',  icon: '📜', weights: { N: 30, R: 38, SR: 20, SSR: 9, UR: 3 }, pool: (c) => c.status !== 'active' },
-    premium:  { count: 1, price: 3200, allowTen: false, theme: 't-premium',  icon: '🖤', weights: { SR: 76, SSR: 19, UR: 5 }, pool: () => true },
-    legend:   { count: 1, price: 8500, allowTen: false, theme: 't-legend',   icon: '🌈', weights: { SSR: 86, UR: 14 }, pool: () => true },
+    archive:  { count: 1, price: 1800, allowTen: false, theme: 't-archive',  icon: '📜', weights: { N: 32, R: 39, SR: 19, SSR: 8.5, UR: 1.5 }, pool: (c) => c.status !== 'active' },
+    premium:  { count: 1, price: 3200, allowTen: false, theme: 't-premium',  icon: '🖤', weights: { SR: 79, SSR: 18.5, UR: 2.5 }, pool: () => true },
+    legend:   { count: 1, price: 8500, allowTen: false, theme: 't-legend',   icon: '🌈', weights: { SSR: 92, UR: 8 }, pool: () => true },
   };
   const TYPE_ORDER = ['refer', 'standard', 'bank', 'hotel', 'airline', 'business', 'archive', 'premium', 'legend'];
   const SHOP_ORDER = TYPE_ORDER.filter((k) => !ENV_TYPES[k].shopHidden);
@@ -233,15 +233,65 @@
   // Real-world AmEx rule: existing open AmEx cardholders get Soft Pulls (0 HP) on subsequent AmEx apps & Recon!
   const isAmexSoftPull = (card) => Boolean(card && card.issuer === 'AmEx' && openAccounts().some((a) => a.issuer === 'AmEx'));
 
-  // Authentic US Credit Card Product Change (Upgrade/Downgrade) families (held >= 12m, 0 HP, 0 5/24 impact)
+  // Authentic USCreditCardGuide Product Change families ONLY (held >= 12m, 0 HP, 0 5/24 impact).
+  // No arbitrary cross-family PCs: e.g. Chase Hyatt/Co-brands cannot PC to Freedom, Ink Premier cannot PC, Schwab Plat cannot PC!
   const PC_FAMILIES = [
-    ['chase-sapphire-reserve', 'chase-sapphire-preferred', 'chase-freedom-flex', 'chase-freedom-unlimited', 'chase-freedom'],
-    ['chase-marriott-premier-plus', 'chase-marriott-bonvoy-bountiful', 'chase-marriott-bonvoy-bold', 'chase-marriott', 'chase-ritz-carlton'],
+    // Chase Personal
+    ['chase-sapphire-reserve', 'chase-sapphire-preferred', 'chase-sapphire', 'chase-freedom-flex', 'chase-freedom-unlimited', 'chase-freedom'],
+    ['chase-marriott-premier-plus', 'chase-marriott-bonvoy-bountiful', 'chase-marriott-bonvoy-bold', 'chase-ritz-carlton'],
+    ['chase-united-gateway', 'chase-united-mileageplus-explorer', 'chase-ua-quest', 'united-mileageplus-club'],
+    ['chase-southwest-plus', 'chase-southwest-premier', 'chase-southwest-priority'],
+    ['chase-ihg-traveler', 'chase-ihg-premier'],
+    ['chase-disney-rewards', 'chase-disney-premier', 'chase-disney-inspire'],
+    // Chase Business (Ink Premier excluded per real Chase rules!)
+    ['chase-ink-cash', 'chase-ink-unlimited', 'chase-ink-preferred'],
+    ['chase-southwest-premier-business', 'chase-southwest-performance-business'],
+    // AmEx Personal (Vanilla Charge only — Schwab/MS/GS cannot PC!)
     ['amex-green', 'amex-premier-rewards-gold', 'amex-platinum'],
     ['amex-hilton', 'amex-hilton-surpass', 'amex-hilton-aspire'],
     ['amex-blue-delta-skymiles', 'amex-gold-delta-skymiles', 'amex-platinum-delta-skymiles', 'amex-delta-reserve'],
-    ['citi-double-cash', 'citi-custom-cash', 'citi-thankyou-premier', 'citi-strata-elite', 'citi-rewards-plus'],
+    ['amex-starwood-preferred-guest-spg', 'amex-marriott-bonvoy-bevy', 'amex-spg-luxury'],
+    ['blue-cash-everyday', 'blue-cash-preferred'],
+    ['amex-everyday', 'amex-everyday-preferred'],
+    // AmEx Business
+    ['amex-business-green-rewards', 'amex-business-gold-rewards', 'amex-business-platinum'],
+    ['amex-gold-delta-skymiles-business', 'amex-platinum-delta-skymiles-business', 'amex-delta-reserve-business'],
+    // Citi Personal
+    ['citi-double-cash', 'citi-custom-cash', 'citi-thankyou-premier', 'citi-strata', 'citi-strata-elite', 'citi-rewards-plus'],
+    ['citi-aadvantage-mileup', 'citi-aadvantage-platinum-select', 'citi-aadvantage-executive', 'citi-aadvantage-globe'],
+    // BoA Personal
+    ['boa-cash-rewards', 'boa-unlimited-cash-rewards', 'boa-travel-rewards', 'boa-premium-rewards', 'boa-premium-rewards-elite'],
+    ['boa-alaska-atmos-ascent', 'boa-alaska-atmos-summit'],
+    // Capital One / Wells Fargo / US Bank / Discover Personal
+    ['capital-one-quicksilver', 'capital-one-savorone', 'capital-one-savor', 'capital-one-ventureone', 'capital-one-venture', 'capital-one-venture-x'],
+    ['wells-fargo-active-cash', 'wells-fargo-autograph', 'wells-fargo-autograph-journey', 'wells-fargo-reflect'],
+    ['us-bank-altitude-go', 'us-bank-altitude-connect', 'us-bank-cash-plus', 'us-bank-shopper-cash-rewards'],
+    ['discover-it', 'discover-it-miles'],
   ];
+
+  // Directional USCCG PC paths (e.g. legacy/starter cards into active family, Citi AA -> DC/CC, UAR downgrade)
+  const PC_DIRECTIONAL = [
+    {
+      from: ['chase-slate', 'chase-slate-edge', 'chase-freedom-rise', 'chase-freedom-student'],
+      to: ['chase-freedom-flex', 'chase-freedom-unlimited', 'chase-freedom', 'chase-sapphire-preferred', 'chase-sapphire-reserve'],
+    },
+    { from: ['chase-marriott'], to: ['chase-marriott-premier-plus', 'chase-marriott-bonvoy-bountiful', 'chase-marriott-bonvoy-bold', 'chase-ritz-carlton'] },
+    { from: ['chase-ihg'], to: ['chase-ihg-traveler', 'chase-ihg-premier'] },
+    { from: ['chase-ink-plus'], to: ['chase-ink-cash', 'chase-ink-unlimited', 'chase-ink-preferred'] },
+    { from: ['chase-united-mileageplus-rewards', 'chase-united-travelbank'], to: ['chase-united-gateway', 'chase-united-mileageplus-explorer', 'chase-ua-quest', 'united-mileageplus-club'] },
+    { from: ['amex-hilton-surpass-old'], to: ['amex-hilton', 'amex-hilton-surpass', 'amex-hilton-aspire'] },
+    {
+      from: ['citi-aadvantage-mileup', 'citi-aadvantage-platinum-select', 'citi-aadvantage-executive', 'citi-aadvantage-globe', 'citi-aadvantage-gold'],
+      to: ['citi-double-cash', 'citi-custom-cash', 'citi-aadvantage-mileup', 'citi-aadvantage-platinum-select', 'citi-aadvantage-executive'],
+    },
+    {
+      from: ['citi-prestige', 'citi-diamond-preferred', 'citi-simplicity', 'citi-forward'],
+      to: ['citi-double-cash', 'citi-custom-cash', 'citi-strata', 'citi-thankyou-premier', 'citi-strata-elite'],
+    },
+    { from: ['us-bank-altitude-reserve'], to: ['us-bank-altitude-go', 'us-bank-altitude-connect', 'us-bank-cash-plus'] },
+    { from: ['wells-fargo-premier-autograph'], to: ['wells-fargo-active-cash', 'wells-fargo-autograph', 'wells-fargo-autograph-journey'] },
+  ];
+
   const QUARTER_5X_IDS = new Set([
     'chase-freedom', 'chase-freedom-flex', 'discover-it', 'citi-custom-cash', 'us-bank-cash-plus',
   ]);
@@ -257,11 +307,10 @@
         for (const id of fam) if (id !== acct.cardId && BY_ID[id]) ids.add(id);
       }
     }
-    // Universal fallback: any card with AF >= $95 can downgrade to a $0-AF same-issuer card of same segment
-    if (curCard.af >= 95) {
-      CARDS.filter((c) => c.issuer === curCard.issuer && c.segment === curCard.segment && c.af === 0 && c.id !== curCard.id && c.status === 'active')
-        .slice(0, 3)
-        .forEach((c) => ids.add(c.id));
+    for (const rule of PC_DIRECTIONAL) {
+      if (rule.from.includes(acct.cardId)) {
+        for (const id of rule.to) if (id !== acct.cardId && BY_ID[id]) ids.add(id);
+      }
     }
     return Array.from(ids).map((id) => BY_ID[id]).filter(Boolean);
   }
@@ -469,21 +518,42 @@
     return steps > 0 ? { monthsDone: lastDone, graduated, ptsGain: totalPts, scoreGain: totalScore } : null;
   }
 
-  // Zero-AF Sock-Drawer Keep-Alive: 3-5 active played months -> remind player to swipe in My Cards (NEVER auto-close!)
+  // Zero-AF Sock-Drawer Keep-Alive: reminds every 3-5 active months; 5 consecutive missed reminders -> auto-closed next month!
   function processSockDrawer(activePlayMonth) {
+    const ref = mem.simDate || '2025-01-01';
     let dueCount = 0;
+    const closedNames = [];
     for (const a of openAccounts()) {
       const card = BY_ID[a.cardId];
       if (!card || card.af > 0) continue;
       if (!a.lastUsedDate) a.lastUsedDate = a.openDate;
       if (!a.nextUseDueIn) a.nextUseDueIn = 3 + Math.floor(Math.random() * 3);
-      if (activePlayMonth) {
+      if (a.needsUse) {
+        const nextStrike = (a.missedUseReminders || 1) + 1;
+        if (nextStrike > 5) {
+          a.closedDate = ref;
+          a.needsUse = false;
+          a.missedUseReminders = 0;
+          mem.stats.inactCloses = (mem.stats.inactCloses || 0) + 1;
+          closedNames.push(a.name);
+          continue;
+        }
+        a.missedUseReminders = nextStrike;
+      } else if (activePlayMonth) {
         a.activeMonthsSinceUse = (a.activeMonthsSinceUse || 0) + 1;
-        if (a.activeMonthsSinceUse >= a.nextUseDueIn) a.needsUse = true;
+        if (a.activeMonthsSinceUse >= a.nextUseDueIn) {
+          a.needsUse = true;
+          a.missedUseReminders = 1;
+        }
       }
       if (a.needsUse) dueCount++;
     }
-    return { dueCount, closedCount: 0, closedNames: [] };
+    if (closedNames.length) {
+      const msg = t('tSockClosed', { names: closedNames.join(', ') });
+      addLog('event', msg);
+      setTimeout(() => toast(msg), ms(1100));
+    }
+    return { dueCount, closedCount: closedNames.length, closedNames };
   }
 
   // Quarterly 5% Rotating Category Cashback Dividend (Q1/Q2/Q3/Q4 on active non-idle 5% cards!)
@@ -518,10 +588,14 @@
     mem.stats.monthsPassed = (mem.stats.monthsPassed || 0) + months;
     const newYm = curMonth();
 
-    // Time Machine does NOT grant extra free monthly Mailbox/Post Office claims!
+    // Monthly guaranteed base stipend: 80-100 pts per banking month so accounts can never starve
+    let stipend = 0;
+    for (let i = 0; i < months; i++) stipend += 80 + Math.floor(Math.random() * 21);
+    mem.points += stipend;
+
+    // 6-Month Time Machine MUST NEVER unlock the monthly 5-envelope Mailbox claim!
     if (opts.preserveMailClaims) {
-      if (mem.mailClaimedMonth === oldYm) mem.mailClaimedMonth = newYm;
-      if (mem.postClaimedMonth === oldYm) mem.postClaimedMonth = newYm;
+      mem.mailClaimedMonth = newYm;
       mem.restUntil = 0;
       mem.pendingMonthAdvance = false;
     }
@@ -531,10 +605,10 @@
     const expiredEntries = expireTimedOffers();
     const expiredCount = expiredEntries.reduce((s, [, n]) => s + n, 0);
     const builderInfo = settleBuilderMonths(months);
-    // Only increment sock-drawer active-month counter on genuine played months (skipped/Time Machine don't count!)
+    // Active played months trigger new 3-5m reminders; already-due cards tick strikes on every month advance!
     const sockInfo = processSockDrawer(!opts.skipped && months === 1 && wasPlayedMonth);
     const q5Info = settleQuarterly5x(oldYm, newYm);
-    return { oldYm, newYm, months, rolled, expiredCount, builderInfo, sockInfo, q5Info };
+    return { oldYm, newYm, months, stipend, rolled, expiredCount, builderInfo, sockInfo, q5Info };
   }
 
   // Real-world US bureau reporting: Personal cards + Capital One Business cards report to personal bureaus!
@@ -710,6 +784,7 @@
     { id: 'zhait',      icon: '🎰', name: '渣 IT 救我狗命',   desc: '头铁硬申触发罕见渣 IT 漏洞奇迹批卡',           reward: 1500, prog: () => [mem.stats.zhaItWins || 0, 1] },
     { id: 'builder',    icon: '🛡️', name: '信用重建毕业生',   desc: '完成 3 个月 USCCG Credit Builder 计划顺利毕业', reward: 500, prog: () => [mem.stats.builderGrads || 0, 1] },
     { id: 'sockdrawer', icon: '🧹', name: '抽屉卡保活大师',   desc: '在「持卡管理」对 3 张 0 年费卡刷 $1 保活',      reward: 300,  prog: () => [mem.stats.sockSwipes || 0, 3] },
+    { id: 'inactclose', icon: '💤', name: '抽屉吃灰惨案',     desc: '连续 5 次未点击 0 年费卡保活提醒被银行自动关卡', reward: 200,  prog: () => [mem.stats.inactCloses || 0, 1] },
     { id: 'amexsp',     icon: '✨', name: 'AmEx 软拉大师',    desc: '凭借已有 AmEx 持卡触发 3 次 0 HP Soft Pull',   reward: 400,  prog: () => [mem.stats.amexSoftPulls || 0, 3] },
     { id: 'ritzpc',     icon: '🌰', name: '转卡炼金术',       desc: '通过转卡获得栗子卡（Ritz-Carlton）或完成 3 次转卡', reward: 650, prog: () => [mem.stats.ritzPc ? 3 : (mem.stats.productChanges || 0), 3] },
     { id: 'c1triple',   icon: '💀', name: '三局全拉受害者',   desc: '亲身体验 Capital One 传说中的三局全拉',         reward: 350,  prog: () => [mem.stats.c1TriplePulls || 0, 1] },
@@ -789,19 +864,19 @@
 
   /* ---------------- HOME ---------------- */
   let showFactorTips = false;
-  let reportTab = 'factors';
-  function setReportTab(tab) {
-    reportTab = tab === 'rules' ? 'rules' : 'factors';
-    document.querySelectorAll('[data-rptab]').forEach((b) => {
-      const on = b.dataset.rptab === reportTab;
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-selected', String(on));
-    });
-    if ($('factors')) $('factors').hidden = reportTab !== 'factors';
-    if ($('ruleList')) $('ruleList').hidden = reportTab !== 'rules';
-    if ($('factorTipToggle')) $('factorTipToggle').hidden = reportTab !== 'factors';
-    if (reportTab === 'rules') renderRuleList();
+  let ruleMenuOpen = false;
+  function setRuleMenuOpen(open) {
+    ruleMenuOpen = Boolean(open);
+    const menu = $('ruleMenu');
+    const btn = $('kpi524Btn');
+    if (menu) menu.hidden = !ruleMenuOpen;
+    if (btn) {
+      btn.classList.toggle('open', ruleMenuOpen);
+      btn.setAttribute('aria-expanded', String(ruleMenuOpen));
+    }
+    if (ruleMenuOpen) renderRuleList();
   }
+  function toggleRuleMenu() { setRuleMenuOpen(!ruleMenuOpen); }
   function capRing(cur, max, cls) {
     const k = clamp(max ? cur / max : 0, 0, 1);
     const C = 2 * Math.PI * 15;
@@ -850,12 +925,15 @@
       : (sum.fromRest ? t('mflipEyebrowRest') : t('mflipEyebrow'));
 
     const chips = [];
+    if (sum.stipend > 0) {
+      chips.push(`<span class="mf-chip gold"><i></i><b>◆</b>${esc(t('mflipStipend', { pts: fmt(sum.stipend) }))}</span>`);
+    }
     chips.push(sum.mailReady
       ? `<span class="mf-chip ok"><i></i><b>✉</b>${esc(t('mflipMailReady'))}</span>`
       : `<span class="mf-chip muted"><i></i><b>✉</b>${esc((sum.mailCdLeft || 0) > 0 ? t('mflipCd', { t: mmss(sum.mailCdLeft) }) : t('claimedMonth'))}</span>`);
     chips.push(sum.postReady
       ? `<span class="mf-chip ok"><i></i><b>📮</b>${esc(t('mflipPostReady'))}</span>`
-      : `<span class="mf-chip ${(sum.postCdLeft || 0) > 0 ? 'warn' : 'muted'}"><i></i><b>📮</b>${esc((sum.postCdLeft || 0) > 0 ? t('mflipCd', { t: mmss(sum.postCdLeft) }) : t('claimedMonth'))}</span>`);
+      : `<span class="mf-chip warn"><i></i><b>📮</b>${esc(t('mflipCd', { t: mmss(sum.postCdLeft || 0) }))}</span>`);
     if (sum.c524Delta < 0) {
       chips.push(`<span class="mf-chip ok"><i></i><b>5/24</b>${sum.c524Now}/5 (${sum.c524Delta})</span>`);
     }
@@ -1013,11 +1091,15 @@
             <button type="button" class="claim-btn shrink-0" id="goHeldSwipeBtn" style="margin-left:auto">${esc(t('sockGoWallet'))}</button>
           </div>
           <div class="sock-list">
-            ${dueCards.slice(0, 4).map((a) => `
-              <span class="sock-item">
+            ${dueCards.slice(0, 4).map((a) => {
+              const st = a.missedUseReminders || 1;
+              return `
+              <span class="sock-item ${st >= 4 ? 'danger' : ''}">
                 ${issuerBadge(a.issuer, 'xs')}
                 <span>${esc(a.name)}</span>
-              </span>`).join('')}
+                <em class="sock-strike">${st}/5</em>
+              </span>`;
+            }).join('')}
           </div>`;
         $('goHeldSwipeBtn')?.addEventListener('click', () => {
           mtab = 'sell';
@@ -1079,13 +1161,12 @@
       : (mailMonthDone ? t('claimedMonth') : (resting ? t('restPausedShort') : t('readyMonth', { ym })));
     set('claimMail', 'mailBtn', 'mailTimer', mailReady, mailStatus, false);
 
-    // Monthly Post Office (6 Random): independent 15-min cooldown (persists across months); never overwritten by rest clock!
-    const postMonthDone = mem.postClaimedMonth === ym;
+    // Post Office (6 Random): pure 15-min cooldown with NO monthly cap!
     const postCdLeft = Math.max(0, (mem.postNext || 0) - now);
-    const postReady = !resting && !postMonthDone && postCdLeft === 0;
+    const postReady = !resting && postCdLeft === 0;
     const postStatus = postCdLeft > 0
-      ? (postMonthDone ? `${t('claimedMonthShort')} · ${mmss(postCdLeft)}` : mmss(postCdLeft))
-      : (postMonthDone ? t('claimedMonth') : (resting ? t('restPausedShort') : t('readyMonth', { ym })));
+      ? mmss(postCdLeft)
+      : (resting ? t('restPausedShort') : t('ready15m'));
     set('claimPost', 'postBtn', 'postTimer', postReady, postStatus, !resting);
     if ($('postBtn')) $('postBtn').textContent = postReady ? t('btnClaim') : t('btnEnter');
 
@@ -1140,16 +1221,16 @@
           : (!mailMonthDone && mailCdLeft > 0)
             ? t('emptyMailWait', { t: mmss(mailCdLeft), ym })
             : postReady
-              ? t('emptyPostReady', { ym })
-              : (!postMonthDone && postCdLeft > 0)
-                ? t('emptyPostWait', { t: mmss(postCdLeft), ym })
+              ? t('emptyPostReady')
+              : postCdLeft > 0
+                ? t('emptyPostWait', { t: mmss(postCdLeft) })
                 : t('emptyAllDone', { ym });
       if ($('emptyClaimBtn')) {
         $('emptyClaimBtn').hidden = mailMonthDone || resting;
         $('emptyClaimBtn').disabled = !mailReady;
       }
       if ($('emptyPostBtn')) {
-        $('emptyPostBtn').hidden = postMonthDone || resting;
+        $('emptyPostBtn').hidden = resting;
         $('emptyPostBtn').disabled = !postReady;
       }
     }
@@ -1218,22 +1299,19 @@
   }
 
   function updatePostDialogState() {
-    const ym = curMonth();
     const resting = isResting();
-    const restLeft = Math.max(0, (mem.restUntil || 0) - Date.now());
-    const monthDone = mem.postClaimedMonth === ym;
     const cdLeft = Math.max(0, (mem.postNext || 0) - Date.now());
-    const ready = !resting && !monthDone && cdLeft === 0;
+    const ready = !resting && cdLeft === 0;
     const btn = $('postClaimBtn');
     const goBtn = $('postGoDraw');
     const timer = $('postDialogTimer');
     btn.disabled = !ready;
     btn.textContent = cdLeft > 0
       ? t('postBtnCd', { t: mmss(cdLeft) })
-      : (monthDone ? t('postBtnDone', { ym }) : (resting ? t('restPausedShort') : t('postBtnClaim', { ym })));
+      : (resting ? t('restPausedShort') : t('postBtnClaim'));
     timer.textContent = cdLeft > 0
-      ? (monthDone ? t('postTimerDoneCd', { t: mmss(cdLeft) }) : t('postTimerCd', { ym, t: mmss(cdLeft) }))
-      : (monthDone ? t('postTimerDone') : (resting ? t('restPausedShort') : t('postTimerReady', { ym })));
+      ? t('postTimerCd', { t: mmss(cdLeft) })
+      : (resting ? t('restPausedShort') : t('postTimerReady'));
     goBtn.hidden = resting || totalEnvelopes() === 0;
   }
 
@@ -1242,7 +1320,7 @@
     $('postOdds').innerHTML = POST_POOL.map((p) =>
       `<span class="po-pill r-${p.rarity}">${esc(envName(p.type))}<b>${p.weight}%</b></span>`
     ).join('');
-    renderPostDropGrid(mem.postClaimedMonth === curMonth() ? mem.lastPostDrop : []);
+    renderPostDropGrid((mem.postNext || 0) > Date.now() ? mem.lastPostDrop : []);
     updatePostDialogState();
     if (!$('postDialog').open) $('postDialog').showModal();
   }
@@ -1250,7 +1328,6 @@
   function claimPostOffice(btn) {
     if (isResting()) { toast(t('tWaitLocked', { t: mmss(mem.restUntil - Date.now()) })); return; }
     const ym = curMonth();
-    if (mem.postClaimedMonth === ym) { toast(t('tPostDone')); return; }
     const left = (mem.postNext || 0) - Date.now();
     if (left > 0) { toast(t('tPostCd', { t: mmss(left) })); return; }
     if (regularEnvelopeCount() >= MAILBOX_CAP) { toast(t('tCapFull', { cap: MAILBOX_CAP })); return; }
@@ -1267,11 +1344,10 @@
       totalDropped += dropped;
       if (added > 0) acceptedDrops.push(d);
     }
-    mem.postClaimedMonth = ym;
-    mem.postNext = Date.now() + POST_MS; // 15-min cooldown starts AFTER claiming (persists even after advancing months!)
+    mem.postNext = Date.now() + POST_MS; // Pure 15-min cooldown (no monthly limit!)
     mem.lastPostDrop = acceptedDrops;
     mem.stats.mailClaims++;
-    addLog('mail', `${t('postTitle')} (${ym}): ${acceptedDrops.map((x) => envName(x.type)).join(', ')}${totalDropped ? ` [cap -${totalDropped}]` : ''}`);
+    addLog('mail', `${t('postTitle')}: ${acceptedDrops.map((x) => envName(x.type)).join(', ')}${totalDropped ? ` [cap -${totalDropped}]` : ''}`);
     save();
     renderPostDropGrid(acceptedDrops);
     updatePostDialogState();
@@ -1283,7 +1359,7 @@
     if (hasLegend && animSpeed !== 'none') FX.launchConfetti('UR');
     else if (hasEpic && animSpeed !== 'none') FX.launchConfetti('SSR');
     flyTo(btn, $('envChip'), `📮 +${totalAdded}`);
-    toast(totalDropped > 0 ? t('tCapPartial', { cap: MAILBOX_CAP, got: totalAdded, drop: totalDropped }) : t('tPostOk', { ym }));
+    toast(totalDropped > 0 ? t('tCapPartial', { cap: MAILBOX_CAP, got: totalAdded, drop: totalDropped }) : t('tPostOk'));
     checkTrophies();
   }
 
@@ -1308,7 +1384,7 @@
     const now = Date.now();
     const mailReady = mem.mailClaimedMonth !== adv.newYm && Math.max(0, (mem.mailNext || 0) - now) === 0;
     const postCdLeft = Math.max(0, (mem.postNext || 0) - now);
-    const postReady = mem.postClaimedMonth !== adv.newYm && postCdLeft === 0;
+    const postReady = postCdLeft === 0;
     const annivDue = openAccounts().some((a) => {
       const card = BY_ID[a.cardId];
       if (!card || card.af < 49) return false;
@@ -1318,7 +1394,7 @@
     const logTitle = opts.fromTimeMachine
       ? t('item_timeMachine_name')
       : (opts.fromRest ? t('mflipFromRest') : t('waitEnterNext'));
-    addLog('credit', `${logTitle} → ${adv.newYm} (${t(adv.rolled.tagKey)} · ${Math.round(afterRep.util * 100)}%)`, { dScore: afterRep.score - beforeRep.score });
+    addLog('credit', `${logTitle} → ${adv.newYm} (${t(adv.rolled.tagKey)} · ${Math.round(afterRep.util * 100)}% · +◆${adv.stipend})`, { dPts: adv.stipend, dScore: afterRep.score - beforeRep.score });
     save();
     renderTop();
     if (route === 'home') renderHome();
@@ -1330,6 +1406,7 @@
       oldYm: adv.oldYm,
       newYm: adv.newYm,
       months,
+      stipend: adv.stipend,
       s0: beforeRep.score,
       s1: afterRep.score,
       u0: Math.round(beforeRep.util * 100),
@@ -1356,7 +1433,7 @@
     commitMonthAdvance(1, { preserveMailClaims: false, skipped: true, fromRest: true });
   }
 
-  function waitOneMonth() {
+  function proceedWaitOneMonth() {
     if (isResting()) {
       toast(t('tWaitLocked', { t: mmss(mem.restUntil - Date.now()) }));
       return;
@@ -1381,6 +1458,49 @@
     tickClaims();
   }
 
+  function showUnclaimedMailConfirm() {
+    const dlg = $('eventDialog');
+    if (!dlg || dlg.open) { proceedWaitOneMonth(); return; }
+    const ym = curMonth();
+    const mailCdLeft = Math.max(0, (mem.mailNext || 0) - Date.now());
+    const canClaimNow = mailCdLeft === 0;
+    $('eventDialogBody').innerHTML = `
+      <div class="ev-box">
+        <p class="eyebrow" style="color:var(--gold)">${esc(t('unclaimedEyebrow'))}</p>
+        <h2 id="evTitle">${esc(t('unclaimedTitle'))}</h2>
+        <p>${canClaimNow ? t('unclaimedDesc', { ym: esc(ym) }) : t('unclaimedDescCd', { ym: esc(ym), t: esc(mmss(mailCdLeft)) })}</p>
+        <div class="ev-actions">
+          ${canClaimNow
+            ? `<button type="button" class="btn" data-um-claim autofocus>${esc(t('btnUnclaimedClaim'))}</button>`
+            : `<button type="button" class="btn" data-um-cancel autofocus>${esc(t('btnUnclaimedWait'))}</button>`}
+          <button type="button" class="btn-ghost" data-um-skip>${esc(t('btnUnclaimedSkip'))}</button>
+          ${canClaimNow ? `<button type="button" class="btn-ghost" data-um-cancel>${esc(t('btnUnclaimedCancel'))}</button>` : ''}
+        </div>
+      </div>`;
+    $('eventDialogBody').querySelector('[data-um-claim]')?.addEventListener('click', () => {
+      dlg.close();
+      claimMail($('mailBtn') || $('envChip'));
+    });
+    $('eventDialogBody').querySelector('[data-um-skip]')?.addEventListener('click', () => {
+      dlg.close();
+      proceedWaitOneMonth();
+    });
+    $('eventDialogBody').querySelector('[data-um-cancel]')?.addEventListener('click', () => dlg.close());
+    dlg.showModal();
+  }
+
+  function waitOneMonth() {
+    if (isResting()) {
+      toast(t('tWaitLocked', { t: mmss(mem.restUntil - Date.now()) }));
+      return;
+    }
+    if (mem.mailClaimedMonth !== curMonth() && regularEnvelopeCount() < MAILBOX_CAP) {
+      showUnclaimedMailConfirm();
+      return;
+    }
+    proceedWaitOneMonth();
+  }
+
   function checkAnniversaryEvent() {
     if ($('eventDialog')?.open) return;
     const ref = mem.simDate || '2025-01-01';
@@ -1394,23 +1514,45 @@
     const card = BY_ID[due.cardId];
     const yearNum = Math.floor(R.diffDays(ref, due.openDate) / 365);
     const feePts = Math.min(2500, card.af);
+
+    // First-Year Annual Fee Waived perk from creative UR/SSR bonus!
+    if (yearNum === 1 && due.firstYearWaived && (due.annivPaid || 0) === 0) {
+      due.annivPaid = 1;
+      const msg = t('tWaivedAfAnniv', { name: card.name, pts: fmt(feePts) });
+      addLog('event', msg);
+      save();
+      toast(msg);
+      setTimeout(checkAnniversaryEvent, ms(300));
+      return;
+    }
+
     const dlg = $('eventDialog');
     let retTried = false;
     let oopsMode = false;
 
     const renderBody = (msgHtml, msgCls, finalDone) => {
+      const canPayFee = mem.points >= feePts;
+      const rescueCost = feePts + 400;
+      const canRescue = mem.points >= rescueCost;
       let actionsHtml = '';
+      let insuffHtml = '';
       if (finalDone) {
         actionsHtml = `<button type="button" class="btn" data-ev-close>${esc(t('btnOk'))}</button>`;
       } else if (oopsMode) {
+        if (!canRescue) {
+          insuffHtml = `<div class="ev-result bad">${t('retRescueInsuff', { total: fmt(rescueCost), have: fmt(mem.points) })}</div>`;
+        }
         actionsHtml = `
-          <button type="button" class="btn" data-ev-rescue>${esc(t('btnRetRescue'))}</button>
+          ${canRescue ? `<button type="button" class="btn" data-ev-rescue>${esc(t('btnRetRescue'))}</button>` : ''}
           <button type="button" class="btn-ghost" data-ev-oops-accept>${esc(t('btnRetAcceptClose'))}</button>`;
       } else {
+        if (!canPayFee) {
+          insuffHtml = `<div class="ev-result bad">${t('retInsuffPts', { have: fmt(mem.points), pts: fmt(feePts) })}</div>`;
+        }
         actionsHtml = `
           ${!retTried ? `<button type="button" class="btn" data-ev-ret>${esc(t('btnRetAsk'))}</button>` : ''}
-          <button type="button" class="btn-ghost" data-ev-pay>${esc(t('btnRetPay', { pts: fmt(feePts) }))}</button>
-          <button type="button" class="btn-ghost" data-ev-close-card>${esc(t('btnRetClose'))}</button>`;
+          ${canPayFee ? `<button type="button" class="btn-ghost" data-ev-pay>${esc(t('btnRetPay', { pts: fmt(feePts) }))}</button>` : ''}
+          <button type="button" class="${canPayFee ? 'btn-ghost' : 'btn'}" data-ev-close-card>${esc(t('btnRetClose'))}</button>`;
       }
 
       $('eventDialogBody').innerHTML = `
@@ -1421,6 +1563,7 @@
           <div>${t('annivDesc', { y: yearNum, issuer: esc(card.issuer), af: fmt(card.af), pts: fmt(feePts) })}</div>
           ${!retTried && !finalDone ? `<p class="ev-warn">${esc(t('retGankWarn'))}</p>` : ''}
           ${msgHtml ? `<div class="ev-result ${msgCls || ''}">${msgHtml}</div>` : ''}
+          ${insuffHtml}
           <div class="ev-actions">${actionsHtml}</div>
         </div>`;
 
@@ -1437,9 +1580,8 @@
           mem.stats.retGanks = (mem.stats.retGanks || 0) + 1;
           const gankType = Math.random();
           if (gankType < 0.42) {
-            // Gank A: Credit Limit Decrease across ALL open cards at this issuer -> Utilization spikes!
             const s0 = creditReport().score;
-            const slashPct = 35 + Math.floor(Math.random() * 16); // 35..50%
+            const slashPct = 35 + Math.floor(Math.random() * 16);
             const issuerOpen = openAccounts().filter((a) => a.issuer === card.issuer && !a.isCharge);
             issuerOpen.forEach((a) => {
               a.creditLimit = Math.max(500, Math.round((a.creditLimit * (100 - slashPct) / 100) / 100) * 100);
@@ -1454,7 +1596,6 @@
               u: Math.round(after.util * 100), s0, s1: after.score,
             }), 'bad', false);
           } else if (gankType < 0.78) {
-            // Gank B: Full Issuer Account Audit / 2-Month Freeze + Utilization Spike!
             const s0 = creditReport().score;
             mem.issuerFreeze = mem.issuerFreeze || {};
             mem.issuerFreeze[card.issuer] = R.addMonthsExact(ref, 2, 1).slice(0, 7);
@@ -1467,7 +1608,6 @@
               issuer: esc(card.issuer), u: Math.round(after.util * 100), s0, s1: after.score,
             }), 'bad', false);
           } else {
-            // Gank C: Rep "Oops, I closed your account!" panic choice!
             oopsMode = true;
             addLog('event', `😱 RETENTION GANK (Accidental Cancel!) · ${card.name}`);
             save(); checkTrophies();
@@ -1487,8 +1627,14 @@
           renderBody(t('retWin', { issuer: esc(card.issuer), bonus: fmt(bonus) }), 'ok', true);
         } else if (norm < 0.74) {
           const half = Math.round(feePts * 0.5);
+          if (mem.points < half) {
+            addLog('event', `RETENTION 50% OFF UNPAID (Insufficient Points) · ${card.name}`);
+            save();
+            renderBody(t('retHalfInsuff', { half: fmt(half), have: fmt(mem.points) }), 'bad', false);
+            return;
+          }
           due.annivPaid = yearNum;
-          mem.points = Math.max(0, mem.points - half);
+          mem.points -= half;
           mem.stats.retentionWins = (mem.stats.retentionWins || 0) + 1;
           addLog('event', `🙏 RETENTION 50% OFF · ${card.name} (-◆${half})`, { dPts: -half });
           save(); renderTop(); checkTrophies();
@@ -1502,8 +1648,9 @@
 
       $('eventDialogBody').querySelector('[data-ev-rescue]')?.addEventListener('click', () => {
         const total = feePts + 400;
+        if (mem.points < total) { toast(t('tNoPts')); return; }
         due.annivPaid = yearNum;
-        mem.points = Math.max(0, mem.points - total);
+        mem.points -= total;
         oopsMode = false;
         save(); renderTop();
         renderBody(t('retRescued', { total: fmt(total), name: esc(card.name) }), 'ok', true);
@@ -1520,8 +1667,9 @@
       });
 
       $('eventDialogBody').querySelector('[data-ev-pay]')?.addEventListener('click', () => {
+        if (mem.points < feePts) { toast(t('tNoPts')); return; }
         due.annivPaid = yearNum;
-        mem.points = Math.max(0, mem.points - feePts);
+        mem.points -= feePts;
         save(); renderTop();
         renderBody(t('retPaid', { pts: fmt(feePts), name: esc(card.name) }), '', true);
       });
@@ -2157,16 +2305,21 @@
           ${cur.offers.map((o, i) => {
             const c = o.card;
             const bldLocked = Boolean(mem.creditBuilder?.active && (c.af >= 95 || c.rep === 'UR' || c.rep === 'SSR'));
+            const helpPop = `
+              <span class="elig-help">
+                <button type="button" class="elig-q" data-elig-q="${i}" aria-expanded="false" aria-controls="eligPop_${i}" aria-label="${esc(t('eligCheckAria'))}">?</button>
+                <div class="elig-pop" id="eligPop_${i}" role="tooltip">${preRuleTooltipHtml(c, o.date)}</div>
+              </span>`;
             const action = o.status === 'pending'
               ? (bldLocked
-                ? `<button type="button" class="btn ${multi ? 'sm' : ''} bld-locked" disabled>${esc(t('btnApply'))}</button><span class="bld-lock-hint">${esc(t('bldApplyHint'))}</span>`
-                : `<button type="button" class="btn ${multi ? 'sm' : ''}" data-apply="${i}">${esc(t('btnApply'))}</button>`)
+                ? `<div class="apply-row"><button type="button" class="btn ${multi ? 'sm' : ''} bld-locked" disabled>${esc(t('btnApply'))}</button>${helpPop}</div><span class="bld-lock-hint">${esc(t('bldApplyHint'))}</span>`
+                : `<div class="apply-row"><button type="button" class="btn ${multi ? 'sm' : ''}" data-apply="${i}">${esc(t('btnApply'))}</button>${helpPop}</div>`)
               : o.status === 'approved' ? `<span class="offer-status ok">${esc(t('statusOk'))}</span>`
                 : o.status === 'withdrawn' ? `<span class="offer-status wd">${esc(t('statusWithdrawn'))}</span>` : `<span class="offer-status no">${esc(t('statusNo'))}</span>`;
             const noteStr = I18N.cardTag(c);
             return `
             <div class="offer" data-i="${i}">
-              <div class="card-stage ${o.flipped ? 'revealed' : ''}" style="--tc:${TIER_GLOW[c.rep]}">
+              <div class="card-stage ${o.flipped ? 'revealed' : ''} ${c.rep === 'UR' ? 'is-ur' : ''}" style="--tc:${TIER_GLOW[c.rep]}">
                 <div class="flip ${o.flipped ? 'flipped' : ''}" data-flip="${i}">
                   <div class="face cardback"><img src="assets/usccg-bank-logo-white.png" alt=""><span>USCCG BANK</span></div>
                   <div class="face front"><img src="${esc(c.img)}" alt="${esc(c.name)}"><div class="sheen"></div></div>
@@ -2183,7 +2336,6 @@
                   <div><small>${esc(t('figAth'))}</small><b>${esc(fmtOffer(c.athOffer))}</b></div>
                 </div>
                 ${multi ? `<p class="offer-date"><b>${esc(o.date)}</b> · <a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(t('detailsLink'))}</a></p>` : ''}
-                ${o.status === 'pending' ? preRuleHtml(c, o.date, multi) : ''}
                 ${action}
               </div>
             </div>`;
@@ -2259,7 +2411,7 @@
     void el.offsetWidth;
     el.classList.add('go');
     const fl = $('flash');
-    fl.className = `flash ${tier === 'UR' ? 'gold' : ''}`;
+    fl.className = `flash ${tier === 'UR' ? 'rainbow' : tier === 'SSR' ? 'gold' : ''}`;
     void fl.offsetWidth;
     fl.classList.add('go');
   }
@@ -2281,12 +2433,93 @@
   function randRange(min, max) { return min + Math.random() * (max - min); }
   function snapStep(val, step) { return Math.round(val / step) * step; }
 
+  function rollCreativePerks(card, tier) {
+    if (tier !== 'UR' && tier !== 'SSR') return { perkLabel: '', firstYearWaived: false, perkPts: 0, perkVal: 0 };
+    if (tier === 'SSR' && Math.random() > 0.45) return { perkLabel: '', firstYearWaived: false, perkPts: 0, perkVal: 0 };
+
+    const isUR = tier === 'UR';
+    const cats = Array.isArray(card.cats) ? card.cats : [];
+    const pool = [];
+    if (card.af > 0) {
+      pool.push({
+        id: 'waiveAf',
+        label: () => t('perkWaiveAf', { af: fmt(card.af) }),
+        firstYearWaived: true,
+        pts: 0,
+        val: card.af,
+      });
+    }
+    pool.push({
+      id: 'extraPts',
+      make: () => {
+        const pts = isUR ? (200 + Math.floor(Math.random() * 6) * 50) : (100 + Math.floor(Math.random() * 4) * 40);
+        return { label: t('perkExtraPts', { pts: fmt(pts) }), firstYearWaived: false, pts, val: Math.round(pts * 0.5) };
+      },
+    });
+    if (cats.includes('travel') || cats.includes('airline') || cats.includes('hotel') || card.af >= 95) {
+      pool.push({
+        id: 'credit',
+        make: () => {
+          const choices = isUR ? [300, 350, 400, 500] : [150, 200, 250];
+          const amt = choices[Math.floor(Math.random() * choices.length)];
+          return { label: t('perkCredit', { amt: fmt(amt) }), firstYearWaived: false, pts: isUR ? 200 : 100, val: amt };
+        },
+      });
+    }
+    if (cats.includes('hotel')) {
+      pool.push({
+        id: 'fn',
+        make: () => {
+          const n = isUR ? (2 + Math.floor(Math.random() * 2)) : 1;
+          return { label: t('perkFn', { n }), firstYearWaived: false, pts: n * 100, val: n * 350 };
+        },
+      });
+    }
+    if (cats.includes('airline') || card.af >= 250) {
+      pool.push({
+        id: 'lounge',
+        make: () => ({ label: t('perkLounge'), firstYearWaived: false, pts: isUR ? 220 : 120, val: 350 }),
+      });
+    }
+    if (card.bonusBase?.kind === 'pts') {
+      pool.push({
+        id: 'transfer',
+        make: () => ({ label: t('perkTransfer'), firstYearWaived: false, pts: isUR ? 240 : 120, val: 300 }),
+      });
+    }
+    pool.push({
+      id: 'promo10x',
+      make: () => ({ label: t('perkPromo10x'), firstYearWaived: false, pts: isUR ? 200 : 100, val: 250 }),
+    });
+    pool.push({
+      id: 'au',
+      make: () => ({ label: t('perkAu'), firstYearWaived: false, pts: isUR ? 180 : 100, val: 280 }),
+    });
+
+    const pickCount = (isUR && Math.random() < 0.35 && pool.length >= 2) ? 2 : 1;
+    const shuffled = pool.slice().sort(() => Math.random() - 0.5);
+    const chosen = shuffled.slice(0, pickCount).map((entry) => (
+      entry.make ? entry.make() : { label: entry.label(), firstYearWaived: entry.firstYearWaived, pts: entry.pts, val: entry.val }
+    ));
+
+    return {
+      perkLabel: chosen.map((x) => x.label).join(' · '),
+      firstYearWaived: chosen.some((x) => x.firstYearWaived),
+      perkPts: chosen.reduce((s, x) => s + (x.pts || 0), 0),
+      perkVal: chosen.reduce((s, x) => s + (x.val || 0), 0),
+    };
+  }
+
   function rollFloatingBonus(card, tier) {
     if (tier === 'N') {
-      return { hero: t('noBonusHero'), sub: t('noBonusSub'), val: 0, pctOver: 0, athLabel: fmtOffer(card.athOffer) };
+      return { hero: t('noBonusHero'), sub: t('noBonusSub'), val: 0, pctOver: 0, athLabel: fmtOffer(card.athOffer), perkLabel: '', firstYearWaived: false, perkPts: 0 };
     }
     const base = card.bonusBase;
-    if (!base) return { ...(card.applyTiers[tier] || card.applyTiers.R), pctOver: 0, athLabel: fmtOffer(card.athOffer) };
+    const perks = rollCreativePerks(card, tier);
+    if (!base) {
+      const fb = card.applyTiers[tier] || card.applyTiers.R;
+      return { ...fb, val: (fb.val || 0) + perks.perkVal, pctOver: 0, athLabel: fmtOffer(card.athOffer), perkLabel: perks.perkLabel, firstYearWaived: perks.firstYearWaived, perkPts: perks.perkPts };
+    }
 
     const ath = base.athAmount;
     const athLabel = fmtOffer(base.athLabel);
@@ -2304,36 +2537,36 @@
         const lo = Math.max(5, Math.min(hi, snapStep(ath * 0.70, 5)));
         amt = clamp(snapStep(ath * randRange(0.70, 0.92), 5), lo, hi);
       } else if (tier === 'SSR') {
-        amt = Math.random() < 0.50 ? ath : snapStep(ath * randRange(0.95, 1.10), 5);
+        amt = Math.random() < 0.45 ? ath : snapStep(ath * randRange(0.95, 1.15), 5);
         amt = Math.max(Math.min(ath, Math.max(5, ath - 5)), amt);
       } else {
         const minUR = Math.max(ath + 15, Math.ceil((ath * 1.30) / 5) * 5);
-        amt = Math.max(minUR, snapStep(ath * randRange(1.30, 1.80), 5));
+        amt = Math.max(minUR, snapStep(ath * randRange(1.30, 1.85), 5));
       }
-      const val = Math.max(60, Math.round(amt * 10 * base.cpp));
+      const val = Math.max(60, Math.round(amt * 10 * base.cpp)) + perks.perkVal;
       const pctOver = Math.round(((amt - ath) / ath) * 100);
       const sub = tier === 'UR'
         ? t('subUR', { ath: athLabel, pct: pctOver, val: fmt(val) })
         : tier === 'SSR'
           ? (amt > ath ? t('subSSRBoost', { ath: athLabel, val: fmt(val) }) : t('subSSR', { ath: athLabel, val: fmt(val) }))
           : t(tier === 'SR' ? 'subSR' : 'subR', { spend, val: fmt(val) });
-      return { hero: `${amt}k ${unit}`, sub, val, pctOver, athLabel };
+      return { hero: `${amt}k ${unit}`, sub, val, pctOver, athLabel, perkLabel: perks.perkLabel, firstYearWaived: perks.firstYearWaived, perkPts: perks.perkPts };
     }
 
     if (base.kind === 'fn') {
       let amt;
       if (tier === 'R') amt = 1 + Math.floor(Math.random() * Math.max(1, Math.floor(ath * 0.5)));
       else if (tier === 'SR') { const lo = Math.max(1, ath - 2), hi = Math.max(1, ath - 1); amt = lo + Math.floor(Math.random() * (hi - lo + 1)); }
-      else if (tier === 'SSR') amt = Math.random() < 0.7 ? ath : ath + 1;
-      else { const lo = ath + 2, hi = ath + Math.max(3, Math.ceil(ath * 0.8)); amt = lo + Math.floor(Math.random() * (hi - lo + 1)); }
-      const val = Math.max(200, Math.round(amt * base.cpp));
+      else if (tier === 'SSR') amt = Math.random() < 0.65 ? ath : ath + 1;
+      else { const lo = ath + 2, hi = ath + Math.max(3, Math.ceil(ath * 0.85)); amt = lo + Math.floor(Math.random() * (hi - lo + 1)); }
+      const val = Math.max(200, Math.round(amt * base.cpp)) + perks.perkVal;
       const pctOver = Math.round(((amt - ath) / ath) * 100);
       const sub = tier === 'UR'
         ? t('subUR', { ath: athLabel, pct: pctOver, val: fmt(val) })
         : tier === 'SSR'
           ? (amt > ath ? t('subSSRBoost', { ath: athLabel, val: fmt(val) }) : t('subSSR', { ath: athLabel, val: fmt(val) }))
           : t(tier === 'SR' ? 'subSR' : 'subR', { spend, val: fmt(val) });
-      return { hero: fmtOffer(`${amt} 晚房券`), sub, val, pctOver, athLabel };
+      return { hero: fmtOffer(`${amt} 晚房券`), sub, val, pctOver, athLabel, perkLabel: perks.perkLabel, firstYearWaived: perks.firstYearWaived, perkPts: perks.perkPts };
     }
 
     let amt;
@@ -2345,42 +2578,43 @@
       const lo = Math.max(75, Math.min(hi, snapStep(ath * 0.70, 25)));
       amt = clamp(snapStep(ath * randRange(0.70, 0.92), 25), lo, hi);
     } else if (tier === 'SSR') {
-      amt = Math.random() < 0.55 ? ath : snapStep(ath * randRange(1.0, 1.12), 25);
+      amt = Math.random() < 0.50 ? ath : snapStep(ath * randRange(1.0, 1.15), 25);
     } else {
       const minUR = Math.max(ath + 100, Math.ceil((ath * 1.35) / 25) * 25);
-      amt = Math.max(minUR, snapStep(ath * randRange(1.35, 1.85), 25));
+      amt = Math.max(minUR, snapStep(ath * randRange(1.35, 1.90), 25));
     }
-    const val = Math.max(50, amt);
+    const val = Math.max(50, amt) + perks.perkVal;
     const pctOver = Math.round(((amt - ath) / ath) * 100);
     const sub = tier === 'UR'
       ? t('subUR', { ath: athLabel, pct: pctOver, val: fmt(val) })
       : tier === 'SSR'
         ? (base.noBonusCard ? t('subSSRTarget', { val: fmt(val) }) : t('subSSR', { ath: athLabel, val: fmt(val) }))
         : t(tier === 'SR' ? 'subSR' : 'subR', { spend, val: fmt(val) });
-    return { hero: `$${fmt(amt)}`, sub, val, pctOver, athLabel };
+    return { hero: `$${fmt(amt)}`, sub, val, pctOver, athLabel, perkLabel: perks.perkLabel, firstYearWaived: perks.firstYearWaived, perkPts: perks.perkPts };
   }
 
   /* ---------------- Apply ---------------- */
   function rollBonusTier(elig, boosted = false, afterRecon = false) {
     if (elig && elig.popupRisk && Math.random() < 0.72) return 'N';
     const r = Math.random();
-    // Approved only after a declined-then-Recon review: SR+ bonus odds are slightly lower
+    // Approved only after a declined-then-Recon review: SR+ / UR bonus odds are lower
     if (afterRecon) {
-      const tb = boosted ? [0.10, 0.46, 0.79, 0.945] : [0.20, 0.65, 0.885, 0.97];
+      const tb = boosted ? [0.10, 0.48, 0.81, 0.97] : [0.20, 0.66, 0.895, 0.985];
       return r < tb[0] ? 'N' : r < tb[1] ? 'R' : r < tb[2] ? 'SR' : r < tb[3] ? 'SSR' : 'UR';
     }
     if (boosted) {
-      // Boosted Limited-Time Offer: moderately higher SR / SSR / UR bonus probabilities
+      // Boosted Limited-Time Offer: elevated SR/SSR, rarer UR (4%)
       if (r < 0.08) return 'N';
-      if (r < 0.42) return 'R';
-      if (r < 0.76) return 'SR';
-      if (r < 0.93) return 'SSR';
+      if (r < 0.43) return 'R';
+      if (r < 0.78) return 'SR';
+      if (r < 0.96) return 'SSR';
       return 'UR';
     }
+    // Standard bonus odds: UR lowered to 2%
     if (r < 0.16) return 'N';
-    if (r < 0.60) return 'R';
-    if (r < 0.85) return 'SR';
-    if (r < 0.96) return 'SSR';
+    if (r < 0.61) return 'R';
+    if (r < 0.87) return 'SR';
+    if (r < 0.98) return 'SSR';
     return 'UR';
   }
   function rollLimit(card) {
@@ -2408,9 +2642,9 @@
       eggs.push({ kind: 'red', key: 'eggFloor' });
       mem.stats.floorLimits = (mem.stats.floorLimits || 0) + 1;
     }
-    let extraPts = 0;
+    let extraPts = bonus.perkPts || 0;
     if ((card.issuer === 'Chase' || card.issuer === 'Citi') && mem.accounts.some((a) => a.issuer === card.issuer && Math.abs(R.diffDays(date, a.openDate)) <= 5) && Math.random() < 0.25) {
-      extraPts = 250;
+      extraPts += 250;
       eggs.push({ kind: 'gold', key: 'eggMdd' });
       mem.stats.mddWins = (mem.stats.mddWins || 0) + 1;
     }
@@ -2419,7 +2653,8 @@
       uid, cardId: card.id, name: card.name, issuer: card.issuer, segment: card.segment,
       isCharge: Boolean(card.isCharge), openDate: date, closedDate: null, creditLimit: limit,
       paid: false, annivPaid: 0, bonusTier: tier, bonusHero: bonus.hero, bonusVal: bonus.val,
-      lastUsedDate: date, activeMonthsSinceUse: 0, nextUseDueIn: 3 + Math.floor(Math.random() * 3), needsUse: false,
+      bonusSub: bonus.sub || '', bonusPerk: bonus.perkLabel || '', firstYearWaived: Boolean(bonus.firstYearWaived),
+      lastUsedDate: date, activeMonthsSinceUse: 0, nextUseDueIn: 3 + Math.floor(Math.random() * 3), needsUse: false, missedUseReminders: 0,
       img: card.img, rep: card.rep,
     });
     if (!mem.everOwned.includes(card.id)) mem.everOwned.push(card.id);
@@ -2706,23 +2941,43 @@
   }
 
   const ISSUER_RULE_ID = { Chase: 'chase524', BoA: 'boa234', Citi: 'citi865', AmEx: 'amex', 'Capital One': 'c1', 'Wells Fargo': 'wf', Barclays: 'barclays', 'US Bank': 'usbank' };
-  function preRuleHtml(card, dateISO, compact) {
+  function preRuleTooltipHtml(card, dateISO) {
     const id = ISSUER_RULE_ID[card.issuer];
-    if (!id) return '';
-    const cal = R.computeCooldownCalendar(dateISO || mem.simDate, mem.accounts, mem.inquiries);
-    const it = cal.issuers.find((x) => x.id === id);
-    if (!it) return '';
-    if (compact) return `<span class="rule-mini st-${it.status}" title="${esc(it.note)}"><i></i>${esc(it.ruleName)} · ${esc(it.metric)}</span>`;
-    const right = it.blocked
-      ? `<span class="rs-unlock"><small>${esc(t('radarLocked'))} · ${esc(t('radarUnlock'))}</small><b>${esc(it.clearDate || '—')}</b></span>`
-      : `<span class="rs-unlock ok"><small>${esc(t('radarLeft', { n: headroom(it) }))}</small><b>${esc(t('radarOpenLbl'))}</b></span>`;
-    return `
-      <div class="rule-strip pre st-${it.status}" title="${esc(it.note)}">
-        ${issuerBadge(it.issuer, 'sm')}
-        <span class="rs-name"><b>${esc(it.issuer)}</b><small>${esc(it.ruleName)}</small></span>
-        <span class="rs-meters">${(it.meters || []).map((m) => pipsHtml(m, { noLabel: (it.meters || []).length === 1 })).join('')}</span>
-        ${right}
-      </div>`;
+    const dISO = dateISO || mem.simDate || '2025-01-01';
+    const elig = R.checkCardEligibility(card, dISO, mem.accounts, mem.inquiries);
+    const notes = [];
+    if (isAmexSoftPull(card)) notes.push(`<span class="ep-note ok">${esc(t('eligSoftPull'))}</span>`);
+    if (card.issuer === 'Capital One') notes.push(`<span class="ep-note bad">${esc(t('eligC1Triple'))}</span>`);
+    if (card.issuer === 'AmEx' && elig.popupRisk) notes.push(`<span class="ep-note warn">${esc(t('eligPopupWarn'))}</span>`);
+    const frozenUntil = mem.issuerFreeze && mem.issuerFreeze[card.issuer];
+    if (frozenUntil && frozenUntil > curMonth()) notes.push(`<span class="ep-note bad">${esc(t('eligFreezeWarn'))}</span>`);
+
+    let mainHtml = '';
+    if (id) {
+      const cal = R.computeCooldownCalendar(dISO, mem.accounts, mem.inquiries);
+      const it = cal.issuers.find((x) => x.id === id);
+      if (it) {
+        const badge = it.blocked
+          ? `<span class="ep-st bad">${esc(t('radarLocked'))} · ${esc(it.clearDate || '—')}</span>`
+          : `<span class="ep-st ${it.status === 'warn' ? 'warn' : 'ok'}">${esc(t('radarOpenLbl'))} · ${esc(t('radarLeft', { n: headroom(it) }))}</span>`;
+        mainHtml = `
+          <div class="ep-head">
+            ${issuerBadge(it.issuer, 'sm')}
+            <div class="ep-title"><b>${esc(it.issuer)} · ${esc(it.ruleName)}</b>${badge}</div>
+          </div>
+          <div class="ep-meters">${(it.meters || []).map(meterTextHtml).join('')}</div>
+          <p class="ep-rule-desc">${esc(it.note || t(`rd_${it.id}`))}</p>`;
+      }
+    }
+    if (!mainHtml) {
+      mainHtml = `
+        <div class="ep-head">
+          ${issuerBadge(card.issuer, 'sm')}
+          <div class="ep-title"><b>${esc(card.issuer)}</b><span class="ep-st ok">${esc(t('radarOpenLbl'))}</span></div>
+        </div>
+        <p class="ep-rule-desc">${esc(t('eligNoRule'))}</p>`;
+    }
+    return `${mainHtml}${notes.length ? `<div class="ep-notes">${notes.join('')}</div>` : ''}`;
   }
 
   /* ---------------- Result Letters (Anti-Misclick: Pending Multi-Card -> Back to Pre-Q ONLY!) ---------------- */
@@ -2790,6 +3045,7 @@
                   <span class="tier tier-${d.tier}">${esc(bonusLabel(d.tier))}</span>
                 </div>
                 <div class="bonus-hero">${esc(b.hero)}</div>
+                ${b.perkLabel ? `<div class="bonus-perk">✨ ${esc(b.perkLabel)}</div>` : ''}
                 <div class="bonus-sub">
                   <span>${esc(explain)}</span>
                   <span class="pts-earn" data-earn>+◆${fmt(earn)}</span>
@@ -2797,8 +3053,8 @@
               </div>
               ${ackHtml}
             </div>
-            <div class="result-card">
-              <div class="slot"><img class="card-img" src="${esc(c.img)}" alt="${esc(c.name)}"></div>
+            <div class="result-card ${c.rep === 'UR' || d.tier === 'UR' ? 'is-ur' : ''}">
+              <div class="slot"><img class="card-img" src="${esc(c.img)}" alt="${esc(c.name)}">${c.rep === 'UR' || d.tier === 'UR' ? '<div class="ur-sheen"></div>' : ''}</div>
               <div class="rc-name">${esc(c.name)}</div>
               <span class="tier tier-${c.rep}">${c.rep}</span>
             </div>
@@ -2806,6 +3062,7 @@
           <footer class="lt-foot">
             ${ledgerHtml()}
             <div class="actions">
+              <button type="button" class="btn-ghost" data-share-card="${esc(c.id)}" data-share-uid="${esc(d.uid || '')}">${esc(t('btnShareRec'))}</button>
               ${remaining === 0 ? `<a class="btn-ghost" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(t('cardDetailsLink'))}</a>` : ''}
               ${primaryNavBtn}
             </div>
@@ -3123,7 +3380,7 @@
       if (outcome === 'alt' && altCard) {
         const altTier = rollBonusTier(null, false, true);
         const altBonus = rollFloatingBonus(altCard, altTier);
-        const altPts = calcApprovalPoints(altCard.rep, altTier);
+        const altPts = calcApprovalPoints(altCard.rep, altTier) + (altBonus.perkPts || 0);
         line.className = 'recon-line';
         line.textContent = t('reconCounterIntro', { issuer: o.card.issuer });
         const wrap = el.querySelector('[data-counterwrap]');
@@ -3239,7 +3496,7 @@
     $('dexBars').innerHTML = TIERS.map((k) => {
       const all = (BY_TIER[k] || []).length;
       const got = (BY_TIER[k] || []).filter((c) => seen.has(c.id)).length;
-      return `<div class="db" style="--bc:${TIER_GLOW[k]}"><small><span>${k}</span><b>${got}/${all}</b></small><div><i style="width:${all ? (got / all) * 100 : 0}%"></i></div></div>`;
+      return `<div class="db db-${k}" style="--bc:${TIER_GLOW[k]}"><small><span>${k}</span><b>${got}/${all}</b></small><div><i style="width:${all ? (got / all) * 100 : 0}%"></i></div></div>`;
     }).join('');
     const list = CARDS.filter((c) => {
       if (dexTier !== 'ALL' && c.rep !== dexTier) return false;
@@ -3405,13 +3662,111 @@
     return false;
   }
 
+  function getBestCardRecord(cardId, preferredUid) {
+    const all = mem.accounts.filter((a) => a.cardId === cardId);
+    if (!all.length) return { best: null, count: 0 };
+    if (preferredUid) {
+      const exact = all.find((a) => a.uid === preferredUid);
+      if (exact) return { best: exact, count: all.length };
+    }
+    const sorted = all.slice().sort((a, b) => {
+      const rt = (TIER_RANK[b.bonusTier] || 0) - (TIER_RANK[a.bonusTier] || 0);
+      if (rt !== 0) return rt;
+      const rv = (b.bonusVal || 0) - (a.bonusVal || 0);
+      if (rv !== 0) return rv;
+      return String(b.openDate || '').localeCompare(String(a.openDate || ''));
+    });
+    return { best: sorted[0], count: all.length };
+  }
+
+  async function shareCardRecord(cardId, preferredUid) {
+    const card = BY_ID[cardId];
+    if (!card) return;
+    const { best } = getBestCardRecord(cardId, preferredUid);
+    if (!best) return;
+    if ($('cardDialog')?.open) $('cardDialog').close();
+
+    const tier = best.bonusTier || 'R';
+    const ficoScore = creditReport().score;
+    const bonus = {
+      hero: best.bonusHero || fmtOffer(card.currentOffer),
+      sub: best.bonusSub || (best.bonusVal > 0 ? `Est. $${fmt(best.bonusVal)}` : ''),
+      perkLabel: best.bonusPerk || (best.firstYearWaived ? t('perkWaiveAf', { af: fmt(card.af) }) : ''),
+      val: best.bonusVal || 0,
+    };
+    const dataUrl = await FX.renderApprovalPNG({
+      card,
+      tier,
+      bonus,
+      creditLimit: best.creditLimit || 0,
+      appDate: best.openDate || (mem.simDate || '2025-01-01'),
+      refId: `REF #${String(best.uid || '').slice(-6).toUpperCase() || 'USCCG'}`,
+      ficoScore,
+      lang: I18N.getLang(),
+    });
+    const shareText = t('shareTextTpl', {
+      date: best.openDate || '',
+      name: card.name,
+      rep: card.rep,
+      tier,
+      hero: bonus.hero,
+      perk: bonus.perkLabel ? ` (${bonus.perkLabel})` : '',
+      limit: best.creditLimit ? `$${fmt(best.creditLimit)}` : t('ledgerNoLimit'),
+      fico: ficoScore,
+    });
+
+    const dlg = $('eventDialog');
+    if (!dlg) return;
+    $('eventDialogBody').innerHTML = `
+      <div class="ev-box share-box">
+        <p class="eyebrow">${esc(t('shareEyebrow'))}</p>
+        <h2 id="evTitle">${esc(t('shareTitle'))}</h2>
+        <img class="share-poster-img" src="${dataUrl}" alt="${esc(card.name)}">
+        <div class="ev-actions">
+          <button type="button" class="btn" data-share-dl>${esc(t('btnDownloadPng'))}</button>
+          <button type="button" class="btn-ghost" data-share-txt>${esc(t('btnCopyShareText'))}</button>
+          <button type="button" class="btn-ghost" data-share-close>${esc(t('btnBack'))}</button>
+        </div>
+      </div>`;
+    $('eventDialogBody').querySelector('[data-share-dl]')?.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = `usccg-bank-${card.id}-${tier}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast(t('tShareSaved'));
+    });
+    $('eventDialogBody').querySelector('[data-share-txt]')?.addEventListener('click', () => {
+      copyText(shareText, t('tShareCopied'));
+    });
+    $('eventDialogBody').querySelector('[data-share-close]')?.addEventListener('click', () => dlg.close());
+    dlg.showModal();
+  }
+
   function openCard(id) {
     const c = BY_ID[id];
     if (!c) return;
     const owned = openAccounts().filter((a) => a.cardId === id);
+    const { best: bestRec, count: recCount } = getBestCardRecord(id);
     const refCode = owned.length ? getMyReferCode(c.id) : null;
     const refUrl = refCode ? makeReferUrl(refCode) : null;
     const noteStr = I18N.cardTag(c);
+    const recHtml = bestRec ? `
+      <div class="cd-rec b-${esc(bestRec.bonusTier || 'R')}">
+        <div class="cd-rec-head">
+          <span>${esc(recCount > 1 ? t('dexRecCount', { n: recCount }) : t('dexRecTitle'))}</span>
+          <span class="tier tier-${esc(bestRec.bonusTier || 'R')}">${esc(bonusLabel(bestRec.bonusTier || 'R'))}</span>
+        </div>
+        <div class="cd-rec-hero">${esc(bestRec.bonusHero || fmtOffer(c.currentOffer))}</div>
+        ${bestRec.bonusPerk ? `<div class="cd-rec-perk">✨ ${esc(bestRec.bonusPerk)}</div>` : ''}
+        <div class="cd-rec-meta">
+          <span>${esc(bestRec.openDate)}</span>
+          <span>${bestRec.creditLimit ? '$' + fmt(bestRec.creditLimit) : esc(t('ledgerNoLimit'))}</span>
+          <span class="${bestRec.closedDate ? 'muted' : 'ok'}">${esc(t(bestRec.closedDate ? 'dexRecClosed' : 'dexRecHeld'))}</span>
+        </div>
+        <button type="button" class="btn cd-share-btn" data-share-card="${esc(c.id)}" data-share-uid="${esc(bestRec.uid)}">${esc(t('btnShareRec'))}</button>
+      </div>` : '';
     $('cardDialogBody').innerHTML = `
       <div class="cd">
         <img class="card-img" src="${esc(c.img)}" alt="${esc(c.name)}">
@@ -3423,9 +3778,9 @@
           <div><small>${esc(t('figCur'))}</small><b>${esc(fmtOffer(c.currentOffer))}</b></div>
           <div><small>${esc(t('figAth'))}</small><b>${esc(fmtOffer(c.athOffer))}</b></div>
         </div>
-        ${owned.length ? `<p style="font-size:13px;color:var(--ink-2);margin-bottom:14px">${esc(t('heldSince', { dates: owned.map((a) => a.openDate).join(', ') }))}</p>` : ''}
+        ${recHtml}
         <div class="cd-act-row">
-          <a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(t('usccgDetailsLink'))}</a>
+          <a class="btn-ghost" style="height:44px;padding:0 18px;font-size:13.5px" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(t('usccgDetailsLink'))}</a>
           ${owned.some((a) => a.needsUse && c.af === 0) ? `<button type="button" class="btn-gold" style="height:44px;padding:0 18px;font-size:13.5px" data-swipe-card="${esc(owned.find((a) => a.needsUse).uid)}">${esc(t('sockSwipeBtnCard'))}</button>` : ''}
         </div>
         ${owned.length ? `
@@ -3489,7 +3844,11 @@
         <div class="shop-vis"><div class="mini-env ${T.theme}"></div><span class="shop-qty">${esc(t('shopQty', { n: T.count }))}</span></div>
         <div class="shop-name">${esc(envName(k))}<small>${esc(t('shopOwned', { n: envCount(k) }))}</small></div>
         <p class="shop-desc">${esc(envDesc(k))}</p>
-        <div class="shop-odds">${odds.map(([r, w]) => `<span>${r} ${Math.round((w / sum) * 100)}%</span>`).join('')}</div>
+        <div class="shop-odds">${odds.map(([r, w]) => {
+          const pct = (w / sum) * 100;
+          const pctStr = pct % 1 === 0 ? `${pct}%` : `${pct.toFixed(1)}%`;
+          return `<span class="so-${r}">${r} ${pctStr}</span>`;
+        }).join('')}</div>
         <div class="shop-buy-row ${T.allowTen ? '' : 'single'}">
           <button type="button" class="buy-btn ${mem.points < T.price ? 'poor' : ''}" data-buy="${k}" data-bqty="1">×1 ◆${fmt(T.price)}</button>
           ${T.allowTen ? `<button type="button" class="buy-btn ten ${mem.points < tenPrice ? 'poor' : ''}" data-buy="${k}" data-bqty="10">×10 ◆${fmt(tenPrice)}</button>` : ''}
@@ -3554,21 +3913,39 @@
       const card = BY_ID[a.cardId];
       const isZeroAf = Boolean(card && card.af === 0);
       const needsSwipe = Boolean(isZeroAf && a.needsUse);
+      const strikes = a.missedUseReminders || 1;
       const isClaw = Math.max(0, R.diffDays(refDate, a.openDate)) < 365;
       const pcTargets = getPcTargets(a, refDate);
       const baseP = SELL_PRICE[a.rep] || 80;
       const actualP = isClaw ? Math.max(20, Math.round(baseP * 0.25)) : baseP;
+      const afLabel = card && card.af > 0 ? `$${card.af}` : '$0';
+      const waivedBadge = (a.firstYearWaived && (a.annivPaid || 0) === 0 && card && card.af > 0)
+        ? `<span class="sell-waive">${esc(t('waivedAfBadge'))}</span>` : '';
+      const needBadge = needsSwipe
+        ? `<span class="sell-need ${strikes >= 4 ? 'danger' : ''}">${esc(strikes >= 5 ? t('sockNeedLast') : t('sockNeedStrike', { k: strikes }))}</span>`
+        : '';
       return `
       <div class="sell ${needsSwipe ? 'needs-swipe' : ''}">
-        <img src="${esc(a.img)}" alt="" loading="lazy">
-        <div class="sell-info">
-          <b>${esc(a.name)}${needsSwipe ? `<em class="sell-need">${esc(t('sockNeedBadge'))}</em>` : ''}</b>
-          <span>${esc(a.openDate)} · ${esc(a.rep)} · ${a.creditLimit ? '$' + fmt(a.creditLimit) : esc(t('ledgerNoLimit'))}${isClaw ? `<em class="sell-claw">${esc(t('sellClawTag'))}</em>` : ''}</span>
+        <div class="sell-top">
+          <div class="sell-art-col">
+            <img src="${esc(a.img)}" alt="${esc(a.name)}" loading="lazy">
+            ${isClaw ? `<span class="sell-claw">${esc(t('sellClawTag'))}</span>` : ''}
+          </div>
+          <div class="sell-info">
+            <b class="sell-name" title="${esc(a.name)}">${esc(a.name)}</b>
+            <div class="sell-meta">
+              <span class="tier tier-${a.rep} sm">${esc(a.rep)}</span>
+              <span>${esc(a.openDate)}</span>
+              <span>${a.creditLimit ? '$' + fmt(a.creditLimit) : esc(t('ledgerNoLimit'))}</span>
+              <span>AF ${afLabel}</span>
+            </div>
+            ${(needBadge || waivedBadge) ? `<div class="sell-tags">${needBadge}${waivedBadge}</div>` : ''}
+          </div>
         </div>
         <div class="sell-actions">
-          ${isZeroAf ? `<button type="button" class="${needsSwipe ? 'swipe-hot-btn' : 'swipe-mini-btn'}" data-swipe-card="${esc(a.uid)}">${esc(t(needsSwipe ? 'sockSwipeBtnCard' : 'sockSwipeIdleBtn'))}</button>` : ''}
+          ${needsSwipe ? `<button type="button" class="swipe-hot-btn" data-swipe-card="${esc(a.uid)}">${esc(t('sockSwipeBtnCard'))}</button>` : ''}
           ${pcTargets.length ? `<button type="button" class="pc-mini-btn" data-pc="${esc(a.uid)}">${esc(t('pcBtn'))}</button>` : ''}
-          <button type="button" class="sell-btn" data-sell="${esc(a.uid)}">◆ ${fmt(actualP)}</button>
+          <button type="button" class="sell-btn" data-sell="${esc(a.uid)}">${esc(t('sellCloseBtn', { pts: fmt(actualP) }))}</button>
         </div>
       </div>`;
     }).join('') : `<p class="empty-line">${esc(t('sellEmpty'))}</p>`;
@@ -3582,6 +3959,7 @@
     acct.activeMonthsSinceUse = 0;
     acct.nextUseDueIn = 3 + Math.floor(Math.random() * 3);
     acct.needsUse = false;
+    acct.missedUseReminders = 0;
     mem.stats.sockSwipes = (mem.stats.sockSwipes || 0) + 1;
     const perk = wasDue ? 25 : 0;
     if (perk > 0) mem.points += perk;
@@ -3642,6 +4020,7 @@
         acct.rep = target.rep;
         acct.isCharge = Boolean(target.isCharge);
         acct.needsUse = false;
+        acct.missedUseReminders = 0;
         acct.activeMonthsSinceUse = 0;
         acct.lastUsedDate = mem.simDate || '2025-01-01';
         if (!mem.seen.includes(target.id)) mem.seen.push(target.id);
@@ -4357,13 +4736,13 @@
     return `<span class="mt lv-${meterLevel(m)}"><em>${esc(meterLabel(m.k))}</em>${pipsHtml(m, { noLabel: true })}<b>${m.used}/${m.cap}</b></span>`;
   }
 
-  // Home · credit panel "规则冷却" tab — one readable row per issuer
+  // Home · 5/24 click expandable "规则冷却" menu — one readable row per issuer
   function renderRuleList() {
     const box = $('ruleList');
-    if (!box) return;
     const cal = R.computeCooldownCalendar(mem.simDate || '2025-01-01', mem.accounts, mem.inquiries);
     const blk = cal.issuers.filter((x) => x.blocked).length;
-    if ($('rpRuleBadge')) { $('rpRuleBadge').textContent = String(blk); $('rpRuleBadge').hidden = blk === 0; }
+    if ($('kpi524Badge')) { $('kpi524Badge').textContent = String(blk); $('kpi524Badge').hidden = blk === 0; }
+    if (!box) return;
     box.innerHTML = `
       <div class="rl-sum">
         <span class="sum-pill ok"><i></i><b>${cal.issuers.length - blk}</b>${esc(t('radarClear'))}</span>
@@ -4503,9 +4882,8 @@
     const mailDone = mem.mailClaimedMonth === ym;
     const mailCd = Math.max(0, (mem.mailNext || 0) - nowMs);
     rows.push({ k: t('lgBoardMail'), v: mailDone ? t('lgStDone') : mailCd > 0 ? mmss(mailCd) : t('lgStReady'), st: mailDone ? 'done' : mailCd > 0 ? 'wait' : 'ok' });
-    const postDone = mem.postClaimedMonth === ym;
     const postCd = Math.max(0, (mem.postNext || 0) - nowMs);
-    rows.push({ k: t('lgBoardPost'), v: postCd > 0 ? mmss(postCd) : postDone ? t('lgStDone') : t('lgStReady'), st: postCd > 0 ? 'wait' : postDone ? 'done' : 'ok' });
+    rows.push({ k: t('lgBoardPost'), v: postCd > 0 ? mmss(postCd) : t('lgStReady'), st: postCd > 0 ? 'wait' : 'ok' });
     const dailyReady = mem.dailyLast !== todayStr();
     rows.push({ k: t('lgBoardDaily'), v: dailyReady ? t('lgStReady') : t('lgStTomorrow'), st: dailyReady ? 'ok' : 'done' });
     const restLeft = Math.max(0, (mem.restUntil || 0) - nowMs);
@@ -4906,9 +5284,8 @@
 
     $('settingsBtn')?.addEventListener('click', openDataDialog);
     $('openCalBtn')?.addEventListener('click', openCalendarDialog);
-    document.querySelectorAll('[data-rptab]').forEach((b) => b.addEventListener('click', () => setReportTab(b.dataset.rptab)));
     $('kpiCardsBtn')?.addEventListener('click', () => { mtab = 'sell'; go('market'); });
-    $('kpi524Btn')?.addEventListener('click', openCalendarDialog);
+    $('kpi524Btn')?.addEventListener('click', toggleRuleMenu);
     $('openLoungeBtn')?.addEventListener('click', () => openLoungeDialog());
     $('restLoungeBtn')?.addEventListener('click', () => openLoungeDialog());
     $('loungeDialog')?.addEventListener('close', stopArcade);
@@ -4959,7 +5336,39 @@
       showEnvelope('preq');
     });
 
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.elig-help.open').forEach((w) => {
+          w.classList.remove('open');
+          w.querySelector('[data-elig-q]')?.setAttribute('aria-expanded', 'false');
+        });
+      }
+    });
+
     document.addEventListener('click', (e) => {
+      const eq = e.target.closest('[data-elig-q]');
+      if (eq) {
+        e.stopPropagation();
+        const wrap = eq.closest('.elig-help');
+        const wasOpen = wrap.classList.contains('open');
+        document.querySelectorAll('.elig-help.open').forEach((w) => {
+          w.classList.remove('open');
+          w.querySelector('[data-elig-q]')?.setAttribute('aria-expanded', 'false');
+        });
+        if (!wasOpen) {
+          wrap.classList.add('open');
+          eq.setAttribute('aria-expanded', 'true');
+        }
+        return;
+      }
+      if (!e.target.closest('.elig-help')) {
+        document.querySelectorAll('.elig-help.open').forEach((w) => {
+          w.classList.remove('open');
+          w.querySelector('[data-elig-q]')?.setAttribute('aria-expanded', 'false');
+        });
+      }
+      const sh = e.target.closest('[data-share-card]');
+      if (sh) { shareCardRecord(sh.dataset.shareCard, sh.dataset.shareUid); return; }
       const cal = e.target.closest('[data-open-cal]');
       if (cal) { openCalendarDialog(); return; }
       const cp = e.target.closest('[data-copy]');

@@ -237,6 +237,7 @@
         a.creditLimit || 0, a.paid ? 1 : 0, a.annivPaid || 0,
         a.bonusTier || 'R', a.bonusHero || '', a.bonusVal || 0,
         a.lastUsedDate || a.openDate, a.activeMonthsSinceUse || 0, a.nextUseDueIn || 4, a.needsUse ? 1 : 0,
+        a.missedUseReminders || 0, a.firstYearWaived ? 1 : 0, a.bonusSub || '', a.bonusPerk || '',
       ]),
       iq: (mem.inquiries || []).map((q) => [idxOf[q.cardId] ?? -1, q.uid, q.date, q.approved ? 1 : 0, q.name || '']),
       sd: mem.simDate || '2025-01-15',
@@ -303,6 +304,10 @@
         activeMonthsSinceUse: safeInt(r[11], 0, 0, 200),
         nextUseDueIn: safeInt(r[12], 4, 1, 24),
         needsUse: Boolean(r[13]),
+        missedUseReminders: safeInt(r[14], 0, 0, 20),
+        firstYearWaived: Boolean(r[15]),
+        bonusSub: safeStr(r[16], 160, ''),
+        bonusPerk: safeStr(r[17], 120, ''),
         img: c.img, rep: c.rep,
       };
     }).filter(Boolean);

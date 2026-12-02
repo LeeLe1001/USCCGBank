@@ -25,22 +25,26 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const palettes = {
-      UR:  ['#C69A45', '#F3D282', '#0A192F', '#0052A5', '#FFFFFF'],
-      SSR: ['#0E6F4E', '#34D399', '#0052A5', '#C69A45', '#FFFFFF'],
-      SR:  ['#0052A5', '#5DA3F6', '#0A192F', '#E2E8F0'],
+      UR:  ['#FF5E7E', '#FF9F43', '#FFE055', '#4ADE80', '#38BDF8', '#A78BFA', '#F472B6', '#FFFFFF'],
+      SSR: ['#B88625', '#F0C75E', '#FFF1B8', '#D9A84E', '#FFFFFF'],
+      SR:  ['#6D4EE3', '#A78BFA', '#DDD6FE', '#C084FC', '#FFFFFF'],
+      R:   ['#2B6DD6', '#5B9BFF', '#93C5FD', '#E0F2FE'],
     };
     const colors = palettes[tier] || palettes.SR;
-    const count = tier === 'UR' ? 115 : tier === 'SSR' ? 76 : 44;
+    const isUR = tier === 'UR';
+    const count = isUR ? 160 : tier === 'SSR' ? 92 : tier === 'SR' ? 56 : 36;
+    const maxFrames = isUR ? 260 : tier === 'SSR' ? 195 : 165;
+    const fadeStart = isUR ? 135 : 80;
 
     const pieces = Array.from({ length: count }, () => ({
-      x: W * (0.2 + Math.random() * 0.6),
-      y: H * (0.28 + Math.random() * 0.14),
-      vx: (Math.random() - 0.5) * 11,
-      vy: -6 - Math.random() * 8.5,
-      w: 5 + Math.random() * 6,
-      h: 3 + Math.random() * 4,
+      x: W * (0.14 + Math.random() * 0.72),
+      y: H * (0.20 + Math.random() * 0.22),
+      vx: (Math.random() - 0.5) * (isUR ? 13 : 11),
+      vy: -(isUR ? 7.2 : 6) - Math.random() * (isUR ? 10 : 8.5),
+      w: (isUR ? 6 : 5) + Math.random() * 6,
+      h: 3.5 + Math.random() * 4,
       rot: Math.random() * Math.PI * 2,
-      vrot: (Math.random() - 0.5) * 0.24,
+      vrot: (Math.random() - 0.5) * 0.26,
       color: colors[Math.floor(Math.random() * colors.length)],
       alpha: 1,
     }));
@@ -54,11 +58,11 @@
       for (const p of pieces) {
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.26;
-        p.vx *= 0.99;
+        p.vy += isUR ? 0.21 : 0.25;
+        p.vx *= 0.992;
         p.rot += p.vrot;
-        if (frame > 75) p.alpha -= 0.016;
-        if (p.alpha > 0.02 && p.y < H + 40) {
+        if (frame > fadeStart) p.alpha -= isUR ? 0.011 : 0.016;
+        if (p.alpha > 0.02 && p.y < H + 50) {
           alive++;
           ctx.save();
           ctx.globalAlpha = Math.max(0, p.alpha);
@@ -69,7 +73,7 @@
           ctx.restore();
         }
       }
-      if (alive > 0 && frame < 180) {
+      if (alive > 0 && frame < maxFrames) {
         confRaf = requestAnimationFrame(tick);
       } else {
         ctx.clearRect(0, 0, W, H);
@@ -224,7 +228,8 @@
     });
   }
 
-  async function renderApprovalPNG({ card, tier, bonus, creditLimit, appDate, refId }) {
+  async function renderApprovalPNG({ card, tier, bonus, creditLimit, appDate, refId, ficoScore, lang }) {
+    const isEn = lang === 'en';
     const W = 1200;
     const H = 680;
     const canvas = document.createElement('canvas');
@@ -232,20 +237,46 @@
     canvas.height = H;
     const ctx = canvas.getContext('2d');
 
-    // Warm editorial surround
-    ctx.fillStyle = '#0A192F';
+    const TIER_STYLES = {
+      UR:  { bg: '#FFF9FB', stroke: '#EC4899', label: '#BE185D', hero: '#1B1130', accent: '#EC4899', rainbow: true },
+      SSR: { bg: '#FCF6E6', stroke: '#D4A43E', label: '#9A6F18', hero: '#5C3E06', accent: '#D4A43E', rainbow: false },
+      SR:  { bg: '#F4F0FF', stroke: '#8B6BFF', label: '#6242C9', hero: '#2B1B66', accent: '#8B6BFF', rainbow: false },
+      R:   { bg: '#EFF6FF', stroke: '#4A8CF5', label: '#1E5BB8', hero: '#0F2E61', accent: '#4A8CF5', rainbow: false },
+      N:   { bg: '#F4F5F7', stroke: '#B8BEC9', label: '#6B7280', hero: '#4B5563', accent: '#9CA3AF', rainbow: false },
+    };
+    const st = TIER_STYLES[tier] || TIER_STYLES.R;
+
+    // Warm dark surround
+    ctx.fillStyle = '#0B0D12';
     ctx.fillRect(0, 0, W, H);
 
-    // Crisp White Official Letterhead
+    // Crisp Official Bank Sheet
     const mx = 42, my = 38, lw = W - mx * 2, lh = H - my * 2;
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = '#FBF8F2';
     ctx.beginPath();
-    ctx.roundRect(mx, my, lw, lh, 10);
+    ctx.roundRect(mx, my, lw, lh, 12);
     ctx.fill();
 
-    // Top Institutional Accent Rule
-    ctx.fillStyle = tier === 'UR' ? '#C69A45' : '#0052A5';
-    ctx.fillRect(mx, my, lw, 6);
+    // Top Institutional Accent Rule (Rainbow for UR!)
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(mx, my, lw, 10, [12, 12, 0, 0]);
+    ctx.clip();
+    if (st.rainbow) {
+      const rg = ctx.createLinearGradient(mx, my, mx + lw, my);
+      rg.addColorStop(0.00, '#FF5E7E');
+      rg.addColorStop(0.20, '#FFAE42');
+      rg.addColorStop(0.38, '#FFE45E');
+      rg.addColorStop(0.55, '#4ADE80');
+      rg.addColorStop(0.73, '#38BDF8');
+      rg.addColorStop(0.88, '#A78BFA');
+      rg.addColorStop(1.00, '#F472B6');
+      ctx.fillStyle = rg;
+    } else {
+      ctx.fillStyle = st.accent;
+    }
+    ctx.fillRect(mx, my, lw, 10);
+    ctx.restore();
 
     // Letterhead header
     const [logoImg, cardImg] = await Promise.all([
@@ -254,79 +285,125 @@
     ]);
 
     if (logoImg) {
-      ctx.drawImage(logoImg, mx + 44, my + 32, 38, 25);
+      ctx.drawImage(logoImg, mx + 44, my + 34, 38, 25);
     }
     ctx.fillStyle = '#0F1C2E';
     ctx.font = '700 20px Inter, -apple-system, sans-serif';
-    ctx.fillText('USCCG Bank, N.A.', mx + 94, my + 48);
+    ctx.fillText('USCCG Bank, N.A.', mx + 94, my + 50);
     ctx.fillStyle = '#6C7A8F';
     ctx.font = '500 13px Inter, -apple-system, sans-serif';
-    ctx.fillText('Credit Card Underwriting · Wilmington, DE', mx + 94, my + 67);
+    ctx.fillText('Official Approval Record · usccgbank.skytrace.uk', mx + 94, my + 69);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = '#6C7A8F';
     ctx.font = '600 14px "JetBrains Mono", monospace';
-    ctx.fillText(`Application Date: ${appDate}`, mx + lw - 44, my + 46);
-    ctx.fillText(refId, mx + lw - 44, my + 66);
+    ctx.fillText(`${isEn ? 'Approved' : '批卡日期'}: ${appDate}`, mx + lw - 44, my + 48);
+    ctx.fillText(refId || (ficoScore ? `FICO ${ficoScore}` : 'USCCG BANK'), mx + lw - 44, my + 68);
     ctx.textAlign = 'left';
 
     // Hairline
-    ctx.strokeStyle = '#E5E2DC';
+    ctx.strokeStyle = '#E5E0D5';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(mx + 44, my + 90);
-    ctx.lineTo(mx + lw - 44, my + 90);
+    ctx.moveTo(mx + 44, my + 92);
+    ctx.lineTo(mx + lw - 44, my + 92);
     ctx.stroke();
 
     // Approved Headline (Left)
-    ctx.fillStyle = '#0E6F4E';
+    ctx.fillStyle = '#1E7A55';
     ctx.font = '700 13px "JetBrains Mono", monospace';
-    ctx.fillText('●  APPLICATION APPROVED', mx + 44, my + 132);
+    ctx.fillText(isEn ? '●  APPLICATION APPROVED' : '●  APPLICATION APPROVED · 批卡战绩认证', mx + 44, my + 132);
 
     ctx.fillStyle = '#0A192F';
-    ctx.font = '600 54px Georgia, serif';
-    ctx.fillText('Congratulations!', mx + 44, my + 194);
+    ctx.font = '600 50px Georgia, serif';
+    ctx.fillText('Congratulations!', mx + 44, my + 190);
 
     ctx.fillStyle = '#0F1C2E';
-    ctx.font = '600 26px Inter, -apple-system, sans-serif';
-    ctx.fillText('We have approved your Card!', mx + 44, my + 234);
+    ctx.font = '600 23px Inter, -apple-system, sans-serif';
+    ctx.fillText(isEn ? 'We have approved your Card!' : `恭喜获批 ${card.issuer} 信用卡！`, mx + 44, my + 228);
 
-    ctx.fillStyle = '#42526B';
-    ctx.font = '400 17px Inter, -apple-system, sans-serif';
-    ctx.fillText("You'll receive your card within 5–7 business days.", mx + 44, my + 266);
+    ctx.fillStyle = '#4E5B70';
+    ctx.font = '400 15.5px Inter, -apple-system, sans-serif';
+    ctx.fillText(
+      isEn ? 'Verified personal application record from USCCG Bank.' : '来自 USCCG Bank 个人卡包真实申卡记录（可分享晒欧气）',
+      mx + 44, my + 258
+    );
 
     // Massive Welcome Bonus Box
-    const bx = mx + 44, by = my + 296, bw = 640, bh = 178;
-    ctx.fillStyle = tier === 'UR' ? '#FBF7EE' : tier === 'SSR' ? '#EEF8F4' : '#F4F7FB';
-    ctx.strokeStyle = tier === 'UR' ? '#C69A45' : tier === 'SSR' ? '#9AD7C0' : '#CBD9EB';
-    ctx.lineWidth = 2;
+    const bx = mx + 44, by = my + 284, bw = 640, bh = 192;
+    ctx.fillStyle = st.bg;
+    if (st.rainbow) {
+      const rBorder = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+      rBorder.addColorStop(0.00, '#FF5E7E');
+      rBorder.addColorStop(0.25, '#FFAE42');
+      rBorder.addColorStop(0.50, '#4ADE80');
+      rBorder.addColorStop(0.75, '#38BDF8');
+      rBorder.addColorStop(1.00, '#A78BFA');
+      ctx.strokeStyle = rBorder;
+      ctx.lineWidth = 3;
+    } else {
+      ctx.strokeStyle = st.stroke;
+      ctx.lineWidth = 2;
+    }
     ctx.beginPath();
-    ctx.roundRect(bx, by, bw, bh, 10);
+    ctx.roundRect(bx, by, bw, bh, 12);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = tier === 'UR' ? '#9E7429' : tier === 'SSR' ? '#0E6F4E' : '#0052A5';
-    ctx.font = '700 14px "JetBrains Mono", monospace';
-    ctx.fillText(`WELCOME BONUS · TIER ${tier}`, bx + 26, by + 36);
+    ctx.fillStyle = st.label;
+    ctx.font = '700 13.5px "JetBrains Mono", monospace';
+    ctx.fillText(`WELCOME BONUS · TIER ${tier}`, bx + 26, by + 34);
 
-    ctx.fillStyle = tier === 'UR' ? '#7C5310' : tier === 'N' ? '#64748B' : '#0A192F';
-    ctx.font = '700 42px Georgia, serif';
-    const heroStr = bonus.hero.length > 22 ? bonus.hero.slice(0, 22) + '…' : bonus.hero;
-    ctx.fillText(heroStr, bx + 26, by + 104);
+    // Tier pill badge top-right of bonus box
+    const pillW = 64, pillH = 26, pillX = bx + bw - pillW - 22, pillY = by + 16;
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(pillX, pillY, pillW, pillH, 13);
+    if (st.rainbow) {
+      const pg = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY);
+      pg.addColorStop(0, '#FF5E7E'); pg.addColorStop(0.35, '#FFE45E'); pg.addColorStop(0.7, '#38BDF8'); pg.addColorStop(1, '#A78BFA');
+      ctx.fillStyle = pg;
+    } else {
+      ctx.fillStyle = st.accent;
+    }
+    ctx.fill();
+    ctx.fillStyle = (tier === 'UR' || tier === 'SSR' || tier === 'N') ? '#1A1612' : '#FFFFFF';
+    ctx.font = '700 13px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(tier, pillX + pillW / 2, pillY + 17.5);
+    ctx.textAlign = 'left';
+    ctx.restore();
 
-    ctx.fillStyle = '#42526B';
-    ctx.font = '500 16px Inter, -apple-system, sans-serif';
-    ctx.fillText(`${bonus.sub}${bonus.val > 0 ? ` · 估值约 $${bonus.val.toLocaleString()}` : ''}`, bx + 26, by + 146);
+    ctx.fillStyle = st.hero;
+    ctx.font = '700 40px Georgia, serif';
+    const rawHero = String(bonus.hero || '—');
+    const heroStr = rawHero.length > 24 ? rawHero.slice(0, 24) + '…' : rawHero;
+    ctx.fillText(heroStr, bx + 26, by + 98);
+
+    const perkStr = bonus.perkLabel ? `✨ ${bonus.perkLabel}` : '';
+    if (perkStr) {
+      ctx.fillStyle = st.label;
+      ctx.font = '600 15.5px Inter, -apple-system, sans-serif';
+      const pCut = perkStr.length > 52 ? perkStr.slice(0, 52) + '…' : perkStr;
+      ctx.fillText(pCut, bx + 26, by + 132);
+    }
+
+    ctx.fillStyle = '#4E5B70';
+    ctx.font = '500 15px Inter, -apple-system, sans-serif';
+    const valPart = bonus.val > 0 ? (isEn ? `Est. $${bonus.val.toLocaleString()}` : `估值约 $${bonus.val.toLocaleString()}`) : '';
+    const subLine = bonus.sub ? String(bonus.sub) : valPart;
+    const subCut = subLine.length > 56 ? subLine.slice(0, 56) + '…' : subLine;
+    ctx.fillText(subCut, bx + 26, by + (perkStr ? 164 : 144));
 
     // Real Card Face in Top-Right
     const cx = mx + lw - 44 - 336;
-    const cy = my + 126;
+    const cy = my + 124;
     const cw = 336;
     const ch = Math.round(cw / 1.586);
     if (cardImg) {
       ctx.save();
-      ctx.shadowColor = 'rgba(10, 25, 47, 0.25)';
-      ctx.shadowBlur = 24;
+      ctx.shadowColor = card.rep === 'UR' ? 'rgba(236, 72, 153, 0.35)' : 'rgba(10, 25, 47, 0.28)';
+      ctx.shadowBlur = 26;
       ctx.shadowOffsetY = 12;
       ctx.beginPath();
       ctx.roundRect(cx, cy, cw, ch, 14);
@@ -335,16 +412,20 @@
       ctx.restore();
     }
     ctx.fillStyle = '#0F1C2E';
-    ctx.font = '700 18px Inter, -apple-system, sans-serif';
+    ctx.font = '700 17px Inter, -apple-system, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(card.name, cx + cw / 2, cy + ch + 34);
+    const cardTitle = card.name.length > 30 ? card.name.slice(0, 30) + '…' : card.name;
+    ctx.fillText(cardTitle, cx + cw / 2, cy + ch + 34);
     ctx.fillStyle = '#6C7A8F';
-    ctx.font = '600 14px "JetBrains Mono", monospace';
-    ctx.fillText(`美卡论坛口碑 ${card.rep} · 年费 $${card.af}`, cx + cw / 2, cy + ch + 58);
+    ctx.font = '600 13.5px "JetBrains Mono", monospace';
+    ctx.fillText(
+      isEn ? `Tier ${card.rep} · Annual Fee $${card.af}` : `口碑评级 ${card.rep} · 年费 $${card.af}`,
+      cx + cw / 2, cy + ch + 58
+    );
     ctx.textAlign = 'left';
 
     // Footer Ledger
-    ctx.strokeStyle = '#E5E2DC';
+    ctx.strokeStyle = '#E5E0D5';
     ctx.beginPath();
     ctx.moveTo(mx + 44, my + lh - 86);
     ctx.lineTo(mx + lw - 44, my + lh - 86);
@@ -352,15 +433,27 @@
 
     ctx.fillStyle = '#6C7A8F';
     ctx.font = '500 13px Inter, -apple-system, sans-serif';
-    ctx.fillText('开卡日期', mx + 44, my + lh - 56);
-    ctx.fillText('批核额度', mx + 250, my + lh - 56);
-    ctx.fillText('当前 / USCCG 史高', mx + 450, my + lh - 56);
+    ctx.fillText(isEn ? 'OPEN DATE' : '开卡日期', mx + 44, my + lh - 56);
+    ctx.fillText(isEn ? 'CREDIT LIMIT' : '批核额度', mx + 235, my + lh - 56);
+    ctx.fillText(isEn ? 'CURRENT / USCCG ATH' : '当前 / USCCG 史高', mx + 435, my + lh - 56);
+    if (ficoScore) {
+      ctx.textAlign = 'right';
+      ctx.fillText('FICO SCORE', mx + lw - 44, my + lh - 56);
+      ctx.textAlign = 'left';
+    }
 
     ctx.fillStyle = '#0F1C2E';
     ctx.font = '700 16px "JetBrains Mono", monospace';
     ctx.fillText(appDate, mx + 44, my + lh - 30);
-    ctx.fillText(`$${creditLimit.toLocaleString()}`, mx + 250, my + lh - 30);
-    ctx.fillText(`${card.currentOffer} / ${card.athOffer}`, mx + 450, my + lh - 30);
+    ctx.fillText(creditLimit ? `$${Number(creditLimit).toLocaleString()}` : (isEn ? 'No Preset Limit' : '无预设额度'), mx + 235, my + lh - 30);
+    const offerStr = `${card.currentOffer} / ${card.athOffer}`;
+    ctx.fillText(offerStr.length > 34 ? offerStr.slice(0, 34) + '…' : offerStr, mx + 435, my + lh - 30);
+    if (ficoScore) {
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#1E7A55';
+      ctx.fillText(String(ficoScore), mx + lw - 44, my + lh - 30);
+      ctx.textAlign = 'left';
+    }
 
     return canvas.toDataURL('image/png');
   }
