@@ -34,8 +34,8 @@
   const BONUS_TIER_MULT = { N: 0.35, R: 0.90, SR: 1.25, SSR: 1.70, UR: 2.35 };
   const SELL_PRICE = { N: 80, R: 160, SR: 320, SSR: 700, UR: 1600 };
   const REFER_BONUS = { N: 250, R: 400, SR: 600, SSR: 900, UR: 1300 };
-  const BASE_W = { N: 28, R: 32, SR: 22, SSR: 13, UR: 5 };
-  const PITY_W = { SR: 64, SSR: 28, UR: 8 };
+  const BASE_W = { N: 42, R: 36, SR: 14, SSR: 6, UR: 2 };
+  const PITY_W = { SR: 80, SSR: 17, UR: 3 };
 
   const MAIL_MS = 5 * 60 * 1000;
   const POST_MS = 15 * 60 * 1000;
@@ -75,14 +75,14 @@
   const LOUNGE_MAX_TOTAL_SCORE = 25;
 
   const POST_POOL = [
-    { type: 'standard', weight: 38.0, rarity: 'common' },
-    { type: 'bank',     weight: 16.0, rarity: 'rare' },
+    { type: 'standard', weight: 48.0, rarity: 'common' },
+    { type: 'bank',     weight: 14.0, rarity: 'rare' },
     { type: 'hotel',    weight: 12.0, rarity: 'rare' },
     { type: 'airline',  weight: 12.0, rarity: 'rare' },
-    { type: 'business', weight: 9.0,  rarity: 'rare' },
-    { type: 'archive',  weight: 7.0,  rarity: 'epic' },
-    { type: 'premium',  weight: 4.5,  rarity: 'epic' },
-    { type: 'legend',   weight: 1.5,  rarity: 'legend' },
+    { type: 'business', weight: 8.0,  rarity: 'rare' },
+    { type: 'archive',  weight: 3.5,  rarity: 'epic' },
+    { type: 'premium',  weight: 2.0,  rarity: 'epic' },
+    { type: 'legend',   weight: 0.5,  rarity: 'legend' },
   ];
 
   const ENV_TYPES = {
@@ -92,9 +92,9 @@
     hotel:    { count: 1, price: 850,  allowTen: false, theme: 't-hotel',    icon: '🏨', weights: BASE_W, pool: (c) => c.cats.includes('hotel') },
     airline:  { count: 1, price: 850,  allowTen: false, theme: 't-airline',  icon: '✈️', weights: BASE_W, pool: (c) => c.cats.includes('airline') },
     business: { count: 2, price: 1600, allowTen: false, theme: 't-business', icon: '💼', weights: BASE_W, pool: (c) => c.segment === 'business' },
-    archive:  { count: 1, price: 1800, allowTen: false, theme: 't-archive',  icon: '📜', weights: { N: 18, R: 30, SR: 26, SSR: 16, UR: 10 }, pool: (c) => c.status !== 'active' },
-    premium:  { count: 1, price: 3200, allowTen: false, theme: 't-premium',  icon: '🖤', weights: { SR: 55, SSR: 33, UR: 12 }, pool: () => true },
-    legend:   { count: 1, price: 8500, allowTen: false, theme: 't-legend',   icon: '🌈', weights: { SSR: 72, UR: 28 }, pool: () => true },
+    archive:  { count: 1, price: 1800, allowTen: false, theme: 't-archive',  icon: '📜', weights: { N: 30, R: 38, SR: 20, SSR: 9, UR: 3 }, pool: (c) => c.status !== 'active' },
+    premium:  { count: 1, price: 3200, allowTen: false, theme: 't-premium',  icon: '🖤', weights: { SR: 76, SSR: 19, UR: 5 }, pool: () => true },
+    legend:   { count: 1, price: 8500, allowTen: false, theme: 't-legend',   icon: '🌈', weights: { SSR: 86, UR: 14 }, pool: () => true },
   };
   const TYPE_ORDER = ['refer', 'standard', 'bank', 'hotel', 'airline', 'business', 'archive', 'premium', 'legend'];
   const SHOP_ORDER = TYPE_ORDER.filter((k) => !ENV_TYPES[k].shopHidden);
@@ -145,7 +145,7 @@
     simDate: '2025-01-01', lastAppDate: '2025-01-01', baseOpen: '2025-01-01',
     monthlyUtil: 0.12, monthPayoffDrop: 0, monthUtilPenalty: 0, baseLimitBoost: 0,
     mailClaimedMonth: null, postClaimedMonth: null, mailNext: 0, postNext: 0, lastFrMonth: null,
-    openedMonth: null, restUntil: 0,
+    openedMonth: null, restUntil: 0, pendingMonthAdvance: false,
     loungeMonth: null, loungePts: 0, loungeScore: 0, loungeTotalScore: 0,
     issuerGreed: {}, issuerFreeze: {},
     creditBuilder: null, builderScoreBonus: 0, builderCoolUntil: null, builderHpForgiven: 0,
@@ -184,6 +184,7 @@
         lastFrMonth: raw.lastFrMonth || null,
         openedMonth: raw.openedMonth || null,
         restUntil: Number(raw.restUntil || 0),
+        pendingMonthAdvance: Boolean(raw.pendingMonthAdvance),
         loungeMonth: raw.loungeMonth || null,
         loungePts: Number(raw.loungePts || 0),
         loungeScore: Number(raw.loungeScore || 0),
@@ -401,36 +402,41 @@
 
   function settleBuilderMonths(months) {
     const cb = mem.creditBuilder;
-    if (!cb || !cb.active) return;
+    if (!cb || !cb.active) return null;
     const isDep = (cb.deposit || 0) > 0;
     const monthlyRebate = isDep ? 1200 : 900;
     const steps = Math.min(months, Math.max(0, 3 - (cb.monthsDone || 0)));
+    let totalPts = 0, totalScore = 0, graduated = false, lastDone = cb.monthsDone || 0;
     for (let s = 0; s < steps; s++) {
       cb.monthsDone = (cb.monthsDone || 0) + 1;
+      lastDone = cb.monthsDone;
       const gainSc = 12 + Math.floor(Math.random() * 7); // +12..18 FICO
       mem.builderScoreBonus = Math.min(75, (mem.builderScoreBonus || 0) + gainSc);
       mem.builderHpForgiven = (mem.builderHpForgiven || 0) + 1;
       mem.points += monthlyRebate;
+      totalPts += monthlyRebate;
+      totalScore += gainSc;
       addLog('credit', t('tBldMonthTick', { m: cb.monthsDone, sc: gainSc, reb: fmt(monthlyRebate) }), { dPts: monthlyRebate, dScore: gainSc });
       if (cb.monthsDone >= 3) {
         const gradPayout = isDep ? 3000 : 1800;
         mem.points += gradPayout;
+        totalPts += gradPayout;
+        graduated = true;
         mem.creditBuilder = null;
         mem.builderCoolUntil = R.addMonthsExact(mem.simDate || '2025-01-01', 6, 1).slice(0, 7);
         mem.stats.builderGrads = (mem.stats.builderGrads || 0) + 1;
         addLog('credit', t('tBldGraduated', { pts: fmt(gradPayout) }), { dPts: gradPayout });
-        setTimeout(() => toast(t('tBldGraduated', { pts: fmt(gradPayout) })), ms(1100));
         break;
-      } else if (s === steps - 1) {
-        setTimeout(() => toast(t('tBldMonthTick', { m: cb.monthsDone, sc: gainSc, reb: fmt(monthlyRebate) })), ms(1100));
       }
     }
+    return steps > 0 ? { monthsDone: lastDone, graduated, ptsGain: totalPts, scoreGain: totalScore } : null;
   }
 
   // Zero-AF Sock-Drawer Keep-Alive: 3-5 active played months -> manual swipe due; 18m unused -> auto-closed!
   function processSockDrawer(activePlayMonth) {
     const ref = mem.simDate || '2025-01-01';
     const closedNames = [];
+    let dueCount = 0;
     for (const a of openAccounts()) {
       const card = BY_ID[a.cardId];
       if (!card || card.af > 0) continue;
@@ -445,13 +451,15 @@
         a.needsUse = false;
         closedNames.push(a.name);
         mem.stats.inactCloses = (mem.stats.inactCloses || 0) + 1;
+      } else if (a.needsUse) {
+        dueCount++;
       }
     }
     if (closedNames.length) {
       const msg = t('tSockClosed', { names: closedNames.join(', ') });
       addLog('event', msg);
-      setTimeout(() => toast(msg), ms(1200));
     }
+    return { dueCount, closedCount: closedNames.length, closedNames };
   }
 
   function advanceMonth(months = 1, opts = {}) {
@@ -470,15 +478,17 @@
       if (mem.mailClaimedMonth === oldYm) mem.mailClaimedMonth = newYm;
       if (mem.postClaimedMonth === oldYm) mem.postClaimedMonth = newYm;
       mem.restUntil = 0;
+      mem.pendingMonthAdvance = false;
     }
 
     const rolled = rollMonthlyUtil();
     mem.monthlyUtil = rolled.ratio;
-    expireTimedOffers();
-    settleBuilderMonths(months);
+    const expiredEntries = expireTimedOffers();
+    const expiredCount = expiredEntries.reduce((s, [, n]) => s + n, 0);
+    const builderInfo = settleBuilderMonths(months);
     // Only increment sock-drawer active-month counter on genuine played months (skipped/Time Machine don't count!)
-    processSockDrawer(!opts.skipped && months === 1 && wasPlayedMonth);
-    return rolled;
+    const sockInfo = processSockDrawer(!opts.skipped && months === 1 && wasPlayedMonth);
+    return { oldYm, newYm, months, rolled, expiredCount, builderInfo, sockInfo };
   }
 
   // Real-world US bureau reporting: Personal cards + Capital One Business cards report to personal bureaus!
@@ -746,12 +756,127 @@
       <span class="ls-cap">${capRing(sc, LOUNGE_MAX_SCORE, 'green')}<span><b>+${sc}</b><small>/${LOUNGE_MAX_SCORE} FICO</small></span></span>
       <span class="ls-go" aria-hidden="true">→</span>`;
   }
+  const MONTH_SHORT_EN = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  const MONTH_SHORT_ZH = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+  function parseYmParts(ym) {
+    const [yr = '2025', mo = '01'] = String(ym || '2025-01').split('-');
+    const idx = clamp((Number(mo) || 1) - 1, 0, 11);
+    return {
+      yr,
+      mo: String(idx + 1).padStart(2, '0'),
+      mon: I18N.getLang() === 'en' ? MONTH_SHORT_EN[idx] : MONTH_SHORT_ZH[idx],
+    };
+  }
+
+  let pendingAnnivAfterFlip = false;
+  function openMonthFlipDialog(sum) {
+    const dlg = $('monthFlipDialog');
+    const body = $('monthFlipBody');
+    if (!dlg || !body || !sum) {
+      if (sum && sum.annivDue) setTimeout(checkAnniversaryEvent, ms(320));
+      return;
+    }
+    const oldP = parseYmParts(sum.oldYm);
+    const newP = parseYmParts(sum.newYm);
+    const dScore = sum.s1 - sum.s0;
+    const scoreCls = dScore > 0 ? 'up' : (dScore < 0 ? 'down' : 'flat');
+    const scoreBadge = dScore > 0 ? `+${dScore}` : (dScore < 0 ? `${dScore}` : '±0');
+    const utilCls = sum.u1 <= 29 ? 'up' : (sum.u1 <= 59 ? 'warn' : 'down');
+    const eyebrow = sum.fromTimeMachine
+      ? t('mflipEyebrowTm')
+      : (sum.fromRest ? t('mflipEyebrowRest') : t('mflipEyebrow'));
+
+    const chips = [];
+    chips.push(sum.mailReady
+      ? `<span class="mf-chip ok"><i></i><b>✉</b>${esc(t('mflipMailReady'))}</span>`
+      : `<span class="mf-chip muted"><i></i><b>✉</b>${esc(t('mflipCd', { t: mmss(sum.mailCdLeft || 0) }))}</span>`);
+    chips.push(sum.postReady
+      ? `<span class="mf-chip ok"><i></i><b>📮</b>${esc(t('mflipPostReady'))}</span>`
+      : `<span class="mf-chip warn"><i></i><b>📮</b>${esc(t('mflipCd', { t: mmss(sum.postCdLeft || 0) }))}</span>`);
+    if (sum.c524Delta < 0) {
+      chips.push(`<span class="mf-chip ok"><i></i><b>5/24</b>${sum.c524Now}/5 (${sum.c524Delta})</span>`);
+    }
+    if (sum.builderInfo) {
+      const bLbl = sum.builderInfo.graduated
+        ? `${t('mflipBldGrad')} +◆${fmt(sum.builderInfo.ptsGain)}`
+        : `Builder ${sum.builderInfo.monthsDone}/3 · +◆${fmt(sum.builderInfo.ptsGain)}`;
+      chips.push(`<span class="mf-chip gold"><i></i><b>CB</b>${esc(bLbl)}</span>`);
+    }
+    if (sum.expiredCount > 0) {
+      chips.push(`<span class="mf-chip warn"><i></i><b>⚡</b>${esc(t('mflipExp', { n: sum.expiredCount }))}</span>`);
+    }
+    if (sum.sockInfo && sum.sockInfo.dueCount > 0) {
+      chips.push(`<span class="mf-chip warn"><i></i><b>💳</b>${esc(t('mflipSockDue', { n: sum.sockInfo.dueCount }))}</span>`);
+    }
+    if (sum.sockInfo && sum.sockInfo.closedCount > 0) {
+      chips.push(`<span class="mf-chip bad"><i></i><b>✕</b>${esc(t('mflipSockClosed', { n: sum.sockInfo.closedCount }))}</span>`);
+    }
+    if (sum.annivDue) {
+      chips.push(`<span class="mf-chip gold"><i></i><b>🎂</b>${esc(t('mflipAnniv'))}</span>`);
+    }
+
+    const scoreBarPct = clamp(Math.round(((sum.s1 - 300) / 550) * 100), 4, 100);
+    body.innerHTML = `
+      <p class="eyebrow">${esc(eyebrow)}</p>
+      <div class="mflip-stage ${animSpeed === 'none' ? 'no-anim' : ''}" aria-hidden="true">
+        <div class="mflip-cal">
+          <span class="mflip-rings"><i></i><i></i><i></i></span>
+          ${sum.months > 1 ? `<span class="mflip-jump">+${sum.months}M</span>` : ''}
+          <div class="mflip-leaf under">
+            <span class="mflip-yr">${esc(newP.yr)}</span>
+            <b class="mflip-mo">${esc(newP.mo)}</b>
+            <span class="mflip-mon">${esc(newP.mon)}</span>
+          </div>
+          <div class="mflip-leaf over">
+            <span class="mflip-yr">${esc(oldP.yr)}</span>
+            <b class="mflip-mo">${esc(oldP.mo)}</b>
+            <span class="mflip-mon">${esc(oldP.mon)}</span>
+          </div>
+        </div>
+      </div>
+      <h1 class="mflip-title" id="mflipTitle">${esc(sum.oldYm)} <span class="mflip-arr">→</span> <em>${esc(sum.newYm)}</em></h1>
+
+      <div class="mflip-metrics">
+        <div class="mf-card">
+          <div class="mf-head">
+            <span>${esc(t('mflipScore'))}</span>
+            <em class="mf-delta ${scoreCls}">${esc(scoreBadge)}</em>
+          </div>
+          <div class="mf-nums"><small>${sum.s0}</small><span>→</span><b class="${scoreCls}">${sum.s1}</b></div>
+          <div class="mf-bar"><i class="${scoreCls}" style="width:${scoreBarPct}%"></i></div>
+        </div>
+        <div class="mf-card">
+          <div class="mf-head">
+            <span>${esc(t('mflipUtil'))}</span>
+            <em class="mf-delta ${utilCls}">${sum.u1}%</em>
+          </div>
+          <div class="mf-nums"><small>${sum.u0}%</small><span>→</span><b class="${utilCls}">${sum.u1}%</b></div>
+          <div class="mf-bar"><i class="${utilCls}" style="width:${clamp(sum.u1, 3, 100)}%"></i></div>
+        </div>
+      </div>
+
+      <div class="mf-chips">${chips.join('')}</div>
+
+      <div class="mflip-foot">
+        <button type="button" class="btn-gold mflip-go" id="mflipCloseBtn" autofocus>${esc(t('mflipBtnGo', { ym: sum.newYm }))}</button>
+      </div>`;
+
+    pendingAnnivAfterFlip = Boolean(sum.annivDue);
+    $('mflipCloseBtn')?.addEventListener('click', () => dlg.close('ok'));
+    if (!dlg.open) dlg.showModal();
+  }
+
   function renderHome() {
     const h = new Date().getHours();
     $('greetTitle').textContent = h < 5 ? t('greetNight') : h < 12 ? t('greetMorning') : h < 18 ? t('greetAfternoon') : t('greetEvening');
 
     const rep = creditReport();
-    if ($('simMonthBadge')) $('simMonthBadge').textContent = String(rep.ref || '2025-01-15').slice(0, 7);
+    const ymStr = String(rep.ref || '2025-01-01').slice(0, 7);
+    if ($('simMonthBadge')) $('simMonthBadge').textContent = ymStr;
+    const cp = parseYmParts(ymStr);
+    if ($('homeCalYr')) $('homeCalYr').textContent = cp.yr;
+    if ($('homeCalMo')) $('homeCalMo').textContent = cp.mo;
+    if ($('homeCalMon')) $('homeCalMon').textContent = cp.mon;
     $('scoreVal').textContent = String(rep.score);
     $('scoreLabel').textContent = scoreLabel(rep.score);
     requestAnimationFrame(() => { $('gFill').style.strokeDashoffset = String(264 * (1 - (rep.score - 300) / 550)); });
@@ -868,7 +993,15 @@
 
   function tickClaims() {
     const now = Date.now();
+    // If a 5-min rest period just finished (or elapsed while tab was closed), NOW advance to next month!
+    if (mem.pendingMonthAdvance && !isResting()) {
+      completePendingRest();
+      return;
+    }
+
     const ym = curMonth();
+    const resting = isResting();
+    const restLeft = Math.max(0, (mem.restUntil || 0) - now);
     const set = (rowId, btnId, timerId, ready, text, allowClickAlways) => {
       const row = $(rowId); if (!row) return;
       row.classList.toggle('ready', ready);
@@ -876,33 +1009,50 @@
       $(timerId).textContent = text;
     };
 
-    // Monthly Mailbox (5 Standard): once per banking month + 5-min cooldown started after claim!
+    // Monthly Mailbox (5 Standard): blocked while resting; once per banking month + 5-min cooldown
     const mailMonthDone = mem.mailClaimedMonth === ym;
     const mailCdLeft = Math.max(0, (mem.mailNext || 0) - now);
-    const mailReady = !mailMonthDone && mailCdLeft === 0;
-    const mailStatus = mailMonthDone ? t('claimedMonth') : (mailCdLeft > 0 ? mmss(mailCdLeft) : t('readyMonth', { ym }));
+    const mailReady = !resting && !mailMonthDone && mailCdLeft === 0;
+    const mailStatus = resting
+      ? t('restWaitingShort', { t: mmss(restLeft) })
+      : (mailMonthDone ? t('claimedMonth') : (mailCdLeft > 0 ? mmss(mailCdLeft) : t('readyMonth', { ym })));
     set('claimMail', 'mailBtn', 'mailTimer', mailReady, mailStatus, false);
 
-    // Monthly Post Office (6 Random): once per banking month + 15-min cooldown from last claim (persists across months!)
+    // Monthly Post Office (6 Random): blocked while resting; once per banking month + 15-min cooldown (persists across months)
     const postMonthDone = mem.postClaimedMonth === ym;
     const postCdLeft = Math.max(0, (mem.postNext || 0) - now);
-    const postReady = !postMonthDone && postCdLeft === 0;
-    const postStatus = postMonthDone
-      ? (postCdLeft > 0 ? `${t('claimedMonth')} · ${mmss(postCdLeft)}` : t('claimedMonth'))
-      : (postCdLeft > 0 ? mmss(postCdLeft) : t('readyMonth', { ym }));
-    set('claimPost', 'postBtn', 'postTimer', postReady, postStatus, true);
+    const postReady = !resting && !postMonthDone && postCdLeft === 0;
+    const postStatus = resting
+      ? t('restWaitingShort', { t: mmss(restLeft) })
+      : (postMonthDone
+        ? (postCdLeft > 0 ? `${t('claimedMonth')} · ${mmss(postCdLeft)}` : t('claimedMonth'))
+        : (postCdLeft > 0 ? mmss(postCdLeft) : t('readyMonth', { ym })));
+    set('claimPost', 'postBtn', 'postTimer', postReady, postStatus, !resting);
     if ($('postBtn')) $('postBtn').textContent = postReady ? t('btnClaim') : t('btnEnter');
 
     const dailyReady = mem.dailyLast !== todayStr();
     set('claimDaily', 'dailyBtn', 'dailyTimer', dailyReady, dailyReady ? t('readyNow') : t('comeTomorrow'), false);
 
     const wb = $('waitMonthBtn');
-    const resting = isResting();
-    const restLeft = Math.max(0, (mem.restUntil || 0) - now);
     const freeAdvance = canAdvanceFree();
     if (wb) {
       wb.disabled = resting;
       wb.textContent = resting ? t('waitCd', { t: mmss(restLeft) }) : (freeAdvance ? t('waitEnterNext') : t('waitSkipNext'));
+    }
+
+    // Update Home Big Desk Calendar rest progress bar live
+    const calBox = $('homeCalCard');
+    if (calBox) {
+      calBox.classList.toggle('is-resting', resting);
+      const bar = $('homeCalBar');
+      if (bar) bar.style.width = resting ? `${clamp((1 - restLeft / WAIT_MS) * 100, 0, 100).toFixed(1)}%` : '0%';
+      const sub = $('homeCalSub');
+      if (sub) {
+        const nextYm = R.addMonthsExact(mem.simDate || '2025-01-01', 1, 1).slice(0, 7);
+        sub.textContent = resting
+          ? t('calRestNext', { ym: nextYm, t: mmss(restLeft) })
+          : (freeAdvance ? t('calReadyNext', { ym: nextYm }) : t('calCycleActive'));
+      }
     }
 
     // Pulse Lounge button gently when score < 700, resting, or waiting on mail/post timers
@@ -915,7 +1065,8 @@
       if (!resting) {
         if (route === 'draw' && phase === 'idle') showEnvelope('preq');
       } else if ($('restDescLine')) {
-        $('restDescLine').textContent = t('restDesc', { t: mmss(restLeft) });
+        const nextYm = R.addMonthsExact(mem.simDate || '2025-01-01', 1, 1).slice(0, 7);
+        $('restDescLine').textContent = t('restDescNext', { ym: nextYm, t: mmss(restLeft) });
         if ($('restRingT')) $('restRingT').textContent = mmss(restLeft);
         if ($('restRingFill')) $('restRingFill').style.strokeDashoffset = String(326.73 * (1 - clamp(restLeft / WAIT_MS, 0, 1)));
       }
@@ -923,21 +1074,23 @@
 
     const et = $('emptyTimer');
     if (et) {
-      et.textContent = mailReady
-        ? t('emptyMailReady', { ym })
-        : (!mailMonthDone && mailCdLeft > 0)
-          ? t('emptyMailWait', { t: mmss(mailCdLeft), ym })
-          : postReady
-            ? t('emptyPostReady', { ym })
-            : (!postMonthDone && postCdLeft > 0)
-              ? t('emptyPostWait', { t: mmss(postCdLeft), ym })
-              : t('emptyAllDone', { ym });
+      et.textContent = resting
+        ? t('restWaitingShort', { t: mmss(restLeft) })
+        : mailReady
+          ? t('emptyMailReady', { ym })
+          : (!mailMonthDone && mailCdLeft > 0)
+            ? t('emptyMailWait', { t: mmss(mailCdLeft), ym })
+            : postReady
+              ? t('emptyPostReady', { ym })
+              : (!postMonthDone && postCdLeft > 0)
+                ? t('emptyPostWait', { t: mmss(postCdLeft), ym })
+                : t('emptyAllDone', { ym });
       if ($('emptyClaimBtn')) {
-        $('emptyClaimBtn').hidden = mailMonthDone;
+        $('emptyClaimBtn').hidden = mailMonthDone || resting;
         $('emptyClaimBtn').disabled = !mailReady;
       }
       if ($('emptyPostBtn')) {
-        $('emptyPostBtn').hidden = postMonthDone;
+        $('emptyPostBtn').hidden = postMonthDone || resting;
         $('emptyPostBtn').disabled = !postReady;
       }
     }
@@ -946,6 +1099,7 @@
   }
 
   function claimMail(btn) {
+    if (isResting()) { toast(t('tWaitLocked', { t: mmss(mem.restUntil - Date.now()) })); return; }
     const ym = curMonth();
     if (mem.mailClaimedMonth === ym) { toast(t('tMailDone')); return; }
     const left = (mem.mailNext || 0) - Date.now();
@@ -1005,25 +1159,30 @@
 
   function updatePostDialogState() {
     const ym = curMonth();
+    const resting = isResting();
+    const restLeft = Math.max(0, (mem.restUntil || 0) - Date.now());
     const monthDone = mem.postClaimedMonth === ym;
     const cdLeft = Math.max(0, (mem.postNext || 0) - Date.now());
-    const ready = !monthDone && cdLeft === 0;
+    const ready = !resting && !monthDone && cdLeft === 0;
     const btn = $('postClaimBtn');
     const goBtn = $('postGoDraw');
     const timer = $('postDialogTimer');
     btn.disabled = !ready;
-    btn.textContent = ready
-      ? t('postBtnClaim', { ym })
-      : (monthDone ? t('postBtnDone', { ym }) : t('postBtnCd', { t: mmss(cdLeft) }));
-    timer.textContent = ready
-      ? t('postTimerReady', { ym })
-      : (monthDone
-        ? (cdLeft > 0 ? t('postTimerDoneCd', { t: mmss(cdLeft) }) : t('postTimerDone'))
-        : t('postTimerCd', { ym, t: mmss(cdLeft) }));
-    goBtn.hidden = totalEnvelopes() === 0;
+    btn.textContent = resting
+      ? t('waitCd', { t: mmss(restLeft) })
+      : (ready ? t('postBtnClaim', { ym }) : (monthDone ? t('postBtnDone', { ym }) : t('postBtnCd', { t: mmss(cdLeft) })));
+    timer.textContent = resting
+      ? t('restWaitingShort', { t: mmss(restLeft) })
+      : (ready
+        ? t('postTimerReady', { ym })
+        : (monthDone
+          ? (cdLeft > 0 ? t('postTimerDoneCd', { t: mmss(cdLeft) }) : t('postTimerDone'))
+          : t('postTimerCd', { ym, t: mmss(cdLeft) })));
+    goBtn.hidden = resting || totalEnvelopes() === 0;
   }
 
   function openPostOffice() {
+    if (isResting()) { toast(t('tWaitLocked', { t: mmss(mem.restUntil - Date.now()) })); return; }
     $('postOdds').innerHTML = POST_POOL.map((p) =>
       `<span class="po-pill r-${p.rarity}">${esc(envName(p.type))}<b>${p.weight}%</b></span>`
     ).join('');
@@ -1033,6 +1192,7 @@
   }
 
   function claimPostOffice(btn) {
+    if (isResting()) { toast(t('tWaitLocked', { t: mmss(mem.restUntil - Date.now()) })); return; }
     const ym = curMonth();
     if (mem.postClaimedMonth === ym) { toast(t('tPostDone')); return; }
     const left = (mem.postNext || 0) - Date.now();
@@ -1082,35 +1242,86 @@
     renderHome();
   }
 
-  /* ---- Monthly Turn Progression + Rest Lock + Anniversary Retention (with Gank!) & FR 4506-C ---- */
+  /* ---- Monthly Turn Progression + Delayed Rest Advance + Big Calendar Page-Flip ---- */
+  function commitMonthAdvance(months = 1, opts = {}) {
+    const beforeRep = creditReport();
+    const beforeRules = R.evaluateAllRules(beforeRep.ref, mem.accounts, mem.inquiries);
+    const adv = advanceMonth(months, opts);
+    const afterRep = creditReport();
+    const afterRules = R.evaluateAllRules(afterRep.ref, mem.accounts, mem.inquiries);
+    const now = Date.now();
+    const mailReady = mem.mailClaimedMonth !== adv.newYm && Math.max(0, (mem.mailNext || 0) - now) === 0;
+    const postCdLeft = Math.max(0, (mem.postNext || 0) - now);
+    const postReady = mem.postClaimedMonth !== adv.newYm && postCdLeft === 0;
+    const annivDue = openAccounts().some((a) => {
+      const card = BY_ID[a.cardId];
+      if (!card || card.af < 49) return false;
+      return Math.floor(R.diffDays(mem.simDate || '2025-01-01', a.openDate) / 365) > (a.annivPaid || 0);
+    });
+
+    const logTitle = opts.fromTimeMachine
+      ? t('item_timeMachine_name')
+      : (opts.fromRest ? t('mflipFromRest') : t('waitEnterNext'));
+    addLog('credit', `${logTitle} → ${adv.newYm} (${t(adv.rolled.tagKey)} · ${Math.round(afterRep.util * 100)}%)`, { dScore: afterRep.score - beforeRep.score });
+    save();
+    renderTop();
+    if (route === 'home') renderHome();
+    if (route === 'draw') { phase = 'idle'; renderTypeBar(); showEnvelope('preq'); }
+    if (route === 'market') renderMarket();
+    checkTrophies();
+
+    openMonthFlipDialog({
+      oldYm: adv.oldYm,
+      newYm: adv.newYm,
+      months,
+      s0: beforeRep.score,
+      s1: afterRep.score,
+      u0: Math.round(beforeRep.util * 100),
+      u1: Math.round(afterRep.util * 100),
+      c524Delta: afterRules.chase524.count - beforeRules.chase524.count,
+      c524Now: afterRules.chase524.count,
+      mailReady,
+      mailCdLeft: Math.max(0, (mem.mailNext || 0) - now),
+      postReady,
+      postCdLeft,
+      expiredCount: adv.expiredCount,
+      builderInfo: adv.builderInfo,
+      sockInfo: adv.sockInfo,
+      annivDue,
+      fromRest: Boolean(opts.fromRest),
+      fromTimeMachine: Boolean(opts.fromTimeMachine),
+    });
+  }
+
+  function completePendingRest() {
+    mem.restUntil = 0;
+    mem.pendingMonthAdvance = false;
+    commitMonthAdvance(1, { preserveMailClaims: false, skipped: true, fromRest: true });
+  }
+
   function waitOneMonth() {
     if (isResting()) {
       toast(t('tWaitLocked', { t: mmss(mem.restUntil - Date.now()) }));
       return;
     }
     const freeAdvance = canAdvanceFree();
-    const before = creditReport().score;
-    const rolled = advanceMonth(1, { preserveMailClaims: false, skipped: !freeAdvance });
-    if (!freeAdvance) {
-      mem.restUntil = Date.now() + WAIT_MS;
-    } else {
+    if (freeAdvance) {
       mem.restUntil = 0;
+      mem.pendingMonthAdvance = false;
+      commitMonthAdvance(1, { preserveMailClaims: false, skipped: false, fromRest: false });
+      return;
     }
-    const afterRep = creditReport();
-    addLog('credit', `${freeAdvance ? t('waitEnterNext') : t('waitSkipNext')} → ${afterRep.ref.slice(0, 7)} (${t(rolled.tagKey)} · ${Math.round(afterRep.util * 100)}%)`, { dScore: afterRep.score - before });
+    // Rest FIRST in the CURRENT month! Next month, credit score update, mail & tearing unlock ONLY after the 5-min wait completes.
+    mem.restUntil = Date.now() + WAIT_MS;
+    mem.pendingMonthAdvance = true;
+    const nextYm = R.addMonthsExact(mem.simDate || '2025-01-01', 1, 1).slice(0, 7);
+    addLog('credit', `${t('waitSkipNext')} (${curMonth()} → ${nextYm}, 05:00)`);
     save();
-    toast(t(freeAdvance ? 'tNextMonth' : 'tRestStarted', {
-      ym: afterRep.ref.slice(0, 7),
-      tag: t(rolled.tagKey),
-      u: Math.round(afterRep.util * 100),
-      s0: before,
-      s1: afterRep.score,
-    }));
+    toast(t('tRestWaitBegin', { ym: nextYm }));
     if (route === 'home') renderHome();
     if (route === 'draw') { phase = 'idle'; renderTypeBar(); showEnvelope('preq'); }
     if (route === 'market') renderMarket();
-    checkTrophies();
-    setTimeout(checkAnniversaryEvent, ms(420));
+    tickClaims();
   }
 
   function checkAnniversaryEvent() {
@@ -1437,7 +1648,11 @@
         scene.hidden = true;
         if ($('drawResting')) {
           $('drawResting').hidden = false;
-          if ($('restDescLine')) $('restDescLine').textContent = t('restDesc', { t: mmss(mem.restUntil - Date.now()) });
+          const restLeft = Math.max(0, (mem.restUntil || 0) - Date.now());
+          const nextYm = R.addMonthsExact(mem.simDate || '2025-01-01', 1, 1).slice(0, 7);
+          if ($('restDescLine')) $('restDescLine').textContent = t('restDescNext', { ym: nextYm, t: mmss(restLeft) });
+          if ($('restRingT')) $('restRingT').textContent = mmss(restLeft);
+          if ($('restRingFill')) $('restRingFill').style.strokeDashoffset = String(326.73 * (1 - clamp(restLeft / WAIT_MS, 0, 1)));
         }
         renderTypeBar();
         return;
@@ -2092,17 +2307,17 @@
     if (elig && elig.popupRisk && Math.random() < 0.72) return 'N';
     const r = Math.random();
     if (boosted) {
-      // Boosted Limited-Time Offer: slightly higher SR / SSR / UR bonus probabilities!
-      if (r < 0.06) return 'N';
-      if (r < 0.25) return 'R';
-      if (r < 0.56) return 'SR';
-      if (r < 0.83) return 'SSR';
+      // Boosted Limited-Time Offer: moderately higher SR / SSR / UR bonus probabilities
+      if (r < 0.08) return 'N';
+      if (r < 0.42) return 'R';
+      if (r < 0.76) return 'SR';
+      if (r < 0.93) return 'SSR';
       return 'UR';
     }
-    if (r < 0.12) return 'N';
-    if (r < 0.38) return 'R';
-    if (r < 0.65) return 'SR';
-    if (r < 0.88) return 'SSR';
+    if (r < 0.16) return 'N';
+    if (r < 0.60) return 'R';
+    if (r < 0.85) return 'SR';
+    if (r < 0.96) return 'SSR';
     return 'UR';
   }
   function rollLimit(card) {
@@ -2517,75 +2732,145 @@
     return pool[Math.floor(Math.random() * pool.length)];
   }
 
-  function animateNeedle(needleEl, keyframes, durationMs) {
-    const dur = ms(durationMs);
-    if (!needleEl || !needleEl.animate || dur <= 0) {
-      if (needleEl) needleEl.style.left = keyframes[keyframes.length - 1].left;
-      return Promise.resolve();
-    }
-    const anim = needleEl.animate(keyframes, {
-      duration: dur,
-      easing: 'cubic-bezier(0.14, 0.86, 0.24, 1)',
-      fill: 'forwards',
-    });
-    return anim.finished.then(() => {
-      needleEl.style.left = keyframes[keyframes.length - 1].left;
-      anim.cancel();
-    }).catch(() => {});
-  }
-
-  async function showReconScriptModal(baseRate, boostPct, finalRate) {
+  /**
+   * Pixel-accurate roll meter modal shared by Recon Script (+5%..+20%) & Pay Statement (-5%..-15%).
+   * Every notch, label, fill width, needle left, and live readout share ONE exact valToPct() formula.
+   */
+  async function showRollMeterModal(opts) {
     const dlg = $('reconRollDialog');
     const body = $('reconRollBody');
     if (!dlg || !body) return;
-    const basePct = Math.round(baseRate * 100);
-    const totalPct = Math.round(finalRate * 100);
+    const {
+      theme = 'gold',
+      eyebrow, title, sub,
+      min, max, targetVal,
+      sign = '+',
+      majorTicks = [],
+      resultHtml = '',
+    } = opts;
+
+    const PAD = 7; // 7% left & right inset so min..max maps strictly to 7%..93%
+    const SPAN = 100 - PAD * 2;
+    const valToPct = (v) => PAD + ((v - min) / (max - min)) * SPAN;
+    const majorSet = new Set(majorTicks);
+
+    let notchesHtml = '';
+    for (let v = min; v <= max; v++) {
+      const x = valToPct(v).toFixed(3);
+      const isMaj = majorSet.has(v);
+      notchesHtml += `<i class="rc-notch ${isMaj ? 'maj' : ''}" style="left:${x}%"></i>`;
+    }
+    const labelsHtml = majorTicks.map((v) =>
+      `<span class="rc-tick-lbl" style="left:${valToPct(v).toFixed(3)}%">${sign}${v}%</span>`
+    ).join('');
+
+    dlg.dataset.theme = theme;
+    const startPct = valToPct(min).toFixed(3);
+    const targetPct = valToPct(targetVal);
+
     body.innerHTML = `
-      <p class="eyebrow">${esc(t('rcRollEyebrow'))}</p>
-      <h2 id="rcRollTitle">${esc(t('rcRollTitle'))}</h2>
-      <p class="rc-roll-sub">${esc(t('rcRollSub'))}</p>
-      <div class="rc-roll-big" data-rc-num>+5%</div>
+      <p class="eyebrow">${esc(eyebrow)}</p>
+      <h2 id="rcRollTitle">${esc(title)}</h2>
+      <p class="rc-roll-sub">${esc(sub)}</p>
+      <div class="rc-roll-big ${theme}" data-rc-num>${sign}${min}%</div>
       <div class="rc-roll-meter">
-        <div class="rc-roll-track">
-          <div class="rc-roll-ticks"><span>+5%</span><span>+10%</span><span>+15%</span><span>+20%</span></div>
+        <div class="rc-roll-track ${theme}">
+          <div class="rc-roll-fill ${theme}" data-rc-fill style="width:${startPct}%"></div>
+          <div class="rc-roll-notches">${notchesHtml}</div>
         </div>
-        <div class="rc-roll-needle" data-rc-needle style="left:6%"></div>
+        <div class="rc-roll-needle ${theme}" data-rc-needle style="left:${startPct}%"></div>
+        <div class="rc-roll-scale">${labelsHtml}</div>
       </div>
       <p class="rc-roll-calc" data-rc-calc></p>`;
     dlg.showModal();
 
     const numEl = body.querySelector('[data-rc-num]');
     const needle = body.querySelector('[data-rc-needle]');
+    const fill = body.querySelector('[data-rc-fill]');
     const calcEl = body.querySelector('[data-rc-calc]');
-    const targetLeft = clamp(((boostPct - 5) / 15) * 88 + 6, 6, 94);
+
+    const paintVal = (val) => {
+      const clamped = clamp(val, min, max);
+      const pct = valToPct(clamped);
+      if (needle) needle.style.left = `${pct.toFixed(3)}%`;
+      if (fill) fill.style.width = `${pct.toFixed(3)}%`;
+      if (numEl) numEl.textContent = `${sign}${Math.round(clamped)}%`;
+    };
 
     if (animSpeed === 'none') {
-      if (needle) needle.style.left = `${targetLeft.toFixed(1)}%`;
-      if (numEl) numEl.textContent = `+${boostPct}%`;
-      if (calcEl) calcEl.innerHTML = t('rcRollCalc', { base: basePct, pct: boostPct, total: totalPct });
-      await new Promise((r) => setTimeout(r, 420));
+      paintVal(targetVal);
+      if (calcEl) calcEl.innerHTML = resultHtml;
+      await new Promise((r) => setTimeout(r, 450));
       if (dlg.open) dlg.close();
       return;
     }
 
-    // Slower, dramatic velvety sweep across +5% ~ +20% with live readout!
-    const rollDur = ms(2150);
-    const tickTimer = setInterval(() => {
-      if (numEl) numEl.textContent = `+${5 + Math.floor(Math.random() * 16)}%`;
-    }, 68);
-    await animateNeedle(needle, [
-      { left: '6%' },
-      { left: '94%', offset: 0.28 },
-      { left: '10%', offset: 0.56 },
-      { left: '84%', offset: 0.78 },
-      { left: `${targetLeft.toFixed(1)}%` },
-    ], rollDur / (SPEED_SCALE[animSpeed] || 1));
-    clearInterval(tickTimer);
+    // Smooth value-space waypoints so needle & live readout track the exact tick marks 1:1
+    const mid = (min + max) / 2;
+    const overshoot = clamp(targetVal + (targetVal >= mid ? -(max - min) * 0.22 : (max - min) * 0.25), min, max);
+    const segs = [
+      { t0: 0.00, t1: 0.28, v0: min, v1: max, ease: (u) => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2 },
+      { t0: 0.28, t1: 0.54, v0: max, v1: min, ease: (u) => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2 },
+      { t0: 0.54, t1: 0.76, v0: min, v1: overshoot, ease: (u) => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2 },
+      { t0: 0.76, t1: 1.00, v0: overshoot, v1: targetVal, ease: (u) => 1 - Math.pow(1 - u, 3) },
+    ];
+    const rollDur = ms(1950);
+    await new Promise((resolve) => {
+      const tStart = performance.now();
+      const frame = (now) => {
+        const p = clamp((now - tStart) / Math.max(1, rollDur), 0, 1);
+        let v = targetVal;
+        for (const s of segs) {
+          if (p <= s.t1 || s === segs[segs.length - 1]) {
+            const u = clamp((p - s.t0) / Math.max(0.0001, s.t1 - s.t0), 0, 1);
+            v = s.v0 + (s.v1 - s.v0) * s.ease(u);
+            break;
+          }
+        }
+        paintVal(v);
+        if (p < 1 && dlg.open) requestAnimationFrame(frame);
+        else resolve();
+      };
+      requestAnimationFrame(frame);
+    });
 
-    if (numEl) numEl.textContent = `+${boostPct}%`;
-    if (calcEl) calcEl.innerHTML = t('rcRollCalc', { base: basePct, pct: boostPct, total: totalPct });
-    await wait(1150);
+    paintVal(targetVal);
+    if (needle) needle.style.left = `${targetPct.toFixed(3)}%`;
+    if (calcEl) calcEl.innerHTML = resultHtml;
+    await wait(1050);
     if (dlg.open) dlg.close();
+  }
+
+  async function showReconScriptModal(baseRate, boostPct, finalRate) {
+    const basePct = Math.round(baseRate * 100);
+    const totalPct = Math.round(finalRate * 100);
+    await showRollMeterModal({
+      theme: 'gold',
+      eyebrow: t('rcRollEyebrow'),
+      title: t('rcRollTitle'),
+      sub: t('rcRollSub'),
+      min: 5,
+      max: 20,
+      targetVal: boostPct,
+      sign: '+',
+      majorTicks: [5, 10, 15, 20],
+      resultHtml: t('rcRollCalc', { base: basePct, pct: boostPct, total: totalPct }),
+    });
+  }
+
+  async function showPayoffRollModal(u0, dropPct, u1, s0, s1) {
+    await showRollMeterModal({
+      theme: 'emerald',
+      eyebrow: t('poRollEyebrow'),
+      title: t('poRollTitle'),
+      sub: t('poRollSub'),
+      min: 5,
+      max: 15,
+      targetVal: dropPct,
+      sign: '−',
+      majorTicks: [5, 10, 15],
+      resultHtml: t('poRollCalc', { u0, u1, s0, s1 }),
+    });
   }
 
   async function recon(el) {
@@ -3118,7 +3403,8 @@
     renderMarket();
   }
 
-  function buyItem(k, btn) {
+  async function buyItem(k, btn) {
+    if (busy) return;
     const it = ITEMS[k];
     if (mem.points < it.price) { toast(t('tNoPts')); return; }
     const repBefore = creditReport();
@@ -3126,13 +3412,25 @@
 
     if (k === 'payoff') {
       if (repBefore.util <= 0.02) { toast(t('tPayoffMin')); return; }
-      mem.points -= it.price;
-      if (repBefore.util >= 0.70) mem.stats.highUtilSaves = (mem.stats.highUtilSaves || 0) + 1;
-      const dropPct = 5 + Math.floor(Math.random() * 11);
-      mem.monthPayoffDrop = (mem.monthPayoffDrop || 0) + dropPct / 100;
-      const afterRep = creditReport();
-      toast(t('tPayoff', { d: dropPct, u: Math.round(afterRep.util * 100) }));
-      addLog('credit', t('tPayoff', { d: dropPct, u: Math.round(afterRep.util * 100) }), { dPts: -it.price, dScore: afterRep.score - before });
+      busy = true;
+      try {
+        mem.points -= it.price;
+        const u0 = Math.round(repBefore.util * 100);
+        if (repBefore.util >= 0.70) mem.stats.highUtilSaves = (mem.stats.highUtilSaves || 0) + 1;
+        const dropPct = 5 + Math.floor(Math.random() * 11); // 5..15%
+        mem.monthPayoffDrop = (mem.monthPayoffDrop || 0) + dropPct / 100;
+        const afterRep = creditReport();
+        const u1 = Math.round(afterRep.util * 100);
+        addLog('credit', t('tPayoff', { d: dropPct, u: u1 }), { dPts: -it.price, dScore: afterRep.score - before });
+        save();
+        renderTop();
+        renderMarket();
+        await showPayoffRollModal(u0, dropPct, u1, before, afterRep.score);
+        checkTrophies();
+      } finally {
+        busy = false;
+      }
+      return;
     } else if (k === 'cli') {
       const pool = openAccounts().filter((a) => !a.isCharge);
       mem.points -= it.price;
@@ -3150,11 +3448,10 @@
       addLog('credit', msg, { dPts: -it.price, dScore: creditReport().score - before });
     } else if (k === 'timeMachine') {
       mem.points -= it.price;
-      const rolled = advanceMonth(6, { preserveMailClaims: true, skipped: true });
-      const msg = t('tTimeMachine', { ym: mem.simDate.slice(0, 7), tag: t(rolled.tagKey) });
-      toast(msg);
-      addLog('credit', msg, { dPts: -it.price, dScore: creditReport().score - before });
-      setTimeout(checkAnniversaryEvent, ms(600));
+      mem.restUntil = 0;
+      mem.pendingMonthAdvance = false;
+      commitMonthAdvance(6, { preserveMailClaims: true, skipped: true, fromTimeMachine: true });
+      return;
     } else if (k === 'reconBoost') {
       mem.points -= it.price;
       mem.items.reconBoost++;
@@ -4458,12 +4755,33 @@
       }
     }
 
+    const mfDlg = $('monthFlipDialog');
+    if (mfDlg) {
+      mfDlg.addEventListener('close', () => {
+        mfDlg.returnValue = '';
+        if (pendingAnnivAfterFlip) {
+          pendingAnnivAfterFlip = false;
+          setTimeout(checkAnniversaryEvent, ms(220));
+        }
+      });
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (e) => {
+          const r = mfDlg.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        mfDlg.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+        mfDlg.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) mfDlg.close('backdrop'); });
+      }
+    }
+
     window.addEventListener('hashchange', () => go(location.hash.slice(1)));
     window.addEventListener('storage', (e) => {
       if (e.key === OFFLINE_KEY && getOfflineSeal()) renderOfflineScreen();
     });
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
+        tickClaims();
         checkOnlineSession(false).then(() => pollReferRewards(false));
       }
     });

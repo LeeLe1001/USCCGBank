@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=26">
+  <link rel="stylesheet" href="styles.css?v=27">
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -51,7 +51,24 @@
     <section class="view" id="view-home" data-view="home">
       <div class="wrap">
         <div class="acct-head">
-          <h1 class="home-title" id="greetTitle">晚上好</h1>
+          <div class="acct-left">
+            <h1 class="home-title" id="greetTitle">晚上好</h1>
+            <div class="home-cal" id="homeCalCard">
+              <button type="button" class="hcal-leaf" id="homeCalLeaf" data-open-cal aria-label="Banking Calendar">
+                <span class="hcal-rings" aria-hidden="true"><i></i><i></i></span>
+                <span class="hcal-yr" id="homeCalYr">2025</span>
+                <b class="hcal-mo" id="homeCalMo">01</b>
+                <span class="hcal-mon" id="homeCalMon">JAN</span>
+              </button>
+              <div class="hcal-info">
+                <div class="hcal-top">
+                  <span class="hcal-lbl" id="homeCalSub">当月账单周期</span>
+                  <button type="button" class="panel-wait" id="waitMonthBtn">本月休息</button>
+                </div>
+                <div class="hcal-prog" aria-hidden="true"><i id="homeCalBar"></i></div>
+              </div>
+            </div>
+          </div>
           <div class="balance">
             <small data-i18n="availPts">可用积分</small>
             <b><span class="dia">◆</span><span id="balVal">0</span></b>
@@ -92,7 +109,6 @@
             <div class="panel-head">
               <h2><span data-i18n="creditTitle">信用分</span> <span class="sim-month" id="simMonthBadge">2025-01</span></h2>
               <div class="panel-head-actions">
-                <button type="button" class="panel-wait" id="waitMonthBtn">等下个月</button>
                 <button type="button" class="panel-toggle" id="factorTipToggle" aria-expanded="false">涨跌规则 ▾</button>
               </div>
             </div>
@@ -413,6 +429,10 @@
     <div id="guideDialogBody" class="guide-box"></div>
   </dialog>
 
+  <dialog id="monthFlipDialog" class="sheet sheet-dark mflip-sheet" closedby="any" aria-labelledby="mflipTitle">
+    <div id="monthFlipBody" class="mflip-box"></div>
+  </dialog>
+
   <!-- Full-screen Offline Handoff Seal (after exporting Transfer Code on this device!) -->
   <div id="offlineScreen" class="offline-screen" hidden>
     <div class="offline-card" id="offlineCard"></div>
@@ -424,13 +444,13 @@
   <canvas id="confettiCanvas" class="confetti" aria-hidden="true"></canvas>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="data/cards.js?v=26"></script>
-  <script src="js/i18n.js?v=26"></script>
-  <script src="js/rules.js?v=26"></script>
-  <script src="js/online.js?v=26"></script>
-  <script src="js/transfer.js?v=26"></script>
-  <script src="js/arcade.js?v=26"></script>
-  <script src="js/fx.js?v=26"></script>
-  <script src="js/app.js?v=26"></script>
+  <script src="data/cards.js?v=27"></script>
+  <script src="js/i18n.js?v=27"></script>
+  <script src="js/rules.js?v=27"></script>
+  <script src="js/online.js?v=27"></script>
+  <script src="js/transfer.js?v=27"></script>
+  <script src="js/arcade.js?v=27"></script>
+  <script src="js/fx.js?v=27"></script>
+  <script src="js/app.js?v=27"></script>
 </body>
 </html>
