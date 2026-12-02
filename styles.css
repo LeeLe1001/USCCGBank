@@ -801,8 +801,9 @@ main { min-height: 100dvh; }
 
 /* ================= Sheet ================= */
 .sheet { width: min(560px, calc(100vw - 24px)); max-height: min(88dvh, 820px); padding: 0; border: 0; border-radius: 16px; background: var(--letter); color: var(--ink); box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6); overscroll-behavior: contain; overflow-y: auto; }
+.sheet:modal { overscroll-behavior: contain; }
 .sheet[open] { animation: unfold 0.45s var(--ease-out); }
-.sheet::backdrop { background: rgba(5, 6, 9, 0.72); backdrop-filter: blur(6px); }
+.sheet::backdrop { background: rgba(5, 6, 9, 0.72); backdrop-filter: blur(6px); overflow: hidden; overscroll-behavior: contain; }
 .sheet-close { position: absolute; top: 14px; right: 14px; z-index: 2; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-2); background: rgba(255, 255, 255, 0.7); }
 .cd { padding: 28px; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .cd .card-img { width: min(360px, 100%); aspect-ratio: 1.586; object-fit: cover; border-radius: 14px; box-shadow: 0 22px 40px -16px rgba(0, 0, 0, 0.55); margin-bottom: 20px; }
@@ -1424,3 +1425,178 @@ main { min-height: 100dvh; }
   .cal-box, .lounge-box, .bld-box, .log-box { padding: 22px 16px 20px; }
   .builder-banner { flex-direction: column; align-items: flex-start; }
 }
+
+/* ==================== FIRST-TIME ONBOARDING GUIDE ==================== */
+.guide-sheet {
+  width: min(580px, calc(100vw - 24px));
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.28s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide-sheet { transform: translateY(10px) scale(0.97); }
+}
+.guide-sheet[open] {
+  animation: none;
+  opacity: 1;
+}
+@starting-style {
+  .guide-sheet[open] { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide-sheet[open] { transform: translateY(0) scale(1); }
+  @starting-style {
+    .guide-sheet[open] { transform: translateY(10px) scale(0.97); }
+  }
+}
+.guide-sheet::backdrop {
+  background: rgba(5, 6, 9, 0);
+  transition-property: background-color, display, overlay;
+  transition-duration: 0.28s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+.guide-sheet[open]::backdrop {
+  background: rgba(5, 6, 9, 0.78);
+}
+@starting-style {
+  .guide-sheet[open]::backdrop { background: rgba(5, 6, 9, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-sheet, .guide-sheet::backdrop { transition-duration: 0.1s; }
+}
+
+.guide-box { padding: 24px 26px 24px; }
+.guide-topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-bottom: 18px;
+}
+.guide-lang {
+  display: inline-flex; padding: 3px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line);
+}
+.guide-lang button {
+  height: 26px; padding: 0 11px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+  color: var(--tx-2); transition: background 0.15s, color 0.15s;
+}
+.guide-lang button.active { background: var(--gold); color: #12100b; }
+.guide-step-pill {
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.08em;
+  color: var(--tx-3); padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03);
+}
+.guide-close-btn {
+  width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.08); color: var(--tx-2); font-size: 13px;
+}
+.guide-close-btn:hover { background: rgba(255, 255, 255, 0.16); color: var(--tx); }
+
+.guide-hero {
+  position: relative; overflow: hidden;
+  border-radius: 14px; padding: 20px 18px; margin-bottom: 18px;
+  border: 1px solid rgba(232, 198, 122, 0.22);
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgba(232, 198, 122, 0.18), transparent 60%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+.guide-mini-env {
+  width: 156px; height: 92px; border-radius: 9px; position: relative;
+  background: linear-gradient(145deg, #f8f2e4, #e5dac2);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(232, 198, 122, 0.45);
+  display: flex; flex-direction: column; justify-content: space-between; padding: 10px 12px;
+  color: #1c1914;
+}
+.guide-mini-env .gme-strip {
+  height: 11px; border-radius: 4px;
+  background: repeating-linear-gradient(90deg, rgba(169, 134, 62, 0.28) 0 8px, transparent 8px 12px);
+  border-bottom: 1px dashed rgba(169, 134, 62, 0.55);
+}
+.guide-mini-env .gme-brand {
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: var(--serif); font-size: 12.5px; font-weight: 600;
+}
+.guide-mini-env .gme-seal {
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(135deg, #f0cf7b, #c5983e); color: #1a150b;
+  font-size: 11px; font-weight: 700; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.guide-mini-env .gme-win {
+  height: 18px; border-radius: 4px; background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(28, 25, 20, 0.14); font-family: var(--mono);
+  font-size: 9px; display: flex; align-items: center; padding: 0 7px; color: #544b3c;
+  letter-spacing: 0.06em;
+}
+.guide-pills {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 7px;
+}
+.guide-pill {
+  padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(11, 13, 18, 0.65);
+  color: var(--tx); display: inline-flex; align-items: center; gap: 5px;
+}
+.guide-pill.gold {
+  border-color: rgba(232, 198, 122, 0.45); color: var(--gold);
+  background: rgba(232, 198, 122, 0.1);
+}
+.guide-pill.green {
+  border-color: rgba(74, 212, 138, 0.4); color: #6ce5a3;
+  background: rgba(74, 212, 138, 0.1);
+}
+.guide-pill.blue {
+  border-color: rgba(91, 155, 255, 0.4); color: #8cbaff;
+  background: rgba(91, 155, 255, 0.1);
+}
+.guide-score-badge {
+  display: inline-flex; align-items: baseline; gap: 8px;
+  padding: 8px 18px; border-radius: 12px;
+  background: rgba(11, 13, 18, 0.75); border: 1px solid rgba(74, 212, 138, 0.35);
+}
+.guide-score-badge small { font-family: var(--mono); font-size: 10.5px; color: var(--tx-3); letter-spacing: 0.12em; }
+.guide-score-badge b { font-family: var(--serif); font-size: 30px; line-height: 1; color: #6ce5a3; }
+
+.guide-eyebrow {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em;
+  color: var(--gold); margin-bottom: 6px;
+}
+.guide-title {
+  font-family: var(--serif); font-size: 25px; line-height: 1.25; font-weight: 500;
+  color: var(--tx); margin: 0 0 14px;
+}
+.guide-list {
+  list-style: none; padding: 0; margin: 0 0 22px;
+  display: grid; gap: 10px;
+}
+.guide-list li {
+  display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start;
+  padding: 10px 12px; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 13.5px; line-height: 1.55; color: var(--tx-2);
+}
+.guide-list li b { color: var(--tx); font-weight: 600; }
+.guide-ico {
+  width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
+  background: rgba(232, 198, 122, 0.12); color: var(--gold); font-size: 14px;
+}
+
+.guide-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding-top: 14px; border-top: 1px solid var(--line);
+}
+.guide-dots { display: flex; align-items: center; gap: 7px; }
+.guide-dot {
+  width: 8px; height: 8px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2); transition: width 0.2s, background 0.2s;
+}
+.guide-dot.active { width: 22px; background: var(--gold); }
+.guide-actions { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 560px) {
+  .guide-box { padding: 18px 16px 18px; }
+  .guide-title { font-size: 21px; }
+  .guide-foot { flex-direction: column; align-items: stretch; gap: 12px; }
+  .guide-dots { justify-content: center; }
+  .guide-actions { justify-content: space-between; }
+}
+

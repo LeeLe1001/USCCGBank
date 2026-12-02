@@ -4,7 +4,9 @@ const REF_RE = /^REF-[0-9A-Z]{2,3}-[0-9A-Z]{4}-[0-9A-Z]{3}$/;
 
 /**
  * POST /api/refer/redeem
- * Claims a referral code once per code and blocks self-referral (same saveId or deviceId).
+ * Allows ONE referral code to be shared with MULTIPLE different friends,
+ * while strictly blocking self-referral and preventing the same friend (save or device)
+ * from claiming the same code more than once.
  */
 export async function onRequestPost({ request, env }) {
   const db = requireDb(env);
@@ -24,34 +26,36 @@ export async function onRequestPost({ request, env }) {
   const ip = request.headers.get('CF-Connecting-IP') || '';
   const ipHash = ip ? (await sha256Hex(ip)).slice(0, 24) : null;
 
-  const row = await db.prepare(
-    'SELECT code, card_id, referrer_save_id, referrer_device_id, bonus_pts, status FROM referrals WHERE code = ?'
+  let row = await db.prepare(
+    'SELECT code, card_id, referrer_save_id, referrer_device_id, bonus_pts FROM referrals WHERE code = ?'
   ).bind(code).first();
 
   if (!row) {
-    // Offline-created legacy REF code: allow strictly first redemption online
-    try {
-      await db.prepare(
-        'INSERT INTO referrals (code, card_id, referrer_save_id, referrer_device_id, bonus_pts, redeemed_by_save_id, redeemed_by_device_id, redeemed_ip_hash, status, created_at, redeemed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-      ).bind(code, cardId, 'offline', 'offline', 400, redeemerSaveId, redeemerDeviceId, ipHash, 'redeemed', now, now).run();
-      return json({ ok: true, status: 'redeemed_offline', onlineTracked: false });
-    } catch (_) {
-      return json({ ok: false, status: 'already_redeemed' }, 409);
-    }
+    // Offline-created legacy REF code: create parent record as 'offline'
+    await db.prepare(
+      'INSERT OR IGNORE INTO referrals (code, card_id, referrer_save_id, referrer_device_id, bonus_pts, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+    ).bind(code, cardId, 'offline', 'offline', 400, 'open', now).run();
+    row = {
+      code,
+      card_id: cardId,
+      referrer_save_id: 'offline',
+      referrer_device_id: 'offline',
+      bonus_pts: 400,
+    };
   }
 
-  if (row.referrer_save_id === redeemerSaveId || row.referrer_device_id === redeemerDeviceId) {
+  if (
+    row.referrer_save_id !== 'offline' &&
+    (row.referrer_save_id === redeemerSaveId || row.referrer_device_id === redeemerDeviceId)
+  ) {
     return json({ ok: false, status: 'self_refer' }, 403);
   }
-  if (row.status !== 'open') {
-    return json({ ok: false, status: 'already_redeemed' }, 409);
-  }
 
-  const upd = await db.prepare(
-    'UPDATE referrals SET status = ?, redeemed_by_save_id = ?, redeemed_by_device_id = ?, redeemed_ip_hash = ?, redeemed_at = ? WHERE code = ? AND status = ?'
-  ).bind('redeemed', redeemerSaveId, redeemerDeviceId, ipHash, now, code, 'open').run();
-
-  if (!upd.meta || upd.meta.changes !== 1) {
+  try {
+    await db.prepare(
+      'INSERT INTO referral_claims (code, redeemer_save_id, redeemer_device_id, redeemed_ip_hash, status, redeemed_at) VALUES (?, ?, ?, ?, ?, ?)'
+    ).bind(code, redeemerSaveId, redeemerDeviceId, ipHash, 'redeemed', now).run();
+  } catch (_) {
     return json({ ok: false, status: 'already_redeemed' }, 409);
   }
 

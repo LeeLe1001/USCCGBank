@@ -25,6 +25,7 @@
   const KEY = 'usccg_bank_gacha_v11';
   const LEGACY_KEYS = ['usccg_bank_gacha_v10', 'usccg_bank_gacha_v9'];
   const OFFLINE_KEY = 'usccg_bank_offline_seal';
+  const ONBOARD_KEY = 'usccg_bank_onboarded_v1';
 
   const TIERS = ['UR', 'SSR', 'SR', 'R', 'N'];
   const TIER_GLOW = { UR: '#F0C75E', SSR: '#A08BFF', SR: '#5B9BFF', R: '#86C2B8', N: '#B9BDC4' };
@@ -136,6 +137,7 @@
     referInbox: [],
     redeemedRefs: [],
     redeemedAcks: [],
+    myReferCodes: {},
     referMonth: null, referMonthCount: 0,
     items: { reconBoost: 0 },
     accounts: [], inquiries: [],
@@ -196,6 +198,7 @@
         referInbox: Array.isArray(raw.referInbox) ? raw.referInbox : [],
         redeemedRefs: Array.isArray(raw.redeemedRefs) ? raw.redeemedRefs : [],
         redeemedAcks: Array.isArray(raw.redeemedAcks) ? raw.redeemedAcks : [],
+        myReferCodes: raw.myReferCodes && typeof raw.myReferCodes === 'object' ? raw.myReferCodes : {},
         referMonth: raw.referMonth || null,
         referMonthCount: Number(raw.referMonthCount || 0),
         items: { ...b.items, ...raw.items },
@@ -2714,6 +2717,18 @@
     const nonce = Math.floor(Math.random() * 1679616).toString(36).toUpperCase().padStart(4, '0');
     return `REF-${idxStr}-${nonce}-${refChecksum('REF', idxStr, nonce)}`;
   }
+  function getMyReferCode(cardId) {
+    if (!mem.myReferCodes || typeof mem.myReferCodes !== 'object') mem.myReferCodes = {};
+    let code = mem.myReferCodes[cardId];
+    if (!code || !decodeReferCode(code)) {
+      code = encodeReferCode(cardId);
+      if (code) {
+        mem.myReferCodes[cardId] = code;
+        save();
+      }
+    }
+    return code;
+  }
   function decodeReferCode(raw) {
     const m = String(raw || '').toUpperCase().match(/\bREF-([0-9A-Z]{2,3})-([0-9A-Z]{4})-([0-9A-Z]{3})\b/);
     if (!m) return null;
@@ -2832,7 +2847,7 @@
     const c = BY_ID[id];
     if (!c) return;
     const owned = openAccounts().filter((a) => a.cardId === id);
-    const refCode = owned.length ? encodeReferCode(c.id) : null;
+    const refCode = owned.length ? getMyReferCode(c.id) : null;
     const refUrl = refCode ? makeReferUrl(refCode) : null;
     const noteStr = I18N.cardTag(c);
     $('cardDialogBody').innerHTML = `
@@ -2945,7 +2960,7 @@
     const rList = $('referMyList');
     if (rList) {
       rList.innerHTML = uniqHeld.length ? uniqHeld.map((a) => {
-        const code = encodeReferCode(a.cardId);
+        const code = getMyReferCode(a.cardId);
         const url = makeReferUrl(code);
         const bonusPts = REFER_BONUS[a.rep] || 400;
         return `
@@ -3319,6 +3334,14 @@
       </section>
 
       <section class="data-sec">
+        <h3>${esc(t('guideSecTitle'))}</h3>
+        <p>${esc(t('guideSecDesc'))}</p>
+        <div class="data-row">
+          <button type="button" class="btn-line" style="height:36px;font-size:12.5px" id="settingsOpenGuideBtn">${esc(t('btnOpenGuide'))}</button>
+        </div>
+      </section>
+
+      <section class="data-sec">
         <h3>${esc(t('logSecTitle'))}</h3>
         <p>${esc(t('logSecDesc'))}</p>
         <div class="data-row">
@@ -3372,6 +3395,10 @@
       downloadTxt(`usccg-bank-log-${todayStr()}.txt`, formatLogsAsText(mem.logs || []) || '(empty)');
       toast(t('tCopied'));
     });
+    $('settingsOpenGuideBtn')?.addEventListener('click', () => {
+      $('dataDialog').close();
+      openGuideDialog(0);
+    });
     $('settingsOpenLogBtn')?.addEventListener('click', () => {
       $('dataDialog').close();
       openLogDialog();
@@ -3417,6 +3444,170 @@
     resetStep = 0;
     renderDataDialog();
     $('dataDialog').showModal();
+  }
+
+  /* ---------------- First-Time Player Onboarding Guide ---------------- */
+  let guideStep = 0;
+  const GUIDE_TOTAL = 4;
+
+  function markOnboarded() {
+    try { localStorage.setItem(ONBOARD_KEY, '1'); } catch (_) {}
+  }
+
+  function maybeShowOnboarding() {
+    if (getOfflineSeal() || sessionLocked) return;
+    try {
+      if (localStorage.getItem(ONBOARD_KEY) === '1') return;
+    } catch (_) {}
+    // Returning players who already opened cards or packs are silently marked onboarded
+    if ((mem.seen && mem.seen.length > 0) || (mem.accounts && mem.accounts.length > 0) || (mem.stats && mem.stats.packsOpened > 0)) {
+      markOnboarded();
+      return;
+    }
+    openGuideDialog(0);
+  }
+
+  function guideHeroHtml(step) {
+    const isEn = I18N.getLang() === 'en';
+    if (step === 0) {
+      return `
+        <div class="guide-hero" aria-hidden="true">
+          <div class="guide-mini-env">
+            <div class="gme-strip"></div>
+            <div class="gme-brand"><span>USCCG <em>Bank</em></span><span class="gme-seal">◆</span></div>
+            <div class="gme-win">PRE-APPROVED OFFER</div>
+          </div>
+          <div class="guide-pills">
+            <span class="tier tier-N">N</span>
+            <span class="tier tier-R">R</span>
+            <span class="tier tier-SR">SR</span>
+            <span class="tier tier-SSR">SSR</span>
+            <span class="tier tier-UR">UR</span>
+          </div>
+        </div>`;
+    }
+    if (step === 1) {
+      return `
+        <div class="guide-hero" aria-hidden="true">
+          <div class="guide-score-badge">
+            <small>FICO</small>
+            <b>786</b>
+          </div>
+          <div class="guide-pills">
+            <span class="guide-pill gold">Chase 5/24</span>
+            <span class="guide-pill blue">AmEx 5-Slot</span>
+            <span class="guide-pill">BoA 2/3/4</span>
+            <span class="guide-pill">Citi 8/65</span>
+            <span class="guide-pill green">${isEn ? '📞 Recon +20%' : '📞 Recon 复议'}</span>
+          </div>
+        </div>`;
+    }
+    if (step === 2) {
+      return `
+        <div class="guide-hero" aria-hidden="true">
+          <div class="guide-pills">
+            <span class="guide-pill gold">${isEn ? '📅 Monthly Cycle' : '📅 月度推进'}</span>
+            <span class="guide-pill green">${isEn ? '🕹️ 5/24 Dino & Snake' : '🕹️ 5/24 小恐龙 & 贪吃蛇'}</span>
+          </div>
+          <div class="guide-pills">
+            <span class="guide-pill blue">${isEn ? '🙏 Retention & FR' : '🙏 化缘 & 财务审查'}</span>
+            <span class="guide-pill gold">${isEn ? '⚡ Boosted Timed Mail' : '⚡ 限时高奖信'}</span>
+          </div>
+        </div>`;
+    }
+    return `
+      <div class="guide-hero" aria-hidden="true">
+        <div class="guide-pills">
+          <span class="guide-pill gold">${isEn ? '🔗 1 Link → Many Friends' : '🔗 一码分享多位好友'}</span>
+          <span class="guide-pill green">${isEn ? '🎉 Auto Refer Bonus' : '🎉 批卡自动派奖'}</span>
+        </div>
+        <div class="guide-pills">
+          <span class="guide-pill blue">${isEn ? '💾 Kept Across Updates' : '💾 网站更新不删档'}</span>
+          <span class="guide-pill">${isEn ? '🔐 1-Time Transfer Code' : '🔐 一次性防克隆移动码'}</span>
+        </div>
+      </div>`;
+  }
+
+  function renderGuideDialog() {
+    const box = $('guideDialogBody');
+    if (!box) return;
+    const step = clamp(guideStep, 0, GUIDE_TOTAL - 1);
+    const n = step + 1;
+    const curLang = I18N.getLang();
+    const icons = [
+      ['✉️', '✂️', '🏆'],
+      ['📊', '📞', '📅'],
+      ['🕹️', '🎭', '⚡'],
+      ['🔗', '💾', '🔐'],
+    ][step];
+    const isLast = step === GUIDE_TOTAL - 1;
+
+    box.innerHTML = `
+      <div class="guide-topbar">
+        <div class="guide-lang" role="group" aria-label="Language">
+          <button type="button" class="${curLang === 'zh' ? 'active' : ''}" data-guide-lang="zh">中文</button>
+          <button type="button" class="${curLang === 'en' ? 'active' : ''}" data-guide-lang="en">EN</button>
+        </div>
+        <span class="guide-step-pill">${n} / ${GUIDE_TOTAL}</span>
+        <button type="button" class="guide-close-btn" id="guideCloseBtn" aria-label="Close">✕</button>
+      </div>
+
+      ${guideHeroHtml(step)}
+
+      <p class="guide-eyebrow">${esc(t(`guideEyebrow${n}`))}</p>
+      <h1 class="guide-title" id="guideTitle">${esc(t(`guideTitle${n}`))}</h1>
+      <ul class="guide-list">
+        <li><span class="guide-ico" aria-hidden="true">${icons[0]}</span><div>${t(`guideS${n}B1`)}</div></li>
+        <li><span class="guide-ico" aria-hidden="true">${icons[1]}</span><div>${t(`guideS${n}B2`)}</div></li>
+        <li><span class="guide-ico" aria-hidden="true">${icons[2]}</span><div>${t(`guideS${n}B3`)}</div></li>
+      </ul>
+
+      <div class="guide-foot">
+        <div class="guide-dots" role="tablist" aria-label="Guide steps">
+          ${Array.from({ length: GUIDE_TOTAL }, (_, i) => `<button type="button" class="guide-dot ${i === step ? 'active' : ''}" data-guide-dot="${i}" aria-label="Step ${i + 1}" aria-selected="${i === step}"></button>`).join('')}
+        </div>
+        <div class="guide-actions">
+          ${step === 0
+            ? `<button type="button" class="btn-line" style="height:38px" id="guideSkipBtn">${esc(t('guideSkip'))}</button>`
+            : `<button type="button" class="btn-line" style="height:38px" id="guidePrevBtn">${esc(t('guidePrev'))}</button>`}
+          ${isLast
+            ? `<button type="button" class="btn-line" style="height:38px" id="guideHomeBtn">${esc(t('guideGoHome'))}</button>
+               <button type="button" class="btn-gold" style="height:38px;padding:0 18px;font-size:13.5px" id="guideStartBtn" autofocus>${esc(t('guideStartDraw'))}</button>`
+            : `<button type="button" class="btn-gold" style="height:38px;padding:0 20px;font-size:13.5px" id="guideNextBtn" autofocus>${esc(t('guideNext'))}</button>`}
+        </div>
+      </div>`;
+
+    box.querySelectorAll('[data-guide-lang]').forEach((b) => {
+      b.addEventListener('click', () => {
+        I18N.setLang(b.dataset.guideLang);
+        refreshAllUI();
+        renderGuideDialog();
+      });
+    });
+    box.querySelectorAll('[data-guide-dot]').forEach((b) => {
+      b.addEventListener('click', () => {
+        guideStep = Number(b.dataset.guideDot || 0);
+        renderGuideDialog();
+      });
+    });
+    $('guideCloseBtn')?.addEventListener('click', () => $('guideDialog').close('close'));
+    $('guideSkipBtn')?.addEventListener('click', () => $('guideDialog').close('skip'));
+    $('guidePrevBtn')?.addEventListener('click', () => { guideStep = Math.max(0, guideStep - 1); renderGuideDialog(); });
+    $('guideNextBtn')?.addEventListener('click', () => {
+      guideStep = Math.min(GUIDE_TOTAL - 1, guideStep + 1);
+      renderGuideDialog();
+      ($('guideNextBtn') || $('guideStartBtn'))?.focus();
+    });
+    $('guideHomeBtn')?.addEventListener('click', () => $('guideDialog').close('home'));
+    $('guideStartBtn')?.addEventListener('click', () => $('guideDialog').close('draw'));
+  }
+
+  function openGuideDialog(startStep = 0) {
+    const dlg = $('guideDialog');
+    if (!dlg || dlg.open) return;
+    guideStep = clamp(startStep, 0, GUIDE_TOTAL - 1);
+    renderGuideDialog();
+    dlg.showModal();
   }
 
   /* ---------------- Issuer Cooldown Calendar ---------------- */
@@ -3927,12 +4118,43 @@
     [$('cardDialog'), $('postDialog'), $('dataDialog'), $('calendarDialog'), $('loungeDialog'), $('builderDialog'), $('logDialog')].forEach((dlg) => {
       if (!dlg) return;
       dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
-      dlg.addEventListener('click', (e) => {
-        if (e.target !== dlg) return;
-        const r = dlg.getBoundingClientRect();
-        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close();
-      });
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (e) => {
+          const r = dlg.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        dlg.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+        dlg.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) dlg.close(); });
+      }
     });
+
+    const gDlg = $('guideDialog');
+    if (gDlg) {
+      gDlg.addEventListener('close', () => {
+        markOnboarded();
+        const rv = gDlg.returnValue;
+        gDlg.returnValue = '';
+        if (rv === 'draw') go('draw');
+        else if (rv === 'home') go('home');
+      });
+      gDlg.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' && guideStep < GUIDE_TOTAL - 1) {
+          e.preventDefault(); guideStep++; renderGuideDialog();
+        } else if (e.key === 'ArrowLeft' && guideStep > 0) {
+          e.preventDefault(); guideStep--; renderGuideDialog();
+        }
+      });
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (e) => {
+          const r = gDlg.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        gDlg.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+        gDlg.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) gDlg.close('backdrop'); });
+      }
+    }
 
     window.addEventListener('hashchange', () => go(location.hash.slice(1)));
     window.addEventListener('storage', (e) => {
@@ -3957,10 +4179,14 @@
     const urlRef = new URLSearchParams(location.search).get('ref');
     if (urlRef) {
       go(location.hash.slice(1) || 'home');
-      redeemReferInput(urlRef, true).then((ok) => { if (ok) go('draw'); });
+      redeemReferInput(urlRef, true).then((ok) => {
+        if (ok) go('draw');
+        maybeShowOnboarding();
+      });
       return;
     }
     go(location.hash.slice(1) || 'home');
+    maybeShowOnboarding();
   }
 
   init();

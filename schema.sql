@@ -41,3 +41,20 @@ CREATE TABLE IF NOT EXISTS referrals (
 );
 
 CREATE INDEX IF NOT EXISTS idx_referrals_referrer_status ON referrals(referrer_save_id, status);
+
+-- Multi-friend referral claims: 1 REF code can be shared to many friends,
+-- while blocking self-refer and limiting each friend (save or device) to 1 claim per code.
+CREATE TABLE IF NOT EXISTS referral_claims (
+  code TEXT NOT NULL,
+  redeemer_save_id TEXT NOT NULL,
+  redeemer_device_id TEXT NOT NULL,
+  redeemed_ip_hash TEXT,
+  status TEXT NOT NULL DEFAULT 'redeemed',
+  redeemed_at INTEGER NOT NULL,
+  approved_at INTEGER,
+  paid_at INTEGER,
+  PRIMARY KEY (code, redeemer_save_id)
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ref_claims_code_dev ON referral_claims(code, redeemer_device_id);
+CREATE INDEX IF NOT EXISTS idx_ref_claims_code_status ON referral_claims(code, status);

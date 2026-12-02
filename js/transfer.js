@@ -155,6 +155,7 @@
       cb_rm: mem.builderHpForgiven || 0,
       rfm: mem.referMonth || '',
       rfc: mem.referMonthCount || 0,
+      mrc: mem.myReferCodes || {},
       lgs: (mem.logs || []).slice(0, 40),
     };
   }
@@ -226,6 +227,7 @@
       builderHpForgiven: Number(wire.cb_rm || 0),
       referMonth: wire.rfm || null,
       referMonthCount: Number(wire.rfc || 0),
+      myReferCodes: wire.mrc && typeof wire.mrc === 'object' ? wire.mrc : {},
       logs: Array.isArray(wire.lgs) ? wire.lgs : [],
       seen: fromIdx(wire.se),
       everOwned: fromIdx(wire.eo),
