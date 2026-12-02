@@ -2095,8 +2095,10 @@ main { min-height: 100dvh; }
 
 @media (max-width: 560px) {
   .acct-left { width: 100%; justify-content: space-between; }
-  .home-cal { width: 100%; }
+  .home-cal { width: 100%; max-width: 100%; box-sizing: border-box; }
   .hcal-info { flex: 1; min-width: 0; }
+  .hcal-top { flex-wrap: wrap; gap: 6px 8px; }
+  .hcal-lbl { white-space: normal; line-height: 1.35; font-size: 11px; }
   .mflip-box { padding: 20px 16px 18px; }
   .mflip-metrics { grid-template-columns: 1fr; }
 }
