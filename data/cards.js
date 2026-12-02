@@ -85,7 +85,7 @@ window.USCCG_CARDS = [
       "flexible",
       "premium"
     ],
-    "img": "assets/cards/amex-business-platinum.png",
+    "img": "assets/cards/amex-business-platinum.webp?hd=2",
     "rank": 2,
     "currentOffer": "250k MR",
     "athOffer": "300k MR",
@@ -347,7 +347,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/amex-blue-business-plus.png",
+    "img": "assets/cards/amex-blue-business-plus.webp?hd=2",
     "rank": 49,
     "currentOffer": "50k MR",
     "athOffer": "75k MR",
@@ -412,7 +412,7 @@ window.USCCG_CARDS = [
       "cashback",
       "premium"
     ],
-    "img": "assets/cards/american-express-centurion-card.webp",
+    "img": "assets/cards/american-express-centurion-card.webp?hd=2",
     "rank": null,
     "currentOffer": "仅限邀请",
     "athOffer": "200k MR",
@@ -478,7 +478,7 @@ window.USCCG_CARDS = [
       "flexible",
       "premium"
     ],
-    "img": "assets/cards/jp-morgan-palladium.jpg",
+    "img": "assets/cards/jp-morgan-palladium.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "100k UR",
@@ -544,7 +544,7 @@ window.USCCG_CARDS = [
       "hotel",
       "premium"
     ],
-    "img": "assets/cards/chase-ritz-carlton.png",
+    "img": "assets/cards/chase-ritz-carlton.webp?hd=2",
     "rank": null,
     "currentOffer": "仅限转卡",
     "athOffer": "140k Marriott",
@@ -610,7 +610,7 @@ window.USCCG_CARDS = [
       "flexible",
       "premium"
     ],
-    "img": "assets/cards/citi-prestige.jpeg",
+    "img": "assets/cards/citi-prestige.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "75k TYP",
@@ -675,7 +675,7 @@ window.USCCG_CARDS = [
       "hotel",
       "mid"
     ],
-    "img": "assets/cards/chase-world-of-hyatt.jpeg",
+    "img": "assets/cards/chase-world-of-hyatt.webp?hd=2",
     "rank": null,
     "currentOffer": "60k Hyatt",
     "athOffer": "5 晚房券",
@@ -742,7 +742,7 @@ window.USCCG_CARDS = [
       "flexible",
       "mid"
     ],
-    "img": "assets/cards/chase-ink-plus.png",
+    "img": "assets/cards/chase-ink-plus.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "70k UR",
@@ -808,7 +808,7 @@ window.USCCG_CARDS = [
       "hotel",
       "mid"
     ],
-    "img": "assets/cards/chase-fairmont.jpg",
+    "img": "assets/cards/chase-fairmont.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "2 晚房券",
@@ -874,7 +874,7 @@ window.USCCG_CARDS = [
       "hotel",
       "mid"
     ],
-    "img": "assets/cards/amex-starwood-preferred-guest-spg.png",
+    "img": "assets/cards/amex-starwood-preferred-guest-spg.webp?hd=2",
     "rank": null,
     "currentOffer": "仅限转卡",
     "athOffer": "35k SPG",
@@ -940,7 +940,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/bilt-mastercard.png",
+    "img": "assets/cards/bilt-mastercard.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "50k Bilt",
@@ -1006,7 +1006,7 @@ window.USCCG_CARDS = [
       "flexible",
       "mid"
     ],
-    "img": "assets/cards/citi-att-access-more.png",
+    "img": "assets/cards/citi-att-access-more.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "50k TYP",
@@ -1072,7 +1072,7 @@ window.USCCG_CARDS = [
       "premium",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-altitude-reserve.png",
+    "img": "assets/cards/us-bank-altitude-reserve.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "50k USB",
@@ -1137,7 +1137,7 @@ window.USCCG_CARDS = [
       "citi",
       "entry"
     ],
-    "img": "assets/cards/citi-custom-cash.png",
+    "img": "assets/cards/citi-custom-cash.webp?hd=2",
     "rank": null,
     "currentOffer": "20k TYP",
     "athOffer": "30k TYP",
@@ -1203,7 +1203,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/citi-forward.jpg",
+    "img": "assets/cards/citi-forward.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "20k TYP",
@@ -1269,7 +1269,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/chase-freedom.png",
+    "img": "assets/cards/chase-freedom.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "20k UR",
@@ -1334,7 +1334,7 @@ window.USCCG_CARDS = [
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/boa-cash-rewards.png",
+    "img": "assets/cards/boa-cash-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$300",
@@ -1399,7 +1399,7 @@ window.USCCG_CARDS = [
       "citi",
       "entry"
     ],
-    "img": "assets/cards/shop-your-way-syw-5321.png",
+    "img": "assets/cards/shop-your-way-syw-5321.webp?hd=2",
     "rank": null,
     "currentOffer": "$225",
     "athOffer": "$300",
@@ -1465,7 +1465,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/amex-old-blue-cash-obc.png",
+    "img": "assets/cards/amex-old-blue-cash-obc.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$250",
@@ -1531,7 +1531,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/citi-sears-shop-your-way.webp",
+    "img": "assets/cards/citi-sears-shop-your-way.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$225",
@@ -1597,7 +1597,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/bbva-compass-nba.png",
+    "img": "assets/cards/bbva-compass-nba.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -1662,7 +1662,7 @@ window.USCCG_CARDS = [
       "other-banks",
       "premium"
     ],
-    "img": "assets/cards/cnb-city-national-bank-crystal-visa-infinite.png",
+    "img": "assets/cards/cnb-city-national-bank-crystal-visa-infinite.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -1727,7 +1727,7 @@ window.USCCG_CARDS = [
       "flexible",
       "other-banks"
     ],
-    "img": "assets/cards/robinhood-gold-card.png",
+    "img": "assets/cards/robinhood-gold-card.webp?hd=2",
     "rank": null,
     "currentOffer": "无开卡奖",
     "athOffer": "$200",
@@ -1793,7 +1793,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/boa-better-balance-rewards.png",
+    "img": "assets/cards/boa-better-balance-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$120",
@@ -2318,7 +2318,7 @@ window.USCCG_CARDS = [
       "flexible",
       "mid"
     ],
-    "img": "assets/cards/capital-one-venture.png",
+    "img": "assets/cards/capital-one-venture.webp?hd=2",
     "rank": 11,
     "currentOffer": "75k C1 + $300",
     "athOffer": "75k C1 + $300",
@@ -2383,7 +2383,7 @@ window.USCCG_CARDS = [
       "flexible",
       "premium"
     ],
-    "img": "assets/cards/chase-sapphire-reserve.webp",
+    "img": "assets/cards/chase-sapphire-reserve.webp?hd=2",
     "rank": 12,
     "currentOffer": "100k UR",
     "athOffer": "150k UR",
@@ -2513,7 +2513,7 @@ window.USCCG_CARDS = [
       "flexible",
       "premium"
     ],
-    "img": "assets/cards/amex-platinum-for-schwab.jpg",
+    "img": "assets/cards/amex-platinum-for-schwab.webp?hd=2",
     "rank": 14,
     "currentOffer": "80k MR",
     "athOffer": "80k MR",
@@ -2579,7 +2579,7 @@ window.USCCG_CARDS = [
       "chase",
       "mid"
     ],
-    "img": "assets/cards/chase-united-mileageplus-explorer-business.jpeg",
+    "img": "assets/cards/chase-united-mileageplus-explorer-business.webp?hd=2",
     "rank": 15,
     "currentOffer": "100k UA",
     "athOffer": "100k UA",
@@ -2710,7 +2710,7 @@ window.USCCG_CARDS = [
       "flexible",
       "premium"
     ],
-    "img": "assets/cards/citi-strata-elite.webp",
+    "img": "assets/cards/citi-strata-elite.webp?hd=2",
     "rank": 17,
     "currentOffer": "75k TYP",
     "athOffer": "75k TYP",
@@ -3298,7 +3298,7 @@ window.USCCG_CARDS = [
       "chase",
       "mid"
     ],
-    "img": "assets/cards/chase-southwest-priority.png",
+    "img": "assets/cards/chase-southwest-priority.webp?hd=2",
     "rank": 34,
     "currentOffer": "90k WN",
     "athOffer": "90k WN",
@@ -3364,7 +3364,7 @@ window.USCCG_CARDS = [
       "hotel",
       "mid"
     ],
-    "img": "assets/cards/chase-world-of-hyatt-business.png",
+    "img": "assets/cards/chase-world-of-hyatt-business.webp?hd=2",
     "rank": 35,
     "currentOffer": "70k Hyatt",
     "athOffer": "70k Hyatt",
@@ -3690,7 +3690,7 @@ window.USCCG_CARDS = [
       "cashback",
       "premium"
     ],
-    "img": "assets/cards/boa-premium-rewards-elite.png",
+    "img": "assets/cards/boa-premium-rewards-elite.webp?hd=2",
     "rank": 43,
     "currentOffer": "75k BoA",
     "athOffer": "75k BoA",
@@ -3821,7 +3821,7 @@ window.USCCG_CARDS = [
       "chase",
       "mid"
     ],
-    "img": "assets/cards/chase-aeroplan.png",
+    "img": "assets/cards/chase-aeroplan.webp?hd=2",
     "rank": 63,
     "currentOffer": "75k AC",
     "athOffer": "100k AC",
@@ -3952,7 +3952,7 @@ window.USCCG_CARDS = [
       "hotel",
       "mid"
     ],
-    "img": "assets/cards/chase-marriott-premier-plus.webp",
+    "img": "assets/cards/chase-marriott-premier-plus.webp?hd=2",
     "rank": null,
     "currentOffer": "3 晚房券",
     "athOffer": "5 晚房券",
@@ -4083,7 +4083,7 @@ window.USCCG_CARDS = [
       "flexible",
       "premium"
     ],
-    "img": "assets/cards/bilt-palladium.png",
+    "img": "assets/cards/bilt-palladium.webp?hd=2",
     "rank": null,
     "currentOffer": "50k Bilt",
     "athOffer": "75k Bilt",
@@ -4150,7 +4150,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "mid"
     ],
-    "img": "assets/cards/barclaycard-aadvantage-aviator-business.png",
+    "img": "assets/cards/barclaycard-aadvantage-aviator-business.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "75k AA",
@@ -4215,7 +4215,7 @@ window.USCCG_CARDS = [
       "barclays",
       "mid"
     ],
-    "img": "assets/cards/barclaycard-hawaiian-airlines.png",
+    "img": "assets/cards/barclaycard-hawaiian-airlines.webp?hd=2",
     "rank": null,
     "currentOffer": "70k AS",
     "athOffer": "70k AS",
@@ -4282,7 +4282,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "mid"
     ],
-    "img": "assets/cards/barclaycard-hawaiian-airlines-business.png",
+    "img": "assets/cards/barclaycard-hawaiian-airlines-business.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "70k AS",
@@ -4348,7 +4348,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "mid"
     ],
-    "img": "assets/cards/barclaycard-aadvantage-aviator-red.png",
+    "img": "assets/cards/barclaycard-aadvantage-aviator-red.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "70k AA",
@@ -4414,7 +4414,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/boa-alaska.png",
+    "img": "assets/cards/boa-alaska.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "65k AS",
@@ -4480,7 +4480,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "mid"
     ],
-    "img": "assets/cards/barclaycard-us-airways.jpg",
+    "img": "assets/cards/barclaycard-us-airways.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "50k AA",
@@ -4545,7 +4545,7 @@ window.USCCG_CARDS = [
       "hotel",
       "mid"
     ],
-    "img": "assets/cards/chase-ihg-premier.webp",
+    "img": "assets/cards/chase-ihg-premier.webp?hd=2",
     "rank": null,
     "currentOffer": "140k IHG",
     "athOffer": "140k IHG",
@@ -4611,7 +4611,7 @@ window.USCCG_CARDS = [
       "hotel",
       "mid"
     ],
-    "img": "assets/cards/barclays-wyndham-earner-business.png",
+    "img": "assets/cards/barclays-wyndham-earner-business.webp?hd=2",
     "rank": null,
     "currentOffer": "45k Wyndham",
     "athOffer": "90k Wyndham",
@@ -4677,7 +4677,7 @@ window.USCCG_CARDS = [
       "hotel",
       "premium"
     ],
-    "img": "assets/cards/citi-hilton-reserve.png",
+    "img": "assets/cards/citi-hilton-reserve.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "2 Weekend 晚房券",
@@ -4742,7 +4742,7 @@ window.USCCG_CARDS = [
       "entry",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-altitude-connect.png",
+    "img": "assets/cards/us-bank-altitude-connect.webp?hd=2",
     "rank": null,
     "currentOffer": "20k USB",
     "athOffer": "50k USB",
@@ -4807,7 +4807,7 @@ window.USCCG_CARDS = [
       "flexible",
       "wells-fargo"
     ],
-    "img": "assets/cards/wells-fargo-autograph.png",
+    "img": "assets/cards/wells-fargo-autograph.webp?hd=2",
     "rank": null,
     "currentOffer": "20k WF",
     "athOffer": "30k WF",
@@ -4872,7 +4872,7 @@ window.USCCG_CARDS = [
       "cashback",
       "mid"
     ],
-    "img": "assets/cards/blue-cash-preferred.png",
+    "img": "assets/cards/blue-cash-preferred.webp?hd=2",
     "rank": null,
     "currentOffer": "$300",
     "athOffer": "$300",
@@ -4938,7 +4938,7 @@ window.USCCG_CARDS = [
       "entry",
       "wells-fargo"
     ],
-    "img": "assets/cards/wells-fargo-propel-amex.png",
+    "img": "assets/cards/wells-fargo-propel-amex.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "20k WF",
@@ -5003,7 +5003,7 @@ window.USCCG_CARDS = [
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/capital-one-savorone.webp",
+    "img": "assets/cards/capital-one-savorone.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$250",
@@ -5068,7 +5068,7 @@ window.USCCG_CARDS = [
       "entry",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-cash-plus.png",
+    "img": "assets/cards/us-bank-cash-plus.webp?hd=2",
     "rank": null,
     "currentOffer": "$250",
     "athOffer": "$250",
@@ -5134,7 +5134,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/alliant-visa-signature.jpg",
+    "img": "assets/cards/alliant-visa-signature.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -5200,7 +5200,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/amex-costco.jpg",
+    "img": "assets/cards/amex-costco.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -5265,7 +5265,7 @@ window.USCCG_CARDS = [
       "flexible",
       "mid"
     ],
-    "img": "assets/cards/amex-everyday-preferred.jpeg",
+    "img": "assets/cards/amex-everyday-preferred.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -5330,7 +5330,7 @@ window.USCCG_CARDS = [
       "hotel",
       "mid"
     ],
-    "img": "assets/cards/amex-hilton-surpass.png",
+    "img": "assets/cards/amex-hilton-surpass.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -5396,7 +5396,7 @@ window.USCCG_CARDS = [
       "flexible",
       "premium"
     ],
-    "img": "assets/cards/amex-platinum-for-ameriprise.jpg",
+    "img": "assets/cards/amex-platinum-for-ameriprise.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -5462,7 +5462,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/barclaycard-sallie-mae.jpg",
+    "img": "assets/cards/barclaycard-sallie-mae.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -5528,7 +5528,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "mid"
     ],
-    "img": "assets/cards/barclaycard-arrival-plus.png",
+    "img": "assets/cards/barclaycard-arrival-plus.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -5594,7 +5594,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/barclaycard-uber.png",
+    "img": "assets/cards/barclaycard-uber.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -5659,7 +5659,7 @@ window.USCCG_CARDS = [
       "chase",
       "entry"
     ],
-    "img": "assets/cards/chase-amazon-prime.png",
+    "img": "assets/cards/chase-amazon-prime.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -5724,7 +5724,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/chase-freedom-flex.jpg",
+    "img": "assets/cards/chase-freedom-flex.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -5789,7 +5789,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/chase-freedom-unlimited.png",
+    "img": "assets/cards/chase-freedom-unlimited.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -5855,7 +5855,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/citi-dividend.png",
+    "img": "assets/cards/citi-dividend.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -5920,7 +5920,7 @@ window.USCCG_CARDS = [
       "citi",
       "entry"
     ],
-    "img": "assets/cards/citi-double-cash.png",
+    "img": "assets/cards/citi-double-cash.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -5986,7 +5986,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/citi-rewards-plus.jpeg",
+    "img": "assets/cards/citi-rewards-plus.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -6051,7 +6051,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/coinbase-one-card.png",
+    "img": "assets/cards/coinbase-one-card.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -6116,7 +6116,7 @@ window.USCCG_CARDS = [
       "chase",
       "premium"
     ],
-    "img": "assets/cards/jp-morgan-reserve.png",
+    "img": "assets/cards/jp-morgan-reserve.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -6182,7 +6182,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "premium"
     ],
-    "img": "assets/cards/merrill-lynch-octave.jpg",
+    "img": "assets/cards/merrill-lynch-octave.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -6248,7 +6248,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/merrill-plus-visa-signature.png",
+    "img": "assets/cards/merrill-plus-visa-signature.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -6313,7 +6313,7 @@ window.USCCG_CARDS = [
       "other-banks",
       "premium"
     ],
-    "img": "assets/cards/ubs-visa-infinite.jpg",
+    "img": "assets/cards/ubs-visa-infinite.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -6379,7 +6379,7 @@ window.USCCG_CARDS = [
       "entry",
       "wells-fargo"
     ],
-    "img": "assets/cards/wells-fargo-visa-signature.png",
+    "img": "assets/cards/wells-fargo-visa-signature.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "20k 点数",
@@ -6444,7 +6444,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/fidelity-rewards.jpg",
+    "img": "assets/cards/fidelity-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "$150",
     "athOffer": "$150",
@@ -6510,7 +6510,7 @@ window.USCCG_CARDS = [
       "entry",
       "hotel"
     ],
-    "img": "assets/cards/chase-hyatt.png",
+    "img": "assets/cards/chase-hyatt.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "4k Hyatt",
@@ -6576,7 +6576,7 @@ window.USCCG_CARDS = [
       "entry",
       "hotel"
     ],
-    "img": "assets/cards/chase-ihg.png",
+    "img": "assets/cards/chase-ihg.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$49",
@@ -6641,7 +6641,7 @@ window.USCCG_CARDS = [
       "discover",
       "entry"
     ],
-    "img": "assets/cards/discover-it.png",
+    "img": "assets/cards/discover-it.webp?hd=2",
     "rank": null,
     "currentOffer": "$100",
     "athOffer": "$100",
@@ -6707,7 +6707,7 @@ window.USCCG_CARDS = [
       "cashback",
       "mid"
     ],
-    "img": "assets/cards/amex-graphite.avif",
+    "img": "assets/cards/amex-graphite.webp?hd=2",
     "rank": 7,
     "currentOffer": "$2,000",
     "athOffer": "$2,000",
@@ -7033,7 +7033,7 @@ window.USCCG_CARDS = [
       "chase",
       "mid"
     ],
-    "img": "assets/cards/chase-southwest-plus.png",
+    "img": "assets/cards/chase-southwest-plus.webp?hd=2",
     "rank": 33,
     "currentOffer": "80k WN",
     "athOffer": "80k WN",
@@ -7164,7 +7164,7 @@ window.USCCG_CARDS = [
       "amex",
       "premium"
     ],
-    "img": "assets/cards/amex-delta-reserve.avif",
+    "img": "assets/cards/amex-delta-reserve.webp?hd=2",
     "rank": 40,
     "currentOffer": "125k DL",
     "athOffer": "125k DL",
@@ -7229,7 +7229,7 @@ window.USCCG_CARDS = [
       "chase",
       "mid"
     ],
-    "img": "assets/cards/chase-aer-lingus.png",
+    "img": "assets/cards/chase-aer-lingus.webp?hd=2",
     "rank": 44,
     "currentOffer": "75k Avios",
     "athOffer": "75k Avios",
@@ -7294,7 +7294,7 @@ window.USCCG_CARDS = [
       "chase",
       "mid"
     ],
-    "img": "assets/cards/chase-british-airways-ba.png",
+    "img": "assets/cards/chase-british-airways-ba.webp?hd=2",
     "rank": 45,
     "currentOffer": "75k Avios",
     "athOffer": "75k Avios",
@@ -7425,7 +7425,7 @@ window.USCCG_CARDS = [
       "chase",
       "mid"
     ],
-    "img": "assets/cards/chase-ink-premier.png",
+    "img": "assets/cards/chase-ink-premier.webp?hd=2",
     "rank": 47,
     "currentOffer": "$1,000",
     "athOffer": "$1,000",
@@ -7621,7 +7621,7 @@ window.USCCG_CARDS = [
       "boa",
       "mid"
     ],
-    "img": "assets/cards/boa-air-france-klm.png",
+    "img": "assets/cards/boa-air-france-klm.webp?hd=2",
     "rank": 51,
     "currentOffer": "70k AF",
     "athOffer": "70k AF",
@@ -7819,7 +7819,7 @@ window.USCCG_CARDS = [
       "entry",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-business-cash.png",
+    "img": "assets/cards/us-bank-business-cash.webp?hd=2",
     "rank": 54,
     "currentOffer": "$750",
     "athOffer": "$750",
@@ -7949,7 +7949,7 @@ window.USCCG_CARDS = [
       "chase",
       "premium"
     ],
-    "img": "assets/cards/united-mileageplus-club.webp",
+    "img": "assets/cards/united-mileageplus-club.webp?hd=2",
     "rank": 58,
     "currentOffer": "100k UA",
     "athOffer": "100k UA",
@@ -8015,7 +8015,7 @@ window.USCCG_CARDS = [
       "chase",
       "premium"
     ],
-    "img": "assets/cards/chase-ua-club-business.png",
+    "img": "assets/cards/chase-ua-club-business.webp?hd=2",
     "rank": 59,
     "currentOffer": "100k UA",
     "athOffer": "100k UA",
@@ -8080,7 +8080,7 @@ window.USCCG_CARDS = [
       "fnbo",
       "mid"
     ],
-    "img": "assets/cards/fnbo-amtrak-preferred.png",
+    "img": "assets/cards/fnbo-amtrak-preferred.webp?hd=2",
     "rank": 62,
     "currentOffer": "30k Amtrak",
     "athOffer": "30k Amtrak",
@@ -8146,7 +8146,7 @@ window.USCCG_CARDS = [
       "hotel",
       "mid"
     ],
-    "img": "assets/cards/amex-hilton-business.png",
+    "img": "assets/cards/amex-hilton-business.webp?hd=2",
     "rank": 65,
     "currentOffer": "150k Hilton + 1 晚房券",
     "athOffer": "150k Hilton + 1 晚房券",
@@ -8212,7 +8212,7 @@ window.USCCG_CARDS = [
       "chase",
       "mid"
     ],
-    "img": "assets/cards/chase-southwest-premier-business.png",
+    "img": "assets/cards/chase-southwest-premier-business.webp?hd=2",
     "rank": 66,
     "currentOffer": "60k WN",
     "athOffer": "60k WN",
@@ -8277,7 +8277,7 @@ window.USCCG_CARDS = [
       "hotel",
       "mid"
     ],
-    "img": "assets/cards/barclays-wyndham-earner-plus.png",
+    "img": "assets/cards/barclays-wyndham-earner-plus.webp?hd=2",
     "rank": 67,
     "currentOffer": "90k Wyndham",
     "athOffer": "90k Wyndham",
@@ -8342,7 +8342,7 @@ window.USCCG_CARDS = [
       "hsbc",
       "premium"
     ],
-    "img": "assets/cards/hsbc-premier-world-elite-mastercard.jpg",
+    "img": "assets/cards/hsbc-premier-world-elite-mastercard.webp?hd=2",
     "rank": 68,
     "currentOffer": "75k HSBC",
     "athOffer": "75k HSBC",
@@ -8407,7 +8407,7 @@ window.USCCG_CARDS = [
       "flexible",
       "hsbc"
     ],
-    "img": "assets/cards/hsbc-premier-world-mastercard.jpg",
+    "img": "assets/cards/hsbc-premier-world-mastercard.webp?hd=2",
     "rank": 69,
     "currentOffer": "60k HSBC",
     "athOffer": "60k HSBC",
@@ -8472,7 +8472,7 @@ window.USCCG_CARDS = [
       "citi",
       "premium"
     ],
-    "img": "assets/cards/citi-aadvantage-executive.png",
+    "img": "assets/cards/citi-aadvantage-executive.webp?hd=2",
     "rank": null,
     "currentOffer": "125k AA",
     "athOffer": "125k AA",
@@ -8602,7 +8602,7 @@ window.USCCG_CARDS = [
       "cardless",
       "mid"
     ],
-    "img": "assets/cards/cardless-avianca-lifemiles-elite.png",
+    "img": "assets/cards/cardless-avianca-lifemiles-elite.webp?hd=2",
     "rank": null,
     "currentOffer": "60k + 40k",
     "athOffer": "60k + 40k",
@@ -8669,7 +8669,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "mid"
     ],
-    "img": "assets/cards/boa-alaska-business.png",
+    "img": "assets/cards/boa-alaska-business.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "75k AS",
@@ -8734,7 +8734,7 @@ window.USCCG_CARDS = [
       "cardless",
       "premium"
     ],
-    "img": "assets/cards/cardless-qatar-airways-infinite.png",
+    "img": "assets/cards/cardless-qatar-airways-infinite.webp?hd=2",
     "rank": null,
     "currentOffer": "50k Avios",
     "athOffer": "100k Avios",
@@ -8800,7 +8800,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/bbva-select.png",
+    "img": "assets/cards/bbva-select.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$1000",
@@ -8866,7 +8866,7 @@ window.USCCG_CARDS = [
       "business",
       "mid"
     ],
-    "img": "assets/cards/barclaycard-jetblue-business.png",
+    "img": "assets/cards/barclaycard-jetblue-business.webp?hd=2",
     "rank": null,
     "currentOffer": "80k B6",
     "athOffer": "80k B6",
@@ -8931,7 +8931,7 @@ window.USCCG_CARDS = [
       "barclays",
       "premium"
     ],
-    "img": "assets/cards/barclays-jetblue-premier.webp",
+    "img": "assets/cards/barclays-jetblue-premier.webp?hd=2",
     "rank": null,
     "currentOffer": "80k B6",
     "athOffer": "80k B6",
@@ -8996,7 +8996,7 @@ window.USCCG_CARDS = [
       "barclays",
       "mid"
     ],
-    "img": "assets/cards/barclaycard-lufthansa.png",
+    "img": "assets/cards/barclaycard-lufthansa.webp?hd=2",
     "rank": null,
     "currentOffer": "70k LH",
     "athOffer": "70k LH",
@@ -9061,7 +9061,7 @@ window.USCCG_CARDS = [
       "citi",
       "premium"
     ],
-    "img": "assets/cards/citi-aadvantage-globe.png",
+    "img": "assets/cards/citi-aadvantage-globe.webp?hd=2",
     "rank": null,
     "currentOffer": "60k AA",
     "athOffer": "60k AA",
@@ -9126,7 +9126,7 @@ window.USCCG_CARDS = [
       "mid",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-skypass-select.png",
+    "img": "assets/cards/us-bank-skypass-select.webp?hd=2",
     "rank": null,
     "currentOffer": "60k KE",
     "athOffer": "60k KE",
@@ -9191,7 +9191,7 @@ window.USCCG_CARDS = [
       "mid",
       "wells-fargo"
     ],
-    "img": "assets/cards/wells-fargo-autograph-journey.png",
+    "img": "assets/cards/wells-fargo-autograph-journey.webp?hd=2",
     "rank": null,
     "currentOffer": "60k WF",
     "athOffer": "60k WF",
@@ -9256,7 +9256,7 @@ window.USCCG_CARDS = [
       "barclays",
       "premium"
     ],
-    "img": "assets/cards/barclays-emirates-skywards-premium.png",
+    "img": "assets/cards/barclays-emirates-skywards-premium.webp?hd=2",
     "rank": null,
     "currentOffer": "70k EK",
     "athOffer": "70k EK",
@@ -9321,7 +9321,7 @@ window.USCCG_CARDS = [
       "hotel",
       "mid"
     ],
-    "img": "assets/cards/barclays-wyndham-earner-premier.png",
+    "img": "assets/cards/barclays-wyndham-earner-premier.webp?hd=2",
     "rank": null,
     "currentOffer": "120k Wyndham",
     "athOffer": "120k Wyndham",
@@ -9386,7 +9386,7 @@ window.USCCG_CARDS = [
       "cardless",
       "mid"
     ],
-    "img": "assets/cards/cardless-qatar-airways-signature.png",
+    "img": "assets/cards/cardless-qatar-airways-signature.webp?hd=2",
     "rank": null,
     "currentOffer": "65k Avios",
     "athOffer": "65k Avios",
@@ -9452,7 +9452,7 @@ window.USCCG_CARDS = [
       "entry",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-business-leverage.png",
+    "img": "assets/cards/us-bank-business-leverage.webp?hd=2",
     "rank": null,
     "currentOffer": "75k 点数",
     "athOffer": "75k 点数",
@@ -9518,7 +9518,7 @@ window.USCCG_CARDS = [
       "mid",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-skypass-business.png",
+    "img": "assets/cards/us-bank-skypass-business.webp?hd=2",
     "rank": null,
     "currentOffer": "50k KE",
     "athOffer": "50k KE",
@@ -9584,7 +9584,7 @@ window.USCCG_CARDS = [
       "hotel",
       "mid"
     ],
-    "img": "assets/cards/chase-ihg-premier-business.webp",
+    "img": "assets/cards/chase-ihg-premier-business.webp?hd=2",
     "rank": null,
     "currentOffer": "140k IHG",
     "athOffer": "140k IHG",
@@ -9649,7 +9649,7 @@ window.USCCG_CARDS = [
       "mid",
       "wells-fargo"
     ],
-    "img": "assets/cards/wells-fargo-one-key-plus.png",
+    "img": "assets/cards/wells-fargo-one-key-plus.webp?hd=2",
     "rank": null,
     "currentOffer": "$600",
     "athOffer": "$600",
@@ -9715,7 +9715,7 @@ window.USCCG_CARDS = [
       "mid",
       "wells-fargo"
     ],
-    "img": "assets/cards/wells-fargo-propel-world.jpg",
+    "img": "assets/cards/wells-fargo-propel-world.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "40k WF",
@@ -9780,7 +9780,7 @@ window.USCCG_CARDS = [
       "mid",
       "wells-fargo"
     ],
-    "img": "assets/cards/wells-fargo-choice-privileges-select.png",
+    "img": "assets/cards/wells-fargo-choice-privileges-select.webp?hd=2",
     "rank": null,
     "currentOffer": "60k Choice",
     "athOffer": "90k Choice",
@@ -9847,7 +9847,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/amex-simplycash-plus-business.jpg",
+    "img": "assets/cards/amex-simplycash-plus-business.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$500",
@@ -9913,7 +9913,7 @@ window.USCCG_CARDS = [
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/boa-cash-rewards-business.jpg",
+    "img": "assets/cards/boa-cash-rewards-business.webp?hd=2",
     "rank": null,
     "currentOffer": "$500",
     "athOffer": "$500",
@@ -9979,7 +9979,7 @@ window.USCCG_CARDS = [
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/boa-unlimited-cash-rewards-business.png",
+    "img": "assets/cards/boa-unlimited-cash-rewards-business.webp?hd=2",
     "rank": null,
     "currentOffer": "$500",
     "athOffer": "$500",
@@ -10044,7 +10044,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/penfed-pathfinder-rewards.png",
+    "img": "assets/cards/penfed-pathfinder-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "50k 点数",
     "athOffer": "50k 点数",
@@ -10109,7 +10109,7 @@ window.USCCG_CARDS = [
       "entry",
       "wells-fargo"
     ],
-    "img": "assets/cards/wells-fargo-active-cash.png",
+    "img": "assets/cards/wells-fargo-active-cash.webp?hd=2",
     "rank": null,
     "currentOffer": "$200/$250",
     "athOffer": "$200/$250",
@@ -10175,7 +10175,7 @@ window.USCCG_CARDS = [
       "flexible",
       "mid"
     ],
-    "img": "assets/cards/amex-business-green-rewards.png",
+    "img": "assets/cards/amex-business-green-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "25k MR",
     "athOffer": "25k MR",
@@ -10240,7 +10240,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/citi-strata.png",
+    "img": "assets/cards/citi-strata.webp?hd=2",
     "rank": null,
     "currentOffer": "20k TYP",
     "athOffer": "20k TYP",
@@ -10306,7 +10306,7 @@ window.USCCG_CARDS = [
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/amex-blue-business-cash.png",
+    "img": "assets/cards/amex-blue-business-cash.webp?hd=2",
     "rank": null,
     "currentOffer": "$250",
     "athOffer": "$250",
@@ -10371,7 +10371,7 @@ window.USCCG_CARDS = [
       "cashback",
       "mid"
     ],
-    "img": "assets/cards/amex-blue-cash-preferred-for-morgan-stanley.png",
+    "img": "assets/cards/amex-blue-cash-preferred-for-morgan-stanley.webp?hd=2",
     "rank": null,
     "currentOffer": "$250",
     "athOffer": "$250",
@@ -10438,7 +10438,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "mid"
     ],
-    "img": "assets/cards/amex-plum.png",
+    "img": "assets/cards/amex-plum.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$250",
@@ -10503,7 +10503,7 @@ window.USCCG_CARDS = [
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/boa-unlimited-cash-rewards.png",
+    "img": "assets/cards/boa-unlimited-cash-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "$250",
     "athOffer": "$250",
@@ -10568,7 +10568,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/affinity-fcu-cash-rewards.png",
+    "img": "assets/cards/affinity-fcu-cash-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -10635,7 +10635,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/amex-amazon-business-prime.png",
+    "img": "assets/cards/amex-amazon-business-prime.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -10700,7 +10700,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/blue-cash-everyday.png",
+    "img": "assets/cards/blue-cash-everyday.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -10765,7 +10765,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/amex-everyday.jpeg",
+    "img": "assets/cards/amex-everyday.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -10830,7 +10830,7 @@ window.USCCG_CARDS = [
       "flexible",
       "mid"
     ],
-    "img": "assets/cards/amex-green.jpg",
+    "img": "assets/cards/amex-green.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -10895,7 +10895,7 @@ window.USCCG_CARDS = [
       "flexible",
       "premium"
     ],
-    "img": "assets/cards/amex-platinum-for-goldman-sachs.jpg",
+    "img": "assets/cards/amex-platinum-for-goldman-sachs.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -10960,7 +10960,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/apple-card.png",
+    "img": "assets/cards/apple-card.webp?hd=2",
     "rank": null,
     "currentOffer": "送AirPods 3",
     "athOffer": "送AirPods 3",
@@ -11025,7 +11025,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/bilt-blue.png",
+    "img": "assets/cards/bilt-blue.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -11090,7 +11090,7 @@ window.USCCG_CARDS = [
       "flexible",
       "mid"
     ],
-    "img": "assets/cards/bilt-obsidian.png",
+    "img": "assets/cards/bilt-obsidian.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -11156,7 +11156,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/capital-one-savor.png",
+    "img": "assets/cards/capital-one-savor.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -11221,7 +11221,7 @@ window.USCCG_CARDS = [
       "citi",
       "entry"
     ],
-    "img": "assets/cards/citi-costco.webp",
+    "img": "assets/cards/citi-costco.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -11287,7 +11287,7 @@ window.USCCG_CARDS = [
       "citi",
       "entry"
     ],
-    "img": "assets/cards/citi-costco-business.jpg",
+    "img": "assets/cards/citi-costco-business.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -11352,7 +11352,7 @@ window.USCCG_CARDS = [
       "flexible",
       "fnbo"
     ],
-    "img": "assets/cards/fnbo-evergreen.png",
+    "img": "assets/cards/fnbo-evergreen.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -11418,7 +11418,7 @@ window.USCCG_CARDS = [
       "flexible",
       "fnbo"
     ],
-    "img": "assets/cards/fnbo-evergreen-business.png",
+    "img": "assets/cards/fnbo-evergreen-business.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -11483,7 +11483,7 @@ window.USCCG_CARDS = [
       "other-banks",
       "premium"
     ],
-    "img": "assets/cards/robinhood-platinum.jpg",
+    "img": "assets/cards/robinhood-platinum.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -11548,7 +11548,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/sofi-credit-card.png",
+    "img": "assets/cards/sofi-credit-card.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -11613,7 +11613,7 @@ window.USCCG_CARDS = [
       "entry",
       "synchrony"
     ],
-    "img": "assets/cards/bhphotovideo-payboo.png",
+    "img": "assets/cards/bhphotovideo-payboo.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -11678,7 +11678,7 @@ window.USCCG_CARDS = [
       "entry",
       "synchrony"
     ],
-    "img": "assets/cards/synchrony-paypal-cashback.png",
+    "img": "assets/cards/synchrony-paypal-cashback.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -11743,7 +11743,7 @@ window.USCCG_CARDS = [
       "entry",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-altitude-go.png",
+    "img": "assets/cards/us-bank-altitude-go.webp?hd=2",
     "rank": null,
     "currentOffer": "20k 点数",
     "athOffer": "20k 点数",
@@ -11809,7 +11809,7 @@ window.USCCG_CARDS = [
       "entry",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-business-altitude-power.png",
+    "img": "assets/cards/us-bank-business-altitude-power.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -11875,7 +11875,7 @@ window.USCCG_CARDS = [
       "mid",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-radisson-premier.png",
+    "img": "assets/cards/us-bank-radisson-premier.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -11940,7 +11940,7 @@ window.USCCG_CARDS = [
       "entry",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-smartly.png",
+    "img": "assets/cards/us-bank-smartly.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -12006,7 +12006,7 @@ window.USCCG_CARDS = [
       "entry",
       "wells-fargo"
     ],
-    "img": "assets/cards/wells-fargo-signify-business-cash.png",
+    "img": "assets/cards/wells-fargo-signify-business-cash.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -12072,7 +12072,7 @@ window.USCCG_CARDS = [
       "mid",
       "other-banks"
     ],
-    "img": "assets/cards/x1-card.png",
+    "img": "assets/cards/x1-card.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -12139,7 +12139,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/amex-blue-for-business.png",
+    "img": "assets/cards/amex-blue-for-business.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "10k MR",
@@ -12204,7 +12204,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/rakuten-amex.webp",
+    "img": "assets/cards/rakuten-amex.webp?hd=2",
     "rank": null,
     "currentOffer": "$100",
     "athOffer": "$100",
@@ -12269,7 +12269,7 @@ window.USCCG_CARDS = [
       "entry",
       "synchrony"
     ],
-    "img": "assets/cards/synchrony-amazon-prime-store-card.png",
+    "img": "assets/cards/synchrony-amazon-prime-store-card.webp?hd=2",
     "rank": null,
     "currentOffer": "$60",
     "athOffer": "$60",
@@ -12334,7 +12334,7 @@ window.USCCG_CARDS = [
       "entry",
       "wells-fargo"
     ],
-    "img": "assets/cards/wells-fargo-attune.png",
+    "img": "assets/cards/wells-fargo-attune.webp?hd=2",
     "rank": null,
     "currentOffer": "$100",
     "athOffer": "$100",
@@ -12464,7 +12464,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/capital-one-ventureone.webp",
+    "img": "assets/cards/capital-one-ventureone.webp?hd=2",
     "rank": 64,
     "currentOffer": "40k C1",
     "athOffer": "40k C1",
@@ -12529,7 +12529,7 @@ window.USCCG_CARDS = [
       "barclays",
       "mid"
     ],
-    "img": "assets/cards/barclays-emirates-skywards-rewards.png",
+    "img": "assets/cards/barclays-emirates-skywards-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "50k EK",
     "athOffer": "50k EK",
@@ -12594,7 +12594,7 @@ window.USCCG_CARDS = [
       "entry",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-skypass.png",
+    "img": "assets/cards/us-bank-skypass.webp?hd=2",
     "rank": null,
     "currentOffer": "40k KE",
     "athOffer": "40k KE",
@@ -12659,7 +12659,7 @@ window.USCCG_CARDS = [
       "hotel",
       "mid"
     ],
-    "img": "assets/cards/chase-marriott-bonvoy-bountiful.png",
+    "img": "assets/cards/chase-marriott-bonvoy-bountiful.webp?hd=2",
     "rank": null,
     "currentOffer": "85k Marriott",
     "athOffer": "85k Marriott",
@@ -12724,7 +12724,7 @@ window.USCCG_CARDS = [
       "mid",
       "synchrony"
     ],
-    "img": "assets/cards/synchrony-cathay-pacific.jpg",
+    "img": "assets/cards/synchrony-cathay-pacific.webp?hd=2",
     "rank": null,
     "currentOffer": "38k CX",
     "athOffer": "38k CX",
@@ -12789,7 +12789,7 @@ window.USCCG_CARDS = [
       "entry",
       "hotel"
     ],
-    "img": "assets/cards/barclays-wyndham-earner.png",
+    "img": "assets/cards/barclays-wyndham-earner.webp?hd=2",
     "rank": null,
     "currentOffer": "75k Wyndham",
     "athOffer": "75k Wyndham",
@@ -12919,7 +12919,7 @@ window.USCCG_CARDS = [
       "entry",
       "hotel"
     ],
-    "img": "assets/cards/amex-hilton.png",
+    "img": "assets/cards/amex-hilton.webp?hd=2",
     "rank": null,
     "currentOffer": "100k+$100",
     "athOffer": "100k+$100",
@@ -12985,7 +12985,7 @@ window.USCCG_CARDS = [
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/boa-travel-rewards-business.png",
+    "img": "assets/cards/boa-travel-rewards-business.webp?hd=2",
     "rank": null,
     "currentOffer": "$500",
     "athOffer": "$500",
@@ -13051,7 +13051,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/brex-business.png",
+    "img": "assets/cards/brex-business.webp?hd=2",
     "rank": null,
     "currentOffer": "$500",
     "athOffer": "$500",
@@ -13116,7 +13116,7 @@ window.USCCG_CARDS = [
       "cardless",
       "mid"
     ],
-    "img": "assets/cards/cardless-tap-miles-go.png",
+    "img": "assets/cards/cardless-tap-miles-go.webp?hd=2",
     "rank": null,
     "currentOffer": "40k 点数",
     "athOffer": "40k 点数",
@@ -13181,7 +13181,7 @@ window.USCCG_CARDS = [
       "entry",
       "wells-fargo"
     ],
-    "img": "assets/cards/wells-fargo-one-key.png",
+    "img": "assets/cards/wells-fargo-one-key.webp?hd=2",
     "rank": null,
     "currentOffer": "$400",
     "athOffer": "$400",
@@ -13247,7 +13247,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "mid"
     ],
-    "img": "assets/cards/citi-aadvantage-gold.png",
+    "img": "assets/cards/citi-aadvantage-gold.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "25k AA",
@@ -13313,7 +13313,7 @@ window.USCCG_CARDS = [
       "hotel",
       "mid"
     ],
-    "img": "assets/cards/amex-hilton-surpass-old.png",
+    "img": "assets/cards/amex-hilton-surpass-old.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "90k Hilton",
@@ -13378,7 +13378,7 @@ window.USCCG_CARDS = [
       "hotel",
       "wells-fargo"
     ],
-    "img": "assets/cards/wells-fargo-choice-privileges.png",
+    "img": "assets/cards/wells-fargo-choice-privileges.webp?hd=2",
     "rank": null,
     "currentOffer": "60k Choice",
     "athOffer": "60k Choice",
@@ -13444,7 +13444,7 @@ window.USCCG_CARDS = [
       "hotel",
       "mid"
     ],
-    "img": "assets/cards/chase-marriott.png",
+    "img": "assets/cards/chase-marriott.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "50k Marriott",
@@ -13510,7 +13510,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/boa-platinum-business.png",
+    "img": "assets/cards/boa-platinum-business.webp?hd=2",
     "rank": null,
     "currentOffer": "$300",
     "athOffer": "$300",
@@ -13575,7 +13575,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/the-owners-rewards-card-by-m1.png",
+    "img": "assets/cards/the-owners-rewards-card-by-m1.webp?hd=2",
     "rank": null,
     "currentOffer": "$300",
     "athOffer": "$300",
@@ -13640,7 +13640,7 @@ window.USCCG_CARDS = [
       "mid",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-flexperks-gold.jpg",
+    "img": "assets/cards/us-bank-flexperks-gold.webp?hd=2",
     "rank": null,
     "currentOffer": "30k 点数",
     "athOffer": "30k 点数",
@@ -13707,7 +13707,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/amex-simplycash-business.png",
+    "img": "assets/cards/amex-simplycash-business.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$250",
@@ -13772,7 +13772,7 @@ window.USCCG_CARDS = [
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/barclaycard-priceline.png",
+    "img": "assets/cards/barclaycard-priceline.webp?hd=2",
     "rank": null,
     "currentOffer": "10k 或 $150",
     "athOffer": "10k 或 $150",
@@ -13837,7 +13837,7 @@ window.USCCG_CARDS = [
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/boa-travel-rewards.png",
+    "img": "assets/cards/boa-travel-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "$250",
     "athOffer": "$250",
@@ -13903,7 +13903,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/citi-att-access.png",
+    "img": "assets/cards/citi-att-access.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "15k+$100",
@@ -13968,7 +13968,7 @@ window.USCCG_CARDS = [
       "flexible",
       "other-banks"
     ],
-    "img": "assets/cards/alliant-visa-platinum-rewards.png",
+    "img": "assets/cards/alliant-visa-platinum-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -14034,7 +14034,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/amex-blue.png",
+    "img": "assets/cards/amex-blue.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -14100,7 +14100,7 @@ window.USCCG_CARDS = [
       "flexible",
       "mid"
     ],
-    "img": "assets/cards/amex-gold-for-ameriprise.png",
+    "img": "assets/cards/amex-gold-for-ameriprise.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -14167,7 +14167,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/amex-lowes-business.png",
+    "img": "assets/cards/amex-lowes-business.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -14233,7 +14233,7 @@ window.USCCG_CARDS = [
       "flexible",
       "premium"
     ],
-    "img": "assets/cards/amex-platinum-for-mercedes-benz.png",
+    "img": "assets/cards/amex-platinum-for-mercedes-benz.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -14298,7 +14298,7 @@ window.USCCG_CARDS = [
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/amex-schwab-investor.jpg",
+    "img": "assets/cards/amex-schwab-investor.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -14363,7 +14363,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/aven-rewards-visa-card.png",
+    "img": "assets/cards/aven-rewards-visa-card.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -14428,7 +14428,7 @@ window.USCCG_CARDS = [
       "barclays",
       "mid"
     ],
-    "img": "assets/cards/barclays-breeze-airways.png",
+    "img": "assets/cards/barclays-breeze-airways.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -14493,7 +14493,7 @@ window.USCCG_CARDS = [
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/barclays-priceline-vip-rewards.png",
+    "img": "assets/cards/barclays-priceline-vip-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -14558,7 +14558,7 @@ window.USCCG_CARDS = [
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/barclays-samsung-galaxy.jpeg",
+    "img": "assets/cards/barclays-samsung-galaxy.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -14623,7 +14623,7 @@ window.USCCG_CARDS = [
       "fnbo",
       "hotel"
     ],
-    "img": "assets/cards/first-bankcard-best-western-rewards.png",
+    "img": "assets/cards/first-bankcard-best-western-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -14688,7 +14688,7 @@ window.USCCG_CARDS = [
       "hotel",
       "mid"
     ],
-    "img": "assets/cards/first-bankcard-best-western-rewards-premium.png",
+    "img": "assets/cards/first-bankcard-best-western-rewards-premium.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -14753,7 +14753,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/bread-amex.png",
+    "img": "assets/cards/bread-amex.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -14818,7 +14818,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/cnb-visa-signature.png",
+    "img": "assets/cards/cnb-visa-signature.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -14883,7 +14883,7 @@ window.USCCG_CARDS = [
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/capital-one-quicksilver.webp",
+    "img": "assets/cards/capital-one-quicksilver.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -14948,7 +14948,7 @@ window.USCCG_CARDS = [
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/capital-one-walmart.png",
+    "img": "assets/cards/capital-one-walmart.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -15013,7 +15013,7 @@ window.USCCG_CARDS = [
       "cardless",
       "entry"
     ],
-    "img": "assets/cards/cardless-latam.png",
+    "img": "assets/cards/cardless-latam.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -15078,7 +15078,7 @@ window.USCCG_CARDS = [
       "cardless",
       "mid"
     ],
-    "img": "assets/cards/cardless-latam-worldelite-mastercard.png",
+    "img": "assets/cards/cardless-latam-worldelite-mastercard.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -15143,7 +15143,7 @@ window.USCCG_CARDS = [
       "chase",
       "entry"
     ],
-    "img": "assets/cards/chase-doordash-mastercard.png",
+    "img": "assets/cards/chase-doordash-mastercard.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -15210,7 +15210,7 @@ window.USCCG_CARDS = [
       "hotel",
       "mid"
     ],
-    "img": "assets/cards/chase-marriott-business.png",
+    "img": "assets/cards/chase-marriott-business.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -15275,7 +15275,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/chase-sapphire.jpg",
+    "img": "assets/cards/chase-sapphire.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -15341,7 +15341,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/chase-united-mileageplus-rewards.jpeg",
+    "img": "assets/cards/chase-united-mileageplus-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -15407,7 +15407,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/chase-united-travelbank.png",
+    "img": "assets/cards/chase-united-travelbank.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -15472,7 +15472,7 @@ window.USCCG_CARDS = [
       "citi",
       "entry"
     ],
-    "img": "assets/cards/citi-att-points-plus.png",
+    "img": "assets/cards/citi-att-points-plus.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -15537,7 +15537,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/citi-thankyou-preferred.jpeg",
+    "img": "assets/cards/citi-thankyou-preferred.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -15604,7 +15604,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/citibusiness-thankyou.png",
+    "img": "assets/cards/citibusiness-thankyou.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -15670,7 +15670,7 @@ window.USCCG_CARDS = [
       "discover",
       "entry"
     ],
-    "img": "assets/cards/discover-it-business.png",
+    "img": "assets/cards/discover-it-business.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -15736,7 +15736,7 @@ window.USCCG_CARDS = [
       "fnbo",
       "mid"
     ],
-    "img": "assets/cards/fnbo-ana-card-usa-plus.png",
+    "img": "assets/cards/fnbo-ana-card-usa-plus.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -15801,7 +15801,7 @@ window.USCCG_CARDS = [
       "entry",
       "fnbo"
     ],
-    "img": "assets/cards/fnbo-amtrak.png",
+    "img": "assets/cards/fnbo-amtrak.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -15866,7 +15866,7 @@ window.USCCG_CARDS = [
       "flexible",
       "other-banks"
     ],
-    "img": "assets/cards/icbc-preferred-unionpay-gold.jpg",
+    "img": "assets/cards/icbc-preferred-unionpay-gold.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -15931,7 +15931,7 @@ window.USCCG_CARDS = [
       "mid",
       "other-banks"
     ],
-    "img": "assets/cards/icbc-premier-unionpay-platinum.jpg",
+    "img": "assets/cards/icbc-premier-unionpay-platinum.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -15996,7 +15996,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/pnc-cash-rewards.jpg",
+    "img": "assets/cards/pnc-cash-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -16061,7 +16061,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/pnc-cash-unlimited.png",
+    "img": "assets/cards/pnc-cash-unlimited.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -16126,7 +16126,7 @@ window.USCCG_CARDS = [
       "flexible",
       "other-banks"
     ],
-    "img": "assets/cards/penfed-gold.png",
+    "img": "assets/cards/penfed-gold.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -16191,7 +16191,7 @@ window.USCCG_CARDS = [
       "flexible",
       "other-banks"
     ],
-    "img": "assets/cards/penfed-platinum.png",
+    "img": "assets/cards/penfed-platinum.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -16256,7 +16256,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/penfed-power-cash.png",
+    "img": "assets/cards/penfed-power-cash.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -16321,7 +16321,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/sofi-smart-card.jpg",
+    "img": "assets/cards/sofi-smart-card.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -16386,7 +16386,7 @@ window.USCCG_CARDS = [
       "entry",
       "synchrony"
     ],
-    "img": "assets/cards/synchrony-premier-world-mastercard.png",
+    "img": "assets/cards/synchrony-premier-world-mastercard.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -16451,7 +16451,7 @@ window.USCCG_CARDS = [
       "entry",
       "synchrony"
     ],
-    "img": "assets/cards/synchrony-venmo.png",
+    "img": "assets/cards/synchrony-venmo.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -16516,7 +16516,7 @@ window.USCCG_CARDS = [
       "entry",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-amazon-prime-business.jpeg",
+    "img": "assets/cards/us-bank-amazon-prime-business.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -16581,7 +16581,7 @@ window.USCCG_CARDS = [
       "entry",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-shield.png",
+    "img": "assets/cards/us-bank-shield.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -16647,7 +16647,7 @@ window.USCCG_CARDS = [
       "mid",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-shopper-cash-rewards.png",
+    "img": "assets/cards/us-bank-shopper-cash-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -16712,7 +16712,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/upgrade-myfive.webp",
+    "img": "assets/cards/upgrade-myfive.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -16777,7 +16777,7 @@ window.USCCG_CARDS = [
       "hotel",
       "wells-fargo"
     ],
-    "img": "assets/cards/wells-fargo-hotels-com.png",
+    "img": "assets/cards/wells-fargo-hotels-com.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -16843,7 +16843,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/amex-morgan-stanley.jpeg",
+    "img": "assets/cards/amex-morgan-stanley.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "10k MR",
@@ -16909,7 +16909,7 @@ window.USCCG_CARDS = [
       "entry",
       "hotel"
     ],
-    "img": "assets/cards/citi-hilton.png",
+    "img": "assets/cards/citi-hilton.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "40k Hilton",
@@ -16975,7 +16975,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/amex-mercedes-benz.png",
+    "img": "assets/cards/amex-mercedes-benz.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "10k 点数",
@@ -17040,7 +17040,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/my-gm-rewards.png",
+    "img": "assets/cards/my-gm-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "15k 点数",
     "athOffer": "15k 点数",
@@ -17105,7 +17105,7 @@ window.USCCG_CARDS = [
       "barclays",
       "entry"
     ],
-    "img": "assets/cards/barclaycard-jetblue.png",
+    "img": "assets/cards/barclaycard-jetblue.webp?hd=2",
     "rank": null,
     "currentOffer": "10k B6",
     "athOffer": "10k B6",
@@ -17170,7 +17170,7 @@ window.USCCG_CARDS = [
       "chase",
       "entry"
     ],
-    "img": "assets/cards/chase-instacart.png",
+    "img": "assets/cards/chase-instacart.webp?hd=2",
     "rank": null,
     "currentOffer": "$50",
     "athOffer": "$50",
@@ -17235,7 +17235,7 @@ window.USCCG_CARDS = [
       "discover",
       "entry"
     ],
-    "img": "assets/cards/discover-it-miles.png",
+    "img": "assets/cards/discover-it-miles.webp?hd=2",
     "rank": null,
     "currentOffer": "$100",
     "athOffer": "$100",
@@ -17300,7 +17300,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/jal-usa-card.jpg",
+    "img": "assets/cards/jal-usa-card.webp?hd=2",
     "rank": null,
     "currentOffer": "5k JL",
     "athOffer": "5k JL",
@@ -17365,7 +17365,7 @@ window.USCCG_CARDS = [
       "entry",
       "synchrony"
     ],
-    "img": "assets/cards/synchrony-sams-club.png",
+    "img": "assets/cards/synchrony-sams-club.webp?hd=2",
     "rank": null,
     "currentOffer": "$45",
     "athOffer": "$45",
@@ -17430,7 +17430,7 @@ window.USCCG_CARDS = [
       "chase",
       "entry"
     ],
-    "img": "assets/cards/chase-united-gateway.webp",
+    "img": "assets/cards/chase-united-gateway.webp?hd=2",
     "rank": 61,
     "currentOffer": "50k UA",
     "athOffer": "50k UA",
@@ -17496,7 +17496,7 @@ window.USCCG_CARDS = [
       "hsbc",
       "mid"
     ],
-    "img": "assets/cards/hsbc-advance-mastercard.jpg",
+    "img": "assets/cards/hsbc-advance-mastercard.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$25,000",
@@ -17561,7 +17561,7 @@ window.USCCG_CARDS = [
       "barclays",
       "mid"
     ],
-    "img": "assets/cards/barclaycard-frontier.png",
+    "img": "assets/cards/barclaycard-frontier.webp?hd=2",
     "rank": null,
     "currentOffer": "100k 点数",
     "athOffer": "100k 点数",
@@ -17627,7 +17627,7 @@ window.USCCG_CARDS = [
       "flexible",
       "hsbc"
     ],
-    "img": "assets/cards/hsbc-cash-rewards.jpg",
+    "img": "assets/cards/hsbc-cash-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$600",
@@ -17693,7 +17693,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "mid"
     ],
-    "img": "assets/cards/boa-amtrak-guest-rewards.png",
+    "img": "assets/cards/boa-amtrak-guest-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "20k Amtrak",
@@ -17759,7 +17759,7 @@ window.USCCG_CARDS = [
       "entry",
       "hotel"
     ],
-    "img": "assets/cards/citi-expedia-voyager.png",
+    "img": "assets/cards/citi-expedia-voyager.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "50k 点数",
@@ -17825,7 +17825,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/boa-asiana-airlines.png",
+    "img": "assets/cards/boa-asiana-airlines.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "30k NH",
@@ -17891,7 +17891,7 @@ window.USCCG_CARDS = [
       "flexible",
       "mid"
     ],
-    "img": "assets/cards/amex-gold.jpg",
+    "img": "assets/cards/amex-gold.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "25k MR",
@@ -17957,7 +17957,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/boa-spirit-airlines.png",
+    "img": "assets/cards/boa-spirit-airlines.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "30k+$100",
@@ -18022,7 +18022,7 @@ window.USCCG_CARDS = [
       "chase",
       "mid"
     ],
-    "img": "assets/cards/chase-disney-premier.jpg",
+    "img": "assets/cards/chase-disney-premier.webp?hd=2",
     "rank": null,
     "currentOffer": "$400",
     "athOffer": "$400",
@@ -18087,7 +18087,7 @@ window.USCCG_CARDS = [
       "entry",
       "hotel"
     ],
-    "img": "assets/cards/chase-ihg-traveler.png",
+    "img": "assets/cards/chase-ihg-traveler.webp?hd=2",
     "rank": null,
     "currentOffer": "80k IHG",
     "athOffer": "80k IHG",
@@ -18152,7 +18152,7 @@ window.USCCG_CARDS = [
       "entry",
       "hotel"
     ],
-    "img": "assets/cards/chase-marriott-bonvoy-bold.webp",
+    "img": "assets/cards/chase-marriott-bonvoy-bold.webp?hd=2",
     "rank": null,
     "currentOffer": "45k Marriott",
     "athOffer": "45k Marriott",
@@ -18217,7 +18217,7 @@ window.USCCG_CARDS = [
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/amex-cash-magnet.jpg",
+    "img": "assets/cards/amex-cash-magnet.webp?hd=2",
     "rank": null,
     "currentOffer": "无开卡奖",
     "athOffer": "无开卡奖",
@@ -18282,7 +18282,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/aspiration-zero.png",
+    "img": "assets/cards/aspiration-zero.webp?hd=2",
     "rank": null,
     "currentOffer": "无开卡奖",
     "athOffer": "无开卡奖",
@@ -18347,7 +18347,7 @@ window.USCCG_CARDS = [
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/barclays-aarp-essential.png",
+    "img": "assets/cards/barclays-aarp-essential.webp?hd=2",
     "rank": null,
     "currentOffer": "无开卡奖",
     "athOffer": "无开卡奖",
@@ -18412,7 +18412,7 @@ window.USCCG_CARDS = [
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/barclays-aarp-travel.png",
+    "img": "assets/cards/barclays-aarp-travel.webp?hd=2",
     "rank": null,
     "currentOffer": "无开卡奖",
     "athOffer": "无开卡奖",
@@ -18477,7 +18477,7 @@ window.USCCG_CARDS = [
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/barclays-view.png",
+    "img": "assets/cards/barclays-view.webp?hd=2",
     "rank": null,
     "currentOffer": "无开卡奖",
     "athOffer": "无开卡奖",
@@ -18543,7 +18543,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/boa-amtrak-guest-rewards-platinum.png",
+    "img": "assets/cards/boa-amtrak-guest-rewards-platinum.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "12k Amtrak",
@@ -18608,7 +18608,7 @@ window.USCCG_CARDS = [
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/boa-bankamericard.png",
+    "img": "assets/cards/boa-bankamericard.webp?hd=2",
     "rank": null,
     "currentOffer": "无开卡奖",
     "athOffer": "无开卡奖",
@@ -18673,7 +18673,7 @@ window.USCCG_CARDS = [
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/capital-one-quicksilverone.png",
+    "img": "assets/cards/capital-one-quicksilverone.webp?hd=2",
     "rank": null,
     "currentOffer": "无开卡奖",
     "athOffer": "无开卡奖",
@@ -18738,7 +18738,7 @@ window.USCCG_CARDS = [
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/cardless-simon-property-group-amex.png",
+    "img": "assets/cards/cardless-simon-property-group-amex.webp?hd=2",
     "rank": null,
     "currentOffer": "无开卡奖",
     "athOffer": "无开卡奖",
@@ -18803,7 +18803,7 @@ window.USCCG_CARDS = [
       "chase",
       "mid"
     ],
-    "img": "assets/cards/chase-disney-inspire.png",
+    "img": "assets/cards/chase-disney-inspire.webp?hd=2",
     "rank": null,
     "currentOffer": "无开卡奖",
     "athOffer": "无开卡奖",
@@ -18868,7 +18868,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/chase-freedom-rise.png",
+    "img": "assets/cards/chase-freedom-rise.webp?hd=2",
     "rank": null,
     "currentOffer": "无开卡奖",
     "athOffer": "无开卡奖",
@@ -18933,7 +18933,7 @@ window.USCCG_CARDS = [
       "chase",
       "entry"
     ],
-    "img": "assets/cards/chase-slate-edge.webp",
+    "img": "assets/cards/chase-slate-edge.webp?hd=2",
     "rank": null,
     "currentOffer": "无开卡奖",
     "athOffer": "无开卡奖",
@@ -18998,7 +18998,7 @@ window.USCCG_CARDS = [
       "citi",
       "entry"
     ],
-    "img": "assets/cards/citi-diamond-preferred.png",
+    "img": "assets/cards/citi-diamond-preferred.webp?hd=2",
     "rank": null,
     "currentOffer": "无开卡奖",
     "athOffer": "无开卡奖",
@@ -19063,7 +19063,7 @@ window.USCCG_CARDS = [
       "citi",
       "entry"
     ],
-    "img": "assets/cards/citi-simplicity.png",
+    "img": "assets/cards/citi-simplicity.webp?hd=2",
     "rank": null,
     "currentOffer": "无开卡奖",
     "athOffer": "无开卡奖",
@@ -19128,7 +19128,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/comenity-ikea.png",
+    "img": "assets/cards/comenity-ikea.webp?hd=2",
     "rank": null,
     "currentOffer": "无开卡奖",
     "athOffer": "无开卡奖",
@@ -19193,7 +19193,7 @@ window.USCCG_CARDS = [
       "cashback",
       "premium"
     ],
-    "img": "assets/cards/luxury-card-mastercard-black-card.png",
+    "img": "assets/cards/luxury-card-mastercard-black-card.webp?hd=2",
     "rank": null,
     "currentOffer": "无开卡奖",
     "athOffer": "无开卡奖",
@@ -19258,7 +19258,7 @@ window.USCCG_CARDS = [
       "cashback",
       "mid"
     ],
-    "img": "assets/cards/luxury-card-mastercard-titanium-card.png",
+    "img": "assets/cards/luxury-card-mastercard-titanium-card.webp?hd=2",
     "rank": null,
     "currentOffer": "无开卡奖",
     "athOffer": "无开卡奖",
@@ -19323,7 +19323,7 @@ window.USCCG_CARDS = [
       "entry",
       "synchrony"
     ],
-    "img": "assets/cards/synchrony-marvel.png",
+    "img": "assets/cards/synchrony-marvel.webp?hd=2",
     "rank": null,
     "currentOffer": "无开卡奖",
     "athOffer": "无开卡奖",
@@ -19388,7 +19388,7 @@ window.USCCG_CARDS = [
       "entry",
       "synchrony"
     ],
-    "img": "assets/cards/synchrony-ebay-mastercard.png",
+    "img": "assets/cards/synchrony-ebay-mastercard.webp?hd=2",
     "rank": null,
     "currentOffer": "无开卡奖",
     "athOffer": "无开卡奖",
@@ -19454,7 +19454,7 @@ window.USCCG_CARDS = [
       "entry",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-latam.jpg",
+    "img": "assets/cards/us-bank-latam.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "30k 点数",
@@ -19520,7 +19520,7 @@ window.USCCG_CARDS = [
       "hotel",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-radisson-visa.png",
+    "img": "assets/cards/us-bank-radisson-visa.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "30k 点数",
@@ -19585,7 +19585,7 @@ window.USCCG_CARDS = [
       "entry",
       "wells-fargo"
     ],
-    "img": "assets/cards/wells-fargo-reflect.jpg",
+    "img": "assets/cards/wells-fargo-reflect.webp?hd=2",
     "rank": null,
     "currentOffer": "无开卡奖",
     "athOffer": "无开卡奖",
@@ -19651,7 +19651,7 @@ window.USCCG_CARDS = [
       "entry",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-lifemiles.png",
+    "img": "assets/cards/us-bank-lifemiles.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "20k AV",
@@ -19717,7 +19717,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/cardless-miami-marlins.webp",
+    "img": "assets/cards/cardless-miami-marlins.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "25k 点数",
@@ -19782,7 +19782,7 @@ window.USCCG_CARDS = [
       "chase",
       "entry"
     ],
-    "img": "assets/cards/chase-disney-rewards.png",
+    "img": "assets/cards/chase-disney-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "$250",
     "athOffer": "$250",
@@ -19847,7 +19847,7 @@ window.USCCG_CARDS = [
       "flexible",
       "premium"
     ],
-    "img": "assets/cards/luxury-card-mastercard-gold-card.png",
+    "img": "assets/cards/luxury-card-mastercard-gold-card.webp?hd=2",
     "rank": null,
     "currentOffer": "24K 土豪金卡",
     "athOffer": "24K 土豪金卡",
@@ -19913,7 +19913,7 @@ window.USCCG_CARDS = [
       "flexible",
       "other-banks"
     ],
-    "img": "assets/cards/aboc-platinum-rewards.png",
+    "img": "assets/cards/aboc-platinum-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -19979,7 +19979,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/amex-blue-sky.png",
+    "img": "assets/cards/amex-blue-sky.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -20045,7 +20045,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/banco-popular-avianca-vida.png",
+    "img": "assets/cards/banco-popular-avianca-vida.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -20111,7 +20111,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/banco-popular-avianca-vuela.png",
+    "img": "assets/cards/banco-popular-avianca-vuela.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -20177,7 +20177,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/barclaycard-cashforward.png",
+    "img": "assets/cards/barclaycard-cashforward.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -20243,7 +20243,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/barclaycard-rewards.png",
+    "img": "assets/cards/barclaycard-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -20309,7 +20309,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/barclays-aadvantage-aviator.png",
+    "img": "assets/cards/barclays-aadvantage-aviator.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -20375,7 +20375,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/barclays-aadvantage-aviator-blue.png",
+    "img": "assets/cards/barclays-aadvantage-aviator-blue.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -20442,7 +20442,7 @@ window.USCCG_CARDS = [
       "entry",
       "hotel"
     ],
-    "img": "assets/cards/barclaycard-aadvantage-aviator-silver.png",
+    "img": "assets/cards/barclaycard-aadvantage-aviator-silver.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -20508,7 +20508,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/barclaycard-arrival.jpg",
+    "img": "assets/cards/barclaycard-arrival.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "20k 点数",
@@ -20574,7 +20574,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "mid"
     ],
-    "img": "assets/cards/barclays-arrival-premier.png",
+    "img": "assets/cards/barclays-arrival-premier.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -20640,7 +20640,7 @@ window.USCCG_CARDS = [
       "entry",
       "hotel"
     ],
-    "img": "assets/cards/barclaycard-choice-privileges.png",
+    "img": "assets/cards/barclaycard-choice-privileges.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -20706,7 +20706,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/barclaycard-ring.png",
+    "img": "assets/cards/barclaycard-ring.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -20772,7 +20772,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/boa-aaa.png",
+    "img": "assets/cards/boa-aaa.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -20838,7 +20838,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/boa-free-spirit.png",
+    "img": "assets/cards/boa-free-spirit.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -20904,7 +20904,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/boa-virgin-atlantic-vs.png",
+    "img": "assets/cards/boa-virgin-atlantic-vs.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -20970,7 +20970,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/cardless-boston-celtics.webp",
+    "img": "assets/cards/cardless-boston-celtics.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -21036,7 +21036,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/cardless-cavaliers.webp",
+    "img": "assets/cards/cardless-cavaliers.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -21102,7 +21102,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/cardless-liverpool.png",
+    "img": "assets/cards/cardless-liverpool.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -21168,7 +21168,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/cardless-manchester-united.webp",
+    "img": "assets/cards/cardless-manchester-united.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -21234,7 +21234,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/cardless-new-orleans-pelicans.webp",
+    "img": "assets/cards/cardless-new-orleans-pelicans.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -21300,7 +21300,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/chase-freedom-student.png",
+    "img": "assets/cards/chase-freedom-student.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -21366,7 +21366,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/chase-slate.png",
+    "img": "assets/cards/chase-slate.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -21432,7 +21432,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/chase-starbucks.png",
+    "img": "assets/cards/chase-starbucks.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -21497,7 +21497,7 @@ window.USCCG_CARDS = [
       "citi",
       "entry"
     ],
-    "img": "assets/cards/citi-aadvantage-mileup.png",
+    "img": "assets/cards/citi-aadvantage-mileup.webp?hd=2",
     "rank": null,
     "currentOffer": "10k+$50",
     "athOffer": "10k+$50",
@@ -21563,7 +21563,7 @@ window.USCCG_CARDS = [
       "entry",
       "hotel"
     ],
-    "img": "assets/cards/citi-expedia.jpg",
+    "img": "assets/cards/citi-expedia.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "20k 点数",
@@ -21629,7 +21629,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/citi-thankyou-preferred-college-students.jpg",
+    "img": "assets/cards/citi-thankyou-preferred-college-students.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -21695,7 +21695,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/deserve-edu.png",
+    "img": "assets/cards/deserve-edu.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -21761,7 +21761,7 @@ window.USCCG_CARDS = [
       "entry",
       "fnbo"
     ],
-    "img": "assets/cards/fnbo-travelite.png",
+    "img": "assets/cards/fnbo-travelite.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -21827,7 +21827,7 @@ window.USCCG_CARDS = [
       "flexible",
       "hsbc"
     ],
-    "img": "assets/cards/hsbc-gold.jpg",
+    "img": "assets/cards/hsbc-gold.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -21893,7 +21893,7 @@ window.USCCG_CARDS = [
       "flexible",
       "hsbc"
     ],
-    "img": "assets/cards/hsbc-platinum-rewards.jpg",
+    "img": "assets/cards/hsbc-platinum-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -21959,7 +21959,7 @@ window.USCCG_CARDS = [
       "mid",
       "other-banks"
     ],
-    "img": "assets/cards/mesa-homeowners-card.png",
+    "img": "assets/cards/mesa-homeowners-card.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -22025,7 +22025,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/pnc-points.png",
+    "img": "assets/cards/pnc-points.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -22091,7 +22091,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/paceline.webp",
+    "img": "assets/cards/paceline.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -22157,7 +22157,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/selfscore-achieve-mastercard.png",
+    "img": "assets/cards/selfscore-achieve-mastercard.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -22223,7 +22223,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/selfscore-classic-mastercard.png",
+    "img": "assets/cards/selfscore-classic-mastercard.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -22289,7 +22289,7 @@ window.USCCG_CARDS = [
       "entry",
       "synchrony"
     ],
-    "img": "assets/cards/synchrony-ebates-cash-back.png",
+    "img": "assets/cards/synchrony-ebates-cash-back.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -22355,7 +22355,7 @@ window.USCCG_CARDS = [
       "entry",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-flexperks-select-plus.png",
+    "img": "assets/cards/us-bank-flexperks-select-plus.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -22421,7 +22421,7 @@ window.USCCG_CARDS = [
       "entry",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-flexperks-travel-rewards.png",
+    "img": "assets/cards/us-bank-flexperks-travel-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -22488,7 +22488,7 @@ window.USCCG_CARDS = [
       "flexible",
       "wells-fargo"
     ],
-    "img": "assets/cards/wells-fargo-business-platinum.png",
+    "img": "assets/cards/wells-fargo-business-platinum.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -22554,7 +22554,7 @@ window.USCCG_CARDS = [
       "entry",
       "wells-fargo"
     ],
-    "img": "assets/cards/wells-fargo-cash-wise.png",
+    "img": "assets/cards/wells-fargo-cash-wise.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -22620,7 +22620,7 @@ window.USCCG_CARDS = [
       "flexible",
       "wells-fargo"
     ],
-    "img": "assets/cards/wells-fargo-platinum.png",
+    "img": "assets/cards/wells-fargo-platinum.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -22686,7 +22686,7 @@ window.USCCG_CARDS = [
       "entry",
       "wells-fargo"
     ],
-    "img": "assets/cards/wells-fargo-rewards.png",
+    "img": "assets/cards/wells-fargo-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "20k 点数",
@@ -22752,7 +22752,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/amex-plenti.png",
+    "img": "assets/cards/amex-plenti.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "5k 点数",
@@ -22818,7 +22818,7 @@ window.USCCG_CARDS = [
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/chase-aarp.png",
+    "img": "assets/cards/chase-aarp.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$100",
@@ -22884,7 +22884,7 @@ window.USCCG_CARDS = [
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/citi-rewards-plus-student.png",
+    "img": "assets/cards/citi-rewards-plus-student.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "5k TYP",
@@ -22950,7 +22950,7 @@ window.USCCG_CARDS = [
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/deserve-pro.png",
+    "img": "assets/cards/deserve-pro.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$30",
@@ -23016,7 +23016,7 @@ window.USCCG_CARDS = [
       "entry",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-aeromexico.png",
+    "img": "assets/cards/us-bank-aeromexico.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "15k 点数",
@@ -23082,7 +23082,7 @@ window.USCCG_CARDS = [
       "entry",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-cash-365.png",
+    "img": "assets/cards/us-bank-cash-365.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$150",
@@ -23148,7 +23148,7 @@ window.USCCG_CARDS = [
       "mid",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-radisson.png",
+    "img": "assets/cards/us-bank-radisson.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$50",
@@ -23213,7 +23213,7 @@ window.USCCG_CARDS = [
       "amex",
       "entry"
     ],
-    "img": "assets/cards/amex-blue-delta-skymiles.avif",
+    "img": "assets/cards/amex-blue-delta-skymiles.webp?hd=2",
     "rank": null,
     "currentOffer": "10k DL",
     "athOffer": "10k DL",
@@ -23278,7 +23278,7 @@ window.USCCG_CARDS = [
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/barclaycard-upromise.png",
+    "img": "assets/cards/barclaycard-upromise.webp?hd=2",
     "rank": null,
     "currentOffer": "$100",
     "athOffer": "$100",
@@ -23343,7 +23343,7 @@ window.USCCG_CARDS = [
       "entry",
       "synchrony"
     ],
-    "img": "assets/cards/synchrony-verizon.png",
+    "img": "assets/cards/synchrony-verizon.webp?hd=2",
     "rank": null,
     "currentOffer": "$100",
     "athOffer": "$100",

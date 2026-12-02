@@ -51,45 +51,52 @@
     const colors = palettes[tier] || palettes.SR;
     const isUR = tier === 'UR';
     const isSSR = tier === 'SSR';
-    const count = isUR ? 210 : isSSR ? 120 : tier === 'SR' ? 60 : 36;
-    const maxFrames = isUR ? 340 : isSSR ? 245 : 170;
-    const fadeStart = isUR ? 195 : isSSR ? 130 : 85;
+    const count = isUR ? 165 : isSSR ? 115 : tier === 'SR' ? 60 : 36;
+    // Keep ALL confetti at lively, normal physical speed (NO slow-motion gravity/fade on UR!)
+    const maxFrames = isUR ? 235 : isSSR ? 200 : 165;
+    const fadeStart = isUR ? 135 : isSSR ? 115 : 85;
 
     const makePiece = (cx, cy, spreadX, boostY) => {
-      const isStar = isUR ? Math.random() < 0.32 : isSSR ? Math.random() < 0.18 : false;
+      const isStar = isUR ? Math.random() < 0.34 : isSSR ? Math.random() < 0.2 : false;
       const angle = Math.random() * Math.PI * 2;
-      const spd = (isUR ? 4.5 : 3.5) + Math.random() * (isUR ? 10.5 : 8.5);
+      const spd = (isUR ? 4.4 : 3.6) + Math.random() * (isUR ? 9.8 : 8.4);
       return {
         x: cx + (Math.random() - 0.5) * spreadX,
         y: cy + (Math.random() - 0.5) * 40,
         vx: Math.cos(angle) * spd * (isStar ? 1.15 : 1),
-        vy: Math.sin(angle) * spd * 0.65 - boostY - Math.random() * (isUR ? 7.5 : 5.5),
+        vy: Math.sin(angle) * spd * 0.65 - boostY - Math.random() * (isUR ? 7.2 : 5.6),
         w: (isUR ? 6.5 : 5) + Math.random() * 6.5,
         h: 3.5 + Math.random() * 4.2,
         r: (isUR ? 5.5 : 4.5) + Math.random() * 5.5,
         isStar,
         rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * (isUR ? 0.30 : 0.24),
+        vrot: (Math.random() - 0.5) * (isUR ? 0.28 : 0.24),
         twinkle: Math.random() * Math.PI * 2,
         color: colors[Math.floor(Math.random() * colors.length)],
         alpha: 1,
+        age: 0,
       };
     };
 
     const pieces = Array.from({ length: count }, () =>
-      makePiece(W * 0.5, H * 0.34, W * 0.56, isUR ? 5.5 : 4.5)
+      makePiece(W * 0.5, H * 0.34, W * 0.56, isUR ? 5.8 : 4.6)
     );
 
     if (confRaf) cancelAnimationFrame(confRaf);
     if (tearRaf) { cancelAnimationFrame(tearRaf); tearRaf = null; tearParticles = []; tearWaves = []; }
     clearConfTimers();
-    // Second celebratory starburst wave for UR so the spectacle feels lush and unhurried!
+    // Crisp normal-speed follow-up bursts for UR during its longer spotlight hold (never slow-motion!)
     if (isUR) {
       confTimers.push(setTimeout(() => {
-        for (let i = 0; i < 95; i++) {
-          pieces.push(makePiece(W * (0.28 + Math.random() * 0.44), H * 0.26, W * 0.32, 6.2));
+        for (let i = 0; i < 80; i++) {
+          pieces.push(makePiece(W * (0.26 + Math.random() * 0.48), H * 0.28, W * 0.34, 6.2));
         }
-      }, 480));
+      }, 420));
+      confTimers.push(setTimeout(() => {
+        for (let i = 0; i < 65; i++) {
+          pieces.push(makePiece(W * (0.28 + Math.random() * 0.44), H * 0.24, W * 0.36, 5.8));
+        }
+      }, 880));
     }
 
     let frame = 0;
@@ -98,13 +105,14 @@
       ctx.clearRect(0, 0, W, H);
       let alive = 0;
       for (const p of pieces) {
+        p.age++;
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += isUR ? 0.17 : isSSR ? 0.21 : 0.24;
-        p.vx *= 0.991;
+        p.vy += 0.24;
+        p.vx *= 0.99;
         p.rot += p.vrot;
         p.twinkle += 0.22;
-        if (frame > fadeStart) p.alpha -= isUR ? 0.0085 : isSSR ? 0.012 : 0.016;
+        if (p.age > 92) p.alpha -= 0.016;
         if (p.alpha > 0.02 && p.y < H + 60) {
           alive++;
           ctx.save();
@@ -123,7 +131,7 @@
           ctx.restore();
         }
       }
-      if (alive > 0 && frame < maxFrames) {
+      if (alive > 0 && frame < maxFrames + 80) {
         confRaf = requestAnimationFrame(tick);
       } else {
         ctx.clearRect(0, 0, W, H);

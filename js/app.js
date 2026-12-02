@@ -31,23 +31,23 @@
   const TIERS = ['UR', 'SSR', 'SR', 'R', 'N'];
   const TIER_GLOW = { UR: '#EC4899', SSR: '#F0C75E', SR: '#A78BFA', R: '#5B9BFF', N: '#C4C9D4' };
   const TIER_RANK = { UR: 5, SSR: 4, SR: 3, R: 2, N: 1 };
-  const CARD_REP_BASE = { N: 90, R: 160, SR: 280, SSR: 480, UR: 800 };
-  const BONUS_TIER_MULT = { N: 0.35, R: 0.90, SR: 1.25, SSR: 1.70, UR: 2.35 };
-  const SELL_PRICE = { N: 40, R: 80, SR: 150, SSR: 280, UR: 500 };
-  const HOLD_YIELD = { N: 6, R: 10, SR: 18, SSR: 28, UR: 45 };
+  const CARD_REP_BASE = { N: 130, R: 230, SR: 400, SSR: 700, UR: 1200 };
+  const BONUS_TIER_MULT = { N: 0.45, R: 1.00, SR: 1.35, SSR: 1.85, UR: 2.60 };
+  const SELL_PRICE = { N: 60, R: 120, SR: 220, SSR: 420, UR: 750 };
+  const HOLD_YIELD = { N: 10, R: 16, SR: 28, SSR: 45, UR: 75 };
   const MONTHLY_CLOSE_CAP = 2;
-  const PORTFOLIO_DIV_CAP = 1200;
+  const PORTFOLIO_DIV_CAP = 1800;
   const REFER_BONUS = { N: 250, R: 400, SR: 600, SSR: 900, UR: 1300 };
   const BASE_W = { N: 44, R: 37, SR: 13, SSR: 5.2, UR: 0.8 };
   const PITY_W = { SR: 83, SSR: 15.5, UR: 1.5 };
 
   const MAIL_MS = 2 * 60 * 1000;
-  const POST_MS = 15 * 60 * 1000;
+  const POST_MS = 10 * 60 * 1000;
   const MAIL_QTY = 5;
   const POST_QTY = 6;
   const WAIT_MS = 5 * 60 * 1000;
   const DAILY_PTS = 5000;
-  const NEW_CARD_BONUS = 60;
+  const NEW_CARD_BONUS = 100;
   const MAILBOX_CAP = 30;
   const REFER_MONTH_CAP = 5;
   const BUILDER_SCORE_THRESHOLD = 670;
@@ -74,7 +74,7 @@
     'Chase', 'AmEx', 'Citi', 'BoA', 'Capital One', 'US Bank', 'Wells Fargo',
     'Barclays', 'Cardless', 'Synchrony', 'FNBO', 'HSBC',
   ];
-  const LOUNGE_MAX_PTS = 600;
+  const LOUNGE_MAX_PTS = 900;
   const LOUNGE_MAX_SCORE = 10;
   const LOUNGE_MAX_TOTAL_SCORE = 60;
 
@@ -1044,9 +1044,9 @@
     mem.closesMonth = newYm;
     mem.closesThisMonth = 0;
 
-    // Monthly guaranteed base stipend (80-100 pts/mo) + active Portfolio Holding Dividends!
+    // Monthly guaranteed base stipend (120-160 pts/mo) + active Portfolio Holding Dividends!
     let stipend = 0;
-    for (let i = 0; i < months; i++) stipend += 80 + Math.floor(Math.random() * 21);
+    for (let i = 0; i < months; i++) stipend += 120 + Math.floor(Math.random() * 41);
     const portInfo = calcPortfolioDividend(mem.simDate);
     const portfolioDiv = portInfo.total * months;
     mem.points += stipend + portfolioDiv;
@@ -3388,13 +3388,13 @@
           const stageEl = spot.querySelector('.card-stage');
           const metaEl = spot.querySelector('.parade-meta');
 
-          // Crisp fly-in then immediate 3D card flip
-          await sleepOrTap(170);
+          // Crisp fly-in then brisk 3D card flip (never slow-motion!)
+          await sleepOrTap(160);
           if (paradeToken !== myToken || !el.isConnected) return;
           if (flipEl) flipEl.classList.add('flipped');
           o.flipped = true;
 
-          await sleepOrTap(rep === 'UR' ? 300 : 230);
+          await sleepOrTap(230);
           if (paradeToken !== myToken || !el.isConnected) return;
           if (stageEl) stageEl.classList.add('revealed');
           if (metaEl) metaEl.classList.remove('hidden');
@@ -3419,8 +3419,8 @@
             FX.launchConfetti(rep);
           }
 
-          // Spotlight hold tailored to rarity (tapping advances immediately!)
-          const holdMs = rep === 'UR' ? 1650 : rep === 'SSR' ? 1150 : rep === 'SR' ? 760 : 540;
+          // Longer UR spotlight HOLD time (at normal crisp animation speed — tap to advance anytime!)
+          const holdMs = rep === 'UR' ? 2450 : rep === 'SSR' ? 1350 : rep === 'SR' ? 760 : 540;
           await sleepOrTap(holdMs);
           if (paradeToken !== myToken || !el.isConnected) return;
 
@@ -3527,8 +3527,8 @@
             <div class="offer" data-i="${i}">
               <div class="card-stage ${o.flipped ? 'revealed' : ''} ${c.rep === 'UR' ? 'is-ur' : ''}" style="--tc:${TIER_GLOW[c.rep]}">
                 <div class="flip ${o.flipped ? 'flipped' : ''}" data-flip="${i}">
-                  <div class="face cardback"><img src="assets/usccg-bank-logo-white.png" alt=""><span>USCCG BANK</span></div>
-                  <div class="face front"><img src="${esc(c.img)}" alt="${esc(c.name)}"><div class="sheen"></div></div>
+                  <div class="face cardback">${o.flipped ? cardBackInnerHtml(c, { kind: 'preq', offerDate: o.date }) : '<img src="assets/usccg-bank-logo-white.png" alt=""><span>USCCG BANK</span>'}</div>
+                  <div class="face front"><img src="${esc(c.img)}" alt="${esc(c.name)}"><div class="sheen"></div><span class="c3d-edge-hint" aria-hidden="true">↻</span></div>
                 </div>
                 <div class="burst"></div>
               </div>
@@ -3572,7 +3572,21 @@
           }
         }, ms(140));
       });
-      el.querySelectorAll('[data-flip]').forEach((f) => f.addEventListener('click', () => flipOffer(el, Number(f.dataset.flip), false)));
+      el.querySelectorAll('[data-flip]').forEach((f) => f.addEventListener('click', () => {
+        const idx = Number(f.dataset.flip);
+        const offer = cur?.offers?.[idx];
+        if (!offer) return;
+        if (!offer.flipped) {
+          flipOffer(el, idx, false);
+        } else {
+          // Already revealed -> toggle realistic 3D physical card back inspection!
+          const cb = f.querySelector('.cardback');
+          if (cb && !cb.querySelector('.c3d-back-body')) {
+            cb.innerHTML = cardBackInnerHtml(offer.card, { kind: 'preq', offerDate: offer.date });
+          }
+          f.classList.toggle('inspect-back');
+        }
+      }));
       const flipAllBtn = el.querySelector('[data-flipall]');
       if (flipAllBtn) {
         flipAllBtn.addEventListener('click', () => {
@@ -3606,7 +3620,7 @@
               await flipOffer(el, i, false);
               if (i < cur.offers.length - 1) {
                 const rep = cur.offers[i].card.rep;
-                await wait(rep === 'UR' ? 1100 : rep === 'SSR' ? 680 : 280);
+                await wait(rep === 'UR' ? 1950 : rep === 'SSR' ? 880 : 280);
               }
             }
           }
@@ -3630,9 +3644,13 @@
     o.flipped = true;
     const box = el.querySelector(`.offer[data-i="${i}"]`);
     if (!box) return;
-    box.querySelector('.flip').classList.add('flipped');
+    const flipNode = box.querySelector('.flip');
+    flipNode.classList.add('flipped');
     const rep = o.card.rep;
-    await wait(rep === 'UR' ? 440 : 360);
+    await wait(340);
+    // Swap mystery back to physical metadata card back once facing away so user can inspect back anytime!
+    const cb = flipNode.querySelector('.cardback');
+    if (cb) cb.innerHTML = cardBackInnerHtml(o.card, { kind: 'preq', offerDate: o.date });
     box.querySelector('.card-stage').classList.add('revealed');
     if (animSpeed !== 'none' && (rep === 'UR' || rep === 'SSR')) {
       const shouldSlam = rep === 'UR' || (!quiet || (TIER_RANK[rep] > (TIER_RANK[bestSlamTier] || 0)));
@@ -3642,7 +3660,7 @@
         FX.launchConfetti(rep);
       }
     }
-    await wait(rep === 'UR' ? 540 : rep === 'SSR' ? 320 : 180);
+    await wait(rep === 'UR' ? 320 : rep === 'SSR' ? 240 : 160);
     box.querySelector('.reveal-info').classList.remove('hidden');
     if (cur.offers.every((x) => x.flipped)) {
       bestSlamTier = '';
@@ -3664,6 +3682,156 @@
     fl.classList.add('go');
   }
 
+  /* ---------------- 3D Physical Flippable Credit Card Model ---------------- */
+  function cardBackInnerHtml(card, info = {}) {
+    const rep = card.rep || 'N';
+    const isMetal = rep === 'UR' || rep === 'SSR' || card.af >= 250;
+    const themeCls = rep === 'UR' ? 'cb-ur' : (isMetal ? 'cb-metal' : rep === 'SR' || rep === 'R' ? 'cb-navy' : 'cb-silver');
+    const cvvNum = String((card.rank || 1) * 137 % 899 + 100);
+    const rows = [];
+
+    if (info.kind === 'held' && info.account) {
+      const a = info.account;
+      const refDate = mem.simDate || '2025-01-15';
+      const heldMo = Math.max(0, Math.floor(R.diffDays(refDate, a.openDate) / 30));
+      const g = calcAppGrade(card.rep, a.bonusTier || 'R');
+      rows.push({ k: t('cardBackOpenDate'), v: a.openDate || '—' });
+      rows.push({ k: t('cardBackLimit'), v: a.creditLimit ? '$' + fmt(a.creditLimit) : t('ledgerNoLimit') });
+      rows.push({ k: t('cardBackBonus'), v: `${a.bonusHero || fmtOffer(card.currentOffer)} (${g.title})` });
+      rows.push({ k: t('cardBackAf'), v: card.af ? '$' + card.af : '$0' });
+      rows.push({ k: t('cardBackTenure'), v: a.closedDate ? t('cardBackClosed', { d: a.closedDate.slice(0, 7) }) : t('cardBackHeldMonths', { m: heldMo }) });
+      rows.push({ k: a.lastUsedDate ? t('cardBackLastUse') : t('cardBackStatus'), v: a.lastUsedDate || (a.closedDate ? t('dexRecClosed') : t('cardBackActive')) });
+    } else if (info.kind === 'approved' && info.decision) {
+      const d = info.decision;
+      const g = calcAppGrade(card.rep, d.tier || 'R');
+      rows.push({ k: t('cardBackOpenDate'), v: info.openDate || mem.simDate || '—' });
+      rows.push({ k: t('cardBackLimit'), v: d.limit ? '$' + fmt(d.limit) : t('ledgerNoLimit') });
+      rows.push({ k: t('cardBackBonus'), v: `${d.bonus?.hero || fmtOffer(card.currentOffer)} (${g.title})`, wide: true });
+      rows.push({ k: t('cardBackAf'), v: card.af ? '$' + card.af : '$0' });
+      rows.push({ k: t('cardBackStatus'), v: t('cardBackActive') });
+    } else if (info.kind === 'preq') {
+      rows.push({ k: t('cardBackAppDate'), v: info.offerDate || mem.simDate || '—' });
+      rows.push({ k: t('cardBackAf'), v: card.af ? '$' + card.af : '$0' });
+      rows.push({ k: t('cardBackCurAth'), v: `${fmtOffer(card.currentOffer)} / ${fmtOffer(card.athOffer)}`, wide: true });
+    } else {
+      // Dex preview (unowned)
+      rows.push({ k: t('cardBackStatus'), v: t('cardBackNotHeld'), wide: true });
+      rows.push({ k: t('cardBackAf'), v: card.af ? '$' + card.af : '$0' });
+      rows.push({ k: t('figAth'), v: fmtOffer(card.athOffer) });
+      rows.push({ k: t('figCur'), v: fmtOffer(card.currentOffer), wide: true });
+    }
+
+    return `
+      <div class="c3d-back-body ${themeCls}">
+        <div class="c3d-magstripe" aria-hidden="true"></div>
+        <div class="c3d-sig-row">
+          <div class="c3d-sig-strip"><span>USCCG Cardmember</span></div>
+          <div class="c3d-cvv"><small>${esc(rep)}</small><b>${cvvNum}</b></div>
+        </div>
+        <div class="c3d-meta-grid">
+          ${rows.slice(0, 6).map((r) => `<div class="c3d-m${r.wide ? ' wide' : ''}"><small>${esc(r.k)}</small><b>${esc(r.v)}</b></div>`).join('')}
+        </div>
+        <div class="c3d-back-foot">
+          <span class="c3d-bf-bank">${esc(card.issuer)} · ${esc(card.name)}</span>
+          <span class="c3d-holo-seal" aria-hidden="true"></span>
+        </div>
+        <div class="c3d-sheen" aria-hidden="true"></div>
+      </div>`;
+  }
+
+  function build3dCardHtml(card, info = {}, opts = {}) {
+    const isUR = card.rep === 'UR' || opts.urGlow;
+    const isCompact = Boolean(opts.compact);
+    return `
+      <div class="c3d-wrap ${isCompact ? 'compact' : ''} ${isUR ? 'is-ur' : ''}" data-c3d-wrap>
+        <div class="c3d-stage" data-c3d-stage role="button" tabindex="0" aria-pressed="false" aria-label="${esc(t('cardFlipHint'))}">
+          <div class="c3d-body" data-c3d-body>
+            <div class="c3d-edge c3d-e-top" aria-hidden="true"></div>
+            <div class="c3d-edge c3d-e-bottom" aria-hidden="true"></div>
+            <div class="c3d-edge c3d-e-left" aria-hidden="true"></div>
+            <div class="c3d-edge c3d-e-right" aria-hidden="true"></div>
+            <div class="c3d-face c3d-front">
+              <img class="c3d-img" src="${esc(card.img)}" alt="${esc(card.name)}">
+              <div class="c3d-sheen" aria-hidden="true"></div>
+              ${isUR ? '<div class="ur-sheen" aria-hidden="true"></div>' : ''}
+            </div>
+            <div class="c3d-face c3d-back">
+              ${cardBackInnerHtml(card, info)}
+            </div>
+          </div>
+        </div>
+        <button type="button" class="c3d-flip-btn" data-c3d-btn>
+          <span class="c3d-flip-ic" aria-hidden="true">↻</span>
+          <span data-c3d-lbl>${esc(t('cardFlipHint'))}</span>
+        </button>
+      </div>`;
+  }
+
+  function bindCard3D(root) {
+    if (!root) return;
+    root.querySelectorAll('[data-c3d-wrap]').forEach((wrap) => {
+      if (wrap.dataset.c3dBound) return;
+      wrap.dataset.c3dBound = '1';
+      const stage = wrap.querySelector('[data-c3d-stage]');
+      const body = wrap.querySelector('[data-c3d-body]');
+      const btn = wrap.querySelector('[data-c3d-btn]');
+      const lbl = wrap.querySelector('[data-c3d-lbl]');
+      if (!stage || !body) return;
+
+      let flipped = false;
+      let tiltX = 0, tiltY = 0;
+
+      const applyTransform = (fast = false) => {
+        const baseY = flipped ? 180 : 0;
+        body.style.transition = fast
+          ? 'transform 0.14s ease-out'
+          : `transform calc(0.66s * var(--anim-scale, 1)) cubic-bezier(0.22, 1.08, 0.36, 1)`;
+        body.style.transform = `rotateY(${(baseY + tiltY).toFixed(2)}deg) rotateX(${tiltX.toFixed(2)}deg)`;
+      };
+
+      const toggleFlip = () => {
+        flipped = !flipped;
+        tiltX = 0;
+        tiltY = 0;
+        wrap.classList.toggle('is-flipped', flipped);
+        stage.setAttribute('aria-pressed', String(flipped));
+        if (lbl) lbl.textContent = flipped ? t('cardFlipFront') : t('cardFlipHint');
+        applyTransform(false);
+      };
+
+      stage.addEventListener('click', toggleFlip);
+      stage.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleFlip(); }
+      });
+      if (btn) btn.addEventListener('click', toggleFlip);
+
+      const onMove = (clientX, clientY) => {
+        if (animSpeed === 'none' || prefersReducedMotion()) return;
+        const r = stage.getBoundingClientRect();
+        if (r.width < 10) return;
+        const nx = clamp((clientX - r.left) / r.width - 0.5, -0.5, 0.5);
+        const ny = clamp((clientY - r.top) / r.height - 0.5, -0.5, 0.5);
+        tiltY = nx * 22;
+        tiltX = -ny * 16;
+        wrap.style.setProperty('--cx', `${(50 + nx * 90).toFixed(1)}%`);
+        wrap.style.setProperty('--cy', `${(50 + ny * 90).toFixed(1)}%`);
+        applyTransform(true);
+      };
+
+      stage.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        onMove(e.clientX, e.clientY);
+      }, { passive: true });
+      stage.addEventListener('pointerleave', () => {
+        tiltX = 0;
+        tiltY = 0;
+        wrap.style.setProperty('--cx', '50%');
+        wrap.style.setProperty('--cy', '42%');
+        applyTransform(false);
+      });
+    });
+  }
+
   function bindTilt3d(stage) {
     const flip = stage.querySelector('.flip');
     stage.addEventListener('pointermove', (e) => {
@@ -3671,8 +3839,9 @@
       const r = stage.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width - 0.5;
       const y = (e.clientY - r.top) / r.height - 0.5;
+      const base = flip.classList.contains('inspect-back') ? 360 : 180;
       flip.style.transition = 'transform 0.15s ease-out';
-      flip.style.transform = `rotateY(${180 + x * 16}deg) rotateX(${-y * 12}deg)`;
+      flip.style.transform = `rotateY(${base + x * 16}deg) rotateX(${-y * 12}deg)`;
     });
     stage.addEventListener('pointerleave', () => { flip.style.transition = ''; flip.style.transform = ''; });
   }
@@ -4333,7 +4502,7 @@
               ${ackHtml}
             </div>
             <div class="result-card ${c.rep === 'UR' || d.tier === 'UR' ? 'is-ur' : ''}">
-              <div class="slot"><img class="card-img" src="${esc(c.img)}" alt="${esc(c.name)}">${c.rep === 'UR' || d.tier === 'UR' ? '<div class="ur-sheen"></div>' : ''}</div>
+              ${build3dCardHtml(c, { kind: 'approved', decision: d, openDate: o.date }, { urGlow: c.rep === 'UR' || d.tier === 'UR' })}
               <div class="rc-name-row"><span class="rc-name">${esc(c.name)}</span><span class="tier tier-${c.rep} sm">${c.rep}</span></div>
             </div>
           </div>
@@ -4387,6 +4556,7 @@
       el.querySelector('[data-back]')?.addEventListener('click', backToPreq);
 
       if (d.approved) {
+        bindCard3D(el);
         if (['SR', 'SSR', 'UR'].includes(d.tier) && animSpeed !== 'none') setTimeout(() => FX.launchConfetti(d.tier), ms(280));
         if ((d.tier === 'UR' || d.tier === 'SSR') && animSpeed !== 'none') setTimeout(() => slam(d.tier), ms(180));
         if (!d.awarded) {
@@ -5202,7 +5372,7 @@
       </div>` : '';
     $('cardDialogBody').innerHTML = `
       <div class="cd">
-        <img class="card-img" src="${esc(c.img)}" alt="${esc(c.name)}">
+        ${build3dCardHtml(c, bestRec ? { kind: 'held', account: bestRec } : { kind: 'dex' }, { urGlow: c.rep === 'UR' })}
         <div class="tier-row">${issuerBadge(c.issuer, 'xs')}<span class="tier tier-${c.rep}">${c.rep}</span>${statusTag(c)}</div>
         <h2 class="lt-name" id="cdTitle">${esc(c.name)}</h2>
         ${noteStr ? `<p class="forum-note">${esc(noteStr)}</p>` : ''}
@@ -5222,6 +5392,7 @@
             <button type="button" class="btn-ghost" style="height:38px;padding:0 16px;font-size:12.5px" data-copy="${esc(refCode)}" data-ref-code="${esc(refCode)}" data-ref-card="${esc(c.id)}" data-ref-pts="${REFER_BONUS[c.rep] || 400}">${esc(t('copyRefCode', { code: refCode }))}</button>
           </div>` : ''}
       </div>`;
+    bindCard3D($('cardDialogBody'));
     $('cardDialog').showModal();
   }
 
@@ -5455,7 +5626,7 @@
 
     $('cardDialogBody').innerHTML = `
       <div class="cd held-cd">
-        <img class="card-img" src="${esc(c.img)}" alt="${esc(c.name)}">
+        ${build3dCardHtml(c, { kind: 'held', account: a }, { urGlow: c.rep === 'UR' })}
         <div class="tier-row">
           ${issuerBadge(c.issuer, 'xs')}
           <span class="tier tier-${c.rep}">${c.rep}</span>
@@ -5492,6 +5663,7 @@
           ${refCode ? `<button type="button" class="btn-ghost" style="height:36px;padding:0 14px;font-size:12px" data-copy="${esc(refUrl)}" data-ref-code="${esc(refCode)}" data-ref-card="${esc(c.id)}" data-ref-pts="${REFER_BONUS[c.rep] || 400}">${esc(t('copyRefLink'))}</button>` : ''}
         </div>
       </div>`;
+    bindCard3D($('cardDialogBody'));
     if (!$('cardDialog').open) $('cardDialog').showModal();
   }
 
@@ -5505,7 +5677,7 @@
     acct.needsUse = false;
     acct.missedUseReminders = 0;
     mem.stats.sockSwipes = (mem.stats.sockSwipes || 0) + 1;
-    const perk = wasDue ? 25 : 0;
+    const perk = wasDue ? 40 : 0;
     if (perk > 0) mem.points += perk;
     addLog('credit', wasDue ? t('tSockUsedBonus', { name: acct.name }) : t('tSockUsed', { name: acct.name }), perk ? { dPts: perk } : undefined);
     save();

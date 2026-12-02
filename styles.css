@@ -640,8 +640,8 @@ main { min-height: 100dvh; }
   background: radial-gradient(circle at 50% 50%, rgba(201, 165, 92, 0.22), transparent 55%), repeating-linear-gradient(135deg, rgba(201, 165, 92, 0.12) 0 1px, transparent 1px 10px), linear-gradient(135deg, #142a4d, #0b1830);
   display: grid; place-items: center;
 }
-.cardback img { width: 22%; height: auto; opacity: 0.9; }
-.cardback span { position: absolute; bottom: 9%; font-family: var(--mono); font-size: 10px; letter-spacing: 0.4em; color: rgba(232, 199, 122, 0.7); }
+.cardback > img { width: 22%; height: auto; opacity: 0.9; }
+.cardback > span { position: absolute; bottom: 9%; font-family: var(--mono); font-size: 10px; letter-spacing: 0.4em; color: rgba(232, 199, 122, 0.7); }
 .flip-hint { font-size: 12px; color: var(--ink-3); margin: -6px 0 14px; min-height: 16px; }
 
 .reveal-info { width: 100%; display: flex; flex-direction: column; align-items: center; transition: opacity 0.5s, transform 0.5s var(--ease-out); }
@@ -3611,27 +3611,26 @@ dialog.sheet[open]:where(:not([data-closing]))::backdrop {
 }
 .envelope.rumble-ur { animation: rumble-ur 0.14s linear infinite; }
 
-/* 2) Extended UR (3.2s) > SSR (2.15s) Reveal Slam, Flash & Holographic Shockwave */
+/* 2) Crisp Entrance + Longer Hold UR > SSR Reveal Slam & Flash (NO Slow-Motion Drag!) */
 @keyframes slam-ur {
-  0% { opacity: 0; transform: scale(2.9) rotate(-4deg); }
-  10% { opacity: 1; transform: scale(0.92) rotate(1deg); }
-  16% { transform: scale(1.04) rotate(0deg); }
-  22% { transform: scale(1); }
-  82% { opacity: 1; transform: scale(1.03); }
-  100% { opacity: 0; transform: scale(1.16); }
+  0% { opacity: 0; transform: scale(2.5) rotate(-3deg); }
+  7% { opacity: 1; transform: scale(0.95) rotate(0.6deg); }
+  12% { opacity: 1; transform: scale(1.02) rotate(0deg); }
+  16% { opacity: 1; transform: scale(1); }
+  88% { opacity: 1; transform: scale(1.015); }
+  100% { opacity: 0; transform: scale(1.1); }
 }
 @keyframes slam-ssr {
-  0% { opacity: 0; transform: scale(2.6); }
-  14% { opacity: 1; transform: scale(0.94); }
-  22% { transform: scale(1.02); }
-  78% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.12); }
+  0% { opacity: 0; transform: scale(2.4); }
+  11% { opacity: 1; transform: scale(0.95); }
+  18% { opacity: 1; transform: scale(1); }
+  82% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.1); }
 }
 @keyframes flash-ur {
-  0% { opacity: 0; transform: scale(0.95); }
-  12% { opacity: 0.92; transform: scale(1.04); }
-  45% { opacity: 0.48; transform: scale(1); }
-  75% { opacity: 0.22; }
+  0% { opacity: 0; transform: scale(0.96); }
+  16% { opacity: 0.88; transform: scale(1.03); }
+  52% { opacity: 0.34; transform: scale(1); }
   100% { opacity: 0; }
 }
 @keyframes flash-ssr {
@@ -3656,19 +3655,19 @@ dialog.sheet[open]:where(:not([data-closing]))::backdrop {
 }
 .tier-slam.UR.go {
   animation:
-    slam-ur calc(3.2s * var(--anim-scale, 1)) var(--ease-out) forwards,
-    ur-rainbow calc(1.75s * var(--anim-scale, 1)) linear infinite;
+    slam-ur calc(2.75s * var(--anim-scale, 1)) var(--ease-out) forwards,
+    ur-rainbow calc(1.5s * var(--anim-scale, 1)) linear infinite;
 }
 .tier-slam.SSR.go {
-  animation: slam-ssr calc(2.15s * var(--anim-scale, 1)) var(--ease-out) forwards;
+  animation: slam-ssr calc(1.85s * var(--anim-scale, 1)) var(--ease-out) forwards;
 }
 .flash.rainbow {
   background:
     radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.62), transparent 48%),
-    conic-gradient(from 45deg at 50% 50%, rgba(255, 77, 141, 0.52), rgba(255, 224, 85, 0.50), rgba(74, 222, 128, 0.46), rgba(56, 189, 248, 0.52), rgba(167, 139, 250, 0.52), rgba(244, 114, 182, 0.52), rgba(255, 77, 141, 0.52));
+    conic-gradient(from 45deg at 50% 45%, rgba(255, 77, 141, 0.52), rgba(255, 224, 85, 0.50), rgba(74, 222, 128, 0.46), rgba(56, 189, 248, 0.52), rgba(167, 139, 250, 0.52), rgba(244, 114, 182, 0.52), rgba(255, 77, 141, 0.52));
 }
-.flash.rainbow.go { animation: flash-ur calc(2.05s * var(--anim-scale, 1)) ease-out; }
-.flash.gold.go { animation: flash-ssr calc(1.35s * var(--anim-scale, 1)) ease-out; }
+.flash.rainbow.go { animation: flash-ur calc(0.88s * var(--anim-scale, 1)) ease-out; }
+.flash.gold.go { animation: flash-ssr calc(0.85s * var(--anim-scale, 1)) ease-out; }
 
 .card-stage.is-ur.revealed::before {
   opacity: 0.92;
@@ -4153,4 +4152,214 @@ dialog.sheet[open]:where(:not([data-closing]))::backdrop {
 @media (prefers-reduced-motion: reduce) {
   .envelope.env-snap, .parade-enter, .parade-exit { animation: none !important; }
   .env-letter, .env-scene { transition: none !important; }
+}
+
+/* ==================== v41 · VOLUMETRIC 3D FLIPPABLE PHYSICAL CREDIT CARD MODEL ==================== */
+.c3d-wrap {
+  --cx: 50%;
+  --cy: 42%;
+  width: min(360px, 100%);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  margin-bottom: 14px;
+}
+.result-card .c3d-wrap { width: 100%; margin-bottom: 2px; }
+
+.c3d-stage {
+  width: 100%; aspect-ratio: 1.586; perspective: 1350px;
+  cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.c3d-stage:focus-visible .c3d-body {
+  box-shadow: 0 0 0 3px var(--gold-2), 0 24px 44px -16px rgba(0, 0, 0, 0.65);
+}
+.c3d-body {
+  --c3d-depth: 4px;
+  position: relative; width: 100%; height: 100%;
+  transform-style: preserve-3d;
+  border-radius: 14px;
+  transition: transform calc(0.66s * var(--anim-scale, 1)) cubic-bezier(0.22, 1.08, 0.36, 1);
+  will-change: transform;
+}
+
+/* Extruded Metallic / PVC Card Thickness Edge Walls */
+.c3d-edge {
+  position: absolute; pointer-events: none;
+  background: linear-gradient(90deg, #2C3442, #7A869A 50%, #2C3442);
+}
+.c3d-wrap.is-ur .c3d-edge {
+  background: linear-gradient(90deg, #EC4899, #FACC15, #38BDF8, #A78BFA, #EC4899);
+}
+.c3d-e-top { left: 12px; right: 12px; top: 0; height: var(--c3d-depth); transform-origin: 50% 0%; transform: translateZ(-2px) rotateX(-90deg); }
+.c3d-e-bottom { left: 12px; right: 12px; bottom: 0; height: var(--c3d-depth); transform-origin: 50% 100%; transform: translateZ(-2px) rotateX(90deg); }
+.c3d-e-left { top: 12px; bottom: 12px; left: 0; width: var(--c3d-depth); transform-origin: 0% 50%; transform: translateZ(-2px) rotateY(90deg); }
+.c3d-e-right { top: 12px; bottom: 12px; right: 0; width: var(--c3d-depth); transform-origin: 100% 50%; transform: translateZ(-2px) rotateY(-90deg); }
+
+.c3d-face {
+  position: absolute; inset: 0; border-radius: 14px; overflow: hidden;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: 0 22px 42px -14px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+.c3d-front {
+  transform: translateZ(2px);
+  background: #141B29;
+}
+.c3d-wrap.is-ur .c3d-front,
+.c3d-wrap.is-ur .c3d-back {
+  box-shadow: 0 0 0 1.5px rgba(244, 114, 182, 0.55), 0 20px 42px -12px rgba(167, 139, 250, 0.5);
+}
+.c3d-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.c3d-back {
+  transform: rotateY(180deg) translateZ(2px);
+}
+
+/* Dynamic Pointer-Driven Metallic/Plastic Gloss Reflection */
+.c3d-sheen {
+  position: absolute; inset: 0; pointer-events: none; z-index: 3; border-radius: inherit;
+  background:
+    radial-gradient(ellipse 68% 58% at var(--cx) var(--cy), rgba(255, 255, 255, 0.28), transparent 68%),
+    linear-gradient(118deg, transparent 22%, rgba(255, 255, 255, 0.14) 44%, rgba(255, 255, 255, 0.34) 49%, rgba(255, 255, 255, 0.08) 56%, transparent 72%);
+  background-size: 100% 100%, 220% 220%;
+  background-position: 0 0, var(--cx) var(--cy);
+  mix-blend-mode: screen;
+  opacity: 0.78;
+}
+.c3d-front .ur-sheen {
+  position: absolute; top: -25%; bottom: -25%; left: 0; width: 68%; pointer-events: none; z-index: 4;
+  background: linear-gradient(90deg,
+    transparent 0%, rgba(255, 94, 126, 0.26) 22%, rgba(255, 228, 94, 0.34) 38%,
+    rgba(255, 255, 255, 0.68) 50%, rgba(56, 189, 248, 0.34) 64%, rgba(167, 139, 250, 0.28) 80%, transparent 100%);
+  transform: translateX(-160%) skewX(-22deg);
+  animation: ur-sheen-long calc(3.2s * var(--anim-scale, 1)) linear 0.3s infinite;
+  mix-blend-mode: screen;
+}
+
+/* Physical Credit Card Back Architecture (Magnetic Stripe + Signature + CVV + Embossed Live Metadata) */
+.c3d-back-body {
+  position: relative; width: 100%; height: 100%;
+  container-type: inline-size;
+  display: flex; flex-direction: column;
+  text-align: left; color: #EFF3FA;
+  background: linear-gradient(155deg, #1E2534 0%, #131823 55%, #0D1119 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.c3d-back-body::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 4px);
+}
+.c3d-back-body.cb-ur {
+  background:
+    radial-gradient(circle at 86% 18%, rgba(244, 114, 182, 0.22), transparent 52%),
+    radial-gradient(circle at 14% 84%, rgba(56, 189, 248, 0.2), transparent 52%),
+    linear-gradient(150deg, #181326 0%, #121728 55%, #0C101B 100%);
+  border-color: rgba(244, 114, 182, 0.38);
+}
+.c3d-back-body.cb-metal {
+  background:
+    radial-gradient(circle at 82% 20%, rgba(232, 199, 122, 0.18), transparent 52%),
+    linear-gradient(152deg, #232227 0%, #15161C 58%, #0E0F14 100%);
+  border-color: rgba(232, 199, 122, 0.32);
+}
+.c3d-back-body.cb-navy {
+  background: linear-gradient(150deg, #182947 0%, #101D35 58%, #0B1528 100%);
+}
+.c3d-back-body.cb-silver {
+  background: linear-gradient(152deg, #323A48 0%, #202632 58%, #161B24 100%);
+}
+
+.c3d-magstripe {
+  width: 100%; height: 13.5%; margin-top: 4.5%; flex-shrink: 0;
+  background: linear-gradient(180deg, #07080C 0%, #181C24 46%, #050609 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.c3d-sig-row {
+  display: flex; align-items: stretch; gap: 2.4cqw;
+  padding: 2.2cqw 4.5cqw 0; flex-shrink: 0;
+}
+.c3d-sig-strip {
+  flex: 1; min-width: 0; height: 6.8cqw; min-height: 17px; border-radius: 3px;
+  padding: 0 2.6cqw; display: flex; align-items: center;
+  background: repeating-linear-gradient(-45deg, #ECE8DF 0 3px, #E2DDD2 3px 6px);
+  color: #2B3445; overflow: hidden;
+}
+.c3d-sig-strip span {
+  font-family: var(--serif); font-style: italic; font-weight: 500;
+  font-size: clamp(0.64rem, 3cqw, 0.82rem);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.84;
+}
+.c3d-cvv {
+  flex-shrink: 0; min-width: 17cqw; height: 6.8cqw; min-height: 17px; border-radius: 3px;
+  padding: 0 2cqw; background: #F7F4EC; color: #111827;
+  display: flex; align-items: center; justify-content: center; gap: 1.4cqw;
+  font-family: var(--mono);
+}
+.c3d-cvv small { font-size: clamp(0.54rem, 2.2cqw, 0.65rem); font-weight: 700; color: #64748B; }
+.c3d-cvv b { font-size: clamp(0.66rem, 2.9cqw, 0.8rem); font-style: italic; font-weight: 700; }
+
+.c3d-meta-grid {
+  flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center; gap: 1.2cqw 3.2cqw;
+  padding: 1.6cqw 4.5cqw 1cqw;
+  position: relative; z-index: 2;
+}
+.c3d-m { display: flex; flex-direction: column; gap: 0.3cqw; min-width: 0; }
+.c3d-m.wide { grid-column: 1 / -1; }
+.c3d-m small {
+  font-family: var(--mono); font-size: clamp(0.56rem, 2.35cqw, 0.68rem);
+  letter-spacing: 0.06em; color: rgba(214, 224, 240, 0.65); line-height: 1.15;
+}
+.c3d-m b {
+  font-family: var(--mono); font-size: clamp(0.68rem, 3.05cqw, 0.84rem);
+  font-weight: 600; color: #FAFBFD; line-height: 1.2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.c3d-back-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 2.5cqw;
+  padding: 1.4cqw 4.5cqw 2.8cqw; flex-shrink: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  position: relative; z-index: 2;
+}
+.c3d-bf-bank {
+  font-family: var(--mono); font-size: clamp(0.55rem, 2.3cqw, 0.68rem);
+  color: rgba(214, 224, 240, 0.62);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.c3d-holo-seal {
+  width: 7.5cqw; height: 4.8cqw; min-width: 18px; min-height: 12px; border-radius: 4px; flex-shrink: 0;
+  background: linear-gradient(125deg, #D4DBE8, #93C5FD 32%, #F9A8D4 58%, #FDE68A 82%, #D4DBE8);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  opacity: 0.82;
+}
+
+.c3d-flip-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-block-size: 32px; padding: 5px 14px; border-radius: 999px;
+  background: rgba(16, 34, 63, 0.07); border: 1px solid rgba(16, 34, 63, 0.16);
+  color: var(--navy); font-size: 0.8rem; font-weight: 600;
+  transition: background 0.16s, transform 0.14s;
+}
+.c3d-flip-btn:hover { background: rgba(16, 34, 63, 0.13); transform: translateY(-1px); }
+.c3d-flip-ic { display: inline-block; font-size: 0.95rem; transition: transform 0.35s var(--ease-out); }
+.c3d-wrap.is-flipped .c3d-flip-ic { transform: rotate(180deg); }
+
+/* Pre-Q Offer Cards: Flip Between Revealed Front & Physical Metadata Back */
+.flip.flipped.inspect-back { transform: rotateY(360deg); }
+.face.cardback:has(.c3d-back-body) { padding: 0; display: block; background: transparent; }
+.c3d-edge-hint {
+  position: absolute; right: 7px; bottom: 7px; z-index: 4;
+  width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(11, 16, 26, 0.66); color: #F7F4EC;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: 13px; font-weight: 700; line-height: 1;
+  opacity: 0; transition: opacity 0.2s; pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+.card-stage.revealed .c3d-edge-hint { opacity: 0.84; }
+.offers.many .c3d-edge-hint { width: 20px; height: 20px; font-size: 11px; right: 5px; bottom: 5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .c3d-body { transition: none !important; }
+  .c3d-front .ur-sheen { display: none; }
 }
