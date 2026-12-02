@@ -51,7 +51,7 @@ export async function onRequestPost({ request, env }) {
       await db.prepare(
         'INSERT INTO saves (save_id, bound_device_id, seq_token, prev_seq_token, created_at, updated_at) VALUES (?, ?, ?, NULL, ?, ?)'
       ).bind(saveId, deviceId, newSeq, now, now).run();
-      return json({ ok: true, status: 'registered', seqToken: newSeq });
+      return json({ ok: true, status: 'registered', seqToken: newSeq, serverNow: now });
     } catch (_) {
       // Concurrent first-boot tab race: re-read safely instead of throwing 500
       const raced = await db.prepare(
@@ -89,7 +89,7 @@ export async function onRequestPost({ request, env }) {
 
   // Avoid redundant D1 writes on rapid refreshes when already holding the latest seqToken
   if (isCurrent && (now - Number(row.updated_at || 0)) < ROTATE_COOLDOWN_MS) {
-    return json({ ok: true, status: 'active', seqToken: row.seq_token });
+    return json({ ok: true, status: 'active', seqToken: row.seq_token, serverNow: now });
   }
 
   const nextSeq = crypto.randomUUID();
@@ -102,5 +102,5 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, status: 'desynced' }, 409);
   }
 
-  return json({ ok: true, status: 'active', seqToken: nextSeq });
+  return json({ ok: true, status: 'active', seqToken: nextSeq, serverNow: now });
 }

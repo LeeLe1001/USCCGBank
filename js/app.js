@@ -24,6 +24,7 @@
 
   const KEY = 'usccg_bank_gacha_v11';
   const LEGACY_KEYS = ['usccg_bank_gacha_v10', 'usccg_bank_gacha_v9'];
+  const GUARD_KEY = 'usccg_bank_guard_v1';
   const OFFLINE_KEY = 'usccg_bank_offline_seal';
   const ONBOARD_KEY = 'usccg_bank_onboarded_v1';
 
@@ -159,8 +160,113 @@
     logs: [],
     seen: [], everOwned: [], recent: [], trophies: [],
     stats: blankStats(),
-    waitNext: 0, lastPostDrop: [], dailyLast: null,
+    waitNext: 0, lastPostDrop: [], dailyLast: null, dailyNextAt: 0,
   });
+
+  // Synchronous tamper-evident integrity seal over economic & cooldown fields.
+  // Backward-compatible: legacy unsigned saves auto-sign on first load with zero data loss.
+  function computeSaveSig(st) {
+    if (!st || typeof st !== 'object') return '';
+    const envPart = TYPE_ORDER.map((k) => `${k}:${Number(st.envelopes?.[k] || 0)}`).join(',');
+    const acctPart = Array.isArray(st.accounts)
+      ? st.accounts.map((a) => `${a.cardId || ''}:${a.bonusTier || ''}:${Number(a.bonusVal || 0)}:${a.closedDate ? 1 : 0}`).join('|')
+      : '';
+    const payload = [
+      'USCCG_SEAL_V1',
+      String(st.saveId || ''),
+      Math.round(Number(st.points || 0)),
+      String(st.simDate || ''),
+      String(st.dailyLast || ''),
+      Math.round(Number(st.dailyNextAt || 0)),
+      String(st.mailClaimedMonth || ''),
+      Math.round(Number(st.mailNext || 0)),
+      Math.round(Number(st.postNext || 0)),
+      Math.round(Number(st.restUntil || 0)),
+      st.pendingMonthAdvance ? 1 : 0,
+      Math.round(Number(st.loungePts || 0)),
+      Math.round(Number(st.loungeScore || 0)),
+      Math.round(Number(st.loungeTotalScore || 0)),
+      Math.round(Number(st.items?.reconBoost || 0)),
+      Array.isArray(st.trophies) ? st.trophies.length : 0,
+      Math.round(Number(st.stats?.opened || 0)),
+      Math.round(Number(st.stats?.approvedTotal || 0)),
+      Math.round(Number(st.stats?.mailClaims || 0)),
+      envPart,
+      acctPart,
+    ].join('#');
+    let h1 = 0x811c9dc5 >>> 0;
+    let h2 = 0x9e3779b9 >>> 0;
+    for (let i = 0; i < payload.length; i++) {
+      const ch = payload.charCodeAt(i);
+      h1 ^= ch;
+      h1 = Math.imul(h1, 0x01000193) >>> 0;
+      h2 ^= (ch + ((i * 31) & 0xff));
+      h2 = Math.imul(h2 ^ (h2 >>> 13), 0x85ebca6b) >>> 0;
+    }
+    h1 = (h1 ^ (h2 >>> 7)) >>> 0;
+    h2 = (h2 ^ (h1 >>> 11)) >>> 0;
+    return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+  }
+
+  function encodeGuard(obj) {
+    try {
+      const jsonStr = JSON.stringify(obj);
+      const mask = 0x5a;
+      let out = '';
+      for (let i = 0; i < jsonStr.length; i++) {
+        out += String.fromCharCode(jsonStr.charCodeAt(i) ^ ((mask + i * 7) & 0xff));
+      }
+      return btoa(unescape(encodeURIComponent(out)));
+    } catch (_) { return ''; }
+  }
+  function decodeGuard(str) {
+    try {
+      if (!str) return null;
+      const raw = decodeURIComponent(escape(atob(str)));
+      const mask = 0x5a;
+      let out = '';
+      for (let i = 0; i < raw.length; i++) {
+        out += String.fromCharCode(raw.charCodeAt(i) ^ ((mask + i * 7) & 0xff));
+      }
+      const parsed = JSON.parse(out);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch (_) { return null; }
+  }
+  function writeGuardShadow(st, sig) {
+    const snap = {
+      saveId: st.saveId,
+      sig,
+      points: Number(st.points || 0),
+      envelopes: { ...st.envelopes },
+      mailClaimedMonth: st.mailClaimedMonth || null,
+      mailNext: Number(st.mailNext || 0),
+      postNext: Number(st.postNext || 0),
+      restUntil: Number(st.restUntil || 0),
+      pendingMonthAdvance: Boolean(st.pendingMonthAdvance),
+      dailyLast: st.dailyLast || null,
+      dailyNextAt: Number(st.dailyNextAt || 0),
+      loungePts: Number(st.loungePts || 0),
+      loungeScore: Number(st.loungeScore || 0),
+      loungeTotalScore: Number(st.loungeTotalScore || 0),
+      items: { ...st.items },
+    };
+    const enc = encodeGuard(snap);
+    if (!enc) return;
+    try { sessionStorage.setItem(GUARD_KEY, enc); } catch (_) {}
+    try { localStorage.setItem(GUARD_KEY, enc); } catch (_) {}
+  }
+  function readGuardShadow(saveId) {
+    for (const store of [typeof sessionStorage !== 'undefined' ? sessionStorage : null, typeof localStorage !== 'undefined' ? localStorage : null]) {
+      if (!store) continue;
+      try {
+        const g = decodeGuard(store.getItem(GUARD_KEY));
+        if (g && g.saveId === saveId) return g;
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  let pendingTamperAlert = false;
 
   function load() {
     try {
@@ -177,7 +283,7 @@
         const latest = a && BY_ID[a.cardId];
         return latest ? { ...a, rep: latest.rep, img: latest.img || a.img } : a;
       }) : [];
-      return {
+      const loaded = {
         ...b,
         ...raw,
         accounts: syncedAccounts,
@@ -228,10 +334,43 @@
         stats: { ...b.stats, ...raw.stats },
         waitNext: Number(raw.waitNext || 0),
         lastPostDrop: Array.isArray(raw.lastPostDrop) ? raw.lastPostDrop : [],
+        dailyNextAt: Number(raw.dailyNextAt || 0),
       };
+
+      // Verify integrity seal ONLY if save was previously signed (legacy v36 saves migrate cleanly!)
+      if (typeof raw._sig === 'string' && raw._sig.length === 16) {
+        const expected = computeSaveSig(loaded);
+        if (raw._sig !== expected) {
+          pendingTamperAlert = true;
+          const guard = readGuardShadow(loaded.saveId);
+          if (guard) {
+            loaded.points = guard.points;
+            loaded.envelopes = { ...b.envelopes, ...guard.envelopes };
+            loaded.mailClaimedMonth = guard.mailClaimedMonth;
+            loaded.mailNext = guard.mailNext;
+            loaded.postNext = guard.postNext;
+            loaded.restUntil = guard.restUntil;
+            loaded.pendingMonthAdvance = guard.pendingMonthAdvance;
+            loaded.dailyLast = guard.dailyLast;
+            loaded.dailyNextAt = guard.dailyNextAt;
+            loaded.loungePts = guard.loungePts;
+            loaded.loungeScore = guard.loungeScore;
+            loaded.loungeTotalScore = guard.loungeTotalScore;
+            loaded.items = { ...b.items, ...guard.items };
+          }
+        }
+      }
+      return loaded;
     } catch (_) { return blank(); }
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (_) {} }
+  function save() {
+    try {
+      const sig = computeSaveSig(mem);
+      mem._sig = sig;
+      localStorage.setItem(KEY, JSON.stringify(mem));
+      writeGuardShadow(mem, sig);
+    } catch (_) {}
+  }
   let mem = load();
 
   /* ---------------- Helpers ---------------- */
@@ -341,7 +480,12 @@
         return true;
       });
   }
-  const todayStr = () => new Date().toLocaleDateString('en-CA');
+  const nowMs = () => (ONLINE && typeof ONLINE.getNow === 'function') ? ONLINE.getNow() : Date.now();
+  const todayStr = (epochMs) => new Date(epochMs || nowMs()).toLocaleDateString('en-CA');
+  const nextLocalMidnightMs = (epochMs) => {
+    const d = new Date(epochMs || nowMs());
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 0, 0, 0, 0).getTime();
+  };
   const setGlow = (c) => document.documentElement.style.setProperty('--glow', c);
   const mmss = (dur) => { const s = Math.max(0, Math.ceil(dur / 1000)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
   const bonusLabel = (tier) => t(`b${tier}`);
@@ -351,7 +495,38 @@
     return Math.max(30, Math.round((base * mult) / 10) * 10);
   };
 
-  const isResting = () => Date.now() < (mem.restUntil || 0);
+  // Composite Approval Rating: Card Tier primary (×3), Welcome Bonus Tier secondary (×1) -> score 4..20
+  const APP_GRADES = [
+    { min: 20, id: 'myth',    rank: 8, icon: '✦', cls: 'g-myth',    titleKey: 'grade_myth' },
+    { min: 18, id: 'hof',     rank: 7, icon: '♛', cls: 'g-hof',     titleKey: 'grade_hof' },
+    { min: 16, id: 'private', rank: 6, icon: '◈', cls: 'g-private', titleKey: 'grade_private' },
+    { min: 14, id: 'elite',   rank: 5, icon: '◆', cls: 'g-elite',   titleKey: 'grade_elite' },
+    { min: 12, id: 'sig',     rank: 4, icon: '❖', cls: 'g-sig',     titleKey: 'grade_sig' },
+    { min: 9,  id: 'pref',    rank: 3, icon: '●', cls: 'g-pref',    titleKey: 'grade_pref' },
+    { min: 7,  id: 'classic', rank: 2, icon: '○', cls: 'g-classic', titleKey: 'grade_classic' },
+    { min: 0,  id: 'drawer',  rank: 1, icon: '·', cls: 'g-drawer',  titleKey: 'grade_drawer' },
+  ];
+  function calcAppGrade(cardRep, bonusTier) {
+    const c = TIER_RANK[cardRep] || 1;
+    const b = TIER_RANK[bonusTier] || 1;
+    const score = c * 3 + b;
+    const g = APP_GRADES.find((x) => score >= x.min) || APP_GRADES[APP_GRADES.length - 1];
+    return { ...g, score, cardRep: cardRep || 'N', bonusTier: bonusTier || 'N', title: t(g.titleKey) };
+  }
+  function appGradeBadgeHtml(cardRep, bonusTier, compact = false) {
+    const g = calcAppGrade(cardRep, bonusTier);
+    const bd = t('gradeBreakdown', { card: g.cardRep, bonus: g.bonusTier });
+    return `<div class="app-grade ${g.cls}${compact ? ' compact' : ''}" title="${esc(t('gradeHint'))}">
+      <span class="ag-emblem" aria-hidden="true">${g.icon}</span>
+      <div class="ag-copy">
+        <span class="ag-kicker">${esc(t('gradeLbl'))}</span>
+        <b class="ag-title">${esc(g.title)}</b>
+      </div>
+      <span class="ag-formula">${esc(bd)}</span>
+    </div>`;
+  }
+
+  const isResting = () => nowMs() < (mem.restUntil || 0);
 
   function ensureMonthTrackers() {
     const ym = curMonth();
@@ -1406,11 +1581,22 @@
     }
   }
 
+  let mailClaimBusy = false;
+  let postClaimBusy = false;
+  let dailyClaimBusy = false;
+  let restStartBusy = false;
+  let restVerifyBusy = false;
+  let restVerifySkipTicks = 0;
+
   function tickClaims() {
-    const now = Date.now();
-    // If a 5-min rest period just finished (or elapsed while tab was closed), NOW advance to next month!
+    const now = nowMs();
+    // If a rest period just finished (or elapsed while tab was closed), verify with server clock BEFORE advancing month!
     if (mem.pendingMonthAdvance && !isResting()) {
-      completePendingRest();
+      if (restVerifySkipTicks > 0) {
+        restVerifySkipTicks--;
+      } else if (!restVerifyBusy) {
+        completePendingRest();
+      }
       return;
     }
 
@@ -1442,7 +1628,7 @@
     set('claimPost', 'postBtn', 'postTimer', postReady, postStatus, !resting);
     if ($('postBtn')) $('postBtn').textContent = postReady ? t('btnClaim') : t('btnEnter');
 
-    const dailyReady = mem.dailyLast !== todayStr();
+    const dailyReady = mem.dailyLast !== todayStr(now) && now >= (mem.dailyNextAt || 0);
     set('claimDaily', 'dailyBtn', 'dailyTimer', dailyReady, dailyReady ? t('readyNow') : t('comeTomorrow'), false);
 
     const wb = $('waitMonthBtn');
@@ -1528,33 +1714,54 @@
     if ($('loungeDialog')?.open && loungeView === 'menu') renderLoungeBoard();
   }
 
-  function claimMail(btn) {
-    if (isResting()) { toast(t('tWaitLocked', { t: mmss(mem.restUntil - Date.now()) })); return; }
+  async function claimMail(btn) {
+    if (mailClaimBusy) return;
+    if (isResting()) { toast(t('tWaitLocked', { t: mmss(mem.restUntil - nowMs()) })); return; }
     const ym = curMonth();
     if (mem.mailClaimedMonth === ym) { toast(t('tMailDone')); return; }
-    const left = (mem.mailNext || 0) - Date.now();
+    const left = (mem.mailNext || 0) - nowMs();
     if (left > 0) { toast(t('tMailCd', { t: mmss(left) })); return; }
     if (regularEnvelopeCount() >= MAILBOX_CAP) { toast(t('tCapFull', { cap: MAILBOX_CAP })); return; }
-    const nextYm = R.addMonthsExact(mem.simDate || '2025-01-01', 1, 1).slice(0, 7);
-    let added = 0, dropped = 0, boostedCnt = 0;
-    for (let i = 0; i < MAIL_QTY; i++) {
-      // 25% chance a free monthly standard offer is a Boosted Limited-Time Offer!
-      const isBoosted = Math.random() < 0.25;
-      const res = addEnvelopesWithCap('standard', 1, isBoosted ? nextYm : null, isBoosted);
-      added += res.added; dropped += res.dropped;
-      if (res.added && isBoosted) boostedCnt++;
+
+    mailClaimBusy = true;
+    try {
+      const gate = ONLINE ? await ONLINE.verifyCooldownGate(mem.mailNext) : { allowed: true, serverNow: Date.now() };
+      if ((mem.restUntil || 0) > gate.serverNow + 1200) {
+        addLog('credit', `🚨 ${t('tSpeedHack', { t: mmss(mem.restUntil - gate.serverNow) })}`);
+        toast(t('tSpeedHack', { t: mmss(mem.restUntil - gate.serverNow) }));
+        tickClaims();
+        return;
+      }
+      if (!gate.allowed) {
+        addLog('credit', `🚨 ${t('tSpeedHack', { t: mmss(gate.remainingMs) })}`);
+        toast(t('tSpeedHack', { t: mmss(gate.remainingMs) }));
+        tickClaims();
+        return;
+      }
+      if (mem.mailClaimedMonth === curMonth()) return;
+      const nextYm = R.addMonthsExact(mem.simDate || '2025-01-01', 1, 1).slice(0, 7);
+      let added = 0, dropped = 0, boostedCnt = 0;
+      for (let i = 0; i < MAIL_QTY; i++) {
+        // 25% chance a free monthly standard offer is a Boosted Limited-Time Offer!
+        const isBoosted = Math.random() < 0.25;
+        const res = addEnvelopesWithCap('standard', 1, isBoosted ? nextYm : null, isBoosted);
+        added += res.added; dropped += res.dropped;
+        if (res.added && isBoosted) boostedCnt++;
+      }
+      mem.mailClaimedMonth = curMonth();
+      mem.mailNext = gate.serverNow + MAIL_MS; // 5-min timer anchored to authoritative server clock!
+      mem.stats.mailClaims++;
+      addLog('mail', `${t('claimMailTitle')} (+${added}${boostedCnt ? `, ⚡${boostedCnt}` : ''}${dropped ? `, cap -${dropped}` : ''})`);
+      save();
+      if (dropped > 0) toast(t('tCapPartial', { cap: MAILBOX_CAP, got: added, drop: dropped }));
+      flyTo(btn, $('envChip'), `✉ +${added}`);
+      renderTop();
+      if (route === 'home') renderHome();
+      if (route === 'draw' && phase === 'idle') { renderTypeBar(); showEnvelope('preq'); }
+      checkTrophies();
+    } finally {
+      mailClaimBusy = false;
     }
-    mem.mailClaimedMonth = ym;
-    mem.mailNext = Date.now() + MAIL_MS; // 5-min timer starts AFTER claiming!
-    mem.stats.mailClaims++;
-    addLog('mail', `${t('claimMailTitle')} (+${added}${boostedCnt ? `, ⚡${boostedCnt}` : ''}${dropped ? `, cap -${dropped}` : ''})`);
-    save();
-    if (dropped > 0) toast(t('tCapPartial', { cap: MAILBOX_CAP, got: added, drop: dropped }));
-    flyTo(btn, $('envChip'), `✉ +${added}`);
-    renderTop();
-    if (route === 'home') renderHome();
-    if (route === 'draw' && phase === 'idle') { renderTypeBar(); showEnvelope('preq'); }
-    checkTrophies();
   }
 
   /* ---- Post Office Sorting Hub (Once per Banking Month -> 6 Random Envelopes) ---- */
@@ -1589,7 +1796,7 @@
 
   function updatePostDialogState() {
     const resting = isResting();
-    const cdLeft = Math.max(0, (mem.postNext || 0) - Date.now());
+    const cdLeft = Math.max(0, (mem.postNext || 0) - nowMs());
     const ready = !resting && cdLeft === 0;
     const btn = $('postClaimBtn');
     const goBtn = $('postGoDraw');
@@ -1605,62 +1812,99 @@
   }
 
   function openPostOffice() {
-    if (isResting()) { toast(t('tWaitLocked', { t: mmss(mem.restUntil - Date.now()) })); return; }
+    if (isResting()) { toast(t('tWaitLocked', { t: mmss(mem.restUntil - nowMs()) })); return; }
     $('postOdds').innerHTML = POST_POOL.map((p) =>
       `<span class="po-pill r-${p.rarity}">${esc(envName(p.type))}<b>${p.weight}%</b></span>`
     ).join('');
-    renderPostDropGrid((mem.postNext || 0) > Date.now() ? mem.lastPostDrop : []);
+    renderPostDropGrid((mem.postNext || 0) > nowMs() ? mem.lastPostDrop : []);
     updatePostDialogState();
     if (!$('postDialog').open) $('postDialog').showModal();
   }
 
-  function claimPostOffice(btn) {
-    if (isResting()) { toast(t('tWaitLocked', { t: mmss(mem.restUntil - Date.now()) })); return; }
-    const ym = curMonth();
-    const left = (mem.postNext || 0) - Date.now();
+  async function claimPostOffice(btn) {
+    if (postClaimBusy) return;
+    if (isResting()) { toast(t('tWaitLocked', { t: mmss(mem.restUntil - nowMs()) })); return; }
+    const left = (mem.postNext || 0) - nowMs();
     if (left > 0) { toast(t('tPostCd', { t: mmss(left) })); return; }
     if (regularEnvelopeCount() >= MAILBOX_CAP) { toast(t('tCapFull', { cap: MAILBOX_CAP })); return; }
-    const drops = rollPostDrop();
-    const nextYm = R.addMonthsExact(mem.simDate || '2025-01-01', 1, 1).slice(0, 7);
-    let totalAdded = 0, totalDropped = 0;
-    const acceptedDrops = [];
-    for (const d of drops) {
-      // Only a chance (45% specialty / 20% standard) rolls as a Boosted Limited-Time Offer (bought mail NEVER expires!)
-      const rollLimited = Math.random() < (d.type === 'standard' ? 0.20 : 0.45);
-      const exp = rollLimited ? ((d.type === 'legend' || d.type === 'premium') ? ym : nextYm) : null;
-      const { added, dropped } = addEnvelopesWithCap(d.type, 1, exp, rollLimited);
-      totalAdded += added;
-      totalDropped += dropped;
-      if (added > 0) acceptedDrops.push(d);
+
+    postClaimBusy = true;
+    try {
+      const gate = ONLINE ? await ONLINE.verifyCooldownGate(mem.postNext) : { allowed: true, serverNow: Date.now() };
+      if ((mem.restUntil || 0) > gate.serverNow + 1200) {
+        addLog('credit', `🚨 ${t('tSpeedHack', { t: mmss(mem.restUntil - gate.serverNow) })}`);
+        toast(t('tSpeedHack', { t: mmss(mem.restUntil - gate.serverNow) }));
+        tickClaims();
+        return;
+      }
+      if (!gate.allowed) {
+        addLog('credit', `🚨 ${t('tSpeedHack', { t: mmss(gate.remainingMs) })}`);
+        toast(t('tSpeedHack', { t: mmss(gate.remainingMs) }));
+        updatePostDialogState();
+        tickClaims();
+        return;
+      }
+      const ym = curMonth();
+      const drops = rollPostDrop();
+      const nextYm = R.addMonthsExact(mem.simDate || '2025-01-01', 1, 1).slice(0, 7);
+      let totalAdded = 0, totalDropped = 0;
+      const acceptedDrops = [];
+      for (const d of drops) {
+        // Only a chance (45% specialty / 20% standard) rolls as a Boosted Limited-Time Offer (bought mail NEVER expires!)
+        const rollLimited = Math.random() < (d.type === 'standard' ? 0.20 : 0.45);
+        const exp = rollLimited ? ((d.type === 'legend' || d.type === 'premium') ? ym : nextYm) : null;
+        const { added, dropped } = addEnvelopesWithCap(d.type, 1, exp, rollLimited);
+        totalAdded += added;
+        totalDropped += dropped;
+        if (added > 0) acceptedDrops.push(d);
+      }
+      mem.postNext = gate.serverNow + POST_MS; // Pure 15-min cooldown anchored to server clock!
+      mem.lastPostDrop = acceptedDrops;
+      mem.stats.mailClaims++;
+      addLog('mail', `${t('postTitle')}: ${acceptedDrops.map((x) => envName(x.type)).join(', ')}${totalDropped ? ` [cap -${totalDropped}]` : ''}`);
+      save();
+      renderPostDropGrid(acceptedDrops);
+      updatePostDialogState();
+      renderTop();
+      if (route === 'home') renderHome();
+      if (route === 'draw' && phase === 'idle') { renderTypeBar(); showEnvelope('preq'); }
+      const hasLegend = acceptedDrops.some((d) => d.type === 'legend');
+      const hasEpic = acceptedDrops.some((d) => d.type === 'premium' || d.type === 'archive');
+      if (hasLegend && animSpeed !== 'none') FX.launchConfetti('UR');
+      else if (hasEpic && animSpeed !== 'none') FX.launchConfetti('SSR');
+      flyTo(btn, $('envChip'), `📮 +${totalAdded}`);
+      toast(totalDropped > 0 ? t('tCapPartial', { cap: MAILBOX_CAP, got: totalAdded, drop: totalDropped }) : t('tPostOk'));
+      checkTrophies();
+    } finally {
+      postClaimBusy = false;
     }
-    mem.postNext = Date.now() + POST_MS; // Pure 15-min cooldown (no monthly limit!)
-    mem.lastPostDrop = acceptedDrops;
-    mem.stats.mailClaims++;
-    addLog('mail', `${t('postTitle')}: ${acceptedDrops.map((x) => envName(x.type)).join(', ')}${totalDropped ? ` [cap -${totalDropped}]` : ''}`);
-    save();
-    renderPostDropGrid(acceptedDrops);
-    updatePostDialogState();
-    renderTop();
-    if (route === 'home') renderHome();
-    if (route === 'draw' && phase === 'idle') { renderTypeBar(); showEnvelope('preq'); }
-    const hasLegend = acceptedDrops.some((d) => d.type === 'legend');
-    const hasEpic = acceptedDrops.some((d) => d.type === 'premium' || d.type === 'archive');
-    if (hasLegend && animSpeed !== 'none') FX.launchConfetti('UR');
-    else if (hasEpic && animSpeed !== 'none') FX.launchConfetti('SSR');
-    flyTo(btn, $('envChip'), `📮 +${totalAdded}`);
-    toast(totalDropped > 0 ? t('tCapPartial', { cap: MAILBOX_CAP, got: totalAdded, drop: totalDropped }) : t('tPostOk'));
-    checkTrophies();
   }
 
-  function claimDaily(btn) {
-    if (mem.dailyLast === todayStr()) return;
-    mem.dailyLast = todayStr();
-    mem.points += DAILY_PTS;
-    addLog('mail', `${t('claimDailyTitle')}`, { dPts: DAILY_PTS });
-    save();
-    flyTo(btn, $('ptsChip'), `+◆${fmt(DAILY_PTS)}`);
-    renderTop();
-    renderHome();
+  async function claimDaily(btn) {
+    if (dailyClaimBusy) return;
+    const nLocal = nowMs();
+    if (mem.dailyLast === todayStr(nLocal) || nLocal < (mem.dailyNextAt || 0)) return;
+    dailyClaimBusy = true;
+    try {
+      const tInfo = ONLINE ? await ONLINE.fetchServerNow(true) : { serverNow: Date.now() };
+      const srvToday = todayStr(tInfo.serverNow);
+      if (mem.dailyLast === srvToday || tInfo.serverNow < (mem.dailyNextAt || 0) - 1200) {
+        addLog('credit', `🚨 ${t('tDailyClockGuard')}`);
+        toast(t('tDailyClockGuard'));
+        tickClaims();
+        return;
+      }
+      mem.dailyLast = srvToday;
+      mem.dailyNextAt = nextLocalMidnightMs(tInfo.serverNow);
+      mem.points += DAILY_PTS;
+      addLog('mail', `${t('claimDailyTitle')}`, { dPts: DAILY_PTS });
+      save();
+      flyTo(btn, $('ptsChip'), `+◆${fmt(DAILY_PTS)}`);
+      renderTop();
+      renderHome();
+    } finally {
+      dailyClaimBusy = false;
+    }
   }
 
   /* ---- Monthly Turn Progression + Delayed Rest Advance + Big Calendar Page-Flip ---- */
@@ -1670,7 +1914,7 @@
     const adv = advanceMonth(months, opts);
     const afterRep = creditReport();
     const afterRules = R.evaluateAllRules(afterRep.ref, mem.accounts, mem.inquiries);
-    const now = Date.now();
+    const now = nowMs();
     const mailReady = mem.mailClaimedMonth !== adv.newYm && Math.max(0, (mem.mailNext || 0) - now) === 0;
     const postCdLeft = Math.max(0, (mem.postNext || 0) - now);
     const postReady = postCdLeft === 0;
@@ -1729,19 +1973,36 @@
     });
   }
 
-  function completePendingRest() {
-    mem.restUntil = 0;
-    mem.pendingMonthAdvance = false;
-    commitMonthAdvance(1, { preserveMailClaims: false, skipped: true, fromRest: true });
+  async function completePendingRest() {
+    if (restVerifyBusy || !mem.pendingMonthAdvance) return;
+    restVerifyBusy = true;
+    try {
+      const gate = ONLINE ? await ONLINE.verifyCooldownGate(mem.restUntil) : { allowed: true, serverNow: Date.now() };
+      if (!mem.pendingMonthAdvance) return;
+      if (!gate.allowed) {
+        // Real server clock says rest hasn't finished (99x speed-hack or OS clock jump!)
+        restVerifySkipTicks = 5;
+        addLog('credit', `🚨 ${t('tSpeedHack', { t: mmss(gate.remainingMs) })}`);
+        toast(t('tSpeedHack', { t: mmss(gate.remainingMs) }));
+        tickClaims();
+        return;
+      }
+      mem.restUntil = 0;
+      mem.pendingMonthAdvance = false;
+      commitMonthAdvance(1, { preserveMailClaims: false, skipped: true, fromRest: true });
+    } finally {
+      restVerifyBusy = false;
+    }
   }
 
-  function proceedWaitOneMonth() {
+  async function proceedWaitOneMonth() {
+    if (restStartBusy) return;
     if (hasActivePreq()) {
       toast(t('tFinishPreqFirst', { n: pendingPreqCount() }));
       return;
     }
     if (isResting()) {
-      toast(t('tWaitLocked', { t: mmss(mem.restUntil - Date.now()) }));
+      toast(t('tWaitLocked', { t: mmss(mem.restUntil - nowMs()) }));
       return;
     }
     const waitMs = computeNextMonthWaitMs();
@@ -1752,19 +2013,25 @@
       commitMonthAdvance(1, { preserveMailClaims: false, skipped: false, fromRest: false });
       return;
     }
-    // Rest FIRST in the CURRENT month! Next month, credit score update, mail & tearing unlock ONLY after dynamic wait completes.
-    mem.restDuration = waitMs;
-    mem.restUntil = Date.now() + waitMs;
-    mem.pendingMonthAdvance = true;
-    const nextYm = R.addMonthsExact(mem.simDate || '2025-01-01', 1, 1).slice(0, 7);
-    const durStr = mmss(waitMs);
-    addLog('credit', `${t('waitSkipNext')} (${curMonth()} → ${nextYm}, ${durStr})`);
-    save();
-    toast(t('tRestWaitBegin', { ym: nextYm, t: durStr }));
-    if (route === 'home') renderHome();
-    if (route === 'draw') { phase = 'idle'; renderTypeBar(); showEnvelope('preq'); }
-    if (route === 'market') renderMarket();
-    tickClaims();
+    restStartBusy = true;
+    try {
+      const tInfo = ONLINE ? await ONLINE.fetchServerNow(true) : { serverNow: Date.now() };
+      // Rest FIRST in the CURRENT month! Next month, credit score update, mail & tearing unlock ONLY after dynamic wait completes.
+      mem.restDuration = waitMs;
+      mem.restUntil = tInfo.serverNow + waitMs;
+      mem.pendingMonthAdvance = true;
+      const nextYm = R.addMonthsExact(mem.simDate || '2025-01-01', 1, 1).slice(0, 7);
+      const durStr = mmss(waitMs);
+      addLog('credit', `${t('waitSkipNext')} (${curMonth()} → ${nextYm}, ${durStr})`);
+      save();
+      toast(t('tRestWaitBegin', { ym: nextYm, t: durStr }));
+      if (route === 'home') renderHome();
+      if (route === 'draw') { phase = 'idle'; renderTypeBar(); showEnvelope('preq'); }
+      if (route === 'market') renderMarket();
+      tickClaims();
+    } finally {
+      restStartBusy = false;
+    }
   }
 
   function showUnclaimedMailConfirm() {
@@ -1772,7 +2039,7 @@
     if (!dlg || dlg.open) { proceedWaitOneMonth(); return; }
     setEventDismissible(true);
     const ym = curMonth();
-    const mailCdLeft = Math.max(0, (mem.mailNext || 0) - Date.now());
+    const mailCdLeft = Math.max(0, (mem.mailNext || 0) - nowMs());
     const canClaimNow = mailCdLeft === 0;
     $('eventDialogBody').innerHTML = `
       <div class="ev-box">
@@ -1805,7 +2072,7 @@
       return;
     }
     if (isResting()) {
-      toast(t('tWaitLocked', { t: mmss(mem.restUntil - Date.now()) }));
+      toast(t('tWaitLocked', { t: mmss(mem.restUntil - nowMs()) }));
       return;
     }
     if (mem.mailClaimedMonth !== curMonth() && regularEnvelopeCount() < MAILBOX_CAP) {
@@ -2181,7 +2448,7 @@
         scene.hidden = true;
         if ($('drawResting')) {
           $('drawResting').hidden = false;
-          const restLeft = Math.max(0, (mem.restUntil || 0) - Date.now());
+          const restLeft = Math.max(0, (mem.restUntil || 0) - nowMs());
           const nextYm = R.addMonthsExact(mem.simDate || '2025-01-01', 1, 1).slice(0, 7);
           if ($('restDescLine')) $('restDescLine').textContent = t('restDescNext', { ym: nextYm, t: mmss(restLeft) });
           if ($('restRingT')) $('restRingT').textContent = mmss(restLeft);
@@ -2404,7 +2671,7 @@
 
   function prepareOpen() {
     if (mode === 'preq') {
-      if (isResting()) { toast(t('tWaitLocked', { t: mmss(mem.restUntil - Date.now()) })); return false; }
+      if (isResting()) { toast(t('tWaitLocked', { t: mmss(mem.restUntil - nowMs()) })); return false; }
       const T = ENV_TYPES[selType];
       const qty = (T.allowTen && pullQty === 10 && envCount(selType) >= 10) ? 10 : 1;
       if (envCount(selType) < qty) return false;
@@ -3513,6 +3780,7 @@
               <h1 class="congrats" aria-label="Congratulations!">${word}</h1>
               <p class="subhead">We have approved your Card!</p>
               <p class="delivery">You'll receive your card within 5–7 business days.</p>
+              ${appGradeBadgeHtml(c.rep, d.tier)}
               <div class="bonus b-${d.tier}">
                 <div class="bonus-top">
                   <span class="bonus-label">${esc(t('bonusLbl'))}</span>
@@ -3529,8 +3797,7 @@
             </div>
             <div class="result-card ${c.rep === 'UR' || d.tier === 'UR' ? 'is-ur' : ''}">
               <div class="slot"><img class="card-img" src="${esc(c.img)}" alt="${esc(c.name)}">${c.rep === 'UR' || d.tier === 'UR' ? '<div class="ur-sheen"></div>' : ''}</div>
-              <div class="rc-name">${esc(c.name)}</div>
-              <span class="tier tier-${c.rep}">${c.rep}</span>
+              <div class="rc-name-row"><span class="rc-name">${esc(c.name)}</span><span class="tier tier-${c.rep} sm">${c.rep}</span></div>
             </div>
           </div>
           <footer class="lt-foot">
@@ -3568,7 +3835,7 @@
                 <canvas id="ashCanvas" class="ash-canvas"></canvas>
                 <div class="stamp" data-stamp>DECLINED</div>
               </div>
-              <div class="rc-name">${esc(c.name)}</div>
+              <div class="rc-name-row"><span class="rc-name">${esc(c.name)}</span><span class="tier tier-${c.rep} sm">${c.rep}</span></div>
             </div>
           </div>
           <footer class="lt-foot">${ledgerHtml()}</footer>
@@ -4164,6 +4431,7 @@
       if ($('cardDialog')?.open) $('cardDialog').close();
 
       const tier = best.bonusTier || 'R';
+      const grade = calcAppGrade(card.rep, tier);
       const ficoScore = creditReport().score;
       const bonus = {
         hero: best.bonusHero || fmtOffer(card.currentOffer),
@@ -4175,6 +4443,7 @@
         card,
         tier,
         bonus,
+        grade,
         creditLimit: best.creditLimit || 0,
         appDate: best.openDate || (mem.simDate || '2025-01-01'),
         refId: `REF #${String(best.uid || '').slice(-6).toUpperCase() || 'USCCG'}`,
@@ -4182,6 +4451,7 @@
         lang: I18N.getLang(),
       });
       const shareText = t('shareTextTpl', {
+        grade: `${grade.icon} ${grade.title}`,
         date: best.openDate || '',
         name: card.name,
         rep: card.rep,
@@ -4240,6 +4510,7 @@
           <span>${esc(recCount > 1 ? t('dexRecCount', { n: recCount }) : t('dexRecTitle'))}</span>
           <span class="tier tier-${esc(bestRec.bonusTier || 'R')}">${esc(bonusLabel(bestRec.bonusTier || 'R'))}</span>
         </div>
+        ${appGradeBadgeHtml(c.rep, bestRec.bonusTier || 'R', true)}
         <div class="cd-rec-hero">${esc(bestRec.bonusHero || fmtOffer(c.currentOffer))}</div>
         ${bestRec.bonusPerk ? `<div class="cd-rec-perk">✨ ${esc(bestRec.bonusPerk)}</div>` : ''}
         <div class="cd-rec-meta">
@@ -4492,6 +4763,7 @@
             <span>${esc(t('dexRecTitle'))}</span>
             <span class="tier tier-${esc(a.bonusTier || 'R')}">${esc(bonusLabel(a.bonusTier || 'R'))}</span>
           </div>
+          ${appGradeBadgeHtml(c.rep, a.bonusTier || 'R', true)}
           <div class="cd-rec-hero">${esc(a.bonusHero || fmtOffer(c.currentOffer))}</div>
           ${a.bonusPerk ? `<div class="cd-rec-perk">✨ ${esc(a.bonusPerk)}</div>` : ''}
           <button type="button" class="btn cd-share-btn" data-share-card="${esc(c.id)}" data-share-uid="${esc(a.uid)}">${esc(t('btnShareRec'))}</button>
@@ -4753,8 +5025,10 @@
   function clearAllSaveKeys() {
     try {
       localStorage.removeItem(KEY);
+      localStorage.removeItem(GUARD_KEY);
       for (const lk of LEGACY_KEYS) localStorage.removeItem(lk);
     } catch (_) {}
+    try { sessionStorage.removeItem(GUARD_KEY); } catch (_) {}
   }
 
   function getOfflineSeal() {
@@ -5442,25 +5716,27 @@
   };
   let loungeView = 'menu';
   let loungeInst = null;
+  let loungeRun = null;
 
   function stopArcade() {
     if (loungeInst && typeof loungeInst.destroy === 'function') loungeInst.destroy();
     loungeInst = null;
+    loungeRun = null;
   }
 
   // Live "departures board": everything the player is currently waiting on
   function loungeBoardRows() {
-    const nowMs = Date.now();
+    const curNow = nowMs();
     const ym = curMonth();
     const rows = [];
     const mailDone = mem.mailClaimedMonth === ym;
-    const mailCd = Math.max(0, (mem.mailNext || 0) - nowMs);
+    const mailCd = Math.max(0, (mem.mailNext || 0) - curNow);
     rows.push({ k: t('lgBoardMail'), v: mailDone ? t('lgStDone') : mailCd > 0 ? mmss(mailCd) : t('lgStReady'), st: mailDone ? 'done' : mailCd > 0 ? 'wait' : 'ok' });
-    const postCd = Math.max(0, (mem.postNext || 0) - nowMs);
+    const postCd = Math.max(0, (mem.postNext || 0) - curNow);
     rows.push({ k: t('lgBoardPost'), v: postCd > 0 ? mmss(postCd) : t('lgStReady'), st: postCd > 0 ? 'wait' : 'ok' });
-    const dailyReady = mem.dailyLast !== todayStr();
+    const dailyReady = mem.dailyLast !== todayStr(curNow) && curNow >= (mem.dailyNextAt || 0);
     rows.push({ k: t('lgBoardDaily'), v: dailyReady ? t('lgStReady') : t('lgStTomorrow'), st: dailyReady ? 'ok' : 'done' });
-    const restLeft = Math.max(0, (mem.restUntil || 0) - nowMs);
+    const restLeft = Math.max(0, (mem.restUntil || 0) - curNow);
     rows.push({ k: t('lgBoardMonth'), v: restLeft > 0 ? mmss(restLeft) : t('lgStCanAdvance'), st: restLeft > 0 ? 'wait' : 'ok' });
     const cal = R.computeCooldownCalendar(mem.simDate || '2025-01-01', mem.accounts, mem.inquiries);
     const next = cal.timeline.find((e) => e.critical);
@@ -5542,13 +5818,72 @@
     const pool = mem.seen.map((id) => BY_ID[id]).filter(Boolean);
     const extra = CARDS.filter((c) => c.img && !mem.seen.includes(c.id));
     const cards = pool.length >= 8 ? pool : pool.concat(extra.sort(() => Math.random() - 0.5).slice(0, 8 - pool.length));
+    const runToken = Symbol('lounge');
     loungeInst = L.mount(loungeView, $('lgStage'), {
       t, lang: I18N.getLang(), cards,
-      onEnd: (res) => settleLoungeGame(res),
+      onStartPlay: (gameKey) => {
+        const startPromise = ONLINE ? ONLINE.fetchServerNow(true) : Promise.resolve({ serverNow: Date.now(), online: false, driftFlag: false });
+        loungeRun = { game: gameKey, token: runToken, startLocal: nowMs(), startPromise };
+      },
+      onEnd: (res) => settleLoungeGame(res, runToken),
     });
   }
 
-  function settleLoungeGame(res) {
+  async function settleLoungeGame(res, runToken) {
+    // Anti-speed-hack / slow-mo / forged score audit
+    const run = loungeRun && loungeRun.token === runToken ? loungeRun : null;
+    loungeRun = null;
+    let cheatReason = '';
+    try {
+      const startInfo = run && run.startPromise ? await run.startPromise : { serverNow: run ? run.startLocal : nowMs(), online: false, driftFlag: false };
+      const endInfo = ONLINE ? await ONLINE.fetchServerNow(true) : { serverNow: Date.now(), online: false, driftFlag: false };
+      const realMs = Math.max(0, endInfo.serverNow - startInfo.serverNow);
+      const clientMs = Number(res.clientMs || 0);
+      const wallMs = Number(res.wallMs || 0);
+      // Catch partial timer hooks where performance.now diverges sharply from wall-clock Date.now
+      const dualClockMismatch = clientMs > 3000 && wallMs >= 0 && (clientMs > wallMs * 2.2 + 3000 || wallMs > clientMs * 2.2 + 8000);
+      if (endInfo.driftFlag || dualClockMismatch) {
+        cheatReason = 'timer_drift';
+      } else if (res.game === 'rush') {
+        if ((endInfo.online && (realMs < 20000 || realMs > 58000)) || res.paid > 85 || res.score > 400 || res.score < 0) {
+          cheatReason = 'rush_bounds';
+        }
+      } else if (res.game === 'swipe') {
+        if ((endInfo.online && (realMs < 4200 || realMs > 120000)) || res.score > 24 || res.perfect > 8 || res.score < 0) {
+          cheatReason = 'swipe_bounds';
+        }
+      } else if (res.game === 'match') {
+        if ((res.pairs === 8 && res.moves < 8) || (endInfo.online && (realMs < 2600 || realMs > 85000)) || res.pairs > 8) {
+          cheatReason = 'match_bounds';
+        }
+      } else if (res.game === 'quiz') {
+        if ((endInfo.online && (realMs < 2400 || realMs > 110000)) || res.correct > 5 || res.correct < 0) {
+          cheatReason = 'quiz_bounds';
+        }
+      }
+    } catch (_) {}
+
+    if (cheatReason) {
+      addLog('lounge', `🚨 ${t('tLoungeCheat')} (${res.game}:${cheatReason})`);
+      toast(t('tLoungeCheat'));
+      const stage = $('lgStage');
+      if (stage) {
+        stage.innerHTML = `
+          <div class="lgx-result">
+            <small style="color:var(--red)">${esc(t('lgCheatTitle'))}</small>
+            <b class="lgx-gain" style="color:var(--red);font-size:28px">0</b>
+            <p class="lgx-cap" style="max-width:440px">${esc(t('lgCheatDesc'))}</p>
+            <div class="lgx-actions">
+              <button type="button" class="btn-gold" id="lgAgainBtn">${esc(t('lgAgain'))}</button>
+              <button type="button" class="btn-line" id="lgLobbyBtn">${esc(t('lgLobby'))}</button>
+            </div>
+          </div>`;
+        $('lgAgainBtn')?.addEventListener('click', () => renderLoungeDialog());
+        $('lgLobbyBtn')?.addEventListener('click', () => { loungeView = 'menu'; renderLoungeDialog(); });
+      }
+      return;
+    }
+
     ensureLoungeMonth();
     mem.stats.loungeGames = (mem.stats.loungeGames || 0) + 1;
     if (!mem.loungeBest) mem.loungeBest = {};
@@ -6099,10 +6434,19 @@
     window.addEventListener('hashchange', () => go(location.hash.slice(1)));
     window.addEventListener('storage', (e) => {
       if (e.key === OFFLINE_KEY && getOfflineSeal()) renderOfflineScreen();
+      if (e.key === KEY && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          if (parsed && typeof parsed._sig === 'string' && parsed._sig !== computeSaveSig(parsed)) {
+            save();
+            toast(t('tTamperWarn'));
+          }
+        } catch (_) {}
+      }
     });
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
-        tickClaims();
+        ONLINE?.fetchServerNow(false).then(() => tickClaims());
         checkOnlineSession(false).then(() => pollReferRewards(false));
       }
     });
@@ -6126,9 +6470,17 @@
       return;
     }
 
-    // Persist saveId cleanly for legacy saves upgrading seamlessly (zero data loss)
+    // Persist saveId & integrity seal cleanly for legacy saves upgrading seamlessly (zero data loss)
+    if (pendingTamperAlert) {
+      pendingTamperAlert = false;
+      addLog('credit', `🚨 ${t('tTamperWarn')}`);
+      setTimeout(() => toast(t('tTamperWarn')), 450);
+    }
     save();
-    checkOnlineSession(true).then(() => pollReferRewards(true));
+    checkOnlineSession(true).then(() => {
+      tickClaims();
+      pollReferRewards(true);
+    });
 
     const urlRef = new URLSearchParams(location.search).get('ref');
     if (urlRef) {

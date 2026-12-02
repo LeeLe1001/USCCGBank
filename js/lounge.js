@@ -13,7 +13,9 @@
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const now = () => performance.now();
+  const _perfNow = (typeof performance !== 'undefined' && typeof performance.now === 'function') ? performance.now.bind(performance) : () => Date.now();
+  const _dateNow = Date.now.bind(Date);
+  const now = () => _perfNow();
 
   /* ---------------- Shared chrome ---------------- */
   function hud(host, cells) {
@@ -104,7 +106,8 @@
       host.appendChild(board);
       const slots = [...board.children];
 
-      let score = 0, combo = 0, maxCombo = 0, paid = 0, late = 0, t0 = 0, nextSpawn = 0;
+      let score = 0, combo = 0, maxCombo = 0, paid = 0, late = 0, t0 = 0, w0 = 0, nextSpawn = 0;
+      if (typeof opts.onStartPlay === 'function') opts.onStartPlay('rush');
       const mult = () => 1 + Math.min(4, Math.floor(combo / 4));
       const refresh = () => { set('score', String(score)); set('combo', `×${mult()}`); set('late', String(late)); };
       const pop = (slot, txt, cls) => {
@@ -162,7 +165,7 @@
       }
 
       stopCount = countdown(host, t, () => {
-        t0 = now(); nextSpawn = 0;
+        t0 = now(); w0 = _dateNow(); nextSpawn = 0;
         const loop = () => {
           if (ended) return;
           const el = now() - t0;
@@ -181,8 +184,10 @@
       function finish() {
         ended = true;
         bar(0);
+        const clientMs = Math.round(now() - t0);
+        const wallMs = Math.round(_dateNow() - w0);
         board.querySelectorAll('.lgx-bill').forEach((b) => b.classList.add('gone'));
-        const id = setTimeout(() => opts.onEnd({ game: 'rush', score, paid, late, maxCombo }), 500); timers.add(id);
+        const id = setTimeout(() => opts.onEnd({ game: 'rush', score, paid, late, maxCombo, clientMs, wallMs }), 500); timers.add(id);
       }
     }
 
@@ -238,6 +243,8 @@
 
       let round = 0, score = 0, perfect = 0, miss = 0;
       let zx = 0.5, zw = 0.26, speed = 0.9, x = 0, dir = 1, last = 0, locked = false;
+      const playT0 = now(), playW0 = _dateNow();
+      if (typeof opts.onStartPlay === 'function') opts.onStartPlay('swipe');
 
       function setupRound() {
         zw = Math.max(0.09, 0.26 - round * 0.022);
@@ -287,7 +294,7 @@
       function finish() {
         ended = true;
         cancelAnimationFrame(raf);
-        opts.onEnd({ game: 'swipe', score, perfect, miss, rounds: ROUNDS });
+        opts.onEnd({ game: 'swipe', score, perfect, miss, rounds: ROUNDS, clientMs: Math.round(now() - playT0), wallMs: Math.round(_dateNow() - playW0) });
       }
     }
 
@@ -341,7 +348,8 @@
       host.appendChild(grid);
       const els = [...grid.children];
 
-      let open = [], pairs = 0, moves = 0, t0 = 0, busy = true;
+      let open = [], pairs = 0, moves = 0, t0 = 0, w0 = 0, busy = true;
+      if (typeof opts.onStartPlay === 'function') opts.onStartPlay('match');
       els.forEach((el, i) => el.addEventListener('click', () => {
         if (busy || ended || el.classList.contains('up') || open.length >= 2) return;
         el.classList.add('up');
@@ -367,7 +375,7 @@
       const peek = setTimeout(() => {
         els.forEach((el) => el.classList.remove('up'));
         busy = false;
-        t0 = now();
+        t0 = now(); w0 = _dateNow();
         const loop = () => {
           if (ended) return;
           const el = now() - t0;
@@ -384,7 +392,9 @@
         if (ended) return;
         ended = true;
         cancelAnimationFrame(raf);
-        opts.onEnd({ game: 'match', pairs, moves, secs: Math.round((now() - t0) / 1000) });
+        const clientMs = t0 ? Math.round(now() - t0) : 0;
+        const wallMs = w0 ? Math.round(_dateNow() - w0) : 0;
+        opts.onEnd({ game: 'match', pairs, moves, secs: Math.round(clientMs / 1000), clientMs, wallMs });
       }
     }
 
@@ -622,6 +632,8 @@
       host.appendChild(box);
 
       let qi = 0, correct = 0, t0 = 0, locked = false;
+      const playT0 = now(), playW0 = _dateNow();
+      if (typeof opts.onStartPlay === 'function') opts.onStartPlay('quiz');
       function show() {
         const q = qs[qi];
         locked = false;
@@ -662,7 +674,7 @@
       function finish() {
         ended = true;
         cancelAnimationFrame(raf);
-        opts.onEnd({ game: 'quiz', correct, total: N });
+        opts.onEnd({ game: 'quiz', correct, total: N, clientMs: Math.round(now() - playT0), wallMs: Math.round(_dateNow() - playW0) });
       }
     }
 

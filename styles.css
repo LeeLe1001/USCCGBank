@@ -673,7 +673,121 @@ main { min-height: 100dvh; }
 }
 .stamp.slam { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(1); }
 .stamp.fade { opacity: 0; transition: opacity 0.5s; }
+.rc-name-row {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  gap: 7px; max-width: 100%;
+}
 .rc-name { font-size: 14px; font-weight: 600; text-align: center; }
+
+/* Composite Application Approval Rating Seal (Card Tier Primary × Bonus Tier Secondary) */
+.app-grade {
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; gap: 11px;
+  padding: 10px 14px; margin-bottom: 12px; border-radius: 11px;
+  border: 1.5px solid #DCD6C8; background: #F5F1E8;
+}
+.app-grade .ag-emblem {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  display: grid; place-items: center; font-size: 15px; line-height: 1;
+  background: rgba(15, 28, 46, 0.08); color: var(--navy);
+}
+.app-grade .ag-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.app-grade .ag-kicker {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.72;
+}
+.app-grade .ag-title {
+  font-family: var(--serif); font-size: 17px; font-weight: 600; line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+.app-grade .ag-formula {
+  margin-left: auto; flex-shrink: 0;
+  padding: 3px 9px; border-radius: 999px;
+  font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+  background: rgba(15, 28, 46, 0.07); color: inherit;
+}
+.app-grade.compact {
+  padding: 7px 11px; margin: 2px 0; border-radius: 9px; gap: 8px;
+}
+.app-grade.compact .ag-emblem { width: 24px; height: 24px; font-size: 12.5px; }
+.app-grade.compact .ag-kicker { display: none; }
+.app-grade.compact .ag-title { font-size: 14px; }
+.app-grade.compact .ag-formula { font-size: 10px; padding: 2px 7px; }
+
+/* 8 Prestige Tier Palettes */
+.app-grade.g-myth {
+  background:
+    linear-gradient(125deg, #161024, #1E1330 48%, #101A2C) padding-box,
+    linear-gradient(110deg, #FF5E7E, #FFAE42, #FFE45E, #4ADE80, #38BDF8, #A78BFA, #F472B6, #FF5E7E) border-box;
+  border: 2px solid transparent; background-size: 100% 100%, 260% 100%;
+  color: #FFF7FC;
+  box-shadow: 0 10px 26px -12px rgba(236, 72, 153, 0.5), 0 0 18px -6px rgba(56, 189, 248, 0.35);
+  animation: ur-border-flow calc(4s * var(--anim-scale, 1)) linear infinite;
+}
+.app-grade.g-myth .ag-emblem {
+  background: linear-gradient(135deg, #FF5E7E, #FFE45E 45%, #38BDF8 75%, #A78BFA);
+  color: #140E22; font-weight: 700;
+}
+.app-grade.g-myth .ag-title {
+  background: linear-gradient(95deg, #FF8FB3, #FFE787 35%, #86EFAC 65%, #93C5FD);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.app-grade.g-myth .ag-formula { background: rgba(255, 255, 255, 0.12); color: #F9D4E8; }
+
+.app-grade.g-hof {
+  background: linear-gradient(125deg, #1B160F, #2B2113 55%, #17130D);
+  border-color: #D4A43E; color: #FBE9BE;
+  box-shadow: 0 10px 24px -14px rgba(212, 164, 62, 0.55);
+}
+.app-grade.g-hof .ag-emblem { background: linear-gradient(135deg, #F6DC8C, #C89228); color: #1B1408; }
+.app-grade.g-hof .ag-kicker { color: #E2B858; opacity: 0.92; }
+.app-grade.g-hof .ag-formula { background: rgba(212, 164, 62, 0.18); color: #F8DF9D; }
+
+.app-grade.g-private {
+  background: linear-gradient(125deg, #151B27, #20293B);
+  border-color: #B99B66; color: #F3EBDC;
+}
+.app-grade.g-private .ag-emblem { background: rgba(217, 179, 108, 0.2); color: #E5C27D; }
+.app-grade.g-private .ag-kicker { color: #D4B47B; opacity: 0.9; }
+.app-grade.g-private .ag-formula { background: rgba(255, 255, 255, 0.1); color: #E5D4B3; }
+
+.app-grade.g-elite {
+  background: linear-gradient(125deg, #FBF2DA, #FFFBF0 55%, #F4E3B8);
+  border-color: #DFC072; color: #5C3D07;
+}
+.app-grade.g-elite .ag-emblem { background: rgba(212, 164, 62, 0.22); color: #8B5E0B; }
+.app-grade.g-elite .ag-formula { background: rgba(154, 111, 24, 0.12); color: #7C520C; }
+
+.app-grade.g-sig {
+  background: linear-gradient(125deg, #F3EEFF, #FBF9FF);
+  border-color: #CEBAFA; color: #3B1E8A;
+}
+.app-grade.g-sig .ag-emblem { background: rgba(139, 107, 255, 0.16); color: #6242C9; }
+.app-grade.g-sig .ag-formula { background: rgba(98, 66, 201, 0.11); color: #5434B8; }
+
+.app-grade.g-pref {
+  background: linear-gradient(125deg, #EDF4FE, #F9FBFF);
+  border-color: #BDD6FA; color: #163A73;
+}
+.app-grade.g-pref .ag-emblem { background: rgba(74, 140, 245, 0.16); color: #1E5BB8; }
+.app-grade.g-pref .ag-formula { background: rgba(30, 91, 184, 0.11); color: #1A4E9E; }
+
+.app-grade.g-classic {
+  background: linear-gradient(125deg, #F1F3F7, #FAFBFD);
+  border-color: #CFD5DF; color: #334155;
+}
+.app-grade.g-classic .ag-emblem { background: rgba(100, 116, 139, 0.15); color: #475569; }
+
+.app-grade.g-drawer {
+  background: #EFECE6;
+  border-color: #D7D1C6; color: #57534E;
+}
+.app-grade.g-drawer .ag-emblem { background: rgba(120, 113, 108, 0.14); color: #78716C; }
+
+@media (max-width: 560px) {
+  .app-grade { flex-wrap: wrap; padding: 9px 12px; gap: 8px; }
+  .app-grade .ag-formula { margin-left: 0; }
+}
 .decline-h { font-family: var(--serif); font-weight: 500; font-size: clamp(30px, 4.4vw, 42px); line-height: 1.1; letter-spacing: -0.02em; color: var(--navy); margin-bottom: 22px; }
 .reason { border-left: 3px solid var(--red); padding: 4px 0 4px 16px; margin-bottom: 24px; }
 .reason b { display: block; font-size: 15.5px; color: var(--red); margin-bottom: 4px; }
@@ -3035,7 +3149,7 @@ dialog.sheet[open]:where(:not([data-closing]))::backdrop {
 
   /* 2) Native Mobile Bottom Sheets + Sticky Drag Handle & 44px Close Button */
   dialog.sheet:not(.sheet-center),
-  #calendarDialog, #loungeDialog, #builderDialog, #guideDialog, #dataDialog, #postDialog, #logDialog, #cardDialog, #eventDialog {
+  #calendarDialog, #loungeDialog, #builderDialog, #guideDialog, #dataDialog, #postDialog, #logDialog, #cardDialog, #eventDialog, #eventDialog:has(.share-box) {
     margin: auto 0 0 0;
     width: 100%; max-width: 100%;
     max-height: calc(90dvh - env(safe-area-inset-top, 0px));

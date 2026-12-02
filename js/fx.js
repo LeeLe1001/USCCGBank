@@ -343,7 +343,7 @@
     });
   }
 
-  async function renderApprovalPNG({ card, tier, bonus, creditLimit, appDate, refId, ficoScore, lang }) {
+  async function renderApprovalPNG({ card, tier, bonus, grade, creditLimit, appDate, refId, ficoScore, lang }) {
     const isEn = lang === 'en';
     const W = 1200;
     const H = 680;
@@ -534,9 +534,57 @@
     ctx.fillStyle = '#6C7A8F';
     ctx.font = '600 13.5px "JetBrains Mono", monospace';
     ctx.fillText(
-      isEn ? `Tier ${card.rep} · Annual Fee $${card.af}` : `口碑评级 ${card.rep} · 年费 $${card.af}`,
+      isEn ? `Card ${card.rep} · Annual Fee $${card.af}` : `卡级 ${card.rep} · 年费 $${card.af}`,
       cx + cw / 2, cy + ch + 58
     );
+
+    // Composite Approval Grade Seal under the card face
+    if (grade && grade.title) {
+      const GRADE_STYLES = {
+        myth:    { bg: '#161124', fg: '#FFF6FB', sub: '#F9A8D4', stroke: '#EC4899', rainbow: true },
+        hof:     { bg: '#1A1610', fg: '#F8E3B4', sub: '#D9A84E', stroke: '#D4A43E', rainbow: false },
+        private: { bg: '#171C26', fg: '#F3EAD8', sub: '#C7B89B', stroke: '#B89B64', rainbow: false },
+        elite:   { bg: '#FBF3DE', fg: '#6E4B0B', sub: '#9A6F18', stroke: '#D4A43E', rainbow: false },
+        sig:     { bg: '#F3EEFF', fg: '#3C1E8A', sub: '#6242C9', stroke: '#8B6BFF', rainbow: false },
+        pref:    { bg: '#EDF4FE', fg: '#163A73', sub: '#1E5BB8', stroke: '#4A8CF5', rainbow: false },
+        classic: { bg: '#F1F3F6', fg: '#334155', sub: '#64748B', stroke: '#CBD5E1', rainbow: false },
+        drawer:  { bg: '#EFECE6', fg: '#57534E', sub: '#78716C', stroke: '#D6D3CD', rainbow: false },
+      };
+      const gs = GRADE_STYLES[grade.id] || GRADE_STYLES.pref;
+      const gx = cx, gy = cy + ch + 74, gw = cw, gh = 74;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(gx, gy, gw, gh, 12);
+      ctx.fillStyle = gs.bg;
+      ctx.fill();
+      if (gs.rainbow) {
+        const gr = ctx.createLinearGradient(gx, gy, gx + gw, gy + gh);
+        gr.addColorStop(0.00, '#FF5E7E');
+        gr.addColorStop(0.28, '#FFE45E');
+        gr.addColorStop(0.56, '#4ADE80');
+        gr.addColorStop(0.80, '#38BDF8');
+        gr.addColorStop(1.00, '#A78BFA');
+        ctx.strokeStyle = gr;
+        ctx.lineWidth = 2.4;
+      } else {
+        ctx.strokeStyle = gs.stroke;
+        ctx.lineWidth = 1.6;
+      }
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = gs.sub;
+      ctx.font = '700 11.5px "JetBrains Mono", monospace';
+      const bd = isEn
+        ? `APPROVAL RATING · CARD ${card.rep} × SUB ${tier}`
+        : `申卡评定 · 卡 ${card.rep} × 奖 ${tier}`;
+      ctx.fillText(bd, gx + gw / 2, gy + 24);
+
+      ctx.fillStyle = gs.fg;
+      ctx.font = '700 22px Inter, -apple-system, sans-serif';
+      ctx.fillText(`${grade.icon || '◆'}  ${grade.title}`, gx + gw / 2, gy + 54);
+      ctx.restore();
+    }
     ctx.textAlign = 'left';
 
     // Footer Ledger

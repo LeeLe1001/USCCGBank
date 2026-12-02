@@ -153,6 +153,158 @@
 
   let backendOnline = null;
 
+  // Capture raw timing functions at script boot for anti-speed-hack drift checks
+  const _DateNow = Date.now.bind(Date);
+  const _perfNow = (typeof performance !== 'undefined' && typeof performance.now === 'function')
+    ? performance.now.bind(performance)
+    : () => _DateNow();
+
+  let serverAnchor = 0;
+  let perfAnchor = 0;
+  let dateAnchor = 0;
+  let lastUtcDate = '';
+  let lastClockSyncPerf = 0;
+  let lastSpeedRatio = 1;
+  let speedDriftFlag = false;
+  let tabHidSinceSync = false;
+  let inflightTimeReq = null;
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) tabHidSinceSync = true;
+    });
+  }
+
+  function detectLocalTimerTamper() {
+    // Behavioral-only check (never false-positives on privacy browsers / adblockers wrapping performance.now):
+    // Returns true only if server-vs-client clock ratio already showed active speed tampering.
+    return Boolean(speedDriftFlag);
+  }
+
+  function recordServerTime(serverNow, utcDate, rttMs = 0) {
+    const sNow = Number(serverNow);
+    if (!Number.isFinite(sNow) || sNow < 1700000000000) return;
+    const adjusted = Math.round(sNow + Math.min(2000, Math.max(0, rttMs / 2)));
+    const pNow = _perfNow();
+    const dNow = _DateNow();
+
+    if (serverAnchor > 0) {
+      const sDelta = adjusted - serverAnchor;
+      const pDelta = pNow - perfAnchor;
+      const dDelta = dNow - dateAnchor;
+      if (sDelta >= 1800) {
+        const pRatio = pDelta / sDelta;
+        const dRatio = dDelta / sDelta;
+        lastSpeedRatio = Math.max(pRatio, dRatio);
+        // Flag speed-up (> 1.55x) or active foreground slow-mo (< 0.55x without tab backgrounding)
+        if (pDelta > sDelta * 1.55 + 2200 || dDelta > sDelta * 1.55 + 3000) {
+          speedDriftFlag = true;
+        } else if (!tabHidSinceSync && pDelta >= 0 && pDelta < sDelta * 0.55 - 2200) {
+          speedDriftFlag = true;
+        } else if (pRatio >= 0.8 && pRatio <= 1.25 && dRatio >= 0.8 && dRatio <= 1.25) {
+          speedDriftFlag = false;
+        }
+      }
+    }
+
+    serverAnchor = adjusted;
+    perfAnchor = pNow;
+    dateAnchor = dNow;
+    lastClockSyncPerf = pNow;
+    tabHidSinceSync = false;
+    if (utcDate && typeof utcDate === 'string') lastUtcDate = utcDate;
+    else lastUtcDate = new Date(adjusted).toISOString().slice(0, 10);
+  }
+
+  function getNow() {
+    if (serverAnchor > 0) {
+      const pDelta = Math.max(0, _perfNow() - perfAnchor);
+      const dDelta = Math.max(0, _DateNow() - dateAnchor);
+      // If performance.now runs far ahead of Date.now (perf speed hack), trust smaller delta;
+      // if laptop slept (Date.now moved ahead by >60s while perf paused), trust Date.now until resync.
+      let elapsed = pDelta;
+      if (pDelta > dDelta + 4000) elapsed = dDelta;
+      else if (dDelta > pDelta + 60000) elapsed = dDelta;
+      return Math.round(serverAnchor + elapsed);
+    }
+    return _DateNow();
+  }
+
+  async function fetchServerNow(force = false) {
+    const pStart = _perfNow();
+    if (!force && serverAnchor > 0 && Math.abs(pStart - lastClockSyncPerf) < 1200) {
+      return {
+        online: backendOnline === true,
+        serverNow: getNow(),
+        utcDate: lastUtcDate || new Date(getNow()).toISOString().slice(0, 10),
+        driftFlag: speedDriftFlag || detectLocalTimerTamper(),
+        speedRatio: lastSpeedRatio,
+      };
+    }
+    if (backendOnline === false || location.protocol === 'file:') {
+      const n = _DateNow();
+      return {
+        online: false,
+        serverNow: n,
+        utcDate: new Date(n).toISOString().slice(0, 10),
+        driftFlag: detectLocalTimerTamper(),
+        speedRatio: 1,
+      };
+    }
+    if (inflightTimeReq) return inflightTimeReq;
+    inflightTimeReq = (async () => {
+      try {
+        const res = await apiFetch('/api/time', { method: 'GET' });
+        const rtt = Math.max(0, _perfNow() - pStart);
+        if (!res.offline && res.ok && res.serverNow) {
+          recordServerTime(res.serverNow, res.utcDate, rtt);
+          return {
+            online: true,
+            serverNow: serverAnchor,
+            utcDate: lastUtcDate,
+            driftFlag: speedDriftFlag || detectLocalTimerTamper(),
+            speedRatio: lastSpeedRatio,
+          };
+        }
+        const n = getNow();
+        return {
+          online: false,
+          serverNow: n,
+          utcDate: new Date(n).toISOString().slice(0, 10),
+          driftFlag: speedDriftFlag || detectLocalTimerTamper(),
+          speedRatio: lastSpeedRatio,
+        };
+      } finally {
+        inflightTimeReq = null;
+      }
+    })();
+    return inflightTimeReq;
+  }
+
+  async function verifyCooldownGate(deadlineMs) {
+    const tInfo = await fetchServerNow(true);
+    const now = tInfo.serverNow;
+    const dl = Number(deadlineMs || 0);
+    if (dl > 0 && now < dl - 1200) {
+      return {
+        allowed: false,
+        remainingMs: Math.max(0, dl - now),
+        serverNow: now,
+        utcDate: tInfo.utcDate,
+        online: tInfo.online,
+        driftFlag: tInfo.driftFlag,
+      };
+    }
+    return {
+      allowed: true,
+      remainingMs: 0,
+      serverNow: now,
+      utcDate: tInfo.utcDate,
+      online: tInfo.online,
+      driftFlag: tInfo.driftFlag,
+    };
+  }
+
   async function apiFetch(path, opts) {
     if (location.protocol === 'file:') {
       backendOnline = false;
@@ -200,12 +352,16 @@
   async function verifySessionUnlocked(saveId) {
     const deviceId = getDeviceId();
     const seqToken = getSeqToken();
+    const pStart = _perfNow();
     const res = await apiFetch('/api/session/verify', {
       method: 'POST',
       body: JSON.stringify({ saveId, deviceId, seqToken }),
     });
     if (res.ok && res.seqToken) {
       setSeqToken(res.seqToken);
+    }
+    if (res && res.serverNow) {
+      recordServerTime(res.serverNow, res.utcDate, Math.max(0, _perfNow() - pStart));
     }
     return res;
   }
@@ -343,6 +499,10 @@
     clearSeqToken,
     sha256Hex,
     isOnline,
+    getNow,
+    fetchServerNow,
+    verifyCooldownGate,
+    detectLocalTimerTamper,
     verifySession,
     issueTransfer,
     redeemTransfer,
