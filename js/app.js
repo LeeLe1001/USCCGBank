@@ -41,7 +41,7 @@
   const BASE_W = { N: 44, R: 37, SR: 13, SSR: 5.2, UR: 0.8 };
   const PITY_W = { SR: 83, SSR: 15.5, UR: 1.5 };
 
-  const MAIL_MS = 5 * 60 * 1000;
+  const MAIL_MS = 2 * 60 * 1000;
   const POST_MS = 15 * 60 * 1000;
   const MAIL_QTY = 5;
   const POST_QTY = 6;
@@ -144,6 +144,10 @@
     redeemedRefs: [],
     redeemedAcks: [],
     myReferCodes: {},
+    myInviteCode: null,
+    invitedByCode: null,
+    inviteUrActivated: false,
+    inviteStats: null,
     referMonth: null, referMonthCount: 0,
     items: { reconBoost: 0 },
     accounts: [], inquiries: [],
@@ -333,6 +337,10 @@
         redeemedRefs: Array.isArray(raw.redeemedRefs) ? raw.redeemedRefs : [],
         redeemedAcks: Array.isArray(raw.redeemedAcks) ? raw.redeemedAcks : [],
         myReferCodes: raw.myReferCodes && typeof raw.myReferCodes === 'object' ? raw.myReferCodes : {},
+        myInviteCode: typeof raw.myInviteCode === 'string' ? raw.myInviteCode : null,
+        invitedByCode: typeof raw.invitedByCode === 'string' ? raw.invitedByCode : null,
+        inviteUrActivated: Boolean(raw.inviteUrActivated),
+        inviteStats: raw.inviteStats && typeof raw.inviteStats === 'object' ? raw.inviteStats : null,
         referMonth: raw.referMonth || null,
         referMonthCount: Number(raw.referMonthCount || 0),
         items: { ...b.items, ...raw.items },
@@ -2449,39 +2457,28 @@
   const OPEN_ALL_MAX_CARDS = 30;
   let openAllRequested = false;
 
-  function previewOpenAllBatch() {
-    const order = [selType, ...TYPE_ORDER.filter((k) => k !== selType)];
-    const avail = {};
-    for (const k of TYPE_ORDER) avail[k] = envCount(k);
-    let cardsCount = 0;
-    let envUsed = 0;
-    const totalAvail = totalEnvelopes();
-    for (const k of order) {
-      const cardPerEnv = ENV_TYPES[k]?.count || 1;
-      while (avail[k] > 0) {
-        if (cardsCount > 0 && cardsCount + cardPerEnv > OPEN_ALL_MAX_CARDS) break;
-        avail[k]--;
-        envUsed++;
-        cardsCount += cardPerEnv;
-      }
-      if (cardsCount >= OPEN_ALL_MAX_CARDS) break;
-    }
-    return { envUsed, cardsCount, remainingEnvs: Math.max(0, totalAvail - envUsed) };
+  // Single-type batch open preview: opens ONLY the currently selected envelope type (up to 30 cards/page)!
+  function previewOpenAllBatch(type = selType) {
+    const have = envCount(type);
+    const cardPerEnv = ENV_TYPES[type]?.count || 1;
+    const maxEnvs = Math.max(1, Math.floor(OPEN_ALL_MAX_CARDS / cardPerEnv));
+    const envUsed = Math.min(have, maxEnvs);
+    const cardsCount = envUsed * cardPerEnv;
+    return { type, envUsed, cardsCount, remainingEnvs: Math.max(0, have - envUsed) };
   }
 
   function updatePullSwitch() {
     const sw = $('pullSwitch');
     if (mode !== 'preq') { sw.hidden = true; return; }
     const T = ENV_TYPES[selType];
-    const totalAvail = totalEnvelopes();
-    const showOpenAll = totalAvail >= 2;
+    const have = envCount(selType);
+    const showOpenAll = have >= 2;
     if (!T.allowTen && !showOpenAll) {
       pullQty = 1;
       sw.hidden = true;
       return;
     }
     sw.hidden = false;
-    const have = envCount(selType);
     if (!T.allowTen || (pullQty === 10 && have < 10)) pullQty = 1;
     sw.querySelectorAll('.pull-btn[data-qty]').forEach((b) => {
       b.hidden = !T.allowTen;
@@ -2498,10 +2495,10 @@
     if (oaBtn) {
       oaBtn.hidden = !showOpenAll;
       if (showOpenAll) {
-        const prev = previewOpenAllBatch();
+        const prev = previewOpenAllBatch(selType);
         oaBtn.textContent = prev.remainingEnvs > 0
-          ? t('openAllCapBtn', { c: prev.cardsCount, rem: prev.remainingEnvs })
-          : t('openAllBtn', { c: prev.cardsCount });
+          ? t('openAllCapBtn', { e: prev.envUsed, c: prev.cardsCount, rem: prev.remainingEnvs })
+          : t('openAllBtn', { e: prev.envUsed, c: prev.cardsCount });
       }
     }
   }
@@ -2786,10 +2783,12 @@
     return { bestTier, isMixed: false, moteColors: [TIER_GLOW[bestTier] || '#C4C9D4', '#FFFFFF'] };
   }
 
-  function buildOpenAllBatch() {
-    const order = [selType, ...TYPE_ORDER.filter((k) => k !== selType)];
+  // Single-type batch open: consumes ONLY `type` envelopes (up to 30 cards per page).
+  // For Standard mail: strict per-10 SR+ pity (Math.floor(envUsed / 10)); remainder <10 receives no pity!
+  function buildOpenAllBatch(type = selType) {
+    const T = ENV_TYPES[type];
+    const cardPerEnv = T?.count || 1;
     const offers = [];
-    const stdSlots = []; // indices into offers[] for standard envelopes (per-10 SR+ pity!)
     let totalEnvs = 0;
     let nonStdEnvs = 0;
     let legendEnvs = 0;
@@ -2800,59 +2799,51 @@
     const baseDay = Number(baseDate.slice(8, 10)) || 1;
     const nextDate = () => `${baseYM}-${String(Math.min(28, baseDay + Math.floor(offers.length / 2))).padStart(2, '0')}`;
 
-    for (const k of order) {
-      const T = ENV_TYPES[k];
-      const cardPerEnv = T?.count || 1;
-      while (envCount(k) > 0) {
-        if (offers.length > 0 && offers.length + cardPerEnv > OPEN_ALL_MAX_CARDS) break;
-        if (k === 'refer') {
-          const refItem = mem.referInbox.shift();
-          const refCard = refItem && BY_ID[refItem.cardId];
-          if (!refCard) break;
-          offers.push({
-            card: refCard,
-            date: nextDate(),
-            isNew: !mem.seen.includes(refCard.id),
-            status: 'pending',
-            flipped: false,
-            referMeta: refItem,
-          });
-          totalEnvs++;
-          continue;
-        }
-        mem.envelopes[k] -= 1;
-        const boosted = consumeTimedOffers(k, 1) > 0;
-        if (boosted) anyBoosted = true;
+    while (envCount(type) > 0) {
+      if (offers.length > 0 && offers.length + cardPerEnv > OPEN_ALL_MAX_CARDS) break;
+      if (type === 'refer') {
+        const refItem = mem.referInbox.shift();
+        const refCard = refItem && BY_ID[refItem.cardId];
+        if (!refCard) break;
+        offers.push({
+          card: refCard,
+          date: nextDate(),
+          isNew: !mem.seen.includes(refCard.id),
+          status: 'pending',
+          flipped: false,
+          referMeta: refItem,
+        });
         totalEnvs++;
-        if (k === 'legend') legendEnvs++;
-        if (k !== 'standard') nonStdEnvs++;
-
-        const drawn = drawPackCards(k, 1, boosted);
-        for (const o of drawn.offers) {
-          o.date = nextDate();
-          const idx = offers.length;
-          offers.push(o);
-          if (k === 'standard') stdSlots.push(idx);
-        }
+        continue;
       }
-      if (offers.length >= OPEN_ALL_MAX_CARDS) break;
+      mem.envelopes[type] -= 1;
+      const boosted = consumeTimedOffers(type, 1) > 0;
+      if (boosted) anyBoosted = true;
+      totalEnvs++;
+      if (type === 'legend') legendEnvs++;
+      if (type !== 'standard') nonStdEnvs++;
+
+      const drawn = drawPackCards(type, 1, boosted);
+      for (const o of drawn.offers) {
+        o.date = nextDate();
+        offers.push(o);
+      }
     }
 
-    // Strict per-10 Standard SR+ pity: every full group of 10 standard envelopes guarantees >=1 SR+;
-    // remainder (<10) receives NO pity!
-    const pityBlocks = Math.floor(stdSlots.length / 10);
+    // Strict per-10 Standard SR+ pity: ONLY complete blocks of 10 standard envelopes get SR+ pity!
+    const pityBlocks = type === 'standard' ? Math.floor(totalEnvs / 10) : 0;
     let pityTriggered = false;
     if (pityBlocks > 0) {
       const srPlusPool = CARDS.filter((c) => TIER_RANK[c.rep] >= TIER_RANK.SR);
       for (let b = 0; b < pityBlocks; b++) {
-        const blockIndices = stdSlots.slice(b * 10, b * 10 + 10);
-        const hasSrPlus = blockIndices.some((idx) => TIER_RANK[offers[idx].card.rep] >= TIER_RANK.SR);
+        const startIdx = b * 10;
+        const endIdx = startIdx + 10;
+        const hasSrPlus = offers.slice(startIdx, endIdx).some((o) => TIER_RANK[o.card.rep] >= TIER_RANK.SR);
         if (!hasSrPlus && srPlusPool.length) {
-          const replaceIdx = blockIndices[blockIndices.length - 1];
           const newCard = pickWeighted(srPlusPool, PITY_W, null);
           if (newCard) {
-            offers[replaceIdx].card = newCard;
-            offers[replaceIdx].isNew = !mem.seen.includes(newCard.id);
+            offers[endIdx - 1].card = newCard;
+            offers[endIdx - 1].isNew = !mem.seen.includes(newCard.id);
             pityTriggered = true;
           }
         }
@@ -2860,6 +2851,7 @@
     }
 
     return {
+      type,
       offers,
       totalEnvs,
       nonStdEnvs,
@@ -2867,7 +2859,6 @@
       pityBlocks,
       pityTriggered,
       anyBoosted,
-      stdCount: stdSlots.length,
     };
   }
 
@@ -2877,7 +2868,7 @@
       openAllRequested = false;
 
       if (doOpenAll) {
-        if (totalEnvelopes() <= 0) return false;
+        if (envCount(selType) <= 0) return false;
       } else {
         const T = ENV_TYPES[selType];
         const qtyCheck = (T.allowTen && pullQty === 10 && envCount(selType) >= 10) ? 10 : 1;
@@ -2896,7 +2887,7 @@
 
       let offers, bankLabel = null, pityTriggered = false, boostedOffer = false, qty = 1, pityBlocks = 0;
       if (doOpenAll) {
-        const batch = buildOpenAllBatch();
+        const batch = buildOpenAllBatch(selType);
         if (!batch.offers.length) return false;
         offers = batch.offers;
         qty = batch.totalEnvs;
@@ -2908,7 +2899,7 @@
         mem.stats.tenPulls += batch.pityBlocks;
         mem.stats.legendOpened += batch.legendEnvs;
         mem.stats.packsOpened += batch.nonStdEnvs;
-        cur = { type: 'all', isOpenAll: true, qty, pityBlocks, offers, bankLabel: null, pityTriggered, boostedOffer, active: 0, decision: null };
+        cur = { type: selType, isOpenAll: true, qty, pityBlocks, offers, bankLabel: null, pityTriggered, boostedOffer, active: 0, decision: null };
       } else {
         const T = ENV_TYPES[selType];
         qty = (T.allowTen && pullQty === 10 && envCount(selType) >= 10) ? 10 : 1;
@@ -2952,7 +2943,7 @@
         cur.newBonusPts = bonusPts;
         cur.newCount = newCount;
       }
-      const logLabel = cur.isOpenAll ? t('openAllHeadName', { e: qty }) : `${envName(selType)} ×${qty}${bankLabel ? ` (${bankLabel})` : ''}`;
+      const logLabel = cur.isOpenAll ? t('openAllHeadName', { name: envName(cur.type), e: qty }) : `${envName(selType)} ×${qty}${bankLabel ? ` (${bankLabel})` : ''}`;
       addLog('draw', `${logLabel}: ${offers.slice(0, 3).map((x) => x.card.name).join(', ')}${offers.length > 3 ? ` +${offers.length - 3}` : ''}`, { dPts: cur.newBonusPts || 0 });
 
       trackScore();
@@ -3000,7 +2991,9 @@
     remain.style.clipPath = `inset(0 0 0 ${p * 100}%)`;
     peel.style.clipPath = `inset(0 ${(1 - p) * 100}% 0 0)`;
     peel.style.transformOrigin = `${p * 100}% 100%`;
-    peel.style.transform = p > 0 ? `translateY(${-p * 10}px) rotate(${-(2 + p * 10)}deg)` : '';
+    peel.style.transform = p > 0
+      ? `translate3d(0, ${(-p * 13).toFixed(1)}px, ${(p * 14).toFixed(1)}px) rotateX(${(p * 26).toFixed(1)}deg) rotateY(${(-p * 15).toFixed(1)}deg) rotateZ(${(-(2 + p * 11)).toFixed(1)}deg)`
+      : '';
     $('envGlow').style.opacity = String(Math.min(0.85, p * 0.9));
   }
 
@@ -3202,15 +3195,16 @@
     const pending = cur.offers.filter((o) => o.status === 'pending').length;
     const gridCls = isMany ? 'many' : `n${n}`;
     const bankPrefix = cur.bankLabel ? `${cur.bankLabel} · ` : '';
+    const typeLabel = envName(cur.type);
     const headRight = cur.isOpenAll
-      ? `${esc(t('openAllHeadName', { e: cur.qty }))} · <b>${esc(t('cardsQty', { n }))}</b>`
+      ? `${esc(t('openAllHeadName', { name: typeLabel, e: cur.qty }))} · <b>${esc(t('cardsQty', { n }))}</b>`
       : multi
-        ? `${esc(bankPrefix)}${esc(envName(cur.type))} · <b>${esc(t('cardsQty', { n }))}</b>`
+        ? `${esc(bankPrefix)}${esc(typeLabel)} · <b>${esc(t('cardsQty', { n }))}</b>`
         : `${esc(t('appDateLbl'))} <b>${esc(cur.offers[0].date)}</b>`;
     const hasUnflipped = cur.offers.some((o) => !o.flipped);
-    const remEnvAfterBatch = totalEnvelopes();
+    const remEnvAfterBatch = envCount(cur.type);
     const kicker = cur.isOpenAll
-      ? (cur.pityBlocks > 0 ? t('openAllKickerPity', { n, p: cur.pityBlocks }) : t('openAllKicker', { n }))
+      ? (cur.pityBlocks > 0 ? t('openAllKickerPity', { name: typeLabel, n, p: cur.pityBlocks }) : t('openAllKicker', { name: typeLabel, n }))
       : cur.type === 'refer'
         ? t('preqKickerRef')
         : cur.qty === 10
@@ -3224,7 +3218,7 @@
         ${cur.boostedOffer ? `<span class="preq-boost-pill">${esc(t('preqBoostTag'))}</span>` : ''}
         ${isMany ? `
           <div class="preq-bar">
-            <span class="preq-bar-note">${esc(t('preqBarNote'))}${cur.newBonusPts ? esc(t('preqNewBonus', { pts: fmt(cur.newBonusPts) })) : ''}${cur.isOpenAll && remEnvAfterBatch > 0 ? ` · <b>${esc(t('openAllRemNote', { rem: remEnvAfterBatch }))}</b>` : ''}</span>
+            <span class="preq-bar-note">${esc(t('preqBarNote'))}${cur.newBonusPts ? esc(t('preqNewBonus', { pts: fmt(cur.newBonusPts) })) : ''}${cur.isOpenAll && remEnvAfterBatch > 0 ? ` · <b>${esc(t('openAllRemNote', { name: typeLabel, rem: remEnvAfterBatch }))}</b>` : ''}</span>
             ${hasUnflipped ? `<button type="button" class="flip-all-btn" data-flipall>${esc(t('flipAll'))}</button>` : ''}
           </div>` : ''}
         <div class="offers ${gridCls}">
@@ -3281,9 +3275,11 @@
       el.querySelector('[data-skip]').addEventListener('click', () => { if (!busy) again(); });
       el.querySelector('[data-openall-next]')?.addEventListener('click', () => {
         if (busy) return;
+        const keepType = cur.type;
         again();
         setTimeout(() => {
-          if (phase === 'idle' && totalEnvelopes() > 0) {
+          if (phase === 'idle' && envCount(keepType) > 0) {
+            selType = keepType;
             openAllRequested = true;
             autoTear();
           }
@@ -3586,7 +3582,7 @@
     const step = card.af >= 350 ? 2500 : 1000;
     return { limit: base + Math.floor(Math.random() * 9) * step, floorEgg: false };
   }
-  function recordApproval(uid, card, date, elig, forcedTier, forcedBonus) {
+  function recordApproval(uid, card, date, elig, forcedTier, forcedBonus, fromRefer = false) {
     const eggs = [];
     let effectiveElig = elig;
     if (!forcedTier && card.issuer === 'AmEx' && elig && elig.popupRisk && Math.random() < 0.18) {
@@ -3614,6 +3610,7 @@
       isCharge: Boolean(card.isCharge), openDate: date, closedDate: null, creditLimit: limit,
       paid: false, annivPaid: 0, bonusTier: tier, bonusHero: bonus.hero, bonusVal: bonus.val,
       bonusSub: bonus.sub || '', bonusPerk: bonus.perkLabel || '', firstYearWaived: Boolean(bonus.firstYearWaived),
+      fromRefer: Boolean(fromRefer),
       lastUsedDate: date, activeMonthsSinceUse: 0, nextUseDueIn: 3 + Math.floor(Math.random() * 3), needsUse: false, missedUseReminders: 0,
       img: card.img, rep: card.rep,
     });
@@ -3624,6 +3621,9 @@
     if (tier === 'UR') mem.stats.beyond++;
     if (tier === 'N') mem.stats.popup++;
     updateRuleStats();
+    if (!fromRefer && card.rep === 'UR') {
+      maybeActivateInviteReward(card.id);
+    }
     return { approved: true, approvedCard: card, tier, bonus, limit, eggs, extraPts, uid, elig, awarded: false };
   }
 
@@ -3861,7 +3861,7 @@
 
       if (approved) {
         const effElig = bypassedPopup ? { ...elig, popupRisk: false } : elig;
-        cur.decision = recordApproval(uid, card, date, effElig, forceNoSub ? 'N' : undefined);
+        cur.decision = recordApproval(uid, card, date, effElig, forceNoSub ? 'N' : undefined, undefined, Boolean(o.referMeta));
         if (amexSoftPull) cur.decision.eggs.push({ kind: 'green', key: 'eggAmexSp' });
         if (c1TriplePull) cur.decision.eggs.push({ kind: 'red', key: 'eggC1Triple' });
         if (bypassedPopup && !cur.decision.eggs.some((e) => e.key === 'eggNll')) {
@@ -4348,7 +4348,7 @@
         mem.stats.reconWins++;
         mem.stats.burned = Math.max(0, mem.stats.burned - 1);
         const s0 = d.s0;
-        cur.decision = recordApproval(d.uid, o.card, o.date, d.elig, rollBonusTier(d.elig, Boolean(cur.boostedOffer), true));
+        cur.decision = recordApproval(d.uid, o.card, o.date, d.elig, rollBonusTier(d.elig, Boolean(cur.boostedOffer), true), undefined, Boolean(o.referMeta));
         if (amexSpRecon) cur.decision.eggs.push({ kind: 'green', key: 'eggAmexSp' });
         cur.decision.s0 = s0;
         cur.decision.s1 = creditReport(o.date).score;
@@ -4585,6 +4585,141 @@
     } catch (_) {}
   }
 
+  /* ---------------- Friend Invite Program (10-Pull Starter -> 5 Legend Envelopes on Non-Refer UR!) ---------------- */
+  const INV_ALPHA = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const INV_RE = /^INV-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}$/;
+
+  function generateInviteCode() {
+    const seg = () => Array.from({ length: 4 }, () => INV_ALPHA[Math.floor(Math.random() * INV_ALPHA.length)]).join('');
+    return `INV-${seg()}-${seg()}`;
+  }
+
+  function getMyInviteCode() {
+    if (!mem.myInviteCode || !INV_RE.test(mem.myInviteCode)) {
+      mem.myInviteCode = generateInviteCode();
+      save();
+    }
+    return mem.myInviteCode;
+  }
+
+  function makeInviteUrl(code) {
+    const base = location.origin && location.origin !== 'null'
+      ? `${location.origin}${location.pathname}`
+      : 'https://usccgbank.skytrace.uk/';
+    return `${base}?inv=${encodeURIComponent(code)}`;
+  }
+
+  function extractInviteCode(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return null;
+    try {
+      if (/^https?:\/\//i.test(s) || s.includes('inv=')) {
+        const u = new URL(s.startsWith('http') ? s : `https://x.local/${s.replace(/^\?/, '?')}`);
+        const v = String(u.searchParams.get('inv') || '').trim().toUpperCase();
+        if (INV_RE.test(v)) return v;
+      }
+    } catch (_) {}
+    const up = s.toUpperCase();
+    const m = up.match(/INV-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}/);
+    return m ? m[0] : null;
+  }
+
+  function findNonReferUrCard() {
+    const hit = (mem.accounts || []).find((a) => a && !a.fromRefer && BY_ID[a.cardId]?.rep === 'UR');
+    return hit ? hit.cardId : null;
+  }
+
+  async function ensureInviteRegistered() {
+    if (!ONLINE || sessionLocked || getOfflineSeal()) return;
+    const code = getMyInviteCode();
+    try {
+      const res = await ONLINE.registerInvite(code, mem.saveId);
+      if (res && res.ok) {
+        if (res.code && res.code !== mem.myInviteCode) {
+          mem.myInviteCode = res.code;
+        }
+        if (res.stats) mem.inviteStats = res.stats;
+        save();
+        if (route === 'market' && mtab === 'refer') renderMarket();
+      }
+    } catch (_) {}
+  }
+
+  async function maybeActivateInviteReward(preferredCardId) {
+    if (!mem.invitedByCode || mem.inviteUrActivated) return false;
+    const urId = preferredCardId || findNonReferUrCard();
+    if (!urId) return false;
+    if (ONLINE && ONLINE.isOnline()) {
+      try {
+        const res = await ONLINE.activateInvite(mem.saveId, urId);
+        if (res && !res.offline && res.ok && res.activated) {
+          mem.inviteUrActivated = true;
+          save();
+          addLog('market', `🌈 Invite UR Milestone Activated (${BY_ID[urId]?.name || urId})`);
+          setTimeout(() => toast(t('invUrActivated')), ms(900));
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+    // Offline fallback (localhost testing)
+    mem.inviteUrActivated = true;
+    save();
+    addLog('market', `🌈 Invite UR Milestone Activated (${BY_ID[urId]?.name || urId})`);
+    return true;
+  }
+
+  async function redeemInviteCode(invCode, fromUrl) {
+    const fb = $('referFeedback');
+    const setFb = (msg, cls) => {
+      if (fb) { fb.textContent = msg; fb.className = `refer-hint ${cls || ''}`.trim(); }
+      toast(msg);
+    };
+    const code = String(invCode || '').trim().toUpperCase();
+    if (!INV_RE.test(code)) { setFb(t('invErrNotFound'), 'err'); return false; }
+    if (code === mem.myInviteCode) { setFb(t('invErrSelf'), 'err'); return false; }
+    if (mem.invitedByCode) { setFb(t('invErrClaimed'), 'err'); return false; }
+
+    if (ONLINE) {
+      const res = await ONLINE.redeemInvite(code, mem.saveId);
+      if (!res.offline && !res.ok) {
+        if (res.status === 'cloned' || res.status === 'desynced' || res.status === 'transferred') {
+          lockSession(res.status);
+          return false;
+        }
+        if (res.status === 'self_invite') { setFb(t('invErrSelf'), 'err'); return false; }
+        if (res.status === 'already_claimed') { setFb(t('invErrClaimed'), 'err'); return false; }
+        if (res.status === 'rate_limited') { setFb(t('invErrRate'), 'err'); return false; }
+        setFb(t('invErrNotFound'), 'err');
+        return false;
+      }
+    }
+
+    // Grant 10 Standard envelopes directly (bypasses 30-cap so welcome 10-pull is guaranteed!)
+    mem.invitedByCode = code;
+    mem.envelopes.standard = (mem.envelopes.standard || 0) + 10;
+    addLog('mail', `🎁 Friend Invite Redeemed (${code}) · +10 Standard Envelopes`);
+    selType = 'standard';
+    pullQty = 10;
+    save();
+    renderTop();
+    if (route === 'home') renderHome();
+    if (route === 'draw' && phase === 'idle') { renderTypeBar(); showEnvelope('preq'); }
+    if (route === 'market') renderMarket();
+
+    // If invitee already owns a non-refer UR card, immediately activate inviter's 5 Legend reward!
+    const alreadyUr = findNonReferUrCard();
+    if (alreadyUr) {
+      await maybeActivateInviteReward(alreadyUr);
+      setFb(t('invOkRedeemActivated'), 'ok');
+    } else {
+      setFb(t('invOkRedeem'), 'ok');
+    }
+    if (animSpeed !== 'none') FX.launchConfetti('SSR');
+    if (fromUrl) { try { history.replaceState(null, '', `${location.pathname}#draw`); } catch (_) {} }
+    return true;
+  }
+
   async function redeemReferInput(rawInput, fromUrl) {
     ensureReferMonth();
     const text = String(rawInput || '').trim();
@@ -4594,6 +4729,13 @@
       toast(msg);
     };
     if (!text) { setFb(t('refErrEmpty'), 'err'); return false; }
+
+    // Check Friend Invite code (INV-XXXX-XXXX) FIRST — no monthly cap applies!
+    const invCode = extractInviteCode(text);
+    if (invCode) {
+      return redeemInviteCode(invCode, fromUrl);
+    }
+
     if ((mem.referMonthCount || 0) >= REFER_MONTH_CAP) { setFb(t('refErrCap'), 'err'); return false; }
 
     const ack = decodeAckCode(text);
@@ -4859,6 +5001,39 @@
         <button type="button" class="buy-btn ${mem.points < it.price ? 'poor' : ''}" data-item="${k}">◆ ${fmt(it.price)}</button>
       </div>`;
     }).join('');
+
+    const invPanel = $('inviteHeroPanel');
+    if (invPanel) {
+      const invCode = getMyInviteCode();
+      const invUrl = makeInviteUrl(invCode);
+      const st = mem.inviteStats || { totalInvited: 0, totalActivated: 0, pendingActivation: 0, totalLegendPaid: 0 };
+      const boundBanner = mem.invitedByCode
+        ? `<div class="inv-bound ${mem.inviteUrActivated ? 'done' : ''}">${esc(t(mem.inviteUrActivated ? 'invBoundDone' : 'invBoundPending'))}</div>`
+        : '';
+      invPanel.innerHTML = `
+        <div class="inv-hero-top">
+          <div class="inv-hero-copy">
+            <p class="eyebrow">${esc(t('invEyebrow'))}</p>
+            <h3>${esc(t('invTitle'))}</h3>
+            <p class="refer-desc">${t('invSub')}</p>
+          </div>
+          <div class="inv-hero-vis" aria-hidden="true">
+            <div class="mini-env t-legend inv-me"></div>
+            <span class="inv-badge-5">×5</span>
+          </div>
+        </div>
+        <div class="inv-steps">
+          <span>${esc(t('invStep1'))}</span>
+          <span>${esc(t('invStep2'))}</span>
+          <span>${esc(t('invStep3'))}</span>
+        </div>
+        <div class="inv-actions-row">
+          <button type="button" class="btn-gold inv-copy-btn" data-copy="${esc(invUrl)}" data-inv-code="${esc(invCode)}">${esc(t('invBtnCopyLink'))}</button>
+          <button type="button" class="btn-line inv-copy-btn" data-copy="${esc(invCode)}" data-inv-code="${esc(invCode)}">${esc(t('invBtnCopyCode', { code: invCode }))}</button>
+          <span class="inv-stats">${esc(t('invStatsLine', { inv: st.totalInvited, act: st.totalActivated, leg: st.totalLegendPaid }))}${st.pendingActivation > 0 ? ` · <em>${esc(t('invPendingLine', { p: st.pendingActivation }))}</em>` : ''}</span>
+        </div>
+        ${boundBanner}`;
+    }
 
     ensureReferMonth();
     if ($('referCapLine')) {
@@ -5318,34 +5493,67 @@
 
   async function pollReferRewards(force = false, minCooldownMs = REWARDS_POLL_COOLDOWN_MS) {
     if (!ONLINE || sessionLocked || getOfflineSeal()) return;
-    // Skip D1 calls completely if player has never generated any referral codes
-    if (!mem.myReferCodes || Object.keys(mem.myReferCodes).length === 0) return;
+    const hasCardRefs = Boolean(mem.myReferCodes && Object.keys(mem.myReferCodes).length > 0);
+    const hasInvCode = Boolean(mem.myInviteCode);
+    if (!hasCardRefs && !hasInvCode && !mem.invitedByCode) return;
     const now = Date.now();
     if (!force && (now - lastRewardsPollAt) < minCooldownMs) return;
     lastRewardsPollAt = now;
-    const res = await ONLINE.pollReferRewards(mem.saveId);
-    if (!res.offline && !res.ok && (res.status === 'cloned' || res.status === 'desynced' || res.status === 'transferred')) {
-      lockSession(res.status);
-      return;
+
+    // Retry pending UR invite activation automatically if player already earned a non-refer UR card
+    if (mem.invitedByCode && !mem.inviteUrActivated) {
+      await maybeActivateInviteReward();
     }
-    if (res && res.ok && Array.isArray(res.rewards) && res.rewards.length) {
-      for (const rw of res.rewards) {
-        const card = BY_ID[rw.cardId];
-        const pts = Math.min(1300, Math.max(0, Number(rw.bonusPts || 400)));
-        const decoded = decodeReferCode(rw.code);
-        if (decoded) {
-          const ack = encodeAckCode(rw.cardId, decoded.nonce);
-          if (ack && !mem.redeemedAcks.includes(ack)) mem.redeemedAcks.push(ack);
-        }
-        mem.points += pts;
-        mem.stats.refersUsed = (mem.stats.refersUsed || 0) + 1;
-        addLog('market', `Online Refer Reward · ${card ? card.name : rw.cardId}`, { dPts: pts });
-        toast(t('refRewardArrived', { name: card ? card.name : rw.cardId, pts: fmt(pts) }));
+
+    if (hasCardRefs) {
+      const res = await ONLINE.pollReferRewards(mem.saveId);
+      if (!res.offline && !res.ok && (res.status === 'cloned' || res.status === 'desynced' || res.status === 'transferred')) {
+        lockSession(res.status);
+        return;
       }
-      save();
-      renderTop();
-      if (route === 'market') renderMarket();
-      checkTrophies();
+      if (res && res.ok && Array.isArray(res.rewards) && res.rewards.length) {
+        for (const rw of res.rewards) {
+          const card = BY_ID[rw.cardId];
+          const pts = Math.min(1300, Math.max(0, Number(rw.bonusPts || 400)));
+          const decoded = decodeReferCode(rw.code);
+          if (decoded) {
+            const ack = encodeAckCode(rw.cardId, decoded.nonce);
+            if (ack && !mem.redeemedAcks.includes(ack)) mem.redeemedAcks.push(ack);
+          }
+          mem.points += pts;
+          mem.stats.refersUsed = (mem.stats.refersUsed || 0) + 1;
+          addLog('market', `Online Refer Reward · ${card ? card.name : rw.cardId}`, { dPts: pts });
+          toast(t('refRewardArrived', { name: card ? card.name : rw.cardId, pts: fmt(pts) }));
+        }
+        save();
+        renderTop();
+        if (route === 'market') renderMarket();
+        checkTrophies();
+      }
+    }
+
+    if (hasInvCode) {
+      const invRes = await ONLINE.pollInviteRewards(mem.saveId);
+      if (!invRes.offline && !invRes.ok && (invRes.status === 'cloned' || invRes.status === 'desynced' || invRes.status === 'transferred')) {
+        lockSession(invRes.status);
+        return;
+      }
+      if (invRes && invRes.ok) {
+        if (invRes.stats) mem.inviteStats = invRes.stats;
+        const legQty = Number(invRes.legendEnvelopes || 0);
+        if (legQty > 0) {
+          // Bypass 30-envelope cap so earned Legend invite rewards are NEVER lost!
+          mem.envelopes.legend = (mem.envelopes.legend || 0) + legQty;
+          addLog('mail', `🌈 Invite Milestone Reward · +${legQty} Legend Envelopes (${invRes.newlyPaid} friend(s))`);
+          toast(t('invRewardArrived', { n: invRes.newlyPaid || Math.round(legQty / 5), leg: legQty }));
+          if (animSpeed !== 'none') FX.launchConfetti('UR');
+          renderTop();
+          if (route === 'home') renderHome();
+          if (route === 'draw' && phase === 'idle') { renderTypeBar(); showEnvelope('preq'); }
+        }
+        save();
+        if (route === 'market' && mtab === 'refer') renderMarket();
+      }
     }
   }
 
@@ -6443,17 +6651,118 @@
     $('logDialog').showModal();
   }
 
-  /* ---------------- Envelope Tilt ---------------- */
+  /* ---------------- 3D Physical Envelope Motion & Reflective Plastic Glare Engine ---------------- */
   function bindEnvTilt() {
     const stage = $('stage');
     const tilt = $('envTilt');
-    stage.addEventListener('pointermove', (e) => {
-      if ($('envScene').hidden || phase === 'opening' || tearing) return;
-      const x = e.clientX / window.innerWidth - 0.5;
-      const y = e.clientY / window.innerHeight - 0.5;
-      tilt.style.transform = `rotateY(${x * 10}deg) rotateX(${-y * 8}deg)`;
-    });
-    stage.addEventListener('pointerleave', () => { tilt.style.transform = ''; });
+    const envEl = $('envelope');
+    const shadowEl = $('envShadow');
+    if (!stage || !tilt || !envEl) return;
+
+    let ptrActive = false;
+    let ptrX = 0; // -0.5 .. +0.5
+    let ptrY = 0; // -0.5 .. +0.5
+    let curRx = 0, curRy = 0, curRz = 0, curTy = 0;
+
+    const updatePointer = (clientX, clientY) => {
+      const r = stage.getBoundingClientRect();
+      if (r.width < 10 || r.height < 10) return;
+      ptrX = clamp((clientX - r.left) / r.width - 0.5, -0.5, 0.5);
+      ptrY = clamp((clientY - r.top) / r.height - 0.5, -0.5, 0.5);
+      ptrActive = true;
+    };
+
+    stage.addEventListener('pointermove', (e) => updatePointer(e.clientX, e.clientY), { passive: true });
+    stage.addEventListener('pointerdown', (e) => updatePointer(e.clientX, e.clientY), { passive: true });
+    stage.addEventListener('pointerleave', () => { ptrActive = false; });
+    stage.addEventListener('touchmove', (e) => {
+      const tc = e.touches && e.touches[0];
+      if (tc) updatePointer(tc.clientX, tc.clientY);
+    }, { passive: true });
+    stage.addEventListener('touchend', () => { ptrActive = false; }, { passive: true });
+
+    // Home mailbox stack subtle 3D parallax + plastic window glint
+    const homeStack = $('homeStack');
+    if (homeStack) {
+      homeStack.addEventListener('pointermove', (e) => {
+        if (animSpeed === 'none' || prefersReducedMotion()) return;
+        const r = homeStack.getBoundingClientRect();
+        const nx = clamp((e.clientX - r.left) / Math.max(1, r.width) - 0.5, -0.5, 0.5);
+        const ny = clamp((e.clientY - r.top) / Math.max(1, r.height) - 0.5, -0.5, 0.5);
+        homeStack.style.setProperty('--hs-rx', `${(-ny * 12).toFixed(2)}deg`);
+        homeStack.style.setProperty('--hs-ry', `${(nx * 14).toFixed(2)}deg`);
+        homeStack.style.setProperty('--glare-x', `${(50 + nx * 90).toFixed(1)}%`);
+        homeStack.style.setProperty('--glare-y', `${(50 + ny * 90).toFixed(1)}%`);
+      }, { passive: true });
+      homeStack.addEventListener('pointerleave', () => {
+        homeStack.style.setProperty('--hs-rx', '0deg');
+        homeStack.style.setProperty('--hs-ry', '0deg');
+      });
+    }
+
+    const tick3D = (nowT) => {
+      requestAnimationFrame(tick3D);
+      const scene = $('envScene');
+      if (!scene || scene.hidden || route !== 'draw') return;
+
+      const noAnim = animSpeed === 'none' || prefersReducedMotion();
+      if (noAnim) {
+        tilt.style.transform = '';
+        envEl.style.setProperty('--glare-x', '50%');
+        envEl.style.setProperty('--glare-y', '45%');
+        return;
+      }
+
+      const tSec = nowT * 0.001;
+      // Continuous ambient 3D Lissajous sway when untouched — showcases 3D paper edges & sweeping plastic glare!
+      const idleRy = Math.sin(tSec * 0.78) * 9.0 + Math.sin(tSec * 0.31) * 2.5;
+      const idleRx = Math.cos(tSec * 0.58) * 5.8;
+      const idleTy = Math.sin(tSec * 1.15) * 5.5;
+
+      let targetRx = idleRx;
+      let targetRy = idleRy;
+      let targetRz = Math.sin(tSec * 0.45) * 0.7;
+      let targetTy = idleTy;
+
+      if (tearing || phase === 'opening') {
+        // Live 3D torque during tearing & letter extraction!
+        const p = clamp(tearP, 0, 1);
+        const pullTwist = envEl.classList.contains('torn') ? 0 : (-4 + p * 15);
+        const pitchBack = envEl.classList.contains('torn') ? 10.5 : (3.5 + p * 4.5);
+        targetRy = pullTwist + (ptrActive ? ptrX * 10 : 0);
+        targetRx = pitchBack + (ptrActive ? -ptrY * 8 : 0);
+        targetRz = envEl.classList.contains('torn') ? 0 : (-p * 2.4);
+        targetTy = envEl.classList.contains('torn') ? 4 : (-p * 3);
+      } else if (ptrActive) {
+        // Responsive mouse / touch 3D inspection blended smoothly over subtle float
+        targetRy = ptrX * 26 + idleRy * 0.22;
+        targetRx = -ptrY * 18 + idleRx * 0.22;
+        targetRz = ptrX * 1.6;
+        targetTy = idleTy * 0.45;
+      }
+
+      const smooth = (tearing || ptrActive) ? 0.14 : 0.075;
+      curRx += (targetRx - curRx) * smooth;
+      curRy += (targetRy - curRy) * smooth;
+      curRz += (targetRz - curRz) * smooth;
+      curTy += (targetTy - curTy) * smooth;
+
+      tilt.style.transform = `translate3d(0, ${curTy.toFixed(2)}px, 0) rotateX(${curRx.toFixed(2)}deg) rotateY(${curRy.toFixed(2)}deg) rotateZ(${curRz.toFixed(2)}deg)`;
+
+      // Drive reflective cellophane window glare & soft directional paper lighting from actual 3D angle!
+      const gx = clamp(50 + curRy * 4.6, -25, 125);
+      const gy = clamp(50 - curRx * 5.2, -15, 115);
+      envEl.style.setProperty('--glare-x', `${gx.toFixed(1)}%`);
+      envEl.style.setProperty('--glare-y', `${gy.toFixed(1)}%`);
+      envEl.style.setProperty('--tilt-ry', curRy.toFixed(2));
+      envEl.style.setProperty('--tilt-rx', curRx.toFixed(2));
+
+      if (shadowEl) {
+        const sx = clamp(1 - Math.abs(curRx) * 0.008 - curTy * 0.006, 0.86, 1.06);
+        shadowEl.style.transform = `translateX(${(-curRy * 1.45).toFixed(1)}px) scaleX(${sx.toFixed(3)})`;
+      }
+    };
+    requestAnimationFrame(tick3D);
   }
 
   /* ---------------- Boot ---------------- */
@@ -6580,6 +6889,9 @@
       if (cal) { openCalendarDialog(); return; }
       const cp = e.target.closest('[data-copy]');
       if (cp) {
+        if (cp.dataset.invCode) {
+          ensureInviteRegistered();
+        }
         if (cp.dataset.refCode && ONLINE) {
           ONLINE.createRefer(cp.dataset.refCode, cp.dataset.refCard, mem.saveId);
         }
@@ -6608,7 +6920,10 @@
         } else {
           renderMarket();
         }
-        if (nextTab === 'refer') pollReferRewards(false, 30_000);
+        if (nextTab === 'refer') {
+          ensureInviteRegistered();
+          pollReferRewards(false, 20_000);
+        }
         return;
       }
       const trf = e.target.closest('[data-tfilter]');
@@ -6761,7 +7076,19 @@
       pollReferRewards(true);
     });
 
-    const urlRef = new URLSearchParams(location.search).get('ref');
+    const urlParams = new URLSearchParams(location.search);
+    const urlInv = urlParams.get('inv');
+    if (urlInv) {
+      go(location.hash.slice(1) || 'home');
+      dismissAppLoader();
+      redeemInviteCode(urlInv, true).then((ok) => {
+        if (ok) go('draw');
+        maybeShowOnboarding();
+      });
+      return;
+    }
+
+    const urlRef = urlParams.get('ref');
     if (urlRef) {
       go(location.hash.slice(1) || 'home');
       dismissAppLoader();

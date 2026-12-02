@@ -154,19 +154,43 @@ main { min-height: 100dvh; }
 .t-legend  { --paper: #F6F3FB; --paper-2: #E2DCF0; --inside: #A69BC4; --e-ink: #3E2A8C; --accent: #7A5BE0; --band: linear-gradient(90deg, #FF9DE6, #7FE3FF, #FFF08A, #B79CFF); --band-tx: #2A1E5C; }
 .t-refer   { --paper: #F2FAF6; --paper-2: #DCEFE6; --inside: #7BAE97; --e-ink: #0F4D35; --accent: #1E7A55; --band: linear-gradient(90deg, #0F4D35, #1E7A55 75%, #D7B163 75%); --band-tx: #F5FBF8; }
 
-/* ================= Mini envelope (front view) ================= */
+/* ================= Mini envelope (3D Paper Grain + Glossy Reflective Plastic Window) ================= */
 .mini-env {
   position: relative; width: 160px; aspect-ratio: 1.9; border-radius: 5px;
-  background: linear-gradient(170deg, var(--paper), var(--paper-2));
-  box-shadow: 0 18px 32px -14px rgba(0, 0, 0, 0.8), 0 4px 10px rgba(0, 0, 0, 0.3);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='0.09'/%3E%3C/svg%3E"),
+    linear-gradient(170deg, var(--paper), var(--paper-2));
+  box-shadow:
+    0 18px 32px -14px rgba(0, 0, 0, 0.8),
+    0 4px 10px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.14);
   overflow: hidden;
+  transform-style: preserve-3d;
 }
+/* Glossy recessed cellophane plastic window on mini envelopes */
 .mini-env::before {
   content: ""; position: absolute; left: 7%; top: 34%; width: 52%; height: 32%;
-  border-radius: 3px; background: rgba(255, 255, 255, 0.75); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.12);
+  border-radius: 3px;
+  background:
+    linear-gradient(118deg, transparent 15%, rgba(255, 255, 255, 0.85) 42%, rgba(215, 240, 255, 0.95) 50%, rgba(255, 255, 255, 0.25) 58%, transparent 80%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(232, 240, 248, 0.78));
+  background-size: 240% 100%, 100% 100%;
+  background-position: var(--glare-x, 30%) 50%, 0 0;
+  box-shadow: inset 0 1.5px 3.5px rgba(10, 18, 32, 0.25), inset 0 -0.8px 0 rgba(255, 255, 255, 0.75);
+  animation: mini-plastic-glint 4.8s ease-in-out infinite;
+}
+@keyframes mini-plastic-glint {
+  0%, 100% { background-position: 10% 50%, 0 0; }
+  50% { background-position: 92% 50%, 0 0; }
 }
 .mini-env::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 15%; background: var(--band); }
-.t-business.mini-env::before, .t-premium.mini-env::before, .t-bilt.mini-env::before { background: rgba(255, 255, 255, 0.12); }
+.t-business.mini-env::before, .t-premium.mini-env::before, .t-bilt.mini-env::before {
+  background:
+    linear-gradient(118deg, transparent 18%, rgba(255, 255, 255, 0.36) 44%, rgba(205, 232, 255, 0.48) 50%, rgba(255, 255, 255, 0.12) 58%, transparent 80%),
+    rgba(255, 255, 255, 0.14);
+  background-size: 240% 100%, 100% 100%;
+}
 .mini-env.big { width: 200px; }
 .mini-env.ghost { opacity: 0.35; filter: grayscale(1); }
 .t-legend.mini-env { background: linear-gradient(120deg, #F3D9FF, #C9F1FF 30%, #FFF3C9 55%, #E3D4FF 80%, #C9FFE9); background-size: 300% 300%; animation: holo 5s linear infinite; }
@@ -195,7 +219,15 @@ main { min-height: 100dvh; }
 .panel-link, .panel-toggle { font-size: 12.5px; color: var(--tx-3); transition: color 0.2s; white-space: nowrap; }
 .panel-link:hover, .panel-toggle:hover { color: var(--tx); }
 
-.stack { position: relative; display: block; width: min(280px, 90%); aspect-ratio: 1.9 / 1.12; margin: 2px auto 16px; animation: float 6s ease-in-out infinite; }
+.stack {
+  position: relative; display: block; width: min(280px, 90%); aspect-ratio: 1.9 / 1.12; margin: 2px auto 16px;
+  perspective: 900px; transform-style: preserve-3d;
+  animation: stack-3d-sway 7s ease-in-out infinite;
+}
+@keyframes stack-3d-sway {
+  0%, 100% { transform: translateY(0) rotateX(calc(var(--hs-rx, 0deg) + 3deg)) rotateY(calc(var(--hs-ry, 0deg) - 5deg)); }
+  50% { transform: translateY(-6px) rotateX(calc(var(--hs-rx, 0deg) - 3deg)) rotateY(calc(var(--hs-ry, 0deg) + 5deg)); }
+}
 .stack .mini-env { position: absolute; left: 50%; top: 52%; width: 84%; transition: transform 0.5s var(--ease-out); }
 .stack .s1 { transform: translate(-50%, -50%) rotate(-3deg); z-index: 3; }
 .stack .s2 { transform: translate(-46%, -58%) rotate(4deg); z-index: 2; filter: brightness(0.85); }
@@ -281,52 +313,116 @@ main { min-height: 100dvh; }
 }
 .rays.on { opacity: 0.5; transform: scale(1); animation: spin 40s linear infinite; }
 
-.env-scene { align-self: center; display: flex; flex-direction: column; align-items: center; width: 100%; transition: opacity 0.55s ease, transform 0.7s var(--ease-out); }
+.env-scene {
+  align-self: center; display: flex; flex-direction: column; align-items: center; width: 100%;
+  perspective: 1400px;
+  transition: opacity 0.55s ease, transform 0.7s var(--ease-out);
+}
 .env-scene.leaving { opacity: 0; transform: translateY(120px) scale(0.94); pointer-events: none; }
-.env-tilt { perspective: 1400px; transition: transform 0.35s ease-out; will-change: transform; }
-.env-float { animation: float 6s ease-in-out infinite; }
-.env-scene.arriving .env-float { animation: drop-in calc(0.95s * var(--anim-scale, 1)) var(--ease-out) both, float 6s ease-in-out calc(0.95s * var(--anim-scale, 1)) infinite; }
+.env-tilt {
+  transform-style: preserve-3d; will-change: transform;
+}
+.env-float { transform-style: preserve-3d; }
+.env-scene.arriving .env-float { animation: drop-in calc(0.95s * var(--anim-scale, 1)) var(--ease-out) both; }
 
+/* Volumetric 3D Physical Envelope Model (6px paper thickness + 4 side walls + matte cotton paper + reflective cellophane window) */
 .envelope {
+  --glare-x: 42%;
+  --glare-y: 44%;
+  --env-depth: 7px;
   position: relative; width: min(580px, 90vw); aspect-ratio: 1.9;
   container-type: inline-size; cursor: grab; user-select: none; touch-action: pan-y; -webkit-tap-highlight-color: transparent;
+  transform-style: preserve-3d;
 }
+.envelope:active { cursor: grabbing; }
 .envelope.opened { cursor: default; }
 .envelope.rumble { animation: rumble 0.12s linear infinite; }
 .envelope.nope { animation: nope 0.45s ease; }
+
+/* Extruded 3D Paper Thickness Side Walls */
+.env-edge {
+  position: absolute; pointer-events: none; z-index: 1;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--paper-2) 84%, #000), color-mix(in srgb, var(--inside) 65%, var(--paper-2)));
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.2);
+}
+.env-edge.e-top {
+  left: 4px; right: 4px; top: 0; height: var(--env-depth);
+  transform-origin: 50% 0%; transform: translateZ(-3.5px) rotateX(-90deg);
+}
+.env-edge.e-bottom {
+  left: 4px; right: 4px; bottom: 0; height: var(--env-depth);
+  transform-origin: 50% 100%; transform: translateZ(-3.5px) rotateX(90deg);
+  filter: brightness(0.76);
+}
+.env-edge.e-left {
+  top: 4px; bottom: 4px; left: 0; width: var(--env-depth);
+  transform-origin: 0% 50%; transform: translateZ(-3.5px) rotateY(90deg);
+  filter: brightness(0.9);
+}
+.env-edge.e-right {
+  top: 4px; bottom: 4px; right: 0; width: var(--env-depth);
+  transform-origin: 100% 50%; transform: translateZ(-3.5px) rotateY(-90deg);
+  filter: brightness(0.82);
+}
 
 .env-stack-back {
   display: none; position: absolute; inset: 0; border-radius: 7px; z-index: 0; pointer-events: none;
   background: linear-gradient(170deg, var(--paper), var(--paper-2)); border: 1px solid rgba(0, 0, 0, 0.14);
 }
 .envelope.bundle .env-stack-back { display: block; }
-.envelope.bundle .env-stack-back.b1 { transform: translate(7px, -7px) rotate(1.6deg); filter: brightness(0.92); }
-.envelope.bundle .env-stack-back.b2 { transform: translate(-8px, -13px) rotate(-2deg); filter: brightness(0.84); }
+.envelope.bundle .env-stack-back.b1 { transform: translate3d(7px, -7px, -9px) rotate(1.6deg); filter: brightness(0.92); }
+.envelope.bundle .env-stack-back.b2 { transform: translate3d(-8px, -13px, -16px) rotate(-2deg); filter: brightness(0.84); }
 .env-back {
   position: absolute; inset: 0; z-index: 1; border-radius: 7px;
+  transform: translateZ(-3.5px);
   background: linear-gradient(180deg, color-mix(in srgb, var(--inside) 70%, #000), var(--inside));
-  box-shadow: 0 40px 70px -24px rgba(0, 0, 0, 0.8), 0 12px 26px -10px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 42px 76px -22px rgba(0, 0, 0, 0.85), 0 12px 28px -10px rgba(0, 0, 0, 0.55);
 }
 .env-glow {
   position: absolute; left: 10%; right: 10%; top: -30%; height: 60%; z-index: 2; border-radius: 50%;
+  transform: translateZ(-1px);
   background: radial-gradient(ellipse at 50% 60%, var(--glow), transparent 68%);
   filter: blur(24px); opacity: 0; pointer-events: none; transition: opacity 0.4s;
 }
 .env-glow.pulse { animation: glow-pulse 0.9s ease-in-out infinite; }
 
-.env-letter { position: absolute; left: 4%; right: 4%; top: 6%; bottom: 5%; z-index: 3; overflow: hidden; border-radius: 3px 3px 0 0; transition: transform calc(1s * var(--anim-scale, 1)) var(--ease-out); }
-.env-letter.out { transform: translateY(-58%); }
+.env-letter {
+  position: absolute; left: 4%; right: 4%; top: 6%; bottom: 5%; z-index: 3; overflow: hidden; border-radius: 3px 3px 0 0;
+  transform: translateZ(0px);
+  transition: transform calc(1s * var(--anim-scale, 1)) var(--ease-out);
+}
+.env-letter.out { transform: translate3d(0, -58%, 8px) rotateX(-4deg); }
 .env-letter > .letter { position: absolute; left: 0; top: 0; transform-origin: 0 0; animation: none; box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.18); }
 
+/* Matte Cotton Envelope Paper Face */
 .env-front {
   position: absolute; left: 0; right: 0; top: 13%; bottom: 0; z-index: 4; border-radius: 0 0 7px 7px;
-  background: linear-gradient(172deg, var(--paper) 0%, var(--paper) 55%, var(--paper-2) 100%);
+  transform: translateZ(3.5px);
+  background:
+    linear-gradient(172deg, var(--paper) 0%, var(--paper) 54%, var(--paper-2) 100%);
   color: var(--e-ink); padding: 3.4cqw 4.4cqw 0; display: flex; flex-direction: column;
-  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.12),
+    inset 1px 0 0 rgba(255, 255, 255, 0.16),
+    inset -1px 0 0 rgba(0, 0, 0, 0.08);
 }
+/* Tactile Fine Cotton Paper Fiber Grain Overlay */
 .env-front::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background-image: radial-gradient(rgba(0, 0, 0, 0.035) 1px, transparent 1px); background-size: 10px 10px;
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='0.11'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.012) 0 1px, transparent 1px 5px);
+  mix-blend-mode: multiply;
+}
+.t-business .env-front::after, .t-premium .env-front::after, .t-bilt .env-front::after {
+  mix-blend-mode: screen; opacity: 0.45;
+}
+/* Broad Soft Matte Paper Ambient Lighting (contrasts sharply with glossy window!) */
+.ef-paper-light {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+  background: radial-gradient(ellipse 95% 85% at var(--glare-x) var(--glare-y), rgba(255, 255, 255, 0.2), rgba(0, 0, 0, 0.06) 72%);
+  mix-blend-mode: soft-light;
 }
 .t-legend .env-front::after, .t-legend.envelope .tear-remain::after {
   background: linear-gradient(120deg, #FF9DE6, #7FE3FF 25%, #FFF08A 50%, #B79CFF 75%, #8AFFC8);
@@ -338,7 +434,7 @@ main { min-height: 100dvh; }
   background-size: 8px 6px; background-position: left bottom; background-repeat: repeat-x;
 }
 
-.ef-top { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; gap: 3cqw; }
+.ef-top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-start; gap: 3cqw; }
 .ef-sender { display: flex; align-items: center; gap: 1.8cqw; }
 .ef-logo { height: 3.8cqw; width: auto; }
 .t-business .ef-logo, .t-premium .ef-logo, .t-bilt .ef-logo { filter: brightness(0) invert(1); opacity: 0.85; }
@@ -349,49 +445,95 @@ main { min-height: 100dvh; }
   font-family: var(--mono); font-size: 1.2cqw; line-height: 1.35; letter-spacing: 0.05em; opacity: 0.75;
 }
 .ef-indicia b { font-size: 1.5cqw; margin-top: 0.2cqw; }
+
+/* Glossy Transparent Cellophane Plastic Address Window (Recessed Bevel + Live Specular Sheen!) */
 .ef-window {
-  position: relative; z-index: 1; margin-top: 3cqw; width: 58%; padding: 2cqw 2.6cqw; border-radius: 4px;
-  background: linear-gradient(120deg, rgba(255, 255, 255, 0.92), rgba(240, 246, 252, 0.86));
-  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  position: relative; z-index: 2; margin-top: 3cqw; width: 58%; padding: 2cqw 2.6cqw; border-radius: 5px;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 246, 253, 0.92) 55%, rgba(232, 240, 249, 0.94) 100%);
+  box-shadow:
+    inset 0 2.5px 6px rgba(10, 22, 42, 0.26),
+    inset 0 0 0 1px rgba(10, 22, 42, 0.14),
+    0 1px 0 rgba(255, 255, 255, 0.68),
+    0 -1px 0 rgba(0, 0, 0, 0.12);
   color: #10223F; display: flex; flex-direction: column; gap: 0.5cqw;
+}
+/* Real Cellophane Plastic Optical Specular Streak + Subtle Tension Sheen */
+.ef-plastic-glare {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit;
+  background:
+    linear-gradient(
+      116deg,
+      transparent 16%,
+      rgba(255, 255, 255, 0.08) 31%,
+      rgba(255, 255, 255, 0.76) 43%,
+      rgba(220, 244, 255, 0.95) 48%,
+      rgba(255, 255, 255, 0.52) 53%,
+      rgba(190, 228, 255, 0.18) 60%,
+      transparent 74%
+    ),
+    linear-gradient(
+      62deg,
+      transparent 56%,
+      rgba(255, 255, 255, 0.26) 69%,
+      transparent 78%
+    ),
+    radial-gradient(ellipse 60% 45% at var(--glare-x) var(--glare-y), rgba(255, 255, 255, 0.55), transparent 70%);
+  background-size: 240% 240%, 180% 180%, 100% 100%;
+  background-position: var(--glare-x) var(--glare-y), calc(100% - var(--glare-x)) var(--glare-y), 0 0;
+  mix-blend-mode: screen;
+  opacity: 0.96;
+}
+/* Crisp Plastic Film Edge Gloss Highlight */
+.ef-window::after {
+  content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; border-radius: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, transparent 26%, transparent 82%, rgba(160, 200, 235, 0.16) 100%);
 }
 .ef-barcode { width: 70%; height: 1.6cqw; color: #4A5566; opacity: 0.8; margin-bottom: 0.4cqw; }
 .ef-kicker { font-family: var(--mono); font-size: 1.3cqw; font-weight: 600; letter-spacing: 0.06em; color: #2A5DA8; }
 .ef-title { font-family: var(--serif); font-weight: 600; font-size: 3.4cqw; line-height: 1.15; }
 .ef-sub { font-family: var(--mono); font-size: 1.45cqw; letter-spacing: 0.08em; color: #5D6878; }
 .ef-band {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 13%; z-index: 1; padding: 0 4.4cqw; border-radius: 0 0 7px 7px;
+  position: absolute; left: 0; right: 0; bottom: 0; height: 13%; z-index: 2; padding: 0 4.4cqw; border-radius: 0 0 7px 7px;
   display: flex; align-items: center; justify-content: space-between; background: var(--band); color: var(--band-tx);
   font-family: var(--mono); font-size: 1.35cqw; font-weight: 600; letter-spacing: 0.18em;
 }
 .ef-count { font-size: 2.6cqw; letter-spacing: 0; }
 
 .postmark {
-  position: absolute; right: 5%; top: 30%; z-index: 2; display: flex; align-items: center;
+  position: absolute; right: 5%; top: 30%; z-index: 3; display: flex; align-items: center;
   color: color-mix(in srgb, var(--e-ink) 55%, transparent); opacity: 0; transform: rotate(-12deg) scale(1.6); pointer-events: none;
 }
 .postmark .pm-waves { width: 17cqw; margin-right: -2.5cqw; }
 .postmark .pm-ring { width: 14cqw; }
 .postmark.show { animation: stamp 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) forwards; }
 
-/* Tear strip */
-.tear { position: absolute; left: 0; right: 0; top: 0; height: 13%; z-index: 5; }
+/* 3D Paper Tear Strip */
+.tear { position: absolute; left: 0; right: 0; top: 0; height: 13%; z-index: 5; transform: translateZ(4px); transform-style: preserve-3d; }
 .tear-remain, .tear-peel {
   position: absolute; inset: 0; border-radius: 7px 7px 0 0;
-  background: linear-gradient(180deg, var(--paper), color-mix(in srgb, var(--paper) 94%, #000));
-  border-bottom: 1.5px dashed color-mix(in srgb, var(--e-ink) 40%, transparent);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='0.09'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, var(--paper), color-mix(in srgb, var(--paper) 93%, #000));
+  border-bottom: 1.5px dashed color-mix(in srgb, var(--e-ink) 42%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
   display: flex; align-items: center; justify-content: center;
 }
 .tear-remain::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
-.tear-peel { clip-path: inset(0 100% 0 0); box-shadow: 0 6px 10px rgba(0, 0, 0, 0.28); will-change: transform, clip-path; }
-.tear-text { font-family: var(--mono); font-size: 1.45cqw; font-weight: 600; letter-spacing: 0.22em; color: var(--accent); opacity: 0.8; }
+.tear-peel { clip-path: inset(0 100% 0 0); box-shadow: 0 10px 18px rgba(0, 0, 0, 0.36); will-change: transform, clip-path; }
+.tear-text { font-family: var(--mono); font-size: 1.45cqw; font-weight: 600; letter-spacing: 0.22em; color: var(--accent); opacity: 0.85; }
 .tear-remain::before {
   content: ""; position: absolute; left: 1.6cqw; top: 50%; width: 3.2cqw; height: 3.2cqw; margin-top: -1.6cqw; border-radius: 50%;
   background: color-mix(in srgb, var(--accent) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
   animation: breathe 1.8s ease-in-out infinite;
 }
 
-.env-shadow { width: min(480px, 74vw); height: 24px; margin-top: 24px; border-radius: 50%; background: radial-gradient(ellipse, rgba(0, 0, 0, 0.6), transparent 70%); filter: blur(6px); animation: shadow 6s ease-in-out infinite; }
+.env-shadow {
+  width: min(480px, 74vw); height: 24px; margin-top: 24px; border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.65), transparent 70%);
+  filter: blur(7px); will-change: transform;
+}
 .env-hint { margin-top: 14px; font-size: 13px; letter-spacing: 0.16em; color: var(--tx-3); animation: breathe 2.6s ease-in-out infinite; }
 .pull-switch {
   margin-top: 16px; display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px;
@@ -3646,4 +3788,52 @@ dialog.sheet[open]:where(:not([data-closing]))::backdrop {
   .cr { padding: 14px 16px; gap: 12px; border-radius: 16px; }
   .lg-menu { gap: 12px; }
   .lg-card { padding: 16px; }
+}
+
+/* ==================== v39 · FRIEND INVITE HERO PANEL (5 LEGEND ENVELOPES) ==================== */
+.invite-hero-panel {
+  margin-bottom: 18px;
+  background:
+    linear-gradient(155deg, rgba(24, 21, 38, 0.96), rgba(14, 17, 26, 0.98)) padding-box,
+    linear-gradient(110deg, rgba(255, 94, 126, 0.65), rgba(255, 228, 94, 0.6), rgba(56, 189, 248, 0.65), rgba(167, 139, 250, 0.65)) border-box;
+  border: 1.5px solid transparent;
+  box-shadow: 0 22px 46px -22px rgba(167, 139, 250, 0.35);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.inv-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.inv-hero-copy { flex: 1; min-width: 0; }
+.inv-hero-copy h3 { font-family: var(--serif); font-size: 22px; font-weight: 500; margin: 4px 0 6px; color: var(--tx); }
+.inv-hero-copy .refer-desc { margin: 0; }
+.inv-hero-copy .refer-desc b { color: var(--gold-2); }
+.inv-hero-vis { position: relative; flex-shrink: 0; padding: 6px 10px 6px 6px; perspective: 500px; }
+.inv-me { width: 118px; transform: rotateY(-12deg) rotateX(6deg); box-shadow: 0 16px 30px -10px rgba(167, 139, 250, 0.55); }
+.inv-badge-5 {
+  position: absolute; right: 0; top: 0; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 999px;
+  display: grid; place-items: center; font-family: var(--mono); font-size: 13px; font-weight: 700; color: #161020;
+  background: linear-gradient(135deg, #FF9DE6, #FFE787 48%, #7FE3FF);
+  box-shadow: 0 6px 18px rgba(236, 72, 153, 0.5);
+}
+.inv-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.inv-steps span {
+  padding: 9px 11px; border-radius: 10px; font-size: 12px; font-weight: 500; line-height: 1.4;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); color: var(--tx-2);
+}
+.inv-actions-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.inv-copy-btn { height: 38px; padding: 0 16px; font-size: 13px; }
+.inv-stats { font-family: var(--mono); font-size: 12px; color: var(--tx-2); margin-left: auto; }
+.inv-stats em { font-style: normal; color: var(--gold-2); }
+.inv-bound {
+  padding: 10px 14px; border-radius: 11px; font-size: 12.5px; font-weight: 600; line-height: 1.45;
+  background: rgba(232, 199, 122, 0.1); border: 1px solid rgba(232, 199, 122, 0.34); color: var(--gold-2);
+}
+.inv-bound.done {
+  background: rgba(95, 211, 160, 0.1); border-color: rgba(95, 211, 160, 0.36); color: #7EE4B4;
+}
+@media (max-width: 720px) {
+  .inv-hero-top { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .inv-steps { grid-template-columns: 1fr; }
+  .inv-stats { margin-left: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mini-env::before, .stack { animation: none !important; }
 }

@@ -62,3 +62,29 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_ref_claims_code_dev ON referral_claims(cod
 CREATE INDEX IF NOT EXISTS idx_ref_claims_code_status ON referral_claims(code, status);
 CREATE INDEX IF NOT EXISTS idx_ref_claims_code_status_app ON referral_claims(code, status, approved_at);
 CREATE INDEX IF NOT EXISTS idx_ref_claims_ip_time ON referral_claims(redeemed_ip_hash, redeemed_at);
+
+-- 3) Friend Invite Program (unlimited invites):
+-- Invitee redeems INV code -> gets 10 Standard envelopes immediately.
+-- Once invitee owns >=1 non-refer UR card -> activates 5 Legend envelopes for inviter!
+CREATE TABLE IF NOT EXISTS invites (
+  code TEXT PRIMARY KEY,
+  inviter_save_id TEXT NOT NULL UNIQUE,
+  inviter_device_id TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS invite_claims (
+  invitee_save_id TEXT PRIMARY KEY,
+  invitee_device_id TEXT NOT NULL UNIQUE,
+  code TEXT NOT NULL,
+  inviter_save_id TEXT NOT NULL,
+  redeemed_ip_hash TEXT,
+  ur_card_id TEXT,
+  status TEXT NOT NULL DEFAULT 'redeemed',
+  redeemed_at INTEGER NOT NULL,
+  activated_at INTEGER,
+  paid_at INTEGER
+);
+
+CREATE INDEX IF NOT EXISTS idx_inv_claims_inviter_status ON invite_claims(inviter_save_id, status);
+CREATE INDEX IF NOT EXISTS idx_inv_claims_ip_time ON invite_claims(redeemed_ip_hash, redeemed_at);

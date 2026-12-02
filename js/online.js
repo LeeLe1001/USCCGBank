@@ -320,7 +320,8 @@
           ...(opts && opts.headers ? opts.headers : {}),
         },
       });
-      if (res.status === 404 || res.status === 405 || res.status === 501) {
+      const ct = res.headers.get('content-type') || '';
+      if ((res.status === 404 || res.status === 405 || res.status === 501) && !ct.includes('application/json')) {
         backendOnline = false;
         return { offline: true, ok: false, status: 'offline' };
       }
@@ -328,7 +329,6 @@
         backendOnline = true;
         return { offline: false, ok: false, httpStatus: 429, status: 'rate_limited' };
       }
-      const ct = res.headers.get('content-type') || '';
       if (!ct.includes('application/json')) {
         backendOnline = false;
         return { offline: true, ok: false, status: 'offline' };
@@ -491,6 +491,73 @@
     });
   }
 
+  async function registerInvite(code, saveId) {
+    if (!code || !saveId) return { offline: true, ok: false };
+    return withSessionLock(async () => {
+      const ensured = await ensureSessionUnlocked(saveId);
+      if (ensured.offline || !ensured.ok) return ensured;
+      return apiFetch('/api/invite/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          code,
+          saveId,
+          deviceId: getDeviceId(),
+          seqToken: getSeqToken(),
+        }),
+      });
+    });
+  }
+
+  async function redeemInvite(code, inviteeSaveId) {
+    if (!code || !inviteeSaveId) return { offline: true, ok: false };
+    return withSessionLock(async () => {
+      const ensured = await ensureSessionUnlocked(inviteeSaveId);
+      if (ensured.offline || !ensured.ok) return ensured;
+      return apiFetch('/api/invite/redeem', {
+        method: 'POST',
+        body: JSON.stringify({
+          code,
+          inviteeSaveId,
+          inviteeDeviceId: getDeviceId(),
+          seqToken: getSeqToken(),
+        }),
+      });
+    });
+  }
+
+  async function activateInvite(inviteeSaveId, cardId) {
+    if (!inviteeSaveId || !cardId) return { offline: true, ok: false };
+    return withSessionLock(async () => {
+      const ensured = await ensureSessionUnlocked(inviteeSaveId);
+      if (ensured.offline || !ensured.ok) return ensured;
+      return apiFetch('/api/invite/activate', {
+        method: 'POST',
+        body: JSON.stringify({
+          inviteeSaveId,
+          inviteeDeviceId: getDeviceId(),
+          seqToken: getSeqToken(),
+          cardId,
+        }),
+      });
+    });
+  }
+
+  async function pollInviteRewards(saveId) {
+    if (!saveId) return { offline: true, ok: false, newlyPaid: 0, legendEnvelopes: 0 };
+    return withSessionLock(async () => {
+      const ensured = await ensureSessionUnlocked(saveId);
+      if (ensured.offline || !ensured.ok) return { ...ensured, newlyPaid: 0, legendEnvelopes: 0 };
+      return apiFetch('/api/invite/rewards', {
+        method: 'POST',
+        body: JSON.stringify({
+          saveId,
+          deviceId: getDeviceId(),
+          seqToken: getSeqToken(),
+        }),
+      });
+    });
+  }
+
   window.USCCG_ONLINE = {
     newSaveId,
     getDeviceId,
@@ -510,5 +577,9 @@
     redeemRefer,
     approveRefer,
     pollReferRewards,
+    registerInvite,
+    redeemInvite,
+    activateInvite,
+    pollInviteRewards,
   };
 })();
