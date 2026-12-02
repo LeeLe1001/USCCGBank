@@ -153,6 +153,7 @@
     openedMonth: null, openedCountMonth: null, openedThisMonth: 0,
     appsMonth: null, appsThisMonth: 0,
     closesMonth: null, closesThisMonth: 0,
+    monthStartedAt: 0, monthBaseDenom: 0, monthBaseMonth: null,
     restUntil: 0, restDuration: WAIT_MS, pendingMonthAdvance: false,
     loungeMonth: null, loungePts: 0, loungeScore: 0, loungeTotalScore: 0, loungeBest: {},
     issuerGreed: {}, issuerFreeze: {},
@@ -172,7 +173,7 @@
       ? st.accounts.map((a) => `${a.cardId || ''}:${a.bonusTier || ''}:${Number(a.bonusVal || 0)}:${a.closedDate ? 1 : 0}`).join('|')
       : '';
     const payload = [
-      'USCCG_SEAL_V1',
+      'USCCG_SEAL_V2',
       String(st.saveId || ''),
       Math.round(Number(st.points || 0)),
       String(st.simDate || ''),
@@ -181,8 +182,8 @@
       String(st.mailClaimedMonth || ''),
       Math.round(Number(st.mailNext || 0)),
       Math.round(Number(st.postNext || 0)),
-      Math.round(Number(st.restUntil || 0)),
-      st.pendingMonthAdvance ? 1 : 0,
+      Math.round(Number(st.monthStartedAt || 0)),
+      Math.round(Number(st.monthBaseDenom || 0)),
       Math.round(Number(st.loungePts || 0)),
       Math.round(Number(st.loungeScore || 0)),
       Math.round(Number(st.loungeTotalScore || 0)),
@@ -205,7 +206,7 @@
     }
     h1 = (h1 ^ (h2 >>> 7)) >>> 0;
     h2 = (h2 ^ (h1 >>> 11)) >>> 0;
-    return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+    return 'v2:' + h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
   }
 
   function encodeGuard(obj) {
@@ -241,8 +242,9 @@
       mailClaimedMonth: st.mailClaimedMonth || null,
       mailNext: Number(st.mailNext || 0),
       postNext: Number(st.postNext || 0),
-      restUntil: Number(st.restUntil || 0),
-      pendingMonthAdvance: Boolean(st.pendingMonthAdvance),
+      monthStartedAt: Number(st.monthStartedAt || 0),
+      monthBaseDenom: Number(st.monthBaseDenom || 0),
+      monthBaseMonth: st.monthBaseMonth || null,
       dailyLast: st.dailyLast || null,
       dailyNextAt: Number(st.dailyNextAt || 0),
       loungePts: Number(st.loungePts || 0),
@@ -307,9 +309,12 @@
         appsThisMonth: Number(raw.appsThisMonth || 0),
         closesMonth: raw.closesMonth || null,
         closesThisMonth: Number(raw.closesThisMonth || 0),
-        restUntil: Number(raw.restUntil || 0),
-        restDuration: Math.max(1000, Number(raw.restDuration || WAIT_MS)),
-        pendingMonthAdvance: Boolean(raw.pendingMonthAdvance),
+        monthStartedAt: Number(raw.monthStartedAt || 0),
+        monthBaseDenom: Number(raw.monthBaseDenom || 0),
+        monthBaseMonth: raw.monthBaseMonth || null,
+        restUntil: 0,
+        restDuration: WAIT_MS,
+        pendingMonthAdvance: false,
         loungeMonth: raw.loungeMonth || null,
         loungePts: Number(raw.loungePts || 0),
         loungeScore: Number(raw.loungeScore || 0),
@@ -337,8 +342,24 @@
         dailyNextAt: Number(raw.dailyNextAt || 0),
       };
 
-      // Verify integrity seal ONLY if save was previously signed (legacy v36 saves migrate cleanly!)
-      if (typeof raw._sig === 'string' && raw._sig.length === 16) {
+      // Seamless migration for legacy v37 saves that were mid-rest or lacked monthStartedAt
+      const loadedYm = String(loaded.simDate || '2025-01-01').slice(0, 7);
+      const regCountLoad = TYPE_ORDER.filter((k) => k !== 'refer').reduce((s, k) => s + Number(loaded.envelopes?.[k] || 0), 0);
+      if (!loaded.monthBaseDenom || loaded.monthBaseMonth !== loadedYm) {
+        loaded.monthBaseMonth = loadedYm;
+        loaded.monthBaseDenom = Math.max(1, regCountLoad + (loaded.mailClaimedMonth === loadedYm ? 0 : MAIL_QTY));
+      }
+      if (!loaded.monthStartedAt) {
+        if (raw.pendingMonthAdvance && Number(raw.restUntil || 0) > Date.now()) {
+          const left = Math.min(WAIT_MS, Number(raw.restUntil) - Date.now());
+          loaded.monthStartedAt = Date.now() - Math.max(0, WAIT_MS - left);
+        } else {
+          loaded.monthStartedAt = Date.now();
+        }
+      }
+
+      // Verify integrity seal ONLY for v2-signed saves (legacy v37 & older saves migrate cleanly!)
+      if (typeof raw._sig === 'string' && raw._sig.startsWith('v2:') && raw._sig.length === 19) {
         const expected = computeSaveSig(loaded);
         if (raw._sig !== expected) {
           pendingTamperAlert = true;
@@ -349,8 +370,9 @@
             loaded.mailClaimedMonth = guard.mailClaimedMonth;
             loaded.mailNext = guard.mailNext;
             loaded.postNext = guard.postNext;
-            loaded.restUntil = guard.restUntil;
-            loaded.pendingMonthAdvance = guard.pendingMonthAdvance;
+            if (guard.monthStartedAt) loaded.monthStartedAt = guard.monthStartedAt;
+            if (guard.monthBaseDenom) loaded.monthBaseDenom = guard.monthBaseDenom;
+            if (guard.monthBaseMonth) loaded.monthBaseMonth = guard.monthBaseMonth;
             loaded.dailyLast = guard.dailyLast;
             loaded.dailyNextAt = guard.dailyNextAt;
             loaded.loungePts = guard.loungePts;
@@ -526,7 +548,8 @@
     </div>`;
   }
 
-  const isResting = () => nowMs() < (mem.restUntil || 0);
+  // Monthly cycle auto-countdown starts immediately on entering each month — zero lockout!
+  const isResting = () => false;
 
   function ensureMonthTrackers() {
     const ym = curMonth();
@@ -535,26 +558,48 @@
     if (mem.closesMonth !== ym) { mem.closesMonth = ym; mem.closesThisMonth = 0; }
   }
 
+  function ensureMonthCycleAnchor(nowEpoch) {
+    const ym = curMonth();
+    ensureMonthTrackers();
+    if (mem.monthBaseMonth !== ym || !mem.monthBaseDenom) {
+      mem.monthBaseMonth = ym;
+      const pendingMonthly = mem.mailClaimedMonth === ym ? 0 : MAIL_QTY;
+      mem.monthBaseDenom = Math.max(1, regularEnvelopeCount() + pendingMonthly);
+      mem.monthStartedAt = nowEpoch || nowMs();
+    }
+    if (!mem.monthStartedAt) mem.monthStartedAt = nowEpoch || nowMs();
+  }
+
   function pendingPreqCount() {
     if (!cur || !Array.isArray(cur.offers) || !cur.offers.length) return 0;
     return cur.offers.filter((o) => o.status === 'pending').length;
   }
   const hasActivePreq = () => pendingPreqCount() > 0;
 
-  // Dynamic rest timer: >2 apps this month (approved or declined) => instant;
-  // 0 envelopes left after opening => instant; otherwise proportional to remaining / (remaining + opened)!
-  function computeNextMonthWaitMs() {
-    ensureMonthTrackers();
-    if ((mem.appsThisMonth || 0) > 2) return 0;
-    const rem = totalEnvelopes();
-    const opened = mem.openedThisMonth || 0;
-    if (rem === 0 && (opened > 0 || mem.openedMonth === curMonth())) return 0;
-    if (opened <= 0) return WAIT_MS;
-    const ratio = rem / (rem + opened);
-    const maxSec = Math.round(WAIT_MS / 1000);
-    return clamp(Math.round(ratio * maxSec), 30, maxSec) * 1000;
+  // Automatic 5:00 monthly countdown accelerated live by:
+  //   - Envelopes opened this month / (month-start regular envelopes + 5 baseline monthly mail)
+  //     (bought envelopes, refer envelopes, and post office drops NEVER inflate the denominator!)
+  //   - Each card application shaves 45s (>2 applications unlocks instant Next Month!)
+  function getMonthWaitInfo(now = nowMs()) {
+    ensureMonthCycleAnchor(now);
+    const denom = Math.max(1, Number(mem.monthBaseDenom || MAIL_QTY));
+    const opened = Math.max(0, Number(mem.openedThisMonth || 0));
+    const apps = Math.max(0, Number(mem.appsThisMonth || 0));
+    const start = Number(mem.monthStartedAt || now);
+    const openRatio = clamp(opened / denom, 0, 1);
+    if (apps > 2) {
+      return { leftMs: 0, readyAt: start, requiredMs: 0, progress: 1, denom, opened, apps, openRatio };
+    }
+    const openSavedMs = Math.round(WAIT_MS * openRatio);
+    const appSavedMs = apps * 45 * 1000;
+    const requiredMs = Math.max(0, WAIT_MS - openSavedMs - appSavedMs);
+    const readyAt = start + requiredMs;
+    const leftMs = Math.max(0, readyAt - now);
+    const progress = requiredMs <= 0 ? 1 : clamp((now - start) / requiredMs, 0, 1);
+    return { leftMs, readyAt, requiredMs, progress, denom, opened, apps, openRatio };
   }
-  const canAdvanceFree = () => computeNextMonthWaitMs() === 0;
+  const computeNextMonthWaitMs = () => getMonthWaitInfo().leftMs;
+  const canAdvanceFree = () => getMonthWaitInfo().leftMs === 0;
 
   function calcCardMonthlyYield(a, refDate) {
     const ref = refDate || mem.simDate || '2025-01-01';
@@ -1017,6 +1062,16 @@
     mem.monthlyUtil = rolled.ratio;
     const expiredEntries = expireTimedOffers();
     const expiredCount = expiredEntries.reduce((s, [, n]) => s + n, 0);
+
+    // Lock the new month's auto-countdown baseline AFTER expiring old timed mail:
+    // Denominator = month-start regular envelopes + 5 expected monthly envelopes (bought/refer mail later excluded!)
+    const anchorNow = Number(opts.anchorNow || nowMs());
+    mem.monthBaseMonth = newYm;
+    mem.monthStartedAt = anchorNow;
+    mem.monthBaseDenom = Math.max(1, regularEnvelopeCount() + (opts.preserveMailClaims ? 0 : MAIL_QTY));
+    mem.restUntil = 0;
+    mem.pendingMonthAdvance = false;
+
     const builderInfo = settleBuilderMonths(months);
     // Active played months trigger new 3-5m reminders; already-due cards tick strikes on every month advance!
     const sockInfo = processSockDrawer(!opts.skipped && months === 1 && wasPlayedMonth);
@@ -1240,10 +1295,11 @@
     mem.stats.maxAmexSlots = Math.max(mem.stats.maxAmexSlots, r.amex.slots);
   }
 
-  /* ---------------- Router (with Same-Document View Transitions) ---------------- */
+  /* ---------------- Router (Indestructible Navigation + View Transitions) ---------------- */
   const ROUTE_ORDER = ['home', 'dex', 'draw', 'trophy', 'market'];
   let route = 'home';
   let initialRouteDone = false;
+  let activeVT = null;
 
   function runViewTransition(updateFn, dir = 'none', focusEl = null) {
     const canVT = Boolean(
@@ -1258,26 +1314,50 @@
       if (focusEl) { focusEl.setAttribute('tabindex', '-1'); focusEl.focus({ preventScroll: true }); }
       return;
     }
+    if (activeVT) {
+      try { activeVT.skipTransition(); } catch (_) {}
+      activeVT = null;
+    }
     const root = document.documentElement;
     if (dir && dir !== 'none') root.dataset.vtDir = dir;
     else delete root.dataset.vtDir;
-    const tr = document.startViewTransition(() => updateFn());
-    tr.finished.finally(() => {
+    let ran = false;
+    try {
+      const tr = document.startViewTransition(() => {
+        ran = true;
+        updateFn();
+      });
+      activeVT = tr;
+      tr.updateCallbackDone.catch(() => {
+        if (!ran) { ran = true; updateFn(); }
+      });
+      tr.finished.catch(() => {}).finally(() => {
+        if (activeVT === tr) activeVT = null;
+        delete root.dataset.vtDir;
+        if (!ran) { ran = true; updateFn(); }
+        if (focusEl) { focusEl.setAttribute('tabindex', '-1'); focusEl.focus({ preventScroll: true }); }
+      });
+    } catch (_) {
       delete root.dataset.vtDir;
+      if (!ran) updateFn();
       if (focusEl) { focusEl.setAttribute('tabindex', '-1'); focusEl.focus({ preventScroll: true }); }
-    });
+    }
   }
 
-  function go(name) {
+  function go(name, opts = {}) {
     if (!['home', 'draw', 'dex', 'trophy', 'market'].includes(name)) name = 'home';
-    // Always keep URL hash in sync with active route so clicking Home/Market/etc. NEVER deadlocks!
+    // Keep URL hash & browser history cleanly in sync so clicking Home or Back NEVER deadlocks!
     if (location.hash !== `#${name}`) {
-      try { history.replaceState(null, '', `#${name}`); } catch (_) { location.hash = name; }
+      try {
+        if (initialRouteDone && !opts.fromPop) history.pushState(null, '', `#${name}`);
+        else history.replaceState(null, '', `#${name}`);
+      } catch (_) { location.hash = name; }
     }
     const prevIdx = ROUTE_ORDER.indexOf(route);
     const nextIdx = ROUTE_ORDER.indexOf(name);
     const dir = !initialRouteDone || prevIdx === nextIdx ? 'none' : (nextIdx > prevIdx ? 'fwd' : 'back');
-    const changed = route !== name || !initialRouteDone;
+    const activeDomView = document.querySelector('.view.active')?.dataset?.view;
+    const changed = route !== name || activeDomView !== name || !initialRouteDone;
     route = name;
 
     const applyRoute = () => {
@@ -1351,6 +1431,47 @@
   }
 
   let pendingAnnivAfterFlip = false;
+  let monthFlipDocking = false;
+  function animateFlipCalToSide(dlg) {
+    if (monthFlipDocking || !dlg || !dlg.open) return;
+    if (animSpeed === 'none' || prefersReducedMotion()) {
+      dlg.close('ok');
+      return;
+    }
+    const calEl = dlg.querySelector('#mflipBigCal');
+    const homeLeaf = $('homeCalLeaf');
+    const homeRect = homeLeaf ? homeLeaf.getBoundingClientRect() : null;
+    const targetEl = (homeRect && homeRect.width > 10 && homeRect.height > 10) ? homeLeaf : document.querySelector('.brand');
+    const toRect = targetEl ? targetEl.getBoundingClientRect() : null;
+    if (!calEl || !toRect || toRect.width < 10) {
+      dlg.close('ok');
+      return;
+    }
+
+    monthFlipDocking = true;
+    const fromRect = calEl.getBoundingClientRect();
+    const scale = clamp(toRect.width / Math.max(1, fromRect.width), 0.18, 0.8);
+    const dx = (toRect.left + toRect.width / 2) - (fromRect.left + fromRect.width / 2);
+    const dy = (toRect.top + toRect.height / 2) - (fromRect.top + fromRect.height / 2);
+
+    dlg.classList.add('is-docking');
+    calEl.style.transition = `transform ${ms(520)}ms cubic-bezier(0.22, 1, 0.36, 1), opacity ${ms(480)}ms ease-in`;
+    calEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+    calEl.style.opacity = '0.25';
+
+    setTimeout(() => {
+      dlg.classList.remove('is-docking');
+      monthFlipDocking = false;
+      if (dlg.open) dlg.close('ok');
+      if (homeLeaf && homeRect && homeRect.width > 10) {
+        homeLeaf.classList.remove('cal-landed');
+        void homeLeaf.offsetWidth;
+        homeLeaf.classList.add('cal-landed');
+        setTimeout(() => homeLeaf.classList.remove('cal-landed'), 650);
+      }
+    }, ms(530));
+  }
+
   function openMonthFlipDialog(sum) {
     const dlg = $('monthFlipDialog');
     const body = $('monthFlipBody');
@@ -1363,35 +1484,27 @@
     const dScore = sum.s1 - sum.s0;
     const scoreCls = dScore > 0 ? 'up' : (dScore < 0 ? 'down' : 'flat');
     const scoreBadge = dScore > 0 ? `+${dScore}` : (dScore < 0 ? `${dScore}` : '±0');
-    const utilCls = sum.u1 <= 29 ? 'up' : (sum.u1 <= 59 ? 'warn' : 'down');
-    const eyebrow = sum.fromTimeMachine
-      ? t('mflipEyebrowTm')
-      : (sum.fromRest ? t('mflipEyebrowRest') : t('mflipEyebrow'));
+    const totalPayout = (sum.stipend || 0) + (sum.portfolioDiv || 0);
+    const payoutSub = sum.portfolioDiv > 0
+      ? t('mflipPayoutSub', { s: fmt(sum.stipend || 0), d: fmt(sum.portfolioDiv || 0) })
+      : t('mflipPayoutBase');
 
+    // Minimal visual icon chips (only notable events — zero text clutter!)
     const chips = [];
-    if (sum.stipend > 0) {
-      chips.push(`<span class="mf-chip gold"><i></i><b>◆</b>${esc(t('mflipStipend', { pts: fmt(sum.stipend) }))}</span>`);
+    if (sum.mailReady) {
+      chips.push(`<span class="mf-chip ok"><i></i><b>✉</b>${esc(t('mflipMailReady'))}</span>`);
     }
-    if (sum.portfolioDiv > 0) {
-      chips.push(`<span class="mf-chip ok"><i></i><b>📈</b>${esc(t('mflipDiv', { pts: fmt(sum.portfolioDiv) }))}</span>`);
-    }
-    chips.push(sum.mailReady
-      ? `<span class="mf-chip ok"><i></i><b>✉</b>${esc(t('mflipMailReady'))}</span>`
-      : `<span class="mf-chip muted"><i></i><b>✉</b>${esc((sum.mailCdLeft || 0) > 0 ? t('mflipCd', { t: mmss(sum.mailCdLeft) }) : t('claimedMonth'))}</span>`);
-    chips.push(sum.postReady
-      ? `<span class="mf-chip ok"><i></i><b>📮</b>${esc(t('mflipPostReady'))}</span>`
-      : `<span class="mf-chip warn"><i></i><b>📮</b>${esc(t('mflipCd', { t: mmss(sum.postCdLeft || 0) }))}</span>`);
     if (sum.c524Delta < 0) {
       chips.push(`<span class="mf-chip ok"><i></i><b>5/24</b>${sum.c524Now}/5 (${sum.c524Delta})</span>`);
     }
     if (sum.builderInfo) {
       const bLbl = sum.builderInfo.graduated
         ? `${t('mflipBldGrad')} +◆${fmt(sum.builderInfo.ptsGain)}`
-        : `Builder ${sum.builderInfo.monthsDone}/3 · +◆${fmt(sum.builderInfo.ptsGain)}`;
+        : `CB ${sum.builderInfo.monthsDone}/3 +◆${fmt(sum.builderInfo.ptsGain)}`;
       chips.push(`<span class="mf-chip gold"><i></i><b>CB</b>${esc(bLbl)}</span>`);
     }
-    if (sum.expiredCount > 0) {
-      chips.push(`<span class="mf-chip warn"><i></i><b>⚡</b>${esc(t('mflipExp', { n: sum.expiredCount }))}</span>`);
+    if (sum.q5Info && sum.q5Info.pts > 0) {
+      chips.push(`<span class="mf-chip ok"><i></i><b>5%</b>${esc(t('mflipQ5', { q: sum.q5Info.quarter, pts: fmt(sum.q5Info.pts) }))}</span>`);
     }
     if (sum.sockInfo && sum.sockInfo.dueCount > 0) {
       chips.push(`<span class="mf-chip warn"><i></i><b>💳</b>${esc(t('mflipSockDue', { n: sum.sockInfo.dueCount }))}</span>`);
@@ -1399,19 +1512,17 @@
     if (sum.sockInfo && sum.sockInfo.closedCount > 0) {
       chips.push(`<span class="mf-chip bad"><i></i><b>✕</b>${esc(t('mflipSockClosed', { n: sum.sockInfo.closedCount }))}</span>`);
     }
-    if (sum.q5Info && sum.q5Info.pts > 0) {
-      chips.push(`<span class="mf-chip ok"><i></i><b>5%</b>${esc(t('mflipQ5', { q: sum.q5Info.quarter, pts: fmt(sum.q5Info.pts) }))}</span>`);
+    if (sum.expiredCount > 0) {
+      chips.push(`<span class="mf-chip warn"><i></i><b>⚡</b>${esc(t('mflipExp', { n: sum.expiredCount }))}</span>`);
     }
     if (sum.annivDue) {
       chips.push(`<span class="mf-chip gold"><i></i><b>🎂</b>${esc(t('mflipAnniv'))}</span>`);
     }
 
-    const scoreBarPct = clamp(Math.round(((sum.s1 - 300) / 550) * 100), 4, 100);
     body.innerHTML = `
-      <p class="eyebrow">${esc(eyebrow)}</p>
       <div class="mflip-stage ${animSpeed === 'none' ? 'no-anim' : ''}" aria-hidden="true">
-        <div class="mflip-cal">
-          <span class="mflip-rings"><i></i><i></i><i></i></span>
+        <div class="mflip-cal" id="mflipBigCal">
+          <span class="mflip-rings"><i></i><i></i><i></i><i></i></span>
           ${sum.months > 1 ? `<span class="mflip-jump">+${sum.months}M</span>` : ''}
           <div class="mflip-leaf under">
             <span class="mflip-yr">${esc(newP.yr)}</span>
@@ -1425,36 +1536,60 @@
           </div>
         </div>
       </div>
-      <h1 class="mflip-title" id="mflipTitle">${esc(sum.oldYm)} <span class="mflip-arr">→</span> <em>${esc(sum.newYm)}</em></h1>
 
-      <div class="mflip-metrics">
-        <div class="mf-card">
-          <div class="mf-head">
-            <span>${esc(t('mflipScore'))}</span>
-            <em class="mf-delta ${scoreCls}">${esc(scoreBadge)}</em>
+      <div class="mflip-reveal-panel">
+        <h1 class="mflip-title" id="mflipTitle">${esc(sum.oldYm)} <span class="mflip-arr">→</span> <em>${esc(sum.newYm)}</em></h1>
+
+        <div class="mflip-metrics">
+          <div class="mf-card">
+            <div class="mf-head">
+              <span>${esc(t('mflipScore'))}</span>
+              <em class="mf-delta ${scoreCls}">${esc(scoreBadge)}</em>
+            </div>
+            <div class="mf-nums"><small>${sum.s0}</small><span>→</span><b class="${scoreCls}" id="mflipScoreNum">${sum.s0}</b></div>
           </div>
-          <div class="mf-nums"><small>${sum.s0}</small><span>→</span><b class="${scoreCls}">${sum.s1}</b></div>
-          <div class="mf-bar"><i class="${scoreCls}" style="width:${scoreBarPct}%"></i></div>
-        </div>
-        <div class="mf-card">
-          <div class="mf-head">
-            <span>${esc(t('mflipUtil'))}</span>
-            <em class="mf-delta ${utilCls}">${sum.u1}%</em>
+          <div class="mf-card mf-card-pay">
+            <div class="mf-head">
+              <span>${esc(t('mflipPayout'))}</span>
+              <em class="mf-delta gold">+◆</em>
+            </div>
+            <div class="mf-nums"><b class="gold" id="mflipPayNum">+◆${fmt(totalPayout)}</b></div>
+            <small class="mf-sub">${esc(payoutSub)}</small>
           </div>
-          <div class="mf-nums"><small>${sum.u0}%</small><span>→</span><b class="${utilCls}">${sum.u1}%</b></div>
-          <div class="mf-bar"><i class="${utilCls}" style="width:${clamp(sum.u1, 3, 100)}%"></i></div>
         </div>
-      </div>
 
-      <div class="mf-chips">${chips.join('')}</div>
+        ${chips.length ? `<div class="mf-chips">${chips.join('')}</div>` : ''}
 
-      <div class="mflip-foot">
-        <button type="button" class="btn-gold mflip-go" id="mflipCloseBtn" autofocus>${esc(t('mflipBtnGo', { ym: sum.newYm }))}</button>
+        <div class="mflip-foot">
+          <button type="button" class="btn-gold mflip-go" id="mflipCloseBtn" autofocus>${esc(t('mflipConfirm', { ym: sum.newYm }))}</button>
+        </div>
       </div>`;
 
     pendingAnnivAfterFlip = Boolean(sum.annivDue);
-    $('mflipCloseBtn')?.addEventListener('click', () => dlg.close('ok'));
+    monthFlipDocking = false;
+    dlg.classList.remove('is-docking');
+    $('mflipCloseBtn')?.addEventListener('click', () => animateFlipCalToSide(dlg));
     if (!dlg.open) dlg.showModal();
+
+    // Smooth FICO number count-up synced right as the 3D calendar leaf reveals the new month!
+    const scoreEl = $('mflipScoreNum');
+    if (scoreEl) {
+      if (animSpeed === 'none' || sum.s0 === sum.s1) {
+        scoreEl.textContent = String(sum.s1);
+      } else {
+        const startT = performance.now() + ms(420);
+        const dur = ms(620);
+        const stepScore = (nowT) => {
+          if (!dlg.open) return;
+          if (nowT < startT) { requestAnimationFrame(stepScore); return; }
+          const k = clamp((nowT - startT) / Math.max(1, dur), 0, 1);
+          const eased = 1 - Math.pow(1 - k, 3);
+          scoreEl.textContent = String(Math.round(sum.s0 + (sum.s1 - sum.s0) * eased));
+          if (k < 1) requestAnimationFrame(stepScore);
+        };
+        requestAnimationFrame(stepScore);
+      }
+    }
   }
 
   function renderHome() {
@@ -1590,19 +1725,8 @@
 
   function tickClaims() {
     const now = nowMs();
-    // If a rest period just finished (or elapsed while tab was closed), verify with server clock BEFORE advancing month!
-    if (mem.pendingMonthAdvance && !isResting()) {
-      if (restVerifySkipTicks > 0) {
-        restVerifySkipTicks--;
-      } else if (!restVerifyBusy) {
-        completePendingRest();
-      }
-      return;
-    }
-
     const ym = curMonth();
-    const resting = isResting();
-    const restLeft = Math.max(0, (mem.restUntil || 0) - now);
+    const mw = getMonthWaitInfo(now);
     const set = (rowId, btnId, timerId, ready, text, allowClickAlways) => {
       const row = $(rowId); if (!row) return;
       row.classList.toggle('ready', ready);
@@ -1610,103 +1734,94 @@
       $(timerId).textContent = text;
     };
 
-    // Monthly Mailbox (5 Standard): independent 5-min cooldown; never overwritten by the 5-min rest clock!
+    // Monthly Mailbox (5 Standard): independent 5-min cooldown
     const mailMonthDone = mem.mailClaimedMonth === ym;
     const mailCdLeft = Math.max(0, (mem.mailNext || 0) - now);
-    const mailReady = !resting && !mailMonthDone && mailCdLeft === 0;
+    const mailReady = !mailMonthDone && mailCdLeft === 0;
     const mailStatus = mailCdLeft > 0
       ? (mailMonthDone ? `${t('claimedMonthShort')} · ${mmss(mailCdLeft)}` : mmss(mailCdLeft))
-      : (mailMonthDone ? t('claimedMonth') : (resting ? t('restPausedShort') : t('readyMonth', { ym })));
+      : (mailMonthDone ? t('claimedMonth') : t('readyMonth', { ym }));
     set('claimMail', 'mailBtn', 'mailTimer', mailReady, mailStatus, false);
 
-    // Post Office (6 Random): pure 15-min cooldown with NO monthly cap!
+    // Post Office (6 Random): pure 15-min cooldown with NO monthly cap
     const postCdLeft = Math.max(0, (mem.postNext || 0) - now);
-    const postReady = !resting && postCdLeft === 0;
-    const postStatus = postCdLeft > 0
-      ? mmss(postCdLeft)
-      : (resting ? t('restPausedShort') : t('ready15m'));
-    set('claimPost', 'postBtn', 'postTimer', postReady, postStatus, !resting);
+    const postReady = postCdLeft === 0;
+    const postStatus = postCdLeft > 0 ? mmss(postCdLeft) : t('ready15m');
+    set('claimPost', 'postBtn', 'postTimer', postReady, postStatus, true);
     if ($('postBtn')) $('postBtn').textContent = postReady ? t('btnClaim') : t('btnEnter');
 
     const dailyReady = mem.dailyLast !== todayStr(now) && now >= (mem.dailyNextAt || 0);
     set('claimDaily', 'dailyBtn', 'dailyTimer', dailyReady, dailyReady ? t('readyNow') : t('comeTomorrow'), false);
 
+    // Automatic Monthly Countdown on Home Desk Calendar (starts immediately on entering each month!)
     const wb = $('waitMonthBtn');
     const pendingPreq = pendingPreqCount();
-    const waitMs = computeNextMonthWaitMs();
-    const freeAdvance = waitMs === 0;
-    const restTotal = Math.max(1000, mem.restDuration || WAIT_MS);
+    const waitingNextMonth = mw.leftMs > 0;
     if (wb) {
-      wb.disabled = resting || pendingPreq > 0;
-      wb.classList.toggle('preq-locked', !resting && pendingPreq > 0);
-      wb.textContent = resting
-        ? t('waitCd', { t: mmss(restLeft) })
-        : pendingPreq > 0
-          ? t('waitFinishPreq', { n: pendingPreq })
-          : freeAdvance
-            ? t('waitEnterNext')
-            : t('waitRestDur', { t: mmss(waitMs) });
+      wb.disabled = waitingNextMonth || pendingPreq > 0;
+      wb.classList.toggle('preq-locked', !waitingNextMonth && pendingPreq > 0);
+      wb.classList.toggle('ready-go', !waitingNextMonth && pendingPreq === 0);
+      wb.textContent = pendingPreq > 0
+        ? t('waitFinishPreq', { n: pendingPreq })
+        : waitingNextMonth
+          ? t('waitAutoCd', { t: mmss(mw.leftMs) })
+          : t('waitEnterNext');
     }
 
-    // Update Home Big Desk Calendar rest progress bar live
     const calBox = $('homeCalCard');
     if (calBox) {
-      calBox.classList.toggle('is-resting', resting);
+      calBox.classList.toggle('is-resting', waitingNextMonth);
+      calBox.classList.toggle('is-ready', !waitingNextMonth && pendingPreq === 0);
       const bar = $('homeCalBar');
-      if (bar) bar.style.width = resting ? `${clamp((1 - restLeft / restTotal) * 100, 0, 100).toFixed(1)}%` : '0%';
+      if (bar) bar.style.width = `${(mw.progress * 100).toFixed(1)}%`;
       const sub = $('homeCalSub');
       if (sub) {
         const nextYm = R.addMonthsExact(mem.simDate || '2025-01-01', 1, 1).slice(0, 7);
-        const appsNow = mem.appsThisMonth || 0;
-        const openedNow = mem.openedThisMonth || 0;
-        const remNow = totalEnvelopes();
-        sub.textContent = resting
-          ? t('calRestNext', { ym: nextYm, t: mmss(restLeft) })
-          : pendingPreq > 0
-            ? t('calPendingPreq', { n: pendingPreq })
-            : freeAdvance
-              ? (appsNow > 2 ? t('calReadyApps', { a: appsNow, ym: nextYm }) : t('calReadyNext', { ym: nextYm }))
-              : t('calCycleStats', { a: appsNow, o: openedNow, r: remNow });
+        sub.textContent = pendingPreq > 0
+          ? t('calPendingPreq', { n: pendingPreq })
+          : waitingNextMonth
+            ? t('calAutoStats', { o: mw.opened, d: mw.denom, a: mw.apps, t: mmss(mw.leftMs) })
+            : (mw.apps > 2 ? t('calReadyApps', { a: mw.apps, ym: nextYm }) : t('calAutoReady', { ym: nextYm }));
       }
     }
 
-    // Pulse Lounge button gently when score < 700, resting, or waiting on mail/post timers
+    // Centurion Lounge opens ONLY while waiting on next-month countdown OR monthly mailbox cooldown!
+    // Otherwise hidden completely so it takes zero space on Home.
+    const loungeOpen = waitingNextMonth || mailCdLeft > 0;
     const lb = $('openLoungeBtn');
-    if (lb) lb.classList.toggle('pulse', resting || creditReport().score < 700 || ((mailCdLeft > 0 || postCdLeft > 0) && totalEnvelopes() === 0));
-
-    // Update Rest screen countdown on Draw view & auto-release when timer reaches 0
-    const restBox = $('drawResting');
-    if (restBox && !restBox.hidden) {
-      if (!resting) {
-        if (route === 'draw' && phase === 'idle') showEnvelope('preq');
-      } else if ($('restDescLine')) {
-        const nextYm = R.addMonthsExact(mem.simDate || '2025-01-01', 1, 1).slice(0, 7);
-        $('restDescLine').textContent = t('restDescNext', { ym: nextYm, t: mmss(restLeft) });
-        if ($('restRingT')) $('restRingT').textContent = mmss(restLeft);
-        if ($('restRingFill')) $('restRingFill').style.strokeDashoffset = String(326.73 * (1 - clamp(restLeft / restTotal, 0, 1)));
-      }
+    if (lb) {
+      lb.hidden = !loungeOpen;
+      if (loungeOpen) lb.classList.toggle('pulse', true);
     }
+
+    if ($('drawResting')) $('drawResting').hidden = true;
 
     const et = $('emptyTimer');
     if (et) {
-      et.textContent = resting
-        ? t('restWaitingShort', { t: mmss(restLeft) })
-        : mailReady
-          ? t('emptyMailReady', { ym })
-          : (!mailMonthDone && mailCdLeft > 0)
-            ? t('emptyMailWait', { t: mmss(mailCdLeft), ym })
-            : postReady
-              ? t('emptyPostReady')
-              : postCdLeft > 0
-                ? t('emptyPostWait', { t: mmss(postCdLeft) })
+      et.textContent = mailReady
+        ? t('emptyMailReady', { ym })
+        : (!mailMonthDone && mailCdLeft > 0)
+          ? t('emptyMailWait', { t: mmss(mailCdLeft), ym })
+          : postReady
+            ? t('emptyPostReady')
+            : postCdLeft > 0
+              ? t('emptyPostWait', { t: mmss(postCdLeft) })
+              : waitingNextMonth
+                ? t('calAutoStats', { o: mw.opened, d: mw.denom, a: mw.apps, t: mmss(mw.leftMs) })
                 : t('emptyAllDone', { ym });
       if ($('emptyClaimBtn')) {
-        $('emptyClaimBtn').hidden = mailMonthDone || resting;
+        $('emptyClaimBtn').hidden = mailMonthDone;
         $('emptyClaimBtn').disabled = !mailReady;
       }
       if ($('emptyPostBtn')) {
-        $('emptyPostBtn').hidden = resting;
+        $('emptyPostBtn').hidden = false;
         $('emptyPostBtn').disabled = !postReady;
+      }
+      if ($('emptyNextMonthBtn')) {
+        $('emptyNextMonthBtn').disabled = waitingNextMonth || pendingPreq > 0;
+        $('emptyNextMonthBtn').textContent = waitingNextMonth
+          ? t('waitAutoCd', { t: mmss(mw.leftMs) })
+          : t('emptyNextBtn');
       }
     }
 
@@ -1973,62 +2088,27 @@
     });
   }
 
-  async function completePendingRest() {
-    if (restVerifyBusy || !mem.pendingMonthAdvance) return;
-    restVerifyBusy = true;
-    try {
-      const gate = ONLINE ? await ONLINE.verifyCooldownGate(mem.restUntil) : { allowed: true, serverNow: Date.now() };
-      if (!mem.pendingMonthAdvance) return;
-      if (!gate.allowed) {
-        // Real server clock says rest hasn't finished (99x speed-hack or OS clock jump!)
-        restVerifySkipTicks = 5;
-        addLog('credit', `🚨 ${t('tSpeedHack', { t: mmss(gate.remainingMs) })}`);
-        toast(t('tSpeedHack', { t: mmss(gate.remainingMs) }));
-        tickClaims();
-        return;
-      }
-      mem.restUntil = 0;
-      mem.pendingMonthAdvance = false;
-      commitMonthAdvance(1, { preserveMailClaims: false, skipped: true, fromRest: true });
-    } finally {
-      restVerifyBusy = false;
-    }
-  }
-
   async function proceedWaitOneMonth() {
     if (restStartBusy) return;
     if (hasActivePreq()) {
       toast(t('tFinishPreqFirst', { n: pendingPreqCount() }));
       return;
     }
-    if (isResting()) {
-      toast(t('tWaitLocked', { t: mmss(mem.restUntil - nowMs()) }));
-      return;
-    }
-    const waitMs = computeNextMonthWaitMs();
-    if (waitMs <= 0) {
-      mem.restUntil = 0;
-      mem.restDuration = WAIT_MS;
-      mem.pendingMonthAdvance = false;
-      commitMonthAdvance(1, { preserveMailClaims: false, skipped: false, fromRest: false });
+    const mw = getMonthWaitInfo(nowMs());
+    if (mw.leftMs > 0) {
+      toast(t('tWaitLocked', { t: mmss(mw.leftMs) }));
       return;
     }
     restStartBusy = true;
     try {
-      const tInfo = ONLINE ? await ONLINE.fetchServerNow(true) : { serverNow: Date.now() };
-      // Rest FIRST in the CURRENT month! Next month, credit score update, mail & tearing unlock ONLY after dynamic wait completes.
-      mem.restDuration = waitMs;
-      mem.restUntil = tInfo.serverNow + waitMs;
-      mem.pendingMonthAdvance = true;
-      const nextYm = R.addMonthsExact(mem.simDate || '2025-01-01', 1, 1).slice(0, 7);
-      const durStr = mmss(waitMs);
-      addLog('credit', `${t('waitSkipNext')} (${curMonth()} → ${nextYm}, ${durStr})`);
-      save();
-      toast(t('tRestWaitBegin', { ym: nextYm, t: durStr }));
-      if (route === 'home') renderHome();
-      if (route === 'draw') { phase = 'idle'; renderTypeBar(); showEnvelope('preq'); }
-      if (route === 'market') renderMarket();
-      tickClaims();
+      const gate = ONLINE ? await ONLINE.verifyCooldownGate(mw.readyAt) : { allowed: true, serverNow: Date.now() };
+      if (!gate.allowed) {
+        addLog('credit', `🚨 ${t('tSpeedHack', { t: mmss(gate.remainingMs) })}`);
+        toast(t('tSpeedHack', { t: mmss(gate.remainingMs) }));
+        tickClaims();
+        return;
+      }
+      commitMonthAdvance(1, { preserveMailClaims: false, skipped: false, fromRest: false, anchorNow: gate.serverNow });
     } finally {
       restStartBusy = false;
     }
@@ -2071,8 +2151,9 @@
       toast(t('tFinishPreqFirst', { n: pendingPreqCount() }));
       return;
     }
-    if (isResting()) {
-      toast(t('tWaitLocked', { t: mmss(mem.restUntil - nowMs()) }));
+    const mw = getMonthWaitInfo(nowMs());
+    if (mw.leftMs > 0) {
+      toast(t('tWaitLocked', { t: mmss(mw.leftMs) }));
       return;
     }
     if (mem.mailClaimedMonth !== curMonth() && regularEnvelopeCount() < MAILBOX_CAP) {
@@ -2365,20 +2446,46 @@
     }).join('');
   }
 
+  const OPEN_ALL_MAX_CARDS = 30;
+  let openAllRequested = false;
+
+  function previewOpenAllBatch() {
+    const order = [selType, ...TYPE_ORDER.filter((k) => k !== selType)];
+    const avail = {};
+    for (const k of TYPE_ORDER) avail[k] = envCount(k);
+    let cardsCount = 0;
+    let envUsed = 0;
+    const totalAvail = totalEnvelopes();
+    for (const k of order) {
+      const cardPerEnv = ENV_TYPES[k]?.count || 1;
+      while (avail[k] > 0) {
+        if (cardsCount > 0 && cardsCount + cardPerEnv > OPEN_ALL_MAX_CARDS) break;
+        avail[k]--;
+        envUsed++;
+        cardsCount += cardPerEnv;
+      }
+      if (cardsCount >= OPEN_ALL_MAX_CARDS) break;
+    }
+    return { envUsed, cardsCount, remainingEnvs: Math.max(0, totalAvail - envUsed) };
+  }
+
   function updatePullSwitch() {
     const sw = $('pullSwitch');
     if (mode !== 'preq') { sw.hidden = true; return; }
     const T = ENV_TYPES[selType];
-    // Cleanly hide 10-pull switch on all non-standard envelopes (no awkward banner!)
-    if (!T.allowTen) {
+    const totalAvail = totalEnvelopes();
+    const showOpenAll = totalAvail >= 2;
+    if (!T.allowTen && !showOpenAll) {
       pullQty = 1;
       sw.hidden = true;
       return;
     }
     sw.hidden = false;
     const have = envCount(selType);
-    if (pullQty === 10 && have < 10) pullQty = 1;
-    sw.querySelectorAll('.pull-btn').forEach((b) => {
+    if (!T.allowTen || (pullQty === 10 && have < 10)) pullQty = 1;
+    sw.querySelectorAll('.pull-btn[data-qty]').forEach((b) => {
+      b.hidden = !T.allowTen;
+      if (!T.allowTen) return;
       const q = Number(b.dataset.qty);
       b.classList.toggle('active', q === pullQty);
       if (q === 1) b.textContent = t('pull1');
@@ -2387,6 +2494,16 @@
         b.textContent = have >= 10 ? t('pull10') : t('pull10Short', { n: 10 - have });
       }
     });
+    const oaBtn = $('openAllBtn');
+    if (oaBtn) {
+      oaBtn.hidden = !showOpenAll;
+      if (showOpenAll) {
+        const prev = previewOpenAllBatch();
+        oaBtn.textContent = prev.remainingEnvs > 0
+          ? t('openAllCapBtn', { c: prev.cardsCount, rem: prev.remainingEnvs })
+          : t('openAllBtn', { c: prev.cardsCount });
+      }
+    }
   }
 
   function enterDraw() {
@@ -2669,12 +2786,103 @@
     return { bestTier, isMixed: false, moteColors: [TIER_GLOW[bestTier] || '#C4C9D4', '#FFFFFF'] };
   }
 
+  function buildOpenAllBatch() {
+    const order = [selType, ...TYPE_ORDER.filter((k) => k !== selType)];
+    const offers = [];
+    const stdSlots = []; // indices into offers[] for standard envelopes (per-10 SR+ pity!)
+    let totalEnvs = 0;
+    let nonStdEnvs = 0;
+    let legendEnvs = 0;
+    let anyBoosted = false;
+
+    const baseDate = mem.simDate || '2025-01-01';
+    const baseYM = baseDate.slice(0, 7);
+    const baseDay = Number(baseDate.slice(8, 10)) || 1;
+    const nextDate = () => `${baseYM}-${String(Math.min(28, baseDay + Math.floor(offers.length / 2))).padStart(2, '0')}`;
+
+    for (const k of order) {
+      const T = ENV_TYPES[k];
+      const cardPerEnv = T?.count || 1;
+      while (envCount(k) > 0) {
+        if (offers.length > 0 && offers.length + cardPerEnv > OPEN_ALL_MAX_CARDS) break;
+        if (k === 'refer') {
+          const refItem = mem.referInbox.shift();
+          const refCard = refItem && BY_ID[refItem.cardId];
+          if (!refCard) break;
+          offers.push({
+            card: refCard,
+            date: nextDate(),
+            isNew: !mem.seen.includes(refCard.id),
+            status: 'pending',
+            flipped: false,
+            referMeta: refItem,
+          });
+          totalEnvs++;
+          continue;
+        }
+        mem.envelopes[k] -= 1;
+        const boosted = consumeTimedOffers(k, 1) > 0;
+        if (boosted) anyBoosted = true;
+        totalEnvs++;
+        if (k === 'legend') legendEnvs++;
+        if (k !== 'standard') nonStdEnvs++;
+
+        const drawn = drawPackCards(k, 1, boosted);
+        for (const o of drawn.offers) {
+          o.date = nextDate();
+          const idx = offers.length;
+          offers.push(o);
+          if (k === 'standard') stdSlots.push(idx);
+        }
+      }
+      if (offers.length >= OPEN_ALL_MAX_CARDS) break;
+    }
+
+    // Strict per-10 Standard SR+ pity: every full group of 10 standard envelopes guarantees >=1 SR+;
+    // remainder (<10) receives NO pity!
+    const pityBlocks = Math.floor(stdSlots.length / 10);
+    let pityTriggered = false;
+    if (pityBlocks > 0) {
+      const srPlusPool = CARDS.filter((c) => TIER_RANK[c.rep] >= TIER_RANK.SR);
+      for (let b = 0; b < pityBlocks; b++) {
+        const blockIndices = stdSlots.slice(b * 10, b * 10 + 10);
+        const hasSrPlus = blockIndices.some((idx) => TIER_RANK[offers[idx].card.rep] >= TIER_RANK.SR);
+        if (!hasSrPlus && srPlusPool.length) {
+          const replaceIdx = blockIndices[blockIndices.length - 1];
+          const newCard = pickWeighted(srPlusPool, PITY_W, null);
+          if (newCard) {
+            offers[replaceIdx].card = newCard;
+            offers[replaceIdx].isNew = !mem.seen.includes(newCard.id);
+            pityTriggered = true;
+          }
+        }
+      }
+    }
+
+    return {
+      offers,
+      totalEnvs,
+      nonStdEnvs,
+      legendEnvs,
+      pityBlocks,
+      pityTriggered,
+      anyBoosted,
+      stdCount: stdSlots.length,
+    };
+  }
+
   function prepareOpen() {
     if (mode === 'preq') {
-      if (isResting()) { toast(t('tWaitLocked', { t: mmss(mem.restUntil - nowMs()) })); return false; }
-      const T = ENV_TYPES[selType];
-      const qty = (T.allowTen && pullQty === 10 && envCount(selType) >= 10) ? 10 : 1;
-      if (envCount(selType) < qty) return false;
+      const doOpenAll = openAllRequested;
+      openAllRequested = false;
+
+      if (doOpenAll) {
+        if (totalEnvelopes() <= 0) return false;
+      } else {
+        const T = ENV_TYPES[selType];
+        const qtyCheck = (T.allowTen && pullQty === 10 && envCount(selType) >= 10) ? 10 : 1;
+        if (envCount(selType) < qtyCheck) return false;
+      }
 
       if (mem.stats.opened > 0) {
         const curYM = curMonth();
@@ -2684,37 +2892,54 @@
         mem.lastAppDate = mem.simDate;
       }
       mem.openedMonth = curMonth();
-      ensureMonthTrackers();
-      mem.openedThisMonth = (mem.openedThisMonth || 0) + (selType === 'refer' ? 1 : qty);
+      ensureMonthCycleAnchor(nowMs());
 
-      let offers, bankLabel = null, pityTriggered = false, boostedOffer = false;
-      if (selType === 'refer') {
-        const refItem = mem.referInbox.shift();
-        const refCard = refItem && BY_ID[refItem.cardId];
-        if (!refCard) return false;
-        offers = [{
-          card: refCard,
-          date: mem.simDate || '2025-01-01',
-          isNew: !mem.seen.includes(refCard.id),
-          status: 'pending',
-          flipped: false,
-          referMeta: refItem,
-        }];
-        mem.stats.opened += 1;
+      let offers, bankLabel = null, pityTriggered = false, boostedOffer = false, qty = 1, pityBlocks = 0;
+      if (doOpenAll) {
+        const batch = buildOpenAllBatch();
+        if (!batch.offers.length) return false;
+        offers = batch.offers;
+        qty = batch.totalEnvs;
+        pityBlocks = batch.pityBlocks;
+        pityTriggered = batch.pityTriggered;
+        boostedOffer = batch.anyBoosted;
+        mem.openedThisMonth = (mem.openedThisMonth || 0) + batch.totalEnvs;
+        mem.stats.opened += batch.totalEnvs;
+        mem.stats.tenPulls += batch.pityBlocks;
+        mem.stats.legendOpened += batch.legendEnvs;
+        mem.stats.packsOpened += batch.nonStdEnvs;
+        cur = { type: 'all', isOpenAll: true, qty, pityBlocks, offers, bankLabel: null, pityTriggered, boostedOffer, active: 0, decision: null };
       } else {
-        mem.envelopes[selType] -= qty;
-        boostedOffer = consumeTimedOffers(selType, qty) > 0;
-        mem.stats.opened += qty;
-        if (qty === 10) mem.stats.tenPulls++;
-        if (selType === 'legend') mem.stats.legendOpened += qty;
-        if (selType !== 'standard') mem.stats.packsOpened += qty;
-        const drawn = drawPackCards(selType, qty, boostedOffer);
-        offers = drawn.offers;
-        bankLabel = drawn.bankLabel;
-        pityTriggered = drawn.pityTriggered;
+        const T = ENV_TYPES[selType];
+        qty = (T.allowTen && pullQty === 10 && envCount(selType) >= 10) ? 10 : 1;
+        mem.openedThisMonth = (mem.openedThisMonth || 0) + (selType === 'refer' ? 1 : qty);
+        if (selType === 'refer') {
+          const refItem = mem.referInbox.shift();
+          const refCard = refItem && BY_ID[refItem.cardId];
+          if (!refCard) return false;
+          offers = [{
+            card: refCard,
+            date: mem.simDate || '2025-01-01',
+            isNew: !mem.seen.includes(refCard.id),
+            status: 'pending',
+            flipped: false,
+            referMeta: refItem,
+          }];
+          mem.stats.opened += 1;
+        } else {
+          mem.envelopes[selType] -= qty;
+          boostedOffer = consumeTimedOffers(selType, qty) > 0;
+          mem.stats.opened += qty;
+          if (qty === 10) mem.stats.tenPulls++;
+          if (selType === 'legend') mem.stats.legendOpened += qty;
+          if (selType !== 'standard') mem.stats.packsOpened += qty;
+          const drawn = drawPackCards(selType, qty, boostedOffer);
+          offers = drawn.offers;
+          bankLabel = drawn.bankLabel;
+          pityTriggered = drawn.pityTriggered;
+        }
+        cur = { type: selType, isOpenAll: false, qty, pityBlocks: qty >= 10 ? 1 : 0, offers, bankLabel, pityTriggered, boostedOffer, active: 0, decision: null };
       }
-
-      cur = { type: selType, qty, offers, bankLabel, pityTriggered, boostedOffer, active: 0, decision: null };
 
       let newCount = 0;
       for (const o of offers) {
@@ -2727,12 +2952,14 @@
         cur.newBonusPts = bonusPts;
         cur.newCount = newCount;
       }
-      addLog('draw', `${envName(selType)} ×${qty}${bankLabel ? ` (${bankLabel})` : ''}: ${offers.slice(0, 3).map((x) => x.card.name).join(', ')}${offers.length > 3 ? ` +${offers.length - 3}` : ''}`, { dPts: cur.newBonusPts || 0 });
+      const logLabel = cur.isOpenAll ? t('openAllHeadName', { e: qty }) : `${envName(selType)} ×${qty}${bankLabel ? ` (${bankLabel})` : ''}`;
+      addLog('draw', `${logLabel}: ${offers.slice(0, 3).map((x) => x.card.name).join(', ')}${offers.length > 3 ? ` +${offers.length - 3}` : ''}`, { dPts: cur.newBonusPts || 0 });
 
       trackScore();
       save();
       renderTop();
       renderTypeBar();
+      tickClaims();
 
       const spec = applyEnvelopeSpectrum(offers.map((o) => o.card.rep), false);
       cur.bestTier = spec.bestTier;
@@ -2975,15 +3202,20 @@
     const pending = cur.offers.filter((o) => o.status === 'pending').length;
     const gridCls = isMany ? 'many' : `n${n}`;
     const bankPrefix = cur.bankLabel ? `${cur.bankLabel} · ` : '';
-    const headRight = multi
-      ? `${esc(bankPrefix)}${esc(envName(cur.type))} · <b>${esc(t('cardsQty', { n }))}</b>`
-      : `${esc(t('appDateLbl'))} <b>${esc(cur.offers[0].date)}</b>`;
+    const headRight = cur.isOpenAll
+      ? `${esc(t('openAllHeadName', { e: cur.qty }))} · <b>${esc(t('cardsQty', { n }))}</b>`
+      : multi
+        ? `${esc(bankPrefix)}${esc(envName(cur.type))} · <b>${esc(t('cardsQty', { n }))}</b>`
+        : `${esc(t('appDateLbl'))} <b>${esc(cur.offers[0].date)}</b>`;
     const hasUnflipped = cur.offers.some((o) => !o.flipped);
-    const kicker = cur.type === 'refer'
-      ? t('preqKickerRef')
-      : cur.qty === 10
-        ? t('preqKickerTen', { n })
-        : multi ? t('preqKickerMulti', { n }) : t('preqKickerSingle');
+    const remEnvAfterBatch = totalEnvelopes();
+    const kicker = cur.isOpenAll
+      ? (cur.pityBlocks > 0 ? t('openAllKickerPity', { n, p: cur.pityBlocks }) : t('openAllKicker', { n }))
+      : cur.type === 'refer'
+        ? t('preqKickerRef')
+        : cur.qty === 10
+          ? t('preqKickerTen', { n })
+          : multi ? t('preqKickerMulti', { n }) : t('preqKickerSingle');
 
     el.innerHTML = `
       ${head(headRight)}
@@ -2992,7 +3224,7 @@
         ${cur.boostedOffer ? `<span class="preq-boost-pill">${esc(t('preqBoostTag'))}</span>` : ''}
         ${isMany ? `
           <div class="preq-bar">
-            <span class="preq-bar-note">${esc(t('preqBarNote'))}${cur.newBonusPts ? esc(t('preqNewBonus', { pts: fmt(cur.newBonusPts) })) : ''}</span>
+            <span class="preq-bar-note">${esc(t('preqBarNote'))}${cur.newBonusPts ? esc(t('preqNewBonus', { pts: fmt(cur.newBonusPts) })) : ''}${cur.isOpenAll && remEnvAfterBatch > 0 ? ` · <b>${esc(t('openAllRemNote', { rem: remEnvAfterBatch }))}</b>` : ''}</span>
             ${hasUnflipped ? `<button type="button" class="flip-all-btn" data-flipall>${esc(t('flipAll'))}</button>` : ''}
           </div>` : ''}
         <div class="offers ${gridCls}">
@@ -3038,6 +3270,7 @@
         ${!isMany ? `<p class="flip-hint">${hasUnflipped ? esc(t('flipHint')) : ''}</p>` : ''}
         <div class="links">
           ${!multi ? `<a href="${esc(cur.offers[0].card.url)}" target="_blank" rel="noopener noreferrer">${esc(t('cardDetailsLink'))}</a>` : ''}
+          ${cur.isOpenAll && !pending && remEnvAfterBatch > 1 ? `<button type="button" class="btn sm" data-openall-next>${esc(t('openAllNextPage', { rem: remEnvAfterBatch }))}</button>` : ''}
           <button type="button" data-skip>${esc(pending ? (multi ? t('skipBatch') : t('skipSingle')) : t('nextEnv'))}</button>
         </div>
       </div>`;
@@ -3046,12 +3279,23 @@
       phase = 'preq';
       el.querySelectorAll('[data-apply]').forEach((b) => b.addEventListener('click', () => apply(Number(b.dataset.apply))));
       el.querySelector('[data-skip]').addEventListener('click', () => { if (!busy) again(); });
+      el.querySelector('[data-openall-next]')?.addEventListener('click', () => {
+        if (busy) return;
+        again();
+        setTimeout(() => {
+          if (phase === 'idle' && totalEnvelopes() > 0) {
+            openAllRequested = true;
+            autoTear();
+          }
+        }, ms(140));
+      });
       el.querySelectorAll('[data-flip]').forEach((f) => f.addEventListener('click', () => flipOffer(el, Number(f.dataset.flip), false)));
       const flipAllBtn = el.querySelector('[data-flipall]');
       if (flipAllBtn) {
         flipAllBtn.addEventListener('click', () => {
           flipAllBtn.remove();
-          cur.offers.forEach((o, i) => { if (!o.flipped) setTimeout(() => flipOffer(el, i, true), i * 65); });
+          const stp = n > 14 ? 32 : 60;
+          cur.offers.forEach((o, i) => { if (!o.flipped) setTimeout(() => flipOffer(el, i, true), i * stp); });
         });
       }
       el.querySelectorAll('.card-stage').forEach(bindTilt3d);
@@ -3061,13 +3305,13 @@
         if (!isMany) toast(t('tNewDex', { n: cur.newCount, pts: fmt(cur.newBonusPts) }));
       }
 
-      const startDelay = ms(isMany ? 420 : 760);
+      const startDelay = ms(isMany ? 360 : 760);
       if (animSpeed === 'none') {
         cur.offers.forEach((o, i) => { if (!o.flipped) flipOffer(el, i, isMany); });
       } else if (!isMany) {
         // Sequential pacing on 1-3 card packs so UR/SSR cards get an unhurried spotlight!
         (async () => {
-          await wait(isMany ? 420 : 760);
+          await wait(isMany ? 360 : 760);
           for (let i = 0; i < cur.offers.length; i++) {
             if (!el.isConnected) return;
             if (!cur.offers[i].flipped) {
@@ -3080,7 +3324,7 @@
           }
         })();
       } else {
-        const stepDelay = ms(195);
+        const stepDelay = ms(n > 12 ? Math.max(46, Math.round(1650 / n)) : 185);
         cur.offers.forEach((o, i) => {
           if (!o.flipped) {
             setTimeout(() => flipOffer(el, i, true), startDelay + i * stepDelay);
@@ -3557,9 +3801,10 @@
         }
       }
 
-      // Count every real application submitted this month (approved OR declined) toward >2 instant-next-month rule!
-      ensureMonthTrackers();
+      // Count every real application submitted this month (approved OR declined) toward cycle acceleration & >2 instant unlock!
+      ensureMonthCycleAnchor(nowMs());
       mem.appsThisMonth = (mem.appsThisMonth || 0) + 1;
+      tickClaims();
 
       let approved = true;
       let reason = null;
@@ -5404,63 +5649,80 @@
     openGuideDialog(0);
   }
 
+  let guideDir = 'next';
   function guideHeroHtml(step) {
     const isEn = I18N.getLang() === 'en';
     if (step === 0) {
       return `
-        <div class="guide-hero" aria-hidden="true">
-          <div class="guide-mini-env">
-            <div class="gme-strip"></div>
-            <div class="gme-brand"><span>USCCG <em>Bank</em></span><span class="gme-seal">◆</span></div>
-            <div class="gme-win">PRE-APPROVED OFFER</div>
+        <div class="guide-hero gh-s1" aria-hidden="true">
+          <div class="gh-aura"></div>
+          <div class="gh-sparks"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="gh-env3d">
+            <div class="gh-env-tear"><span>PULL ▸</span></div>
+            <div class="gh-env-top"><span>USCCG <em>Bank</em></span><span class="gh-wax">◆</span></div>
+            <div class="gh-env-win">PRE-APPROVED · 357 CARDS</div>
+          </div>
+          <div class="gh-cards-fan">
+            <span class="gh-fc fc-sr">SR</span>
+            <span class="gh-fc fc-ur">UR</span>
+            <span class="gh-fc fc-ssr">SSR</span>
           </div>
           <div class="guide-pills">
-            <span class="tier tier-N">N</span>
-            <span class="tier tier-R">R</span>
-            <span class="tier tier-SR">SR</span>
-            <span class="tier tier-SSR">SSR</span>
-            <span class="tier tier-UR">UR</span>
+            <span class="guide-pill gold">${isEn ? '⚡ Open All (30/page)' : '⚡ 一键全拆（最多 30 张）'}</span>
+            <span class="guide-pill blue">${isEn ? '10× Std = SR+ Pity' : '普通每 10 封保底 SR+'}</span>
           </div>
         </div>`;
     }
     if (step === 1) {
       return `
-        <div class="guide-hero" aria-hidden="true">
-          <div class="guide-score-badge">
-            <small>FICO</small>
-            <b>786</b>
+        <div class="guide-hero gh-s2" aria-hidden="true">
+          <div class="gh-dual-scene">
+            <div class="gh-mini-cal">
+              <span class="gh-mc-rings"><i></i><i></i></span>
+              <div class="gh-mc-leaf under"><b>04</b><small>${isEn ? 'APR' : '4月'}</small></div>
+              <div class="gh-mc-leaf over"><b>03</b><small>${isEn ? 'MAR' : '3月'}</small></div>
+            </div>
+            <div class="gh-fico-arc">
+              <svg viewBox="0 0 110 66">
+                <path class="gh-arc-bg" d="M12 58 A43 43 0 0 1 98 58"/>
+                <path class="gh-arc-fg" d="M12 58 A43 43 0 0 1 98 58"/>
+              </svg>
+              <div class="gh-arc-txt"><small>FICO</small><b>768</b></div>
+            </div>
           </div>
-          <div class="guide-pills">
-            <span class="guide-pill gold">Chase 5/24</span>
-            <span class="guide-pill blue">AmEx 5-Slot</span>
-            <span class="guide-pill">BoA 2/3/4</span>
-            <span class="guide-pill">Citi 8/65</span>
-            <span class="guide-pill green">${isEn ? '📞 Recon +20%' : '📞 Recon 复议'}</span>
+          <div class="gh-cd-track">
+            <span class="gh-cd-lbl">${isEn ? 'Auto 5:00 · Open & Apply speeds up' : '月初自动 5:00 · 拆信 / 申卡实时加速'}</span>
+            <div class="gh-cd-bar"><i></i></div>
           </div>
         </div>`;
     }
     if (step === 2) {
+      const tiers = isEn
+        ? [['myth', '✦', 'Obsidian'], ['hof', '♛', 'Diamond'], ['private', '◈', 'Titanium'], ['elite', '◆', 'Platinum'], ['sig', '❖', 'Gold']]
+        : [['myth', '✦', '黑金'], ['hof', '♛', '钻卡'], ['private', '◈', '钛金'], ['elite', '◆', '白金'], ['sig', '❖', '金卡']];
       return `
-        <div class="guide-hero" aria-hidden="true">
-          <div class="guide-pills">
-            <span class="guide-pill gold">${isEn ? '📅 Monthly Cycle' : '📅 月度推进'}</span>
-            <span class="guide-pill green">${isEn ? '🕹️ 5/24 Dino & Snake' : '🕹️ 5/24 小恐龙 & 贪吃蛇'}</span>
+        <div class="guide-hero gh-s3" aria-hidden="true">
+          <div class="gh-grade-ladder">
+            ${tiers.map(([id, ic, lbl], idx) => `<span class="gh-gl-chip g-${id}" style="--d:${idx * 0.12}s"><i>${ic}</i><b>${lbl}</b></span>`).join('')}
           </div>
           <div class="guide-pills">
-            <span class="guide-pill blue">${isEn ? '🙏 Retention & FR' : '🙏 化缘 & 财务审查'}</span>
-            <span class="guide-pill gold">${isEn ? '⚡ Boosted Timed Mail' : '⚡ 限时高奖信'}</span>
+            <span class="guide-pill gold">${isEn ? 'Card × SUB Composite Seal' : '卡级 × 奖励 专属印章'}</span>
+            <span class="guide-pill green">${isEn ? 'Monthly Holding Yield +◆' : '长期持卡月息 +◆'}</span>
           </div>
         </div>`;
     }
     return `
-      <div class="guide-hero" aria-hidden="true">
-        <div class="guide-pills">
-          <span class="guide-pill gold">${isEn ? '🔗 1 Link → Many Friends' : '🔗 一码分享多位好友'}</span>
-          <span class="guide-pill green">${isEn ? '🎉 Auto Refer Bonus' : '🎉 批卡自动派奖'}</span>
+      <div class="guide-hero gh-s4" aria-hidden="true">
+        <div class="gh-ref-stage">
+          <span class="gh-node n1">💳</span>
+          <span class="gh-beam"><i></i><i></i><i></i></span>
+          <span class="gh-node n2">🎁</span>
+          <span class="gh-beam"><i></i><i></i><i></i></span>
+          <span class="gh-node n3">◆</span>
         </div>
         <div class="guide-pills">
-          <span class="guide-pill blue">${isEn ? '💾 Kept Across Updates' : '💾 网站更新不删档'}</span>
-          <span class="guide-pill">${isEn ? '🔐 1-Time Transfer Code' : '🔐 一次性防克隆移动码'}</span>
+          <span class="guide-pill gold">${isEn ? '🔗 Multi-Friend Refer' : '🔗 一码分享多人自动到账'}</span>
+          <span class="guide-pill blue">${isEn ? '🛡️ Anti-Tamper Safe Save' : '🛡️ 升级不删档 · 防克隆换机'}</span>
         </div>
       </div>`;
   }
@@ -5472,10 +5734,10 @@
     const n = step + 1;
     const curLang = I18N.getLang();
     const icons = [
-      ['✉️', '✂️', '🏆'],
-      ['📊', '📞', '📅'],
-      ['🕹️', '🎭', '⚡'],
-      ['🔗', '💾', '🔐'],
+      ['📬', '⚡', '❓'],
+      ['⏱️', '📆', '🕹️'],
+      ['✦', '💎', '🎭'],
+      ['🔗', '🛡️', '🔐'],
     ][step];
     const isLast = step === GUIDE_TOTAL - 1;
 
@@ -5485,19 +5747,23 @@
           <button type="button" class="${curLang === 'zh' ? 'active' : ''}" data-guide-lang="zh">中文</button>
           <button type="button" class="${curLang === 'en' ? 'active' : ''}" data-guide-lang="en">EN</button>
         </div>
-        <span class="guide-step-pill">${n} / ${GUIDE_TOTAL}</span>
+        <div class="guide-segbar" aria-hidden="true">
+          ${Array.from({ length: GUIDE_TOTAL }, (_, i) => `<i class="${i < step ? 'done' : i === step ? 'cur' : ''}"></i>`).join('')}
+        </div>
         <button type="button" class="guide-close-btn" id="guideCloseBtn" aria-label="Close">✕</button>
       </div>
 
-      ${guideHeroHtml(step)}
-
-      <p class="guide-eyebrow">${esc(t(`guideEyebrow${n}`))}</p>
-      <h1 class="guide-title" id="guideTitle">${esc(t(`guideTitle${n}`))}</h1>
-      <ul class="guide-list">
-        <li><span class="guide-ico" aria-hidden="true">${icons[0]}</span><div>${t(`guideS${n}B1`)}</div></li>
-        <li><span class="guide-ico" aria-hidden="true">${icons[1]}</span><div>${t(`guideS${n}B2`)}</div></li>
-        <li><span class="guide-ico" aria-hidden="true">${icons[2]}</span><div>${t(`guideS${n}B3`)}</div></li>
-      </ul>
+      <div class="guide-stage dir-${guideDir}">
+        ${guideHeroHtml(step)}
+        <p class="guide-eyebrow">${esc(t(`guideEyebrow${n}`))}</p>
+        <h1 class="guide-title" id="guideTitle">${esc(t(`guideTitle${n}`))}</h1>
+        <p class="guide-sub">${esc(t(`guideSub${n}`))}</p>
+        <ul class="guide-list">
+          <li style="--li:0"><span class="guide-ico" aria-hidden="true">${icons[0]}</span><div>${t(`guideS${n}B1`)}</div></li>
+          <li style="--li:1"><span class="guide-ico" aria-hidden="true">${icons[1]}</span><div>${t(`guideS${n}B2`)}</div></li>
+          <li style="--li:2"><span class="guide-ico" aria-hidden="true">${icons[2]}</span><div>${t(`guideS${n}B3`)}</div></li>
+        </ul>
+      </div>
 
       <div class="guide-foot">
         <div class="guide-dots" role="tablist" aria-label="Guide steps">
@@ -5523,14 +5789,17 @@
     });
     box.querySelectorAll('[data-guide-dot]').forEach((b) => {
       b.addEventListener('click', () => {
-        guideStep = Number(b.dataset.guideDot || 0);
+        const next = Number(b.dataset.guideDot || 0);
+        guideDir = next >= guideStep ? 'next' : 'prev';
+        guideStep = next;
         renderGuideDialog();
       });
     });
     $('guideCloseBtn')?.addEventListener('click', () => $('guideDialog').close('close'));
     $('guideSkipBtn')?.addEventListener('click', () => $('guideDialog').close('skip'));
-    $('guidePrevBtn')?.addEventListener('click', () => { guideStep = Math.max(0, guideStep - 1); renderGuideDialog(); });
+    $('guidePrevBtn')?.addEventListener('click', () => { guideDir = 'prev'; guideStep = Math.max(0, guideStep - 1); renderGuideDialog(); });
     $('guideNextBtn')?.addEventListener('click', () => {
+      guideDir = 'next';
       guideStep = Math.min(GUIDE_TOTAL - 1, guideStep + 1);
       renderGuideDialog();
       ($('guideNextBtn') || $('guideStartBtn'))?.focus();
@@ -5736,8 +6005,8 @@
     rows.push({ k: t('lgBoardPost'), v: postCd > 0 ? mmss(postCd) : t('lgStReady'), st: postCd > 0 ? 'wait' : 'ok' });
     const dailyReady = mem.dailyLast !== todayStr(curNow) && curNow >= (mem.dailyNextAt || 0);
     rows.push({ k: t('lgBoardDaily'), v: dailyReady ? t('lgStReady') : t('lgStTomorrow'), st: dailyReady ? 'ok' : 'done' });
-    const restLeft = Math.max(0, (mem.restUntil || 0) - curNow);
-    rows.push({ k: t('lgBoardMonth'), v: restLeft > 0 ? mmss(restLeft) : t('lgStCanAdvance'), st: restLeft > 0 ? 'wait' : 'ok' });
+    const mw = getMonthWaitInfo(curNow);
+    rows.push({ k: t('lgBoardMonth'), v: mw.leftMs > 0 ? mmss(mw.leftMs) : t('lgStCanAdvance'), st: mw.leftMs > 0 ? 'wait' : 'ok' });
     const cal = R.computeCooldownCalendar(mem.simDate || '2025-01-01', mem.accounts, mem.inquiries);
     const next = cal.timeline.find((e) => e.critical);
     rows.push({ k: next ? next.ruleName : t('lgBoardUnlock'), v: next ? `${next.date}` : t('radarNone'), st: next ? 'wait' : 'ok', sub: next ? (next.monthsAway > 0 ? t('calMonthsAway', { m: next.monthsAway }) : t('radarNow')) : '' });
@@ -6242,7 +6511,14 @@
     });
 
     $('pullSwitch').addEventListener('click', (e) => {
-      const b = e.target.closest('.pull-btn');
+      const oa = e.target.closest('[data-open-all]');
+      if (oa) {
+        if (busy || phase !== 'idle' || totalEnvelopes() <= 0) return;
+        openAllRequested = true;
+        autoTear();
+        return;
+      }
+      const b = e.target.closest('.pull-btn[data-qty]');
       if (!b || busy || phase !== 'idle') return;
       if (!ENV_TYPES[selType].allowTen) { pullQty = 1; toast(t('tOnlyStd10')); return; }
       const q = Number(b.dataset.qty);
@@ -6271,12 +6547,10 @@
       if (navA) {
         const targetRoute = navA.getAttribute('href').slice(1);
         if (['home', 'draw', 'dex', 'trophy', 'market'].includes(targetRoute)) {
-          // Ensure clicking Home/Market/etc. ALWAYS navigates even if location.hash was already synced
-          if (route !== targetRoute) {
-            e.preventDefault();
-            go(targetRoute);
-            return;
-          }
+          // ALWAYS navigate cleanly so clicking Home / Brand / Dock NEVER gets stuck!
+          e.preventDefault();
+          go(targetRoute);
+          return;
         }
       }
       const eq = e.target.closest('[data-elig-q]');
@@ -6423,21 +6697,26 @@
     if (mfDlg) {
       mfDlg.addEventListener('close', () => {
         mfDlg.returnValue = '';
+        monthFlipDocking = false;
+        mfDlg.classList.remove('is-docking');
         if (pendingAnnivAfterFlip) {
           pendingAnnivAfterFlip = false;
           setTimeout(checkAnniversaryEvent, ms(220));
         }
       });
-      wireLightDismiss(mfDlg, null, 'backdrop');
+      mfDlg.addEventListener('click', (e) => {
+        if (e.target === mfDlg) animateFlipCalToSide(mfDlg);
+      });
     }
 
-    window.addEventListener('hashchange', () => go(location.hash.slice(1)));
+    window.addEventListener('hashchange', () => go(location.hash.slice(1) || 'home', { fromPop: true }));
+    window.addEventListener('popstate', () => go(location.hash.slice(1) || 'home', { fromPop: true }));
     window.addEventListener('storage', (e) => {
       if (e.key === OFFLINE_KEY && getOfflineSeal()) renderOfflineScreen();
       if (e.key === KEY && e.newValue) {
         try {
           const parsed = JSON.parse(e.newValue);
-          if (parsed && typeof parsed._sig === 'string' && parsed._sig !== computeSaveSig(parsed)) {
+          if (parsed && typeof parsed._sig === 'string' && parsed._sig.startsWith('v2:') && parsed._sig !== computeSaveSig(parsed)) {
             save();
             toast(t('tTamperWarn'));
           }

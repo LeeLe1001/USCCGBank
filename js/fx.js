@@ -541,11 +541,11 @@
     // Composite Approval Grade Seal under the card face
     if (grade && grade.title) {
       const GRADE_STYLES = {
-        myth:    { bg: '#161124', fg: '#FFF6FB', sub: '#F9A8D4', stroke: '#EC4899', rainbow: true },
-        hof:     { bg: '#1A1610', fg: '#F8E3B4', sub: '#D9A84E', stroke: '#D4A43E', rainbow: false },
-        private: { bg: '#171C26', fg: '#F3EAD8', sub: '#C7B89B', stroke: '#B89B64', rainbow: false },
-        elite:   { bg: '#FBF3DE', fg: '#6E4B0B', sub: '#9A6F18', stroke: '#D4A43E', rainbow: false },
-        sig:     { bg: '#F3EEFF', fg: '#3C1E8A', sub: '#6242C9', stroke: '#8B6BFF', rainbow: false },
+        myth:    { bg: '#141021', fg: '#FFF6FB', sub: '#F9A8D4', stroke: '#EC4899', rainbow: true },
+        hof:     { bg: '#101829', fg: '#E0F2FE', sub: '#7DD3FC', stroke: '#38BDF8', rainbow: false },
+        private: { bg: '#191D26', fg: '#F3EAD8', sub: '#C7B89B', stroke: '#A89F91', rainbow: false },
+        elite:   { bg: '#F4F6FA', fg: '#1E293B', sub: '#475569', stroke: '#94A3B8', rainbow: false },
+        sig:     { bg: '#FBF3DE', fg: '#6E4B0B', sub: '#9A6F18', stroke: '#D4A43E', rainbow: false },
         pref:    { bg: '#EDF4FE', fg: '#163A73', sub: '#1E5BB8', stroke: '#4A8CF5', rainbow: false },
         classic: { bg: '#F1F3F6', fg: '#334155', sub: '#64748B', stroke: '#CBD5E1', rainbow: false },
         drawer:  { bg: '#EFECE6', fg: '#57534E', sub: '#78716C', stroke: '#D6D3CD', rainbow: false },
