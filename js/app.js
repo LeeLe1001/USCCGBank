@@ -38,6 +38,7 @@
   const PITY_W = { SR: 64, SSR: 28, UR: 8 };
 
   const MAIL_MS = 5 * 60 * 1000;
+  const POST_MS = 15 * 60 * 1000;
   const MAIL_QTY = 5;
   const POST_QTY = 6;
   const WAIT_MS = 5 * 60 * 1000;
@@ -143,7 +144,7 @@
     accounts: [], inquiries: [],
     simDate: '2025-01-01', lastAppDate: '2025-01-01', baseOpen: '2025-01-01',
     monthlyUtil: 0.12, monthPayoffDrop: 0, monthUtilPenalty: 0, baseLimitBoost: 0,
-    mailClaimedMonth: null, postClaimedMonth: null, mailNext: 0, lastFrMonth: null,
+    mailClaimedMonth: null, postClaimedMonth: null, mailNext: 0, postNext: 0, lastFrMonth: null,
     openedMonth: null, restUntil: 0,
     loungeMonth: null, loungePts: 0, loungeScore: 0, loungeTotalScore: 0,
     issuerGreed: {}, issuerFreeze: {},
@@ -179,6 +180,7 @@
         mailClaimedMonth: raw.mailClaimedMonth || null,
         postClaimedMonth: raw.postClaimedMonth || null,
         mailNext: Number(raw.mailNext || 0),
+        postNext: Number(raw.postNext || 0),
         lastFrMonth: raw.lastFrMonth || null,
         openedMonth: raw.openedMonth || null,
         restUntil: Number(raw.restUntil || 0),
@@ -848,9 +850,14 @@
     const mailStatus = mailMonthDone ? t('claimedMonth') : (mailCdLeft > 0 ? mmss(mailCdLeft) : t('readyMonth', { ym }));
     set('claimMail', 'mailBtn', 'mailTimer', mailReady, mailStatus, false);
 
-    // Monthly Post Office (6 Random): once per banking month
-    const postReady = mem.postClaimedMonth !== ym;
-    set('claimPost', 'postBtn', 'postTimer', postReady, postReady ? t('readyMonth', { ym }) : t('claimedMonth'), true);
+    // Monthly Post Office (6 Random): once per banking month + 15-min cooldown from last claim (persists across months!)
+    const postMonthDone = mem.postClaimedMonth === ym;
+    const postCdLeft = Math.max(0, (mem.postNext || 0) - now);
+    const postReady = !postMonthDone && postCdLeft === 0;
+    const postStatus = postMonthDone
+      ? (postCdLeft > 0 ? `${t('claimedMonth')} · ${mmss(postCdLeft)}` : t('claimedMonth'))
+      : (postCdLeft > 0 ? mmss(postCdLeft) : t('readyMonth', { ym }));
+    set('claimPost', 'postBtn', 'postTimer', postReady, postStatus, true);
     if ($('postBtn')) $('postBtn').textContent = postReady ? t('btnClaim') : t('btnEnter');
 
     const dailyReady = mem.dailyLast !== todayStr();
@@ -865,9 +872,9 @@
       wb.textContent = resting ? t('waitCd', { t: mmss(restLeft) }) : (freeAdvance ? t('waitEnterNext') : t('waitSkipNext'));
     }
 
-    // Pulse Lounge button gently when score < 700, resting, or waiting on 5-min mail timer
+    // Pulse Lounge button gently when score < 700, resting, or waiting on mail/post timers
     const lb = $('openLoungeBtn');
-    if (lb) lb.classList.toggle('pulse', resting || creditReport().score < 700 || (mailCdLeft > 0 && totalEnvelopes() === 0));
+    if (lb) lb.classList.toggle('pulse', resting || creditReport().score < 700 || ((mailCdLeft > 0 || postCdLeft > 0) && totalEnvelopes() === 0));
 
     // Update Rest screen countdown on Draw view & auto-release when timer reaches 0
     const restBox = $('drawResting');
@@ -887,12 +894,17 @@
           ? t('emptyMailWait', { t: mmss(mailCdLeft), ym })
           : postReady
             ? t('emptyPostReady', { ym })
-            : t('emptyAllDone', { ym });
+            : (!postMonthDone && postCdLeft > 0)
+              ? t('emptyPostWait', { t: mmss(postCdLeft), ym })
+              : t('emptyAllDone', { ym });
       if ($('emptyClaimBtn')) {
         $('emptyClaimBtn').hidden = mailMonthDone;
         $('emptyClaimBtn').disabled = !mailReady;
       }
-      if ($('emptyPostBtn')) $('emptyPostBtn').hidden = !postReady;
+      if ($('emptyPostBtn')) {
+        $('emptyPostBtn').hidden = postMonthDone;
+        $('emptyPostBtn').disabled = !postReady;
+      }
     }
 
     if ($('postDialog')?.open) updatePostDialogState();
@@ -958,13 +970,21 @@
 
   function updatePostDialogState() {
     const ym = curMonth();
-    const ready = mem.postClaimedMonth !== ym;
+    const monthDone = mem.postClaimedMonth === ym;
+    const cdLeft = Math.max(0, (mem.postNext || 0) - Date.now());
+    const ready = !monthDone && cdLeft === 0;
     const btn = $('postClaimBtn');
     const goBtn = $('postGoDraw');
     const timer = $('postDialogTimer');
     btn.disabled = !ready;
-    btn.textContent = ready ? t('postBtnClaim', { ym }) : t('postBtnDone', { ym });
-    timer.textContent = ready ? t('postTimerReady', { ym }) : t('postTimerDone');
+    btn.textContent = ready
+      ? t('postBtnClaim', { ym })
+      : (monthDone ? t('postBtnDone', { ym }) : t('postBtnCd', { t: mmss(cdLeft) }));
+    timer.textContent = ready
+      ? t('postTimerReady', { ym })
+      : (monthDone
+        ? (cdLeft > 0 ? t('postTimerDoneCd', { t: mmss(cdLeft) }) : t('postTimerDone'))
+        : t('postTimerCd', { ym, t: mmss(cdLeft) }));
     goBtn.hidden = totalEnvelopes() === 0;
   }
 
@@ -980,6 +1000,8 @@
   function claimPostOffice(btn) {
     const ym = curMonth();
     if (mem.postClaimedMonth === ym) { toast(t('tPostDone')); return; }
+    const left = (mem.postNext || 0) - Date.now();
+    if (left > 0) { toast(t('tPostCd', { t: mmss(left) })); return; }
     if (regularEnvelopeCount() >= MAILBOX_CAP) { toast(t('tCapFull', { cap: MAILBOX_CAP })); return; }
     const drops = rollPostDrop();
     const nextYm = R.addMonthsExact(mem.simDate || '2025-01-01', 1, 1).slice(0, 7);
@@ -995,6 +1017,7 @@
       if (added > 0) acceptedDrops.push(d);
     }
     mem.postClaimedMonth = ym;
+    mem.postNext = Date.now() + POST_MS; // 15-min cooldown starts AFTER claiming (persists even after advancing months!)
     mem.lastPostDrop = acceptedDrops;
     mem.stats.mailClaims++;
     addLog('mail', `${t('postTitle')} (${ym}): ${acceptedDrops.map((x) => envName(x.type)).join(', ')}${totalDropped ? ` [cap -${totalDropped}]` : ''}`);

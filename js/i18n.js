@@ -78,6 +78,7 @@
       emptyMailWait: '标准信冷却中 ({t}) · {ym} 可领',
       emptyMailReady: '{ym} 尚有 5 封标准信可领',
       emptyPostReady: '{ym} 邮局尚有 6 封随机信可领',
+      emptyPostWait: '邮局分拣冷却中 ({t}) · 冷却结束后可领 {ym}',
       emptyAllDone: '本月信封已拆完（{ym}），可进入下个月刷新信箱与账单',
       envSubMulti: '内含 {n} 张预批卡',
       envSubTen: '10 封同拆 · 共 {n} 张预批卡（需逐张申请）',
@@ -184,11 +185,14 @@
 
       // Post Office
       postTitle: '邮局分拣站',
-      postSub: '每个银行月免费领取 <b>6 封随机信函</b>（保底含至少 1 封主题信函 · 进入下个月刷新）',
+      postSub: '每个银行月免费领取 <b>6 封随机信函</b>（保底含至少 1 封主题信函 · 距上次领取需满 15 分钟，跨月不重置倒计时）',
       postBtnClaim: '领取 {ym} 邮局 6 封随机信',
       postBtnDone: '{ym} 本月已领取',
+      postBtnCd: '邮局冷却中 ({t})',
       postTimerReady: '{ym} 邮车已到站，点击免费分拣 6 封随机信函',
       postTimerDone: '进入下个月后自动刷新新一班邮车',
+      postTimerDoneCd: '本月已领取 · 15 分钟邮车冷却中 ({t})，进入下个月仍需等待冷却结束',
+      postTimerCd: '距离上次领取尚未满 15 分钟，剩余 {t} 后可领取 {ym} 邮车',
       postRarity_common: '普通', postRarity_rare: '稀有', postRarity_epic: '史诗', postRarity_legend: '传说',
 
       // Anniversary & FR Events
@@ -287,6 +291,7 @@
       tMailDone: '本月信箱已领取，进入下个月后刷新',
       tMailCd: '信箱 5 分钟冷却中，剩余 {t}',
       tPostDone: '本月邮局已领取，进入下个月后刷新',
+      tPostCd: '邮局 15 分钟冷却中，剩余 {t}',
       tPostOk: '{ym} 邮局分拣完成：收到 6 封随机信函！',
       tOnlyStd10: '仅标准预批信支持十连保底 SR+',
       tNeed10: '标准预批信不足 10 封（当前 {n} 封），可去市场购买',
@@ -498,6 +503,7 @@
       emptyMailWait: 'Mail cooldown ({t}) · {ym} ready',
       emptyMailReady: '{ym} has 5 Standard envelopes ready',
       emptyPostReady: '{ym} Post Office has 6 random envelopes ready',
+      emptyPostWait: 'Post Office cooldown ({t}) · {ym} unlocks when timer ends',
       emptyAllDone: 'All envelopes opened for {ym}. Advance to next month for fresh mail & statement.',
       envSubMulti: '{n} PRE-QUALIFIED CARDS INSIDE',
       envSubTen: '10 ENVELOPES · {n} OFFERS (APPLY INDIVIDUALLY)',
@@ -604,11 +610,14 @@
 
       // Post Office
       postTitle: 'Post Office Hub',
-      postSub: 'Claim <b>6 random envelopes</b> free once per banking month (min. 1 specialty envelope · refreshes next month)',
+      postSub: 'Claim <b>6 random envelopes</b> free once per banking month (min. 1 specialty · 15-min cooldown from last claim persists across months)',
       postBtnClaim: 'Claim {ym} Drop (6 Envelopes)',
       postBtnDone: 'Claimed for {ym}',
+      postBtnCd: 'Post Office Cooldown ({t})',
       postTimerReady: '{ym} mail truck has arrived — claim 6 random envelopes free',
       postTimerDone: 'Advance to next month to refresh the Post Office drop',
+      postTimerDoneCd: 'Claimed for this month · 15-min truck cooldown ({t}) still applies next month',
+      postTimerCd: '15-min cooldown from last claim active — {t} remaining',
       postRarity_common: 'Common', postRarity_rare: 'Rare', postRarity_epic: 'Epic', postRarity_legend: 'Legend',
 
       // Anniversary & FR Events
@@ -707,6 +716,7 @@
       tMailDone: 'Already claimed this month — refreshes next month',
       tMailCd: 'Mailbox 5-min cooldown: {t} remaining',
       tPostDone: 'Post Office already claimed this month — refreshes next month',
+      tPostCd: 'Post Office 15-min cooldown: {t} remaining',
       tPostOk: '{ym} Post Office sorted: received 6 random envelopes!',
       tOnlyStd10: 'Only Standard Mail supports 10-pull (SR+ guaranteed)',
       tNeed10: 'Need 10 Standard envelopes (have {n}). Buy more in Market.',
