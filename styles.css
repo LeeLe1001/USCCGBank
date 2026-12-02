@@ -1628,18 +1628,31 @@ main { min-height: 100dvh; }
 .panel-head h2 { letter-spacing: -0.01em; }
 .acct-head { padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
 
-/* ---- Issuer monogram badge ---- */
+/* ---- Official Bank Logo Badge ---- */
 .ib {
-  position: relative; flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px;
-  display: inline-grid; place-items: center; overflow: hidden;
-  background: var(--ib); color: #fff; font-family: var(--sans); font-size: 10.5px; font-weight: 700; letter-spacing: -0.02em;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 10px -4px rgba(0, 0, 0, 0.7);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  position: relative; flex-shrink: 0; width: 68px; height: 32px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center; overflow: hidden;
+  box-sizing: border-box;
 }
-.ib i { position: absolute; left: 26%; right: 26%; top: 4px; height: 6px; border-top: 1.6px solid #EF3E45; border-radius: 50% 50% 0 0; }
-.ib.sm { width: 22px; height: 22px; border-radius: 6px; font-size: 8.5px; }
-.ib.xs { width: 18px; height: 18px; border-radius: 5px; font-size: 7.5px; }
-.ib.sm i, .ib.xs i { top: 2px; height: 4px; border-top-width: 1.2px; }
+.ib.ib-logo {
+  background: #FFFFFF; padding: 3px 6px;
+  border: 1px solid rgba(16, 34, 63, 0.14);
+  box-shadow: 0 3px 10px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.ib.ib-logo.sq { padding: 2px 6px; }
+.ib.ib-logo img {
+  max-width: 100%; max-height: 100%; width: auto; height: auto;
+  object-fit: contain; display: block;
+}
+.ib.ib-fallback {
+  background: linear-gradient(140deg, #273248, #141925); color: #F5E6C2;
+  font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+  border: 1px solid rgba(232, 199, 122, 0.28);
+}
+.ib.sm { width: 56px; height: 26px; border-radius: 7px; padding: 3px 6px; font-size: 9.5px; }
+.ib.ib-logo.sq.sm { padding: 2px 5px; }
+.ib.xs { width: 44px; height: 22px; border-radius: 6px; padding: 2px 5px; font-size: 8.5px; }
+.ib.ib-logo.sq.xs { padding: 1.5px 4px; }
 
 /* ---- Slot pips (used / cap) ---- */
 .pips { display: inline-flex; align-items: center; gap: 5px; --c: var(--ok); }
@@ -2274,13 +2287,21 @@ kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; 
 .lgx-float.ok { color: var(--ok); } .lgx-float.gold { color: var(--gold-2); } .lgx-float.bad { color: var(--bad); }
 @keyframes lgx-float { to { transform: translate(-50%, -150%); opacity: 0; } }
 
-/* rush */
-.lgx-rush { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; min-height: 300px; }
+/* rush (fixed 3x3 equal track heights so spawning bills NEVER shift layout) */
+.lgx-rush {
+  flex: 0 0 324px; height: 324px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
 .lgx-rush.shake { animation: lgx-shake 0.35s; }
 @keyframes lgx-shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
-.lgx-slot { position: relative; border-radius: 14px; background: rgba(255, 255, 255, 0.02); border: 1px dashed rgba(255, 255, 255, 0.07); display: grid; place-items: center; }
+.lgx-slot {
+  position: relative; height: 100%; min-height: 0; overflow: hidden;
+  border-radius: 14px; background: rgba(255, 255, 255, 0.02); border: 1px dashed rgba(255, 255, 255, 0.07);
+  display: grid; place-items: center;
+}
 .lgx-bill {
-  position: relative; width: 82%; height: 78%; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  position: relative; width: 84%; height: 80%; min-height: 0; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   color: #16181D; background: linear-gradient(170deg, #FBF8F2, #ECE4D4); box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.9);
   animation: lgx-pop 0.22s var(--ease-back); touch-action: manipulation; cursor: pointer;
 }
@@ -2398,7 +2419,7 @@ kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; 
   .rl-st { grid-column: 3; grid-row: 1 / span 2; min-width: 0; }
   .lg-menu { grid-template-columns: 1fr; }
   .lg-stage { min-height: 380px; padding: 12px; }
-  .lgx-rush { gap: 7px; min-height: 260px; }
+  .lgx-rush { flex: 0 0 264px; height: 264px; gap: 7px; }
   .lgx-match { gap: 6px; }
   .lgx-opts { grid-template-columns: 1fr; }
   .lgx-hud-cell { padding: 6px 9px; }
@@ -2668,4 +2689,109 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 @media (max-width: 560px) {
   .elig-pop { width: min(270px, 86vw); left: auto !important; right: -12px !important; transform: translateY(4px) !important; }
   .elig-help:hover .elig-pop, .elig-help:focus-within .elig-pop, .elig-help.open .elig-pop { transform: translateY(0) !important; }
+}
+
+/* ================= v33: 3-Col Held Card Gallery, Held Card Modal, Hard-Rule Fast-Forward ================= */
+.sell-list {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+}
+.sell {
+  cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+  padding: 14px; border-radius: 16px;
+  background: var(--panel); border: 1px solid var(--line);
+  transition: transform 0.22s var(--ease-out), border-color 0.2s, background 0.2s, box-shadow 0.22s;
+}
+.sell:hover, .sell:focus-visible {
+  transform: translateY(-3px);
+  border-color: rgba(232, 199, 122, 0.45);
+  box-shadow: 0 18px 34px -20px rgba(0, 0, 0, 0.85);
+  outline: none;
+}
+.sell-art-wrap {
+  position: relative; width: 100%; aspect-ratio: 1.586; border-radius: 11px; overflow: hidden;
+  box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.8);
+  background: rgba(255, 255, 255, 0.03);
+}
+.sell-art-wrap img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 0.3s var(--ease-out);
+}
+.sell:hover .sell-art-wrap img { transform: scale(1.03); }
+.sell-tier-pin {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+}
+.sell-tile-body {
+  width: 100%; display: flex; flex-direction: column; align-items: center; gap: 5px;
+  min-width: 0; flex: 1;
+}
+.sell-tile-body .sell-name {
+  font-size: 14px; font-weight: 600; line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  color: var(--tx); width: 100%;
+}
+.sell-tile-body .sell-meta {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 9px;
+  font-family: var(--mono); font-size: 11px; color: var(--tx-3);
+}
+.sell-tile-body .sell-tags { justify-content: center; margin-top: 2px; }
+.sell-tile-swipe {
+  width: 100%; height: 32px; margin-top: 2px; font-size: 11.5px;
+}
+
+.held-cd .tier-row { justify-content: center; flex-wrap: wrap; gap: 8px; }
+.held-clean-pill {
+  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+  font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+  color: #166534; background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.32);
+}
+.held-close-btn {
+  color: #A3283A !important; border-color: rgba(163, 40, 58, 0.35) !important;
+}
+.held-close-btn:hover:not(:disabled) { background: rgba(163, 40, 58, 0.08) !important; border-color: rgba(163, 40, 58, 0.6) !important; }
+.held-close-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.sell-sub-pills { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px; }
+.sell-yield {
+  display: inline-block; padding: 2px 7px; border-radius: 999px;
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600; line-height: 1.3;
+  white-space: nowrap; color: #7EE4B8; background: rgba(47, 157, 108, 0.16); border: 1px solid rgba(95, 211, 160, 0.32);
+}
+.sell-yield.paused { color: #F5D783; background: rgba(232, 199, 122, 0.14); border-color: rgba(232, 199, 122, 0.32); }
+.held-yield-pill {
+  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+  font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+  color: #166534; background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.32);
+}
+.held-yield-pill.paused { color: #92400E; background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.35); }
+.held-close-warn {
+  width: 100%; margin: -6px 0 12px; padding: 9px 12px; border-radius: 10px; text-align: left;
+  background: rgba(163, 40, 58, 0.06); border: 1px solid rgba(163, 40, 58, 0.2);
+  display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; line-height: 1.45; color: #7F1D1D;
+}
+.info-chip.hl { border-color: rgba(95, 211, 160, 0.35); color: #83E6BA; background: rgba(47, 157, 108, 0.1); }
+.ic-dot.ok { background: var(--ok); }
+.held-cd .sell-claw { color: #9F1239; background: rgba(190, 18, 60, 0.12); border-color: rgba(190, 18, 60, 0.3); }
+.wait-btn.preq-locked, .wait-btn.preq-locked:disabled { border-color: rgba(232, 199, 122, 0.52); background: rgba(232, 199, 122, 0.12); color: #F5D783; opacity: 0.94; }
+
+.hw-actions { gap: 8px !important; }
+.hw-actions .btn, .hw-actions .btn-gold, .hw-actions .btn-ghost {
+  height: 40px; padding: 0 16px; font-size: 13px; min-width: 0;
+}
+.hw-tm-btn {
+  border-radius: 999px; font-weight: 700;
+}
+.hw-tm-btn.poor {
+  opacity: 0.48; cursor: not-allowed; filter: grayscale(0.45);
+}
+
+@media (max-width: 920px) {
+  .sell-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+}
+@media (max-width: 560px) {
+  .sell-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .sell { padding: 10px; gap: 6px; border-radius: 13px; }
+  .sell-tile-body .sell-name { font-size: 12.5px; }
+  .sell-tile-body .sell-meta { font-size: 10px; gap: 3px 6px; }
+  .sell-claw { font-size: 9px; padding: 1.5px 6px; }
 }
