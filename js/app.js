@@ -523,14 +523,123 @@
   }
 
   let toastT = null;
+  function hideToast() {
+    const el = $('toast');
+    if (!el) return;
+    clearTimeout(toastT);
+    el.classList.remove('show');
+    if (typeof el.hidePopover === 'function') {
+      try { if (el.matches(':popover-open')) el.hidePopover(); } catch (_) {}
+    }
+  }
   function toast(msg) {
     const el = $('toast');
+    if (!el) return;
     el.textContent = msg;
+    if (typeof el.showPopover === 'function') {
+      try {
+        if (el.matches(':popover-open')) el.hidePopover();
+        el.showPopover();
+      } catch (_) {}
+    }
     el.classList.add('show');
     clearTimeout(toastT);
-    toastT = setTimeout(() => el.classList.remove('show'), 2600);
+    const dur = String(msg || '').length > 26 ? 3400 : 2700;
+    toastT = setTimeout(hideToast, dur);
   }
   function bump(el) { if (!el) return; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+
+  // Modern top-layer dialog exit fallback (per Modern Web Guidance: Safari & Firefox lack overlay/display transitions)
+  let supportsDisplayTransition;
+  function canTransitionDisplay() {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) return false;
+    const probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+    probe.remove();
+    return supportsDisplayTransition;
+  }
+  const supportsTopLayerExit = () => Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
+  const prefersReducedMotion = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
+  async function closeSheet(dlg, rv) {
+    if (!dlg || !dlg.open) return;
+    dlg.style.transform = '';
+    if (animSpeed !== 'none' && !prefersReducedMotion() && !supportsTopLayerExit()) {
+      if (dlg.hasAttribute('data-closing')) return;
+      dlg.setAttribute('data-closing', '');
+      const anims = typeof dlg.getAnimations === 'function' ? dlg.getAnimations({ subtree: false }) : [];
+      if (anims.length) {
+        await Promise.race([
+          Promise.allSettled(anims.map((a) => a.finished)),
+          new Promise((r) => setTimeout(r, 340)),
+        ]);
+      }
+      if (!dlg.hasAttribute('data-closing')) return;
+      dlg.removeAttribute('data-closing');
+    }
+    if (dlg.open) {
+      if (rv !== undefined) dlg.close(rv);
+      else dlg.close();
+    }
+  }
+
+  let eventDismissible = false;
+  function setEventDismissible(allow) {
+    eventDismissible = Boolean(allow);
+    const dlg = $('eventDialog');
+    const chrome = $('eventChrome');
+    if (chrome) chrome.hidden = !eventDismissible;
+    if (dlg) {
+      if (eventDismissible) dlg.setAttribute('closedby', 'any');
+      else dlg.removeAttribute('closedby');
+    }
+  }
+
+  function bindSheetSwipe(dlg, canDismissFn) {
+    if (!dlg) return;
+    let sy = 0, sx = 0, dy = 0, dragging = false;
+    dlg.addEventListener('touchstart', (e) => {
+      if (window.innerWidth > 640 || !dlg.open || e.touches.length !== 1) return;
+      if (canDismissFn && !canDismissFn()) return;
+      const inChrome = Boolean(e.target.closest('.sheet-chrome'));
+      if (!inChrome && dlg.scrollTop > 2) return;
+      if (e.target.closest('input, textarea, select, [data-swipe-ignore]')) return;
+      sy = e.touches[0].clientY;
+      sx = e.touches[0].clientX;
+      dy = 0;
+      dragging = true;
+      dlg.classList.add('is-dragging');
+    }, { passive: true });
+    dlg.addEventListener('touchmove', (e) => {
+      if (!dragging || e.touches.length !== 1) return;
+      const ny = e.touches[0].clientY - sy;
+      const nx = e.touches[0].clientX - sx;
+      if (ny <= 0 || (Math.abs(nx) > Math.abs(ny) * 1.15 && dy < 16)) {
+        if (dy === 0) { dragging = false; dlg.classList.remove('is-dragging'); }
+        return;
+      }
+      dy = ny;
+      dlg.style.transform = `translateY(${Math.round(Math.min(dy, 360))}px)`;
+    }, { passive: true });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      dlg.classList.remove('is-dragging');
+      if (dy > 82) {
+        closeSheet(dlg, 'swipe');
+      } else {
+        dlg.style.transform = '';
+      }
+      dy = 0;
+    };
+    dlg.addEventListener('touchend', endDrag, { passive: true });
+    dlg.addEventListener('touchcancel', endDrag, { passive: true });
+  }
 
   let shownPts = mem.points;
   function renderTop() {
@@ -956,19 +1065,57 @@
     mem.stats.maxAmexSlots = Math.max(mem.stats.maxAmexSlots, r.amex.slots);
   }
 
-  /* ---------------- Router ---------------- */
+  /* ---------------- Router (with Same-Document View Transitions) ---------------- */
+  const ROUTE_ORDER = ['home', 'dex', 'draw', 'trophy', 'market'];
   let route = 'home';
+  let initialRouteDone = false;
+
+  function runViewTransition(updateFn, dir = 'none', focusEl = null) {
+    const canVT = Boolean(
+      initialRouteDone
+      && typeof document.startViewTransition === 'function'
+      && animSpeed !== 'none'
+      && !prefersReducedMotion()
+      && !document.querySelector('dialog[open]')
+    );
+    if (!canVT) {
+      updateFn();
+      if (focusEl) { focusEl.setAttribute('tabindex', '-1'); focusEl.focus({ preventScroll: true }); }
+      return;
+    }
+    const root = document.documentElement;
+    if (dir && dir !== 'none') root.dataset.vtDir = dir;
+    else delete root.dataset.vtDir;
+    const tr = document.startViewTransition(() => updateFn());
+    tr.finished.finally(() => {
+      delete root.dataset.vtDir;
+      if (focusEl) { focusEl.setAttribute('tabindex', '-1'); focusEl.focus({ preventScroll: true }); }
+    });
+  }
+
   function go(name) {
     if (!['home', 'draw', 'dex', 'trophy', 'market'].includes(name)) name = 'home';
+    const prevIdx = ROUTE_ORDER.indexOf(route);
+    const nextIdx = ROUTE_ORDER.indexOf(name);
+    const dir = !initialRouteDone || prevIdx === nextIdx ? 'none' : (nextIdx > prevIdx ? 'fwd' : 'back');
+    const changed = route !== name || !initialRouteDone;
     route = name;
-    document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.dataset.view === name));
-    document.querySelectorAll('[data-route]').forEach((a) => a.classList.toggle('active', a.dataset.route === name));
-    if (name === 'home') renderHome();
-    if (name === 'draw') enterDraw();
-    if (name === 'dex') renderDex();
-    if (name === 'trophy') renderTrophies();
-    if (name === 'market') renderMarket();
-    window.scrollTo({ top: 0, behavior: 'instant' });
+
+    const applyRoute = () => {
+      document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.dataset.view === name));
+      document.querySelectorAll('[data-route]').forEach((a) => a.classList.toggle('active', a.dataset.route === name));
+      if (name === 'home') renderHome();
+      if (name === 'draw') enterDraw();
+      if (name === 'dex') renderDex();
+      if (name === 'trophy') renderTrophies();
+      if (name === 'market') renderMarket();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+
+    const heading = changed ? document.querySelector(`#view-${name} h1`) : null;
+    if (changed) runViewTransition(applyRoute, dir, initialRouteDone ? heading : null);
+    else applyRoute();
+    initialRouteDone = true;
   }
 
   function refreshAllUI() {
@@ -1619,6 +1766,7 @@
   function showUnclaimedMailConfirm() {
     const dlg = $('eventDialog');
     if (!dlg || dlg.open) { proceedWaitOneMonth(); return; }
+    setEventDismissible(true);
     const ym = curMonth();
     const mailCdLeft = Math.max(0, (mem.mailNext || 0) - Date.now());
     const canClaimNow = mailCdLeft === 0;
@@ -1689,6 +1837,7 @@
     }
 
     const dlg = $('eventDialog');
+    setEventDismissible(false);
     let retTried = false;
     let oopsMode = false;
 
@@ -1872,6 +2021,7 @@
     save();
     const isAmex = card.issuer === 'AmEx';
     const dlg = $('eventDialog');
+    setEventDismissible(false);
     const renderFR = (msgHtml, msgCls, done) => {
       $('eventDialogBody').innerHTML = `
         <div class="ev-box">
@@ -2354,11 +2504,13 @@
 
       const peel = $('tearPeel');
       $('tearRemain').style.clipPath = 'inset(0 0 0 100%)';
+      const isNarrow = window.innerWidth <= 640;
+      if (isNarrow && window.scrollY > 8) window.scrollTo({ top: 0, behavior: 'smooth' });
       if (animSpeed !== 'none') {
         await peel.animate([
           { transform: peel.style.transform || 'none', opacity: 1 },
-          { transform: 'translate(40px, -140px) rotate(-28deg)', opacity: 0 },
-        ], { duration: ms(480), easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'forwards' }).finished;
+          { transform: isNarrow ? 'translate(26px, -72px) rotate(-18deg)' : 'translate(40px, -120px) rotate(-26deg)', opacity: 0 },
+        ], { duration: ms(460), easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'forwards' }).finished;
       }
       $('tear').style.display = 'none';
       $('envelope').classList.add('torn');
@@ -2402,10 +2554,12 @@
     }
     const env = $('envelope');
     const rectA = el.getBoundingClientRect();
+    const topBarBottom = document.querySelector('.top')?.getBoundingClientRect().bottom || 64;
+    const safeStartTop = Math.max(topBarBottom + 8, rectA.top);
     const frontTop = env.querySelector('.env-front').getBoundingClientRect().top;
     const W = parseFloat(el.style.width);
     const k = rectA.width / W;
-    const visH = Math.max(30, frontTop - rectA.top);
+    const visH = Math.max(30, frontTop - safeStartTop);
 
     const scene = $('letterScene');
     scene.innerHTML = '';
@@ -2418,14 +2572,15 @@
     $('envScene').classList.add('leaving');
     el.style.transformOrigin = '0 0';
     await el.animate([
-      { transform: `translate(${rectA.left - rectB.left}px, ${rectA.top - rectB.top}px) scale(${k})`, clipPath: `inset(0px 0px ${insetB}px 0px)` },
-      { transform: `translate(${(rectA.left - rectB.left) * 0.15}px, ${(rectA.top - rectB.top) * 0.35}px) scale(${k + (1 - k) * 0.7})`, clipPath: `inset(0px 0px ${insetB * 0.55}px 0px)`, offset: 0.45 },
+      { transform: `translate(${rectA.left - rectB.left}px, ${safeStartTop - rectB.top}px) scale(${k})`, clipPath: `inset(0px 0px ${insetB}px 0px)` },
+      { transform: `translate(${(rectA.left - rectB.left) * 0.15}px, ${Math.max(0, safeStartTop - rectB.top) * 0.35}px) scale(${k + (1 - k) * 0.7})`, clipPath: `inset(0px 0px ${insetB * 0.55}px 0px)`, offset: 0.45 },
       { transform: 'translate(0px, 0px) scale(1)', clipPath: 'inset(0px 0px 0px 0px)' },
-    ], { duration: ms(1000), easing: 'cubic-bezier(.25,.8,.25,1)' }).finished;
+    ], { duration: ms(920), easing: 'cubic-bezier(.25,.8,.25,1)' }).finished;
     el.style.width = '';
     el.style.transformOrigin = '';
     $('envScene').hidden = true;
     $('rays').classList.remove('on');
+    if (window.scrollY > 12) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function showLetterDirect(el) {
@@ -2435,6 +2590,7 @@
     $('envScene').hidden = true;
     el.classList.add('unfold');
     scene.appendChild(el);
+    if (window.scrollY > 12) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   /* ---------------- Pre-Q Letter ---------------- */
@@ -2845,6 +3001,7 @@
   function showAmexPopupChoice(card) {
     return new Promise((resolve) => {
       const dlg = $('eventDialog');
+      setEventDismissible(true);
       $('eventDialogBody').innerHTML = `
         <div class="ev-box">
           <p class="eyebrow" style="color:var(--red)">${esc(t('pujEyebrow'))}</p>
@@ -2871,6 +3028,7 @@
   function showHardRuleWarning(card, elig, date) {
     return new Promise((resolve) => {
       const dlg = $('eventDialog');
+      setEventDismissible(true);
       const sp = isAmexSoftPull(card);
       const isC1 = card.issuer === 'Capital One';
       const pullBadge = sp
@@ -2914,6 +3072,7 @@
   function showZhaItPopup(card, elig) {
     return new Promise((resolve) => {
       const dlg = $('eventDialog');
+      setEventDismissible(true);
       $('eventDialogBody').innerHTML = `
         <div class="ev-box zhait">
           <div class="zh-screen" aria-hidden="true">
@@ -3877,45 +4036,48 @@
     return { best: sorted[0], count: all.length };
   }
 
-  async function shareCardRecord(cardId, preferredUid) {
+  async function shareCardRecord(cardId, preferredUid, triggerBtn) {
     const card = BY_ID[cardId];
     if (!card) return;
     const { best } = getBestCardRecord(cardId, preferredUid);
     if (!best) return;
-    if ($('cardDialog')?.open) $('cardDialog').close();
+    if (triggerBtn) triggerBtn.classList.add('is-loading');
+    try {
+      if ($('cardDialog')?.open) $('cardDialog').close();
 
-    const tier = best.bonusTier || 'R';
-    const ficoScore = creditReport().score;
-    const bonus = {
-      hero: best.bonusHero || fmtOffer(card.currentOffer),
-      sub: best.bonusSub || (best.bonusVal > 0 ? `Est. $${fmt(best.bonusVal)}` : ''),
-      perkLabel: best.bonusPerk || (best.firstYearWaived ? t('perkWaiveAf', { af: fmt(card.af) }) : ''),
-      val: best.bonusVal || 0,
-    };
-    const dataUrl = await FX.renderApprovalPNG({
-      card,
-      tier,
-      bonus,
-      creditLimit: best.creditLimit || 0,
-      appDate: best.openDate || (mem.simDate || '2025-01-01'),
-      refId: `REF #${String(best.uid || '').slice(-6).toUpperCase() || 'USCCG'}`,
-      ficoScore,
-      lang: I18N.getLang(),
-    });
-    const shareText = t('shareTextTpl', {
-      date: best.openDate || '',
-      name: card.name,
-      rep: card.rep,
-      tier,
-      hero: bonus.hero,
-      perk: bonus.perkLabel ? ` (${bonus.perkLabel})` : '',
-      limit: best.creditLimit ? `$${fmt(best.creditLimit)}` : t('ledgerNoLimit'),
-      fico: ficoScore,
-    });
+      const tier = best.bonusTier || 'R';
+      const ficoScore = creditReport().score;
+      const bonus = {
+        hero: best.bonusHero || fmtOffer(card.currentOffer),
+        sub: best.bonusSub || (best.bonusVal > 0 ? `Est. $${fmt(best.bonusVal)}` : ''),
+        perkLabel: best.bonusPerk || (best.firstYearWaived ? t('perkWaiveAf', { af: fmt(card.af) }) : ''),
+        val: best.bonusVal || 0,
+      };
+      const dataUrl = await FX.renderApprovalPNG({
+        card,
+        tier,
+        bonus,
+        creditLimit: best.creditLimit || 0,
+        appDate: best.openDate || (mem.simDate || '2025-01-01'),
+        refId: `REF #${String(best.uid || '').slice(-6).toUpperCase() || 'USCCG'}`,
+        ficoScore,
+        lang: I18N.getLang(),
+      });
+      const shareText = t('shareTextTpl', {
+        date: best.openDate || '',
+        name: card.name,
+        rep: card.rep,
+        tier,
+        hero: bonus.hero,
+        perk: bonus.perkLabel ? ` (${bonus.perkLabel})` : '',
+        limit: best.creditLimit ? `$${fmt(best.creditLimit)}` : t('ledgerNoLimit'),
+        fico: ficoScore,
+      });
 
-    const dlg = $('eventDialog');
-    if (!dlg) return;
-    $('eventDialogBody').innerHTML = `
+      const dlg = $('eventDialog');
+      if (!dlg) return;
+      setEventDismissible(true);
+      $('eventDialogBody').innerHTML = `
       <div class="ev-box share-box">
         <p class="eyebrow">${esc(t('shareEyebrow'))}</p>
         <h2 id="evTitle">${esc(t('shareTitle'))}</h2>
@@ -3938,8 +4100,11 @@
     $('eventDialogBody').querySelector('[data-share-txt]')?.addEventListener('click', () => {
       copyText(shareText, t('tShareCopied'));
     });
-    $('eventDialogBody').querySelector('[data-share-close]')?.addEventListener('click', () => dlg.close());
-    dlg.showModal();
+      $('eventDialogBody').querySelector('[data-share-close]')?.addEventListener('click', () => closeSheet(dlg));
+      dlg.showModal();
+    } finally {
+      if (triggerBtn) triggerBtn.classList.remove('is-loading');
+    }
   }
 
   function openCard(id) {
@@ -4261,6 +4426,7 @@
     if (!curCard || !targets.length) return;
     if ($('cardDialog')?.open) $('cardDialog').close();
     const dlg = $('eventDialog');
+    setEventDismissible(true);
     $('eventDialogBody').innerHTML = `
       <div class="ev-box pc-box">
         <p class="eyebrow">${esc(t('pcEyebrow'))}</p>
@@ -5593,8 +5759,14 @@
     $('waitMonthBtn')?.addEventListener('click', waitOneMonth);
     $('emptyNextMonthBtn')?.addEventListener('click', waitOneMonth);
 
-    $('referRedeemBtn')?.addEventListener('click', async () => {
-      if (await redeemReferInput($('referInput').value, false)) $('referInput').value = '';
+    $('referRedeemBtn')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      btn.classList.add('is-loading');
+      try {
+        if (await redeemReferInput($('referInput').value, false)) $('referInput').value = '';
+      } finally {
+        btn.classList.remove('is-loading');
+      }
     });
     $('referInput')?.addEventListener('keydown', async (e) => {
       if (e.key === 'Enter' && await redeemReferInput($('referInput').value, false)) $('referInput').value = '';
@@ -5664,7 +5836,7 @@
         });
       }
       const sh = e.target.closest('[data-share-card]');
-      if (sh) { shareCardRecord(sh.dataset.shareCard, sh.dataset.shareUid); return; }
+      if (sh) { shareCardRecord(sh.dataset.shareCard, sh.dataset.shareUid, sh); return; }
       const cal = e.target.closest('[data-open-cal]');
       if (cal) { openCalendarDialog(); return; }
       const cp = e.target.closest('[data-copy]');
@@ -5690,7 +5862,16 @@
       const held = e.target.closest('[data-held-open]');
       if (held) { openHeldCardModal(held.dataset.heldOpen); return; }
       const mt = e.target.closest('[data-mtab]');
-      if (mt) { mtab = mt.dataset.mtab; renderMarket(); if (mtab === 'refer') pollReferRewards(false, 30_000); return; }
+      if (mt) {
+        const nextTab = mt.dataset.mtab;
+        if (nextTab !== mtab) {
+          runViewTransition(() => { mtab = nextTab; renderMarket(); }, 'none');
+        } else {
+          renderMarket();
+        }
+        if (nextTab === 'refer') pollReferRewards(false, 30_000);
+        return;
+      }
       const trf = e.target.closest('[data-tfilter]');
       if (trf) {
         trophyFilter = trf.dataset.tfilter;
@@ -5713,9 +5894,18 @@
       }
     });
 
-    [$('cardDialog'), $('postDialog'), $('dataDialog'), $('calendarDialog'), $('loungeDialog'), $('builderDialog'), $('logDialog')].forEach((dlg) => {
+    $('toast')?.addEventListener('click', hideToast);
+
+    const wireLightDismiss = (dlg, canDismissFn, rvOnBackdrop) => {
       if (!dlg) return;
-      dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
+      dlg.addEventListener('cancel', (e) => {
+        if (canDismissFn && !canDismissFn()) { e.preventDefault(); return; }
+        if (!supportsTopLayerExit() && animSpeed !== 'none' && !prefersReducedMotion()) {
+          e.preventDefault();
+          closeSheet(dlg, rvOnBackdrop);
+        }
+      });
+      // Always provide backdrop-tap fallback (mandatory for iOS Safari where closedby is unsupported)
       if (!('closedBy' in HTMLDialogElement.prototype)) {
         const outside = (e) => {
           const r = dlg.getBoundingClientRect();
@@ -5723,9 +5913,26 @@
         };
         let pressedOutside = false;
         dlg.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
-        dlg.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) dlg.close(); });
+        dlg.addEventListener('pointerup', (e) => {
+          if (pressedOutside && outside(e) && (!canDismissFn || canDismissFn())) closeSheet(dlg, rvOnBackdrop);
+        });
       }
+    };
+
+    [$('cardDialog'), $('postDialog'), $('dataDialog'), $('calendarDialog'), $('loungeDialog'), $('builderDialog'), $('logDialog')].forEach((dlg) => {
+      if (!dlg) return;
+      const canSwipe = dlg.id === 'loungeDialog' ? () => loungeView === 'menu' : null;
+      dlg.querySelector('[data-close]')?.addEventListener('click', () => closeSheet(dlg));
+      wireLightDismiss(dlg, null);
+      bindSheetSwipe(dlg, canSwipe);
     });
+
+    const evDlg = $('eventDialog');
+    if (evDlg) {
+      $('eventCloseBtn')?.addEventListener('click', () => { if (eventDismissible) closeSheet(evDlg); });
+      wireLightDismiss(evDlg, () => eventDismissible);
+      bindSheetSwipe(evDlg, () => eventDismissible);
+    }
 
     const gDlg = $('guideDialog');
     if (gDlg) {
@@ -5743,15 +5950,8 @@
           e.preventDefault(); guideStep--; renderGuideDialog();
         }
       });
-      if (!('closedBy' in HTMLDialogElement.prototype)) {
-        const outside = (e) => {
-          const r = gDlg.getBoundingClientRect();
-          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-        };
-        let pressedOutside = false;
-        gDlg.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
-        gDlg.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) gDlg.close('backdrop'); });
-      }
+      wireLightDismiss(gDlg, null, 'backdrop');
+      bindSheetSwipe(gDlg, null);
     }
 
     const mfDlg = $('monthFlipDialog');
@@ -5763,15 +5963,7 @@
           setTimeout(checkAnniversaryEvent, ms(220));
         }
       });
-      if (!('closedBy' in HTMLDialogElement.prototype)) {
-        const outside = (e) => {
-          const r = mfDlg.getBoundingClientRect();
-          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-        };
-        let pressedOutside = false;
-        mfDlg.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
-        mfDlg.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) mfDlg.close('backdrop'); });
-      }
+      wireLightDismiss(mfDlg, null, 'backdrop');
     }
 
     window.addEventListener('hashchange', () => go(location.hash.slice(1)));
@@ -5787,10 +5979,20 @@
     setInterval(tickClaims, 1000);
     renderTop();
 
+    const dismissAppLoader = () => {
+      const ld = $('appLoader');
+      if (!ld) return;
+      requestAnimationFrame(() => {
+        ld.classList.add('done');
+        setTimeout(() => ld.remove(), 420);
+      });
+    };
+
     // If this device was sealed offline via Transfer Code or Anti-Clone Lock, keep screen active!
     if (getOfflineSeal()) {
       renderOfflineScreen();
       go('home');
+      dismissAppLoader();
       return;
     }
 
@@ -5801,6 +6003,7 @@
     const urlRef = new URLSearchParams(location.search).get('ref');
     if (urlRef) {
       go(location.hash.slice(1) || 'home');
+      dismissAppLoader();
       redeemReferInput(urlRef, true).then((ok) => {
         if (ok) go('draw');
         maybeShowOnboarding();
@@ -5808,6 +6011,7 @@
       return;
     }
     go(location.hash.slice(1) || 'home');
+    dismissAppLoader();
     maybeShowOnboarding();
   }
 
