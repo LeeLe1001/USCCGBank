@@ -1,26 +1,38 @@
-import { json, readJson, cleanId, requireDb } from '../_util.js';
-
-const REF_RE = /^REF-[0-9A-Z]{2,3}-[0-9A-Z]{4}-[0-9A-Z]{3}$/;
+import {
+  json,
+  readJson,
+  cleanId,
+  requireDb,
+  verifySaveAuth,
+  REF_RE,
+} from '../_util.js';
 
 /**
  * POST /api/refer/approve
- * Called when a referred friend gets approved for the referred card.
- * Marks THAT friend's claim in referral_claims as 'approved' so the referrer
- * automatically receives a payout for every approved friend!
+ * Called when an authenticated referred friend gets approved for the referred card.
+ * Requires saveId + deviceId + seqToken matching both saves and referral_claims.
  */
 export async function onRequestPost({ request, env }) {
   const db = requireDb(env);
   if (!db) return json({ ok: false, status: 'no_db' }, 503);
 
   const body = await readJson(request);
+  if (body && body.__tooLarge) return json({ ok: false, error: 'Payload too large' }, 413);
   const code = String(body?.code || '').trim().toUpperCase();
-  const redeemerSaveId = cleanId(body?.redeemerSaveId);
+  const redeemerSaveId = cleanId(body?.redeemerSaveId, 80, 8);
+  const redeemerDeviceId = cleanId(body?.redeemerDeviceId, 80, 8);
+  const seqToken = body?.seqToken ? cleanId(body.seqToken, 120, 8) : null;
 
-  if (!REF_RE.test(code) || !redeemerSaveId) {
+  if (!REF_RE.test(code) || !redeemerSaveId || !redeemerDeviceId) {
     return json({ ok: false, error: 'Invalid referral approval payload' }, 400);
   }
 
   const now = Date.now();
+  const auth = await verifySaveAuth(db, redeemerSaveId, redeemerDeviceId, seqToken, now);
+  if (!auth.ok) {
+    return json({ ok: false, status: auth.status }, auth.httpStatus);
+  }
+
   const refRow = await db.prepare(
     'SELECT code, referrer_save_id FROM referrals WHERE code = ?'
   ).bind(code).first();
@@ -30,10 +42,10 @@ export async function onRequestPost({ request, env }) {
   }
 
   const claim = await db.prepare(
-    'SELECT status FROM referral_claims WHERE code = ? AND redeemer_save_id = ?'
+    'SELECT status, redeemer_device_id FROM referral_claims WHERE code = ? AND redeemer_save_id = ?'
   ).bind(code, redeemerSaveId).first();
 
-  if (!claim) {
+  if (!claim || claim.redeemer_device_id !== redeemerDeviceId) {
     return json({ ok: false, status: 'mismatch' }, 403);
   }
   if (claim.status === 'approved' || claim.status === 'paid') {
@@ -44,8 +56,8 @@ export async function onRequestPost({ request, env }) {
   }
 
   const upd = await db.prepare(
-    'UPDATE referral_claims SET status = ?, approved_at = ? WHERE code = ? AND redeemer_save_id = ? AND status = ?'
-  ).bind('approved', now, code, redeemerSaveId, 'redeemed').run();
+    'UPDATE referral_claims SET status = ?, approved_at = ? WHERE code = ? AND redeemer_save_id = ? AND redeemer_device_id = ? AND status = ?'
+  ).bind('approved', now, code, redeemerSaveId, redeemerDeviceId, 'redeemed').run();
 
   return json({ ok: true, notified: Boolean(upd.meta && upd.meta.changes === 1) });
 }

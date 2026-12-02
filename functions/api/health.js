@@ -1,12 +1,21 @@
 import { json, requireDb } from './_util.js';
 
+/**
+ * GET /api/health
+ * Lightweight DB connectivity probe:
+ * - Executes SELECT 1 (0 table rows read -> eliminates full-table COUNT(*) billing amplification)
+ * - Never exposes user counts or raw internal database error messages
+ */
 export async function onRequestGet({ env }) {
   const db = requireDb(env);
-  if (!db) return json({ ok: false, error: 'DB binding missing' }, 503);
+  if (!db) return json({ ok: false, error: 'Database unavailable' }, 503);
   try {
-    const row = await db.prepare('SELECT COUNT(*) AS cnt FROM saves').first();
-    return json({ ok: true, db: 'connected', saves: Number(row?.cnt || 0) });
-  } catch (err) {
-    return json({ ok: false, error: String(err?.message || err) }, 500);
+    const row = await db.prepare('SELECT 1 AS ok').first();
+    if (!row || Number(row.ok) !== 1) {
+      return json({ ok: false, error: 'Database unavailable' }, 503);
+    }
+    return json({ ok: true, db: 'connected' });
+  } catch (_) {
+    return json({ ok: false, error: 'Database unavailable' }, 503);
   }
 }

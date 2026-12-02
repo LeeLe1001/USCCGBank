@@ -4,13 +4,99 @@
  *   monthly cycle, 357-card Dex, 65 trophies, referrals, and stats).
  * - Compresses with native deflate-raw when supported, encrypts via salted
  *   keystream, and appends a 64-bit dual integrity hash (tamper-evident).
- * - Works 100% offline across http://, https://, and file:// with zero backend.
+ * - Enforces strict size caps (anti zip-bomb) and full field sanitization on decode.
  */
 (function () {
   'use strict';
 
   const PREFIX = 'USCCG-XFER-';
   const PEPPER = 'USCCG_BANK_OFFLINE_TRANSFER_2026_V1';
+  const MAX_CODE_LEN = 65536;       // 64 KB max transfer string
+  const MAX_INFLATED_BYTES = 262144; // 256 KB max decompressed JSON (blocks zip-bomb DoS)
+  const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+  const VALID_TIERS = new Set(['N', 'R', 'SR', 'SSR', 'UR']);
+  const VALID_LOG_CATS = new Set(['system', 'apply', 'recon', 'draw', 'credit', 'market', 'mail', 'event', 'lounge']);
+
+  function safeStr(v, maxLen = 120, fallback = '') {
+    const s = String(v ?? fallback);
+    return s.length > maxLen ? s.slice(0, maxLen) : s;
+  }
+
+  function safeNum(v, fallback = 0, min = -1e9, max = 1e9) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.max(min, Math.min(max, n));
+  }
+
+  function safeInt(v, fallback = 0, min = 0, max = 1e9) {
+    return Math.round(safeNum(v, fallback, min, max));
+  }
+
+  function safeDateStr(v, fallback = '2025-01-15') {
+    const s = String(v ?? '').trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : fallback;
+  }
+
+  function safeMonthStr(v, fallback = null) {
+    const s = String(v ?? '').trim();
+    return /^\d{4}-\d{2}$/.test(s) ? s : fallback;
+  }
+
+  function safeNumMap(obj, allowedKeys = null, min = 0, max = 1e9) {
+    const out = {};
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+    for (const [k, v] of Object.entries(obj)) {
+      if (DANGEROUS_KEYS.has(k) || k.length > 64) continue;
+      if (allowedKeys && !allowedKeys.has(k)) continue;
+      out[k] = safeNum(v, 0, min, max);
+    }
+    return out;
+  }
+
+  function safeStrMap(obj, maxValLen = 64, maxEntries = 400) {
+    const out = {};
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+    let count = 0;
+    for (const [k, v] of Object.entries(obj)) {
+      if (count >= maxEntries) break;
+      if (DANGEROUS_KEYS.has(k) || k.length > 120) continue;
+      if (typeof v === 'string') {
+        out[k] = safeStr(v, maxValLen);
+        count++;
+      }
+    }
+    return out;
+  }
+
+  function sanitizeBuilder(cb) {
+    if (!cb || typeof cb !== 'object' || Array.isArray(cb)) return null;
+    if (!cb.active) return null;
+    return {
+      active: true,
+      deposit: safeInt(cb.deposit, 0, 0, 10000),
+      limit: safeInt(cb.limit, 300, 0, 5000),
+      monthsDone: safeInt(cb.monthsDone, 0, 0, 3),
+      startMonth: safeMonthStr(cb.startMonth, '2025-01'),
+    };
+  }
+
+  function sanitizeLogs(rawLogs) {
+    if (!Array.isArray(rawLogs)) return [];
+    const out = [];
+    for (const x of rawLogs.slice(0, 40)) {
+      if (!x || typeof x !== 'object') continue;
+      const rawCat = safeStr(x.cat, 20, 'system').toLowerCase();
+      out.push({
+        ts: safeStr(x.ts, 16, '00:00:00'),
+        sim: safeDateStr(x.sim, '2025-01-01'),
+        cat: VALID_LOG_CATS.has(rawCat) ? rawCat : 'system',
+        msg: safeStr(x.msg, 300, ''),
+        dPts: safeInt(x.dPts, 0, -1e8, 1e8),
+        dScore: safeInt(x.dScore, 0, -900, 900),
+      });
+    }
+    return out;
+  }
 
   function fnv32(bytes, seed) {
     let h = seed >>> 0;
@@ -93,15 +179,44 @@
     }
   }
 
+  // Streaming decompression with hard byte limit to prevent zip-bomb browser OOM
   async function inflateBytes(bytes, flag) {
-    if (flag === 0) return bytes;
+    if (flag === 0) {
+      if (bytes.length > MAX_INFLATED_BYTES) throw new Error('Payload exceeds limit');
+      return bytes;
+    }
+    if (flag !== 1) throw new Error('Unsupported compression flag');
     if (typeof DecompressionStream === 'undefined') throw new Error('No DecompressionStream');
+
     const ds = new DecompressionStream('deflate-raw');
-    const w = ds.writable.getWriter();
-    w.write(bytes);
-    w.close();
-    const buf = await new Response(ds.readable).arrayBuffer();
-    return new Uint8Array(buf);
+    const writer = ds.writable.getWriter();
+    const writePromise = writer.write(bytes).then(() => writer.close()).catch(() => {});
+
+    const reader = ds.readable.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > MAX_INFLATED_BYTES) {
+          await reader.cancel();
+          throw new Error('Decompressed payload exceeds size limit');
+        }
+        chunks.push(value);
+      }
+    } finally {
+      await writePromise;
+    }
+
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const c of chunks) {
+      out.set(c, offset);
+      offset += c.byteLength;
+    }
+    return out;
   }
 
   // Compact state -> minimal wire object using numeric card indices
@@ -162,81 +277,118 @@
   }
 
   function unpackState(wire, cards, blankFactory) {
-    if (!wire || wire.v !== 1) throw new Error('Unsupported transfer version');
+    if (!wire || typeof wire !== 'object' || wire.v !== 1) throw new Error('Unsupported transfer version');
     const b = blankFactory();
-    const fromIdx = (arr) => (arr || []).map((i) => cards[i]?.id).filter(Boolean);
-    const accounts = (wire.ac || []).map((r) => {
+    const fromIdx = (arr) => (Array.isArray(arr) ? arr.slice(0, 500) : []).map((i) => cards[i]?.id).filter(Boolean);
+    const accounts = (Array.isArray(wire.ac) ? wire.ac.slice(0, 500) : []).map((r) => {
+      if (!Array.isArray(r)) return null;
       const c = cards[r[0]];
       if (!c) return null;
+      const openDate = safeDateStr(r[2], '2025-01-15');
+      const rawTier = safeStr(r[7], 8, 'R');
       return {
-        uid: r[1], cardId: c.id, name: c.name, issuer: c.issuer, segment: c.segment,
-        isCharge: Boolean(c.isCharge), openDate: r[2], closedDate: r[3] || null,
-        creditLimit: Number(r[4] || 0), paid: Boolean(r[5]), annivPaid: Number(r[6] || 0),
-        bonusTier: r[7] || 'R', bonusHero: r[8] || '', bonusVal: Number(r[9] || 0),
-        lastUsedDate: r[10] || r[2],
-        activeMonthsSinceUse: Number(r[11] || 0),
-        nextUseDueIn: Number(r[12] || 4),
+        uid: safeStr(r[1], 64, `${Date.now()}`),
+        cardId: c.id, name: c.name, issuer: c.issuer, segment: c.segment,
+        isCharge: Boolean(c.isCharge),
+        openDate,
+        closedDate: r[3] ? safeDateStr(r[3], null) : null,
+        creditLimit: safeInt(r[4], 0, 0, 10_000_000),
+        paid: Boolean(r[5]),
+        annivPaid: safeInt(r[6], 0, 0, 100),
+        bonusTier: VALID_TIERS.has(rawTier) ? rawTier : 'R',
+        bonusHero: safeStr(r[8], 80, ''),
+        bonusVal: safeInt(r[9], 0, 0, 1_000_000),
+        lastUsedDate: safeDateStr(r[10], openDate),
+        activeMonthsSinceUse: safeInt(r[11], 0, 0, 200),
+        nextUseDueIn: safeInt(r[12], 4, 1, 24),
         needsUse: Boolean(r[13]),
         img: c.img, rep: c.rep,
       };
     }).filter(Boolean);
-    const inquiries = (wire.iq || []).map((r) => {
+
+    const inquiries = (Array.isArray(wire.iq) ? wire.iq.slice(0, 1000) : []).map((r) => {
+      if (!Array.isArray(r)) return null;
       const c = cards[r[0]];
       if (!c) return null;
-      return { uid: r[1], cardId: c.id, name: r[4] || c.name, issuer: c.issuer, date: r[2], approved: Boolean(r[3]), img: c.img };
+      return {
+        uid: safeStr(r[1], 64, `${Date.now()}`),
+        cardId: c.id,
+        name: safeStr(r[4] || c.name, 100, c.name),
+        issuer: c.issuer,
+        date: safeDateStr(r[2], '2025-01-15'),
+        approved: Boolean(r[3]),
+        img: c.img,
+      };
     }).filter(Boolean);
-    const referInbox = (wire.ri || []).map((r) => {
+
+    const referInbox = (Array.isArray(wire.ri) ? wire.ri.slice(0, 50) : []).map((r) => {
+      if (!Array.isArray(r)) return null;
       const c = cards[r[0]];
-      return c ? { cardId: c.id, code: r[1], nonce: r[2] } : null;
+      return c ? { cardId: c.id, code: safeStr(r[1], 32), nonce: safeStr(r[2], 16) } : null;
     }).filter(Boolean);
+
+    const cleanSid = typeof wire.sid === 'string' && /^[A-Za-z0-9_\-:]{8,80}$/.test(wire.sid.trim())
+      ? wire.sid.trim()
+      : '';
+    const validEnvTypes = new Set(['standard', 'bank', 'hotel', 'airline', 'business', 'archive', 'premium', 'legend']);
+    const validItemKeys = new Set(Object.keys(b.items || {}));
+    const validStatKeys = new Set(Object.keys(b.stats || {}));
+
+    const timedOffers = Array.isArray(wire.to)
+      ? wire.to.slice(0, 60)
+          .filter((r) => Array.isArray(r) && validEnvTypes.has(r[0]) && safeMonthStr(r[1]))
+          .map((r) => ({ type: r[0], expMonth: safeMonthStr(r[1]), boosted: Boolean(r[2]) }))
+      : [];
+
+    const simDate = safeDateStr(wire.sd, '2025-01-15');
 
     return {
       ...b,
-      saveId: wire.sid || b.saveId,
-      _hadSaveId: Boolean(wire.sid),
-      points: Number(wire.p || 0),
-      envelopes: { ...b.envelopes, ...(wire.e || {}) },
+      saveId: cleanSid || b.saveId,
+      _hadSaveId: Boolean(cleanSid),
+      points: safeInt(wire.p, 0, 0, 1e9),
+      envelopes: { ...b.envelopes, ...safeNumMap(wire.e, validEnvTypes, 0, 999) },
       referInbox,
-      redeemedRefs: Array.isArray(wire.rr) ? wire.rr : [],
-      redeemedAcks: Array.isArray(wire.ra) ? wire.ra : [],
-      items: { ...b.items, ...(wire.it || {}) },
+      redeemedRefs: Array.isArray(wire.rr) ? wire.rr.slice(0, 500).map((x) => safeStr(x, 32)) : [],
+      redeemedAcks: Array.isArray(wire.ra) ? wire.ra.slice(0, 500).map((x) => safeStr(x, 32)) : [],
+      items: { ...b.items, ...safeNumMap(wire.it, validItemKeys, 0, 999) },
       accounts,
       inquiries,
-      simDate: wire.sd || '2025-01-15',
-      lastAppDate: wire.sd || '2025-01-15',
-      baseOpen: wire.bo || '2025-01-15',
-      monthlyUtil: typeof wire.mu === 'number' ? wire.mu : 0.12,
-      monthPayoffDrop: Number(wire.md || 0),
-      monthUtilPenalty: Number(wire.mu_p || 0),
-      baseLimitBoost: Number(wire.bl || 0),
-      mailClaimedMonth: wire.mm || null,
-      postClaimedMonth: wire.pm || null,
-      mailNext: Number(wire.mn || 0),
-      postNext: Number(wire.pn || 0),
-      lastFrMonth: wire.fm || null,
-      openedMonth: wire.om || null,
-      restUntil: Number(wire.ru || 0),
-      loungeMonth: wire.lm || null,
-      loungePts: Number(wire.lp || 0),
-      loungeScore: Number(wire.ls || 0),
-      loungeTotalScore: Number(wire.lt || 0),
-      issuerGreed: wire.ig && typeof wire.ig === 'object' ? wire.ig : {},
-      issuerFreeze: wire.ifz && typeof wire.ifz === 'object' ? wire.ifz : {},
-      timedOffers: Array.isArray(wire.to) ? wire.to.map((r) => ({ type: r[0], expMonth: r[1], boosted: Boolean(r[2]) })) : [],
-      creditBuilder: wire.cb && typeof wire.cb === 'object' ? wire.cb : null,
-      builderScoreBonus: Number(wire.cb_b || 0),
-      builderCoolUntil: wire.cb_cd || null,
-      builderHpForgiven: Number(wire.cb_rm || 0),
-      referMonth: wire.rfm || null,
-      referMonthCount: Number(wire.rfc || 0),
-      myReferCodes: wire.mrc && typeof wire.mrc === 'object' ? wire.mrc : {},
-      logs: Array.isArray(wire.lgs) ? wire.lgs : [],
+      simDate,
+      lastAppDate: simDate,
+      baseOpen: safeDateStr(wire.bo, '2025-01-15'),
+      monthlyUtil: safeNum(wire.mu, 0.12, 0.01, 0.99),
+      monthPayoffDrop: safeNum(wire.md, 0, 0, 1),
+      monthUtilPenalty: safeNum(wire.mu_p, 0, 0, 1),
+      baseLimitBoost: safeInt(wire.bl, 0, 0, 10_000_000),
+      mailClaimedMonth: safeMonthStr(wire.mm, null),
+      postClaimedMonth: safeMonthStr(wire.pm, null),
+      mailNext: safeInt(wire.mn, 0, 0, 4e12),
+      postNext: safeInt(wire.pn, 0, 0, 4e12),
+      lastFrMonth: safeMonthStr(wire.fm, null),
+      openedMonth: safeMonthStr(wire.om, null),
+      restUntil: safeInt(wire.ru, 0, 0, 4e12),
+      loungeMonth: safeMonthStr(wire.lm, null),
+      loungePts: safeInt(wire.lp, 0, 0, 10000),
+      loungeScore: safeInt(wire.ls, 0, 0, 100),
+      loungeTotalScore: safeInt(wire.lt, 0, 0, 100),
+      issuerGreed: safeNumMap(wire.ig, null, 0, 1000),
+      issuerFreeze: safeStrMap(wire.ifz, 16, 50),
+      timedOffers,
+      creditBuilder: sanitizeBuilder(wire.cb),
+      builderScoreBonus: safeInt(wire.cb_b, 0, 0, 100),
+      builderCoolUntil: safeMonthStr(wire.cb_cd, null),
+      builderHpForgiven: safeInt(wire.cb_rm, 0, 0, 100),
+      referMonth: safeMonthStr(wire.rfm, null),
+      referMonthCount: safeInt(wire.rfc, 0, 0, 100),
+      myReferCodes: safeStrMap(wire.mrc, 32, 400),
+      logs: sanitizeLogs(wire.lgs),
       seen: fromIdx(wire.se),
       everOwned: fromIdx(wire.eo),
-      recent: fromIdx(wire.rc),
-      trophies: Array.isArray(wire.tr) ? wire.tr : [],
-      stats: { ...b.stats, ...(wire.st || {}) },
-      dailyLast: wire.dl || null,
+      recent: fromIdx(wire.rc).slice(0, 12),
+      trophies: Array.isArray(wire.tr) ? wire.tr.slice(0, 200).map((x) => safeStr(x, 40)) : [],
+      stats: { ...b.stats, ...safeNumMap(wire.st, validStatKeys, 0, 1e9) },
+      dailyLast: wire.dl ? safeDateStr(wire.dl, null) : null,
       waitNext: 0,
       lastPostDrop: [],
     };
@@ -266,15 +418,16 @@
 
   async function decode(codeStr, cards, blankFactory) {
     const trimmed = String(codeStr || '').trim().replace(/\s+/g, '');
+    if (trimmed.length > MAX_CODE_LEN) throw new Error('Transfer code too large');
     if (!trimmed.startsWith(PREFIX)) throw new Error('Bad prefix');
     const full = fromB64Url(trimmed.slice(PREFIX.length));
     if (full.length < 16) throw new Error('Truncated code');
     const body = full.subarray(0, full.length - 8);
     const givenHash = full.subarray(full.length - 8);
     const expectedHash = mac64(body);
-    for (let i = 0; i < 8; i++) {
-      if (givenHash[i] !== expectedHash[i]) throw new Error('Integrity hash mismatch');
-    }
+    let diff = 0;
+    for (let i = 0; i < 8; i++) diff |= (givenHash[i] ^ expectedHash[i]);
+    if (diff !== 0) throw new Error('Integrity hash mismatch');
     const ver = body[0];
     const flag = body[1];
     if (ver !== 1) throw new Error('Unsupported version');
@@ -286,5 +439,5 @@
     return unpackState(wire, cards, blankFactory);
   }
 
-  window.USCCG_TRANSFER = { encode, decode };
+  window.USCCG_TRANSFER = { encode, decode, sanitizeBuilder, sanitizeLogs };
 })();

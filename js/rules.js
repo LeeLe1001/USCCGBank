@@ -514,9 +514,10 @@
     const r = evaluateAllRules(ref, allAccts, allInq);
     const timeline = [];
 
-    const addEvent = (date, issuer, ruleName, cardName, openDate, effectZh, effectEn, critical) => {
+    const addEvent = (date, issuer, ruleName, cardName, openDate, effectZh, effectEn, critical, tag) => {
       if (!date) return;
       timeline.push({
+        tag: tag || null,
         date,
         month: date.slice(0, 7),
         monthsAway: monthsBetween(ref, date),
@@ -545,7 +546,8 @@
         d, 'Chase', 'Chase 5/24', a.name, a.openDate,
         isCrit ? `出 5/24 解禁（降至 ${after}/24）` : `5/24 槽位释放（降至 ${after}/24）`,
         isCrit ? `Drops under 5/24 (${after}/24 — Unblocked!)` : `5/24 slot drops off (${after}/24)`,
-        isCrit
+        isCrit,
+        `${after}/24`
       );
     });
 
@@ -638,7 +640,7 @@
     const barcClearAcct = p24.length >= 6 ? p24[p24.length - 6] : null;
     const barcClearDate = barcClearAcct ? dropOffDateForMonths(barcClearAcct.openDate, 24) : null;
     if (barcClearAcct) {
-      addEvent(barcClearDate, 'Barclays', 'Barclays 6/24', barcClearAcct.name, barcClearAcct.openDate, '出 Barclays 6/24 解禁（降至 5/24）', 'Drops under Barclays 6/24 (5/24)', true);
+      addEvent(barcClearDate, 'Barclays', 'Barclays 6/24', barcClearAcct.name, barcClearAcct.openDate, '出 Barclays 6/24 解禁（降至 5/24）', 'Drops under Barclays 6/24 (5/24)', true, '5/24');
     }
 
     // 9. US Bank 0/12
@@ -648,9 +650,9 @@
     const usbSafeDate = usbSafeAcct ? dropOffDateForMonths(usbSafeAcct.openDate, 12) : null;
     const usbZeroDate = usbZeroAcct ? dropOffDateForMonths(usbZeroAcct.openDate, 12) : null;
     if (usbSafeAcct) {
-      addEvent(usbSafeDate, 'US Bank', 'US Bank 0/12', usbSafeAcct.name, usbSafeAcct.openDate, 'US Bank 降至 1/12 安全区间', 'US Bank drops to 1/12 safe zone', true);
+      addEvent(usbSafeDate, 'US Bank', 'US Bank 0/12', usbSafeAcct.name, usbSafeAcct.openDate, 'US Bank 降至 1/12 安全区间', 'US Bank drops to 1/12 safe zone', true, '1/12');
     } else if (usbZeroAcct) {
-      addEvent(usbZeroDate, 'US Bank', 'US Bank 0/12', usbZeroAcct.name, usbZeroAcct.openDate, 'US Bank 回归 0/12 完美状态', 'US Bank returns to 0/12', false);
+      addEvent(usbZeroDate, 'US Bank', 'US Bank 0/12', usbZeroAcct.name, usbZeroAcct.openDate, 'US Bank 回归 0/12 完美状态', 'US Bank returns to 0/12', false, '0/12');
     }
 
     const issuers = [
@@ -658,6 +660,7 @@
         id: 'chase524', issuer: 'Chase', ruleName: '5/24',
         status: r.chase524.status, blocked: r.chase524.blocked,
         metric: `${c524Count}/5`,
+        meters: [{ k: '24m', used: c524Count, cap: 5 }],
         clearDate: c524ClearDate,
         clearMonth: c524ClearDate ? c524ClearDate.slice(0, 7) : null,
         nextDate: c524NextDate,
@@ -674,6 +677,7 @@
         id: 'boa234', issuer: 'BoA', ruleName: '2/3/4',
         status: r.boa234.status, blocked: r.boa234.blocked,
         metric: `${r.boa234.m2}/${r.boa234.m12}/${r.boa234.m24}`,
+        meters: [{ k: '2m', used: r.boa234.m2, cap: 2 }, { k: '12m', used: r.boa234.m12, cap: 3 }, { k: '24m', used: r.boa234.m24, cap: 4 }],
         clearDate: boaClearDate,
         clearMonth: boaClearDate ? boaClearDate.slice(0, 7) : null,
         nextDate: boaNextDate,
@@ -690,6 +694,7 @@
         id: 'citi865', issuer: 'Citi', ruleName: '1/8 & 2/65',
         status: r.citi865.status, blocked: r.citi865.blocked,
         metric: `${r.citi865.d8}/1 · ${r.citi865.d65}/2`,
+        meters: [{ k: '8d', used: r.citi865.d8, cap: 1 }, { k: '65d', used: r.citi865.d65, cap: 2 }],
         clearDate: citiClearDate,
         clearMonth: citiClearDate ? citiClearDate.slice(0, 7) : null,
         nextDate: citiNextDate,
@@ -704,6 +709,7 @@
         id: 'amex', issuer: 'AmEx', ruleName: '2/90 & 5-Slot',
         status: r.amex.status, blocked: r.amex.blocked90 || r.amex.blockedSlot,
         metric: `${r.amex.d90}/2 · ${r.amex.slots}/5`,
+        meters: [{ k: '90d', used: r.amex.d90, cap: 2 }, { k: 'slot', used: r.amex.slots, cap: 5 }],
         clearDate: amex90ClearDate,
         clearMonth: amex90ClearDate ? amex90ClearDate.slice(0, 7) : null,
         nextDate: amex90ClearDate,
@@ -720,6 +726,7 @@
         id: 'c1', issuer: 'Capital One', ruleName: '1/6',
         status: r.c1.status, blocked: r.c1.blocked,
         metric: `${r.c1.m6}/1`,
+        meters: [{ k: '6m', used: r.c1.m6, cap: 1 }],
         clearDate: c1ClearDate,
         clearMonth: c1ClearDate ? c1ClearDate.slice(0, 7) : null,
         nextDate: c1ClearDate,
@@ -734,6 +741,7 @@
         id: 'wf', issuer: 'Wells Fargo', ruleName: '1/6',
         status: r.wf.status, blocked: r.wf.blocked,
         metric: `${r.wf.m6}/1`,
+        meters: [{ k: '6m', used: r.wf.m6, cap: 1 }],
         clearDate: wfClearDate,
         clearMonth: wfClearDate ? wfClearDate.slice(0, 7) : null,
         nextDate: wfClearDate,
@@ -748,6 +756,7 @@
         id: 'barclays', issuer: 'Barclays', ruleName: '6/24',
         status: r.barclays.status, blocked: r.barclays.blocked,
         metric: `${r.barclays.count}/6`,
+        meters: [{ k: '24m', used: r.barclays.count, cap: 6 }],
         clearDate: barcClearDate,
         clearMonth: barcClearDate ? barcClearDate.slice(0, 7) : null,
         nextDate: p24[0] ? dropOffDateForMonths(p24[0].openDate, 24) : null,
@@ -762,6 +771,7 @@
         id: 'usbank', issuer: 'US Bank', ruleName: '0/12',
         status: r.usbank.status, blocked: r.usbank.blocked,
         metric: `${r.usbank.count}/12`,
+        meters: [{ k: '12m', used: r.usbank.count, cap: 2 }],
         clearDate: usbSafeDate,
         clearMonth: usbSafeDate ? usbSafeDate.slice(0, 7) : null,
         nextDate: usbZeroDate,

@@ -110,10 +110,10 @@
   };
 
   const ITEMS = {
-    payoff:      { icon: '🧾', price: 1500 },
-    cli:         { icon: '📈', price: 2800 },
-    timeMachine: { icon: '⏳', price: 4500 },
-    reconBoost:  { icon: '📞', price: 2200 },
+    payoff:      { icon: '🧾', price: 1500, svg: 'M7 3.5h10v17l-2.5-1.5L12 20.5l-2.5-1.5L7 20.5zM9.5 10l2 2 3.5-3.5M9.5 15.5h5' },
+    cli:         { icon: '📈', price: 2800, svg: 'M4 18l5-5 3.5 3.5L20 8.5M14.5 8.5H20V14' },
+    timeMachine: { icon: '⏳', price: 4500, svg: 'M7 3.5h10M7 20.5h10M8 3.5c0 4 8 5 8 8.5s-8 4.5-8 8.5M16 3.5c0 4-8 5-8 8.5s8 4.5 8 8.5' },
+    reconBoost:  { icon: '📞', price: 2200, svg: 'M6.5 4h3l1.5 4-2 1.5a10 10 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 6a2 2 0 0 1 2-2Z' },
   };
 
   const BY_TIER = {};
@@ -191,11 +191,11 @@
         issuerGreed: raw.issuerGreed && typeof raw.issuerGreed === 'object' ? raw.issuerGreed : {},
         issuerFreeze: raw.issuerFreeze && typeof raw.issuerFreeze === 'object' ? raw.issuerFreeze : {},
         timedOffers: Array.isArray(raw.timedOffers) ? raw.timedOffers : [],
-        creditBuilder: raw.creditBuilder && typeof raw.creditBuilder === 'object' ? raw.creditBuilder : null,
+        creditBuilder: XFER?.sanitizeBuilder ? XFER.sanitizeBuilder(raw.creditBuilder) : (raw.creditBuilder && typeof raw.creditBuilder === 'object' ? raw.creditBuilder : null),
         builderScoreBonus: Number(raw.builderScoreBonus || 0),
         builderCoolUntil: raw.builderCoolUntil || null,
         builderHpForgiven: Number(raw.builderHpForgiven || 0),
-        logs: Array.isArray(raw.logs) ? raw.logs : [],
+        logs: XFER?.sanitizeLogs ? XFER.sanitizeLogs(raw.logs) : (Array.isArray(raw.logs) ? raw.logs : []),
         envelopes: { ...b.envelopes, ...raw.envelopes },
         referInbox: Array.isArray(raw.referInbox) ? raw.referInbox : [],
         redeemedRefs: Array.isArray(raw.redeemedRefs) ? raw.redeemedRefs : [],
@@ -729,6 +729,23 @@
 
   /* ---------------- HOME ---------------- */
   let showFactorTips = false;
+  function capRing(cur, max, cls) {
+    const k = clamp(max ? cur / max : 0, 0, 1);
+    const C = 2 * Math.PI * 15;
+    return `<svg class="cap-ring ${cls || ''}" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="cr-track"/><circle cx="18" cy="18" r="15" class="cr-fill" stroke-dasharray="${(C * k).toFixed(2)} ${C.toFixed(2)}"/></svg>`;
+  }
+  function renderLoungeStrip() {
+    const el = $('openLoungeBtn');
+    if (!el) return;
+    ensureLoungeMonth();
+    const p = mem.loungePts || 0, sc = mem.loungeScore || 0;
+    el.innerHTML = `
+      <span class="ls-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M6 9h12a3 3 0 0 1 3 3v2a4 4 0 0 1-4 4h-1.2l-1.8-2h-4l-1.8 2H7a4 4 0 0 1-4-4v-2a3 3 0 0 1 3-3ZM8 12v3M6.5 13.5h3M15.5 12.5h.01M17.5 14.5h.01"/></svg></span>
+      <span class="ls-main"><b>${esc(t('lgQuickTitle'))}</b><small>${esc(t('lgQuickSub'))}</small></span>
+      <span class="ls-cap">${capRing(p, LOUNGE_MAX_PTS, 'gold')}<span><b>◆${fmt(p)}</b><small>/${fmt(LOUNGE_MAX_PTS)}</small></span></span>
+      <span class="ls-cap">${capRing(sc, LOUNGE_MAX_SCORE, 'green')}<span><b>+${sc}</b><small>/${LOUNGE_MAX_SCORE} FICO</small></span></span>
+      <span class="ls-go" aria-hidden="true">→</span>`;
+  }
   function renderHome() {
     const h = new Date().getHours();
     $('greetTitle').textContent = h < 5 ? t('greetNight') : h < 12 ? t('greetMorning') : h < 18 ? t('greetAfternoon') : t('greetEvening');
@@ -765,10 +782,19 @@
         const isAct = Boolean(cb && cb.active);
         const reb = isAct && (cb.deposit || 0) > 0 ? 1200 : 900;
         bb.className = `builder-banner ${isAct ? 'active' : ''}`.trim();
+        const md = isAct ? (cb.monthsDone || 0) : 0;
         bb.innerHTML = `
-          <div class="builder-banner-info">
-            <b>${esc(isAct ? t('bldBannerActTitle', { m: cb.monthsDone || 0 }) : t('bldBannerLowTitle'))}</b>
-            <span>${esc(isAct ? t('bldBannerActSub', { reb: fmt(reb) }) : t('bldBannerLowSub'))}</span>
+          <span class="bb-art" aria-hidden="true"><i></i><em>CB</em></span>
+          <div class="bb-main">
+            <div class="bb-title"><b>Credit Builder</b><span class="bb-tag">${esc(isAct ? t('bldBannerTagAct', { m: md }) : t('bldBannerTagLow'))}</span></div>
+            ${isAct ? `
+              <div class="bb-steps">${[1, 2, 3].map((i) => `<i class="${i <= md ? 'done' : i === md + 1 ? 'cur' : ''}"></i>`).join('')}<span class="bb-reb">◆${fmt(reb)}<small>/${esc(t('uMo'))}</small></span></div>` : `
+              <div class="bb-chips">
+                <span><b>0</b> HP</span>
+                <span class="up"><b>+12–18</b> FICO</span>
+                <span class="up"><b>−12%</b> ${esc(t('bldStatUtil'))}</span>
+                <span class="gold"><b>◆900+</b>/${esc(t('uMo'))}</span>
+              </div>`}
           </div>
           <button type="button" class="claim-btn shrink-0" id="builderBannerBtn">${esc(t(isAct ? 'bldBannerBtnManage' : 'bldBannerBtnOpen'))}</button>`;
         $('builderBannerBtn')?.addEventListener('click', openBuilderDialog);
@@ -782,10 +808,15 @@
       sb.hidden = !dueCards.length;
       if (dueCards.length) {
         sb.innerHTML = `
-          <div class="sock-banner-head">${esc(t('sockBannerTitle', { n: dueCards.length }))}</div>
+          <div class="sock-banner-head">
+            <span class="sock-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M3.5 6.5h17v11h-17zM3.5 10h17M7 14.5h4"/></svg></span>
+            <b>${esc(t('sockTitle2', { n: dueCards.length }))}</b>
+            <small>${esc(t('sockHint'))}</small>
+          </div>
           <div class="sock-list">
             ${dueCards.slice(0, 4).map((a) => `
               <div class="sock-item">
+                ${issuerBadge(a.issuer, 'xs')}
                 <span>${esc(a.name)}</span>
                 <button type="button" class="sock-swipe-btn" data-swipe="${esc(a.uid)}">${esc(t('sockBtnSwipe'))}</button>
               </div>`).join('')}
@@ -821,6 +852,8 @@
     const themes = [owned[0], owned[1] || owned[0], owned[2] || owned[0]].map((k) => (k ? ENV_TYPES[k].theme : ''));
     ['s1', 's2', 's3'].forEach((s, i) => { document.querySelector(`#homeStack .${s}`).className = `mini-env ${s} ${themes[i]}`; });
 
+    renderLoungeStrip();
+    renderRuleRadar();
     tickClaims();
 
     const sec = $('recentSec');
@@ -883,6 +916,8 @@
         if (route === 'draw' && phase === 'idle') showEnvelope('preq');
       } else if ($('restDescLine')) {
         $('restDescLine').textContent = t('restDesc', { t: mmss(restLeft) });
+        if ($('restRingT')) $('restRingT').textContent = mmss(restLeft);
+        if ($('restRingFill')) $('restRingFill').style.strokeDashoffset = String(326.73 * (1 - clamp(restLeft / WAIT_MS, 0, 1)));
       }
     }
 
@@ -1874,7 +1909,8 @@
                   <div><small>${esc(t('figCur'))}</small><b>${esc(fmtOffer(c.currentOffer))}</b></div>
                   <div><small>${esc(t('figAth'))}</small><b>${esc(fmtOffer(c.athOffer))}</b></div>
                 </div>
-                ${multi ? `<p class="offer-date"><b>${esc(o.date)}</b> · <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(t('detailsLink'))}</a></p>` : ''}
+                ${multi ? `<p class="offer-date"><b>${esc(o.date)}</b> · <a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(t('detailsLink'))}</a></p>` : ''}
+                ${o.status === 'pending' ? preRuleHtml(c, o.date, multi) : ''}
                 ${action}
               </div>
             </div>`;
@@ -1882,7 +1918,7 @@
         </div>
         ${!isMany ? `<p class="flip-hint">${hasUnflipped ? esc(t('flipHint')) : ''}</p>` : ''}
         <div class="links">
-          ${!multi ? `<a href="${esc(cur.offers[0].card.url)}" target="_blank" rel="noopener">${esc(t('cardDetailsLink'))}</a>` : ''}
+          ${!multi ? `<a href="${esc(cur.offers[0].card.url)}" target="_blank" rel="noopener noreferrer">${esc(t('cardDetailsLink'))}</a>` : ''}
           <button type="button" data-skip>${esc(pending ? (multi ? t('skipBatch') : t('skipSingle')) : t('nextEnv'))}</button>
         </div>
       </div>`;
@@ -2266,6 +2302,43 @@
     }
   }
 
+  // Visual rule meter shown inside a decline letter (replaces reading the counts out of prose)
+  const RULE_TO_ISSUER = { CHASE_524: 'chase524', BOA_234: 'boa234', CITI_865: 'citi865', AMEX_290: 'amex', AMEX_5SLOT: 'amex', C1_16: 'c1', WF_16: 'wf', BARCLAYS_624: 'barclays', USB_012: 'usbank' };
+  function ruleStripHtml(code, dateISO) {
+    const id = RULE_TO_ISSUER[code];
+    if (!id) return '';
+    const cal = R.computeCooldownCalendar(dateISO || mem.simDate, mem.accounts, mem.inquiries);
+    const it = cal.issuers.find((x) => x.id === id);
+    if (!it) return '';
+    return `
+      <div class="rule-strip">
+        ${issuerBadge(it.issuer, 'sm')}
+        <span class="rs-name"><b>${esc(it.issuer)}</b><small>${esc(it.ruleName)}</small></span>
+        <span class="rs-meters">${(it.meters || []).map((m) => pipsHtml(m, { noLabel: (it.meters || []).length === 1 })).join('')}</span>
+        ${it.clearDate ? `<span class="rs-unlock"><small>${esc(t('radarUnlock'))}</small><b>${esc(it.clearDate)}</b></span>` : ''}
+      </div>`;
+  }
+
+  const ISSUER_RULE_ID = { Chase: 'chase524', BoA: 'boa234', Citi: 'citi865', AmEx: 'amex', 'Capital One': 'c1', 'Wells Fargo': 'wf', Barclays: 'barclays', 'US Bank': 'usbank' };
+  function preRuleHtml(card, dateISO, compact) {
+    const id = ISSUER_RULE_ID[card.issuer];
+    if (!id) return '';
+    const cal = R.computeCooldownCalendar(dateISO || mem.simDate, mem.accounts, mem.inquiries);
+    const it = cal.issuers.find((x) => x.id === id);
+    if (!it) return '';
+    if (compact) return `<span class="rule-mini st-${it.status}" title="${esc(it.note)}"><i></i>${esc(it.ruleName)} · ${esc(it.metric)}</span>`;
+    const right = it.blocked
+      ? `<span class="rs-unlock"><small>${esc(t('radarLocked'))} · ${esc(t('radarUnlock'))}</small><b>${esc(it.clearDate || '—')}</b></span>`
+      : `<span class="rs-unlock ok"><small>${esc(t('radarLeft', { n: headroom(it) }))}</small><b>${esc(t('radarOpenLbl'))}</b></span>`;
+    return `
+      <div class="rule-strip pre st-${it.status}" title="${esc(it.note)}">
+        ${issuerBadge(it.issuer, 'sm')}
+        <span class="rs-name"><b>${esc(it.issuer)}</b><small>${esc(it.ruleName)}</small></span>
+        <span class="rs-meters">${(it.meters || []).map((m) => pipsHtml(m, { noLabel: (it.meters || []).length === 1 })).join('')}</span>
+        ${right}
+      </div>`;
+  }
+
   /* ---------------- Result Letters (Anti-Misclick: Pending Multi-Card -> Back to Pre-Q ONLY!) ---------------- */
   function buildResultLetter(reconKickerKey) {
     const o = cur.offers[cur.active];
@@ -2347,7 +2420,7 @@
           <footer class="lt-foot">
             ${ledgerHtml()}
             <div class="actions">
-              ${remaining === 0 ? `<a class="btn-ghost" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(t('cardDetailsLink'))}</a>` : ''}
+              ${remaining === 0 ? `<a class="btn-ghost" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(t('cardDetailsLink'))}</a>` : ''}
               ${primaryNavBtn}
             </div>
           </footer>
@@ -2363,7 +2436,7 @@
             <div class="result-main">
               <p class="lt-kicker red">${esc(t('kickerDeclined'))}</p>
               <h1 class="decline-h">We're unable to approve your application.</h1>
-              <div class="reason"><b>${esc(d.reason.title)}</b><p>${esc(d.reason.body)}</p></div>
+              <div class="reason"><b>${esc(d.reason.title)}</b><p>${esc(d.reason.body)}</p>${ruleStripHtml(d.elig?.ruleCode, o.date)}</div>
               <div class="actions" style="justify-content:flex-start">
                 <button type="button" class="btn-ghost" data-recon>${esc(reconBtnLabel)}</button>
                 ${primaryNavBtn}
@@ -2842,8 +2915,15 @@
       if (ONLINE) {
         const res = await ONLINE.redeemRefer(ref.code, ref.cardId, mem.saveId);
         if (!res.offline && !res.ok) {
+          if (res.status === 'cloned' || res.status === 'desynced' || res.status === 'transferred') {
+            lockSession(res.status);
+            return false;
+          }
           if (res.status === 'self_refer') { setFb(t('refErrSelf'), 'err'); return false; }
           if (res.status === 'already_redeemed') { setFb(t('refErrUsedOnline'), 'err'); return false; }
+          if (res.status === 'rate_limited') { setFb(t('refErrCap'), 'err'); return false; }
+          setFb(t('refErrBad'), 'err');
+          return false;
         }
       }
       mem.redeemedRefs.push(ref.code);
@@ -2885,7 +2965,7 @@
           <div><small>${esc(t('figAth'))}</small><b>${esc(fmtOffer(c.athOffer))}</b></div>
         </div>
         ${owned.length ? `<p style="font-size:13px;color:var(--ink-2);margin-bottom:14px">${esc(t('heldSince', { dates: owned.map((a) => a.openDate).join(', ') }))}</p>` : ''}
-        <a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(t('usccgDetailsLink'))}</a>
+        <a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(t('usccgDetailsLink'))}</a>
         ${owned.length ? `
           <div class="cd-refer-row">
             <button type="button" class="btn-ghost" style="height:38px;padding:0 16px;font-size:12.5px" data-copy="${esc(refUrl)}" data-ref-code="${esc(refCode)}" data-ref-card="${esc(c.id)}" data-ref-pts="${REFER_BONUS[c.rep] || 400}">${esc(t('copyRefLink'))}</button>
@@ -2961,9 +3041,9 @@
         : k === 'reconBoost' && mem.items.reconBoost ? `<small>${esc(t('shopOwned', { n: mem.items.reconBoost }))}</small>`
         : k === 'timeMachine' ? `<small>${esc(rep.ref.slice(0, 7))}</small>` : '';
       return `<div class="shop">
-        <div class="shop-vis"><span class="shop-icon">${it.icon}</span></div>
+        <div class="shop-vis"><span class="shop-medal" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="${it.svg}"/></svg></span></div>
         <div class="shop-name">${esc(t(`item_${k}_name`))}${extra}</div>
-        <p class="shop-desc">${esc(t(`item_${k}_desc`))}</p>
+        <div class="shop-fx" title="${esc(t(`item_${k}_desc`))}">${t(`item_${k}_fx`).split('|').map((x, i) => `<span class="${i === 0 ? 'hl' : ''}">${esc(x)}</span>`).join('')}</div>
         <button type="button" class="buy-btn ${mem.points < it.price ? 'poor' : ''}" data-item="${k}">◆ ${fmt(it.price)}</button>
       </div>`;
     }).join('');
@@ -3139,6 +3219,10 @@
   }
 
   let sessionLocked = false;
+  let lastSessionCheckAt = 0;
+  let lastRewardsPollAt = 0;
+  const SESSION_CHECK_COOLDOWN_MS = 10 * 60 * 1000; // 10 minutes
+  const REWARDS_POLL_COOLDOWN_MS = 5 * 60 * 1000;   // 5 minutes
 
   function lockSession(reason) {
     sessionLocked = true;
@@ -3150,25 +3234,33 @@
     renderOfflineScreen();
   }
 
-  async function checkOnlineSession() {
+  async function checkOnlineSession(force = false) {
     if (!ONLINE || sessionLocked || getOfflineSeal()) return;
+    const now = Date.now();
+    if (!force && (now - lastSessionCheckAt) < SESSION_CHECK_COOLDOWN_MS) return;
+    lastSessionCheckAt = now;
     const res = await ONLINE.verifySession(mem.saveId);
     if (!res.offline && !res.ok && (res.status === 'cloned' || res.status === 'desynced' || res.status === 'transferred')) {
       lockSession(res.status);
     }
   }
 
-  async function pollReferRewards() {
+  async function pollReferRewards(force = false, minCooldownMs = REWARDS_POLL_COOLDOWN_MS) {
     if (!ONLINE || sessionLocked || getOfflineSeal()) return;
+    // Skip D1 calls completely if player has never generated any referral codes
+    if (!mem.myReferCodes || Object.keys(mem.myReferCodes).length === 0) return;
+    const now = Date.now();
+    if (!force && (now - lastRewardsPollAt) < minCooldownMs) return;
+    lastRewardsPollAt = now;
     const res = await ONLINE.pollReferRewards(mem.saveId);
-    if (!res.offline && !res.ok && (res.status === 'cloned' || res.status === 'transferred')) {
+    if (!res.offline && !res.ok && (res.status === 'cloned' || res.status === 'desynced' || res.status === 'transferred')) {
       lockSession(res.status);
       return;
     }
     if (res && res.ok && Array.isArray(res.rewards) && res.rewards.length) {
       for (const rw of res.rewards) {
         const card = BY_ID[rw.cardId];
-        const pts = Number(rw.bonusPts || 400);
+        const pts = Math.min(1300, Math.max(0, Number(rw.bonusPts || 400)));
         const decoded = decodeReferCode(rw.code);
         if (decoded) {
           const ack = encodeAckCode(rw.cardId, decoded.nonce);
@@ -3238,7 +3330,7 @@
       refreshAllUI();
       checkTrophies();
       toast(t('xferOkImport', { seen: mem.seen.length, trophies: mem.trophies.length, pts: fmt(mem.points) }));
-      pollReferRewards();
+      pollReferRewards(true);
       return true;
     } catch (_) {
       if (fbEl) { fbEl.textContent = t('xferErrBad'); fbEl.className = 'refer-hint err'; }
@@ -3300,7 +3392,7 @@
       shownPts = mem.points;
       refreshAllUI();
       go('home');
-      checkOnlineSession();
+      checkOnlineSession(true);
     });
   }
 
@@ -3339,34 +3431,30 @@
         <h2 id="dataTitle">${esc(t('dataTitle'))}</h2>
       </div>
 
-      <section class="data-sec">
+      <section class="data-sec inline">
         <h3>${esc(t('langSecTitle'))}</h3>
-        <p>${esc(t('langSecDesc'))}</p>
         <div class="lang-seg" role="group" aria-label="Language">
           <button type="button" class="${curLang === 'zh' ? 'active' : ''}" data-set-lang="zh">中文</button>
           <button type="button" class="${curLang === 'en' ? 'active' : ''}" data-set-lang="en">English</button>
         </div>
       </section>
 
-      <section class="data-sec">
+      <section class="data-sec inline">
         <h3>${esc(t('speedSecTitle'))}</h3>
-        <p>${esc(t('speedSecDesc'))}</p>
         <div class="speed-seg" role="group" aria-label="Animation Speed">
           ${['slow', 'normal', 'fast', 'none'].map((sp) => `<button type="button" class="${animSpeed === sp ? 'active' : ''}" data-set-speed="${sp}">${esc(t(`spd_${sp}`))}</button>`).join('')}
         </div>
       </section>
 
-      <section class="data-sec">
+      <section class="data-sec inline">
         <h3>${esc(t('guideSecTitle'))}</h3>
-        <p>${esc(t('guideSecDesc'))}</p>
         <div class="data-row">
           <button type="button" class="btn-line" style="height:36px;font-size:12.5px" id="settingsOpenGuideBtn">${esc(t('btnOpenGuide'))}</button>
         </div>
       </section>
 
-      <section class="data-sec">
+      <section class="data-sec inline">
         <h3>${esc(t('logSecTitle'))}</h3>
-        <p>${esc(t('logSecDesc'))}</p>
         <div class="data-row">
           <button type="button" class="btn-line" style="height:36px;font-size:12.5px" id="settingsExportLogBtn">${esc(t('btnExportLogDirect'))}</button>
           <button type="button" class="panel-link" id="settingsOpenLogBtn" style="padding:0 8px">${esc(t('btnOpenLog'))}</button>
@@ -3457,7 +3545,7 @@
       toast(t('resetDone'));
       refreshAllUI();
       go('home');
-      checkOnlineSession();
+      checkOnlineSession(true);
     });
   }
 
@@ -3634,50 +3722,207 @@
   }
 
   /* ---------------- Issuer Cooldown Calendar ---------------- */
+  /* ---------------- Issuer Rule Visuals (shared by Home Radar & Calendar) ---------------- */
+  const ISSUER_MARK = {
+    Chase:         { ab: 'C',  bg: 'linear-gradient(140deg,#2A74CF,#0F3A73)' },
+    AmEx:          { ab: 'AX', bg: 'linear-gradient(140deg,#3B9BEB,#015BAA)' },
+    Citi:          { ab: 'ci', bg: 'linear-gradient(140deg,#1A7FC1,#003B70)', arc: true },
+    BoA:           { ab: 'BA', bg: 'linear-gradient(140deg,#1B3C8F 0 55%,#E31837 55%)' },
+    'Capital One': { ab: 'C1', bg: 'linear-gradient(140deg,#0B5A8E 0 62%,#D03027 62%)' },
+    'Wells Fargo': { ab: 'WF', bg: 'linear-gradient(140deg,#D71E28 0 66%,#FFCD41 66%)' },
+    Barclays:      { ab: 'B',  bg: 'linear-gradient(140deg,#25C0F5,#00395D)' },
+    'US Bank':     { ab: 'US', bg: 'linear-gradient(140deg,#2442B0 0 64%,#D1193E 64%)' },
+  };
+  const issuerBadge = (name, size = '') => {
+    const m = ISSUER_MARK[name] || { ab: String(name || '?').slice(0, 2), bg: '#333' };
+    return `<span class="ib ${size}" style="--ib:${m.bg}" aria-hidden="true">${esc(m.ab)}${m.arc ? '<i></i>' : ''}</span>`;
+  };
+  const meterLabel = (k) => {
+    if (k === 'slot') return t('mSlot');
+    const mt = /^(\d+)([md])$/.exec(k);
+    return mt ? `${mt[1]}${t(mt[2] === 'm' ? 'uMo' : 'uDay')}` : k;
+  };
+  const meterLevel = (m) => (m.used >= m.cap ? 'bad' : (m.cap > 1 && m.used === m.cap - 1) ? 'warn' : 'ok');
+  function pipsHtml(m, opts = {}) {
+    const n = Math.max(1, m.cap);
+    const filled = Math.min(m.used, n);
+    const over = Math.max(0, m.used - n);
+    const lv = meterLevel(m);
+    const dots = Array.from({ length: n }, (_, i) => `<i class="${i < filled ? 'on' : ''}"></i>`).join('');
+    return `<span class="pips lv-${lv} ${opts.big ? 'big' : ''}" title="${esc(meterLabel(m.k))} · ${m.used}/${m.cap}">${opts.noLabel ? '' : `<em>${esc(meterLabel(m.k))}</em>`}<span class="pips-row">${dots}</span>${over ? `<b>+${over}</b>` : ''}</span>`;
+  }
+  const headroom = (it) => Math.max(0, Math.min(...(it.meters || [{ used: 0, cap: 1 }]).map((m) => m.cap - m.used)));
+  const monthsLbl = (n) => (n > 0 ? `${n}<small>${esc(t('radarMo'))}</small>` : `<small class="now">${esc(t('radarNow'))}</small>`);
+
+  // Fractional month offset of an ISO date from the profile date (for timeline positioning)
+  const monthOffset = (ref, iso) => R.diffDays(iso, ref) / 30.4375;
+  function timelineHorizon(cal) {
+    const far = Math.max(
+      0,
+      ...cal.timeline.map((e) => monthOffset(cal.refDate, e.date)),
+      ...cal.issuers.filter((i) => i.blocked && i.clearDate).map((i) => monthOffset(cal.refDate, i.clearDate)),
+    );
+    return clamp(Math.ceil(far + 1), 6, 25);
+  }
+  function axisTicks(ref, H) {
+    const step = H > 13 ? 3 : H > 7 ? 2 : 1;
+    const ticks = [];
+    for (let i = 1; i <= H; i++) {
+      const d = R.addMonthsExact(ref, i, 1);
+      const x = monthOffset(ref, d) / H * 100;
+      if (x > 100) break;
+      const mm = d.slice(5, 7);
+      const isYear = mm === '01';
+      if ((Number(mm) - 1) % step !== 0) continue;
+      ticks.push({ x, lbl: isYear ? d.slice(0, 4) : mm, year: isYear });
+    }
+    return ticks;
+  }
+  const axisHtml = (ticks) => ticks.map((tk) => `<span class="ax-tick ${tk.year ? 'yr' : ''}" style="left:${tk.x.toFixed(2)}%"><em>${esc(tk.lbl)}</em></span>`).join('');
+
+  function issuerTileHtml(it, compact) {
+    const lockTxt = it.blocked && it.clearMonth
+      ? `<span class="rt-cd">${monthsLbl(it.monthsAway)}</span><span class="rt-date">${esc(it.clearDate || it.clearMonth)}</span>`
+      : `<span class="rt-ok">${esc(t('radarOpenLbl'))}</span><span class="rt-date">${esc(t('radarLeft', { n: headroom(it) }))}</span>`;
+    return `
+      <button type="button" class="rtile st-${it.status}" data-open-cal title="${esc(it.note)}">
+        <span class="rtile-top">
+          ${issuerBadge(it.issuer)}
+          <span class="rtile-name"><b>${esc(it.issuer)}</b><small>${esc(it.ruleName)}</small></span>
+          <i class="st-dot" aria-hidden="true"></i>
+        </span>
+        <span class="rtile-meters ${(it.meters || []).length > 1 ? 'multi' : ''}">${(it.meters || []).map((m) => pipsHtml(m, { big: !compact && (it.meters || []).length === 1, noLabel: (it.meters || []).length === 1 })).join('')}</span>
+        <span class="rtile-foot">${it.blocked ? `<span class="rt-k">${esc(t('radarUnlock'))}</span>` : ''}${lockTxt}</span>
+      </button>`;
+  }
+
+  function renderRuleRadar() {
+    const box = $('ruleRadar');
+    if (!box) return;
+    const cal = R.computeCooldownCalendar(mem.simDate || '2025-01-01', mem.accounts, mem.inquiries);
+    const blk = cal.issuers.filter((x) => x.blocked).length;
+    const ok = cal.issuers.length - blk;
+    $('radarDate').textContent = cal.refDate;
+    $('radarSum').innerHTML = `
+      <span class="sum-pill ok"><i></i><b>${ok}</b>${esc(t('radarClear'))}</span>
+      <span class="sum-pill bad"><i></i><b>${blk}</b>${esc(t('radarLocked'))}</span>`;
+    $('radarGrid').innerHTML = cal.issuers.map((it) => issuerTileHtml(it, true)).join('');
+
+    // One-row 24-month track: lock bars stacked as thin lanes + unlock pins
+    const H = timelineHorizon(cal);
+    const ticks = axisTicks(cal.refDate, H);
+    const unlocks = cal.timeline.filter((e) => e.critical);
+    const seen = new Set();
+    const pins = unlocks.filter((e) => { const k = `${e.issuer}|${e.month}`; if (seen.has(k)) return false; seen.add(k); return true; });
+    const lanes = cal.issuers.filter((i) => i.blocked && i.clearDate);
+    const next = pins.slice(0, 4);
+    $('radarTrack').innerHTML = `
+      <div class="rtrack">
+        <div class="rtrack-lanes">
+          ${lanes.map((it) => {
+            const w = clamp(monthOffset(cal.refDate, it.clearDate) / H * 100, 1.2, 100);
+            return `<div class="rlane"><i class="rlane-bar st-${it.status}" style="width:${w.toFixed(2)}%"></i>${issuerBadge(it.issuer, 'xs')}<span class="rlane-end" style="left:${w.toFixed(2)}%"></span></div>`;
+          }).join('') || `<div class="rlane empty">${esc(t('radarNone'))}</div>`}
+        </div>
+        <div class="rtrack-axis"><span class="ax-now"></span>${axisHtml(ticks)}</div>
+      </div>
+      ${next.length ? `
+        <div class="rnext">
+          <span class="rnext-k">${esc(t('radarNext'))}</span>
+          ${next.map((e) => `
+            <span class="rnext-item">${issuerBadge(e.issuer, 'xs')}<b>${esc(e.ruleName.replace(/^(Chase|BoA|Citi|AmEx|C1|WF|Barclays|US Bank)\s*/, ''))}</b>${e.tag ? `<em>→ ${esc(e.tag)}</em>` : ''}<span class="mono">${esc(e.month)}</span></span>`).join('')}
+        </div>` : ''}`;
+  }
+
   function renderCalendarDialog() {
     const cal = R.computeCooldownCalendar(mem.simDate || '2025-01-01', mem.accounts, mem.inquiries);
     const blkCnt = cal.issuers.filter((x) => x.blocked).length;
     const okCnt = cal.issuers.length - blkCnt;
-    const badgeLbl = (st) => t(st === 'danger' ? 'calStatusDanger' : st === 'warn' ? 'calStatusWarn' : 'calStatusOk');
+    const H = timelineHorizon(cal);
+    const ticks = axisTicks(cal.refDate, H);
+    const xOf = (iso) => clamp(monthOffset(cal.refDate, iso) / H * 100, 0, 100);
+
+    const rows = cal.issuers.map((it) => {
+      const evs = cal.timeline.filter((e) => e.issuer === it.issuer);
+      const barW = it.blocked && it.clearDate ? Math.max(1.2, xOf(it.clearDate)) : 0;
+      // Cluster marks that sit within ~2% of each other so dense 5/24 drop-offs stay legible
+      const clusters = [];
+      for (const e of evs) {
+        const x = xOf(e.date);
+        const last = clusters[clusters.length - 1];
+        if (last && x - last.x < 2.2) { last.items.push(e); last.crit = last.crit || e.critical; }
+        else clusters.push({ x, items: [e], crit: e.critical });
+      }
+      const marks = clusters.map((c) => `<i class="gmark ${c.crit ? 'unlock' : 'drop'}" style="left:${c.x.toFixed(2)}%" title="${esc(c.items.map((e) => `${e.date} · ${e.ruleName} · ${e.effect} — ${e.cardName}`).join('\n'))}">${c.items.length > 1 ? `<b>${c.items.length}</b>` : ''}</i>`).join('');
+      const cd = it.blocked && it.clearMonth
+        ? `<b class="g-cd">${monthsLbl(it.monthsAway)}</b><small>${esc(it.clearDate || it.clearMonth)}</small>`
+        : `<b class="g-ok">${esc(t('radarOpenLbl'))}</b><small>${esc(t('radarLeft', { n: headroom(it) }))}</small>`;
+      return `
+        <div class="grow st-${it.status}" title="${esc(it.note)}">
+          <div class="g-id">
+            ${issuerBadge(it.issuer)}
+            <span class="g-name"><b>${esc(it.issuer)}</b><small>${esc(it.ruleName)}</small></span>
+          </div>
+          <div class="g-meters">${(it.meters || []).map((m) => pipsHtml(m, { noLabel: (it.meters || []).length === 1 })).join('')}</div>
+          <div class="g-lane">
+            ${barW ? `<span class="g-bar" style="width:${barW.toFixed(2)}%"></span>` : ''}
+            ${marks}
+          </div>
+          <div class="g-right">${cd}</div>
+        </div>`;
+    }).join('');
+
+    // Upcoming events grouped by month
+    const byMonth = [];
+    for (const ev of cal.timeline.slice(0, 24)) {
+      let g = byMonth[byMonth.length - 1];
+      if (!g || g.month !== ev.month) { g = { month: ev.month, away: ev.monthsAway, items: [] }; byMonth.push(g); }
+      g.items.push(ev);
+    }
 
     $('calendarDialogBody').innerHTML = `
       <div class="cal-head">
-        <p class="eyebrow">${esc(t('calEyebrow'))}</p>
-        <h2 id="calTitle">${esc(t('calTitle'))}</h2>
-        <p class="cal-sub">${esc(t('calSub', { date: cal.refDate, ok: okCnt, blk: blkCnt }))}</p>
+        <div>
+          <p class="eyebrow">${esc(t('calEyebrow'))}</p>
+          <h2 id="calTitle">${esc(t('calTitle'))}</h2>
+        </div>
+        <div class="cal-stats">
+          <span class="cal-stat ok"><b>${okCnt}</b><small>${esc(t('radarClear'))}</small></span>
+          <span class="cal-stat bad"><b>${blkCnt}</b><small>${esc(t('radarLocked'))}</small></span>
+          <span class="cal-stat date"><b>${esc(cal.refDate.slice(5))}</b><small>${esc(cal.refDate.slice(0, 4))}</small></span>
+        </div>
       </div>
-      <div class="cal-grid">
-        ${cal.issuers.map((it) => {
-          const rightTag = it.clearMonth
-            ? `${it.clearMonth} · ${it.monthsAway > 0 ? t('calMonthsAway', { m: it.monthsAway }) : t('calThisMonth')}`
-            : (it.nextMonth ? `→ ${it.nextMonth}` : '');
-          return `
-            <div class="cal-card st-${it.status}">
-              <div class="cal-card-top">
-                <span class="cal-issuer">${esc(it.issuer)}<small>${esc(it.ruleName)}</small></span>
-                <span class="cal-badge ${it.status}">${esc(badgeLbl(it.status))}</span>
-              </div>
-              <div class="cal-metric">
-                <b>${esc(it.metric)}</b>
-                ${rightTag ? `<span>${esc(rightTag)}</span>` : ''}
-              </div>
-              <p class="cal-note">${esc(it.note)}</p>
-            </div>`;
-        }).join('')}
+
+      <div class="gantt" style="--H:${H}">
+        <div class="g-axis-row">
+          <div class="g-legend">
+            <span><i class="lg-bar"></i>${esc(t('calLegendLock'))}</span>
+            <span><i class="gmark drop"></i>${esc(t('calLegendDrop'))}</span>
+            <span><i class="gmark unlock"></i>${esc(t('calLegendUnlock'))}</span>
+          </div>
+          <div class="g-axis">${axisHtml(ticks)}</div>
+          <div></div>
+        </div>
+        ${rows}
       </div>
+
       <div class="cal-tl-sec">
         <h3>${esc(t('calTimelineTitle'))}</h3>
-        ${cal.timeline.length ? `
-          <div class="cal-tl">
-            ${cal.timeline.slice(0, 14).map((ev) => `
-              <div class="cal-ev ${ev.critical ? 'crit' : ''}">
-                <div class="cal-ev-left">
-                  <b>${esc(ev.ruleName)} · ${esc(ev.effect)}</b>
-                  <span>${esc(ev.cardName)} (${esc(t('calCardOrigin', { d: ev.openDate }))})</span>
-                </div>
-                <div class="cal-ev-right">
-                  <strong>${esc(ev.month)}</strong>
-                  <small>${esc(ev.date)} · ${esc(ev.monthsAway > 0 ? t('calMonthsAway', { m: ev.monthsAway }) : t('calThisMonth'))}</small>
+        ${byMonth.length ? `
+          <div class="mlist">
+            ${byMonth.map((g) => `
+              <div class="mgroup">
+                <div class="mg-date"><b>${esc(g.month.slice(5))}</b><small>${esc(g.month.slice(0, 4))}</small><em>${g.away > 0 ? esc(t('calMonthsAway', { m: g.away })) : esc(t('radarNow'))}</em></div>
+                <div class="mg-items">
+                  ${g.items.map((ev) => `
+                    <div class="mev ${ev.critical ? 'crit' : ''}">
+                      ${issuerBadge(ev.issuer, 'sm')}
+                      <span class="mev-main">
+                        <b>${esc(ev.ruleName)}${ev.tag ? ` <em>→ ${esc(ev.tag)}</em>` : ev.critical ? ' <em class="unl">✓</em>' : ''}</b>
+                        <small>${esc(ev.cardName)}</small>
+                      </span>
+                      <span class="mev-d">${esc(ev.date.slice(5))}</span>
+                    </div>`).join('')}
                 </div>
               </div>`).join('')}
           </div>` : `<p class="empty-line" style="padding:18px 0">${esc(t('calTimelineEmpty'))}</p>`}
@@ -3713,28 +3958,36 @@
   function renderLoungeDialog() {
     stopArcade();
     ensureLoungeMonth();
-    const capLine = t('loungeCap', {
-      pts: mem.loungePts || 0, maxPts: LOUNGE_MAX_PTS,
-      sc: mem.loungeScore || 0, maxSc: LOUNGE_MAX_SCORE,
-      tot: mem.loungeTotalScore || 0, maxTot: LOUNGE_MAX_TOTAL_SCORE,
-    });
-
     const isDino = loungeTab === 'dino';
+    const capsHtml = () => `
+      <div class="lg-cap">${capRing(mem.loungePts || 0, LOUNGE_MAX_PTS, 'gold')}<span><b>◆${fmt(mem.loungePts || 0)}<small>/${fmt(LOUNGE_MAX_PTS)}</small></b><em>${esc(t('lgCapPts'))}</em></span></div>
+      <div class="lg-cap">${capRing(mem.loungeScore || 0, LOUNGE_MAX_SCORE, 'green')}<span><b>+${mem.loungeScore || 0}<small>/${LOUNGE_MAX_SCORE}</small></b><em>${esc(t('lgCapSc'))}</em></span></div>
+      <div class="lg-cap">${capRing(mem.loungeTotalScore || 0, LOUNGE_MAX_TOTAL_SCORE, 'blue')}<span><b>+${mem.loungeTotalScore || 0}<small>/${LOUNGE_MAX_TOTAL_SCORE}</small></b><em>${esc(t('lgCapTot'))}</em></span></div>`;
+    const kbd = (k) => `<kbd>${k}</kbd>`;
+    const hint = isDino
+      ? `<span>${kbd('Space')}${kbd('↑')}<em>${esc(t('lgKeyJump'))}</em></span><span>${kbd('↓')}<em>${esc(t('lgKeyDuck'))}</em></span><span class="mut">${esc(t('lgKeyDouble'))}</span>`
+      : `<span>${kbd('←')}${kbd('↑')}${kbd('↓')}${kbd('→')}<em>${esc(t('lgKeyMove'))}</em></span><span><i class="lg-dot good"></i><em>${esc(t('lgSnakeGood'))}</em></span><span><i class="lg-dot bad"></i><em>${esc(t('lgSnakeBad'))}</em></span><span class="mut">${esc(t('lgSnakeMin'))}</span>`;
+    const gameTab = (key, icon, title, reward, cls) => `
+      <button type="button" class="lg-game ${loungeTab === key ? 'active' : ''}" data-lgtab="${key}" role="tab" aria-selected="${loungeTab === key}">
+        <span class="lg-game-ic" aria-hidden="true">${icon}</span>
+        <span class="lg-game-tx"><b>${esc(title)}</b><small class="${cls}">${esc(reward)}</small></span>
+      </button>`;
+    const dinoIc = '<svg viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" d="M3 19h18M6 19l3-6h4l2 3h3M9 13l1-4h4"/><circle cx="15.5" cy="6" r="1.6" fill="currentColor"/></svg>';
+    const snakeIc = '<svg viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" d="M4 17h9a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h9"/><circle cx="19.5" cy="5" r="1.4" fill="currentColor"/><circle cx="4" cy="17" r="1" fill="currentColor"/></svg>';
     $('loungeDialogBody').innerHTML = `
       <div class="lounge-head">
         <p class="eyebrow">${esc(t('loungeEyebrow'))}</p>
         <h2 id="loungeTitle">${esc(t('loungeTitle'))}</h2>
-        <p class="lounge-sub">${esc(t('loungeSub'))}</p>
       </div>
-      <div class="lounge-cap" id="loungeCapEl">${esc(capLine)}</div>
-      <div class="lounge-tabs" role="tablist">
-        <button type="button" class="f-btn ${isDino ? 'active' : ''}" data-lgtab="dino">${esc(t('loungeTabDino'))}</button>
-        <button type="button" class="f-btn ${!isDino ? 'active' : ''}" data-lgtab="snake">${esc(t('loungeTabSnake'))}</button>
+      <div class="lg-caps" id="loungeCapEl">${capsHtml()}</div>
+      <div class="lg-games" role="tablist">
+        ${gameTab('dino', dinoIc, t('loungeTabDino'), t('lgRewardPts'), 'gold')}
+        ${gameTab('snake', snakeIc, t('loungeTabSnake'), t('lgRewardSc'), 'green')}
       </div>
       <div class="lounge-stage">
         <div class="arcade-wrap">
-          <p class="arcade-hint">${esc(t(isDino ? 'arcDinoHint' : 'arcSnakeHint'))}</p>
           <canvas id="arcadeCanvas" class="arcade-canvas ${isDino ? '' : 'snake'}"></canvas>
+          <div class="arcade-hint">${hint}</div>
           ${isDino ? `
             <div class="arcade-ctrls">
               <button type="button" class="arc-btn primary" id="arcJumpBtn">${esc(t('arcBtnJump'))}</button>
@@ -3765,13 +4018,7 @@
     const canvas = $('arcadeCanvas');
     const resEl = $('arcadeResult');
     const updateCapUi = () => {
-      if ($('loungeCapEl')) {
-        $('loungeCapEl').textContent = t('loungeCap', {
-          pts: mem.loungePts || 0, maxPts: LOUNGE_MAX_PTS,
-          sc: mem.loungeScore || 0, maxSc: LOUNGE_MAX_SCORE,
-          tot: mem.loungeTotalScore || 0, maxTot: LOUNGE_MAX_TOTAL_SCORE,
-        });
-      }
+      if ($('loungeCapEl')) $('loungeCapEl').innerHTML = capsHtml();
     };
 
     if (isDino && window.USCCG_ARCADE) {
@@ -3885,54 +4132,81 @@
     const isAct = Boolean(cb && cb.active);
     const rep = creditReport();
     const inCool = Boolean(mem.builderCoolUntil && curMonth() < mem.builderCoolUntil);
+    const md = isAct ? Math.max(0, Math.min(3, Math.floor(Number(cb.monthsDone) || 0))) : 0;
+    const isDep = isAct && (Number(cb.deposit) || 0) > 0;
+    const cbLim = isAct ? Math.max(0, Math.floor(Number(cb.limit) || 0)) : 0;
+
+    // 3-month projection sparkline (midpoint +15/mo, capped at builder max)
+    const base = rep.score;
+    const pts = [0, 1, 2, 3].map((i) => (isAct && i <= md ? base - (md - i) * 15 : base + Math.max(0, i - md) * 15));
+    const lo = Math.min(...pts) - 10, hi = Math.max(...pts) + 10;
+    const W = 220, Hh = 74;
+    const xy = pts.map((v, i) => [12 + i * ((W - 24) / 3), 8 + (Hh - 26) * (1 - (v - lo) / Math.max(1, hi - lo))]);
+    const path = xy.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+    const area = `${path} L${xy[3][0].toFixed(1)} ${Hh - 16} L${xy[0][0].toFixed(1)} ${Hh - 16} Z`;
+    const lbls = [t('bldNow'), 'M1', 'M2', `M3`];
+    const spark = `
+      <svg class="bld-spark" viewBox="0 0 ${W} ${Hh}" aria-hidden="true">
+        <defs><linearGradient id="bsg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5FD3A0" stop-opacity=".35"/><stop offset="1" stop-color="#5FD3A0" stop-opacity="0"/></linearGradient></defs>
+        <path d="${area}" fill="url(#bsg)"/>
+        ${md > 0 ? `<path d="${xy.slice(0, md + 1).map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ')}" fill="none" stroke="#5FD3A0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+        <path d="${xy.slice(md).map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ')}" fill="none" stroke="#5FD3A0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4" opacity=".85"/>
+        ${xy.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i === (isAct ? md : 0) ? 4.5 : 3}" class="${i <= md && isAct ? 'done' : i === 0 ? 'done' : ''}"/>
+        <text x="${p[0].toFixed(1)}" y="${Hh - 3}" text-anchor="middle">${esc(lbls[i])}</text>
+        <text x="${p[0].toFixed(1)}" y="${(p[1] - 8).toFixed(1)}" text-anchor="middle" class="v">${Math.round(pts[i])}</text>`).join('')}
+      </svg>`;
+
+    const plan = (key, dep, lim, reb, grad, primary) => `
+      <div class="bld-plan ${primary ? 'primary' : ''}">
+        <div class="bp-head"><b>${esc(t(key === 'free' ? 'bldPlanFree' : 'bldPlanDep'))}</b><span class="bp-lim">$${fmt(lim)}</span></div>
+        <dl>
+          <div><dt>${esc(t('bldRowDep'))}</dt><dd>${dep ? `◆${fmt(dep)}` : '◆0'}</dd></div>
+          <div><dt>${esc(t('bldRowReb'))}</dt><dd class="g">+◆${fmt(reb)}</dd></div>
+          <div><dt>${esc(t('bldRowGrad'))}</dt><dd class="g">+◆${fmt(grad)}</dd></div>
+        </dl>
+        <button type="button" class="${primary ? 'btn-gold' : 'btn-line'} bp-btn ${!primary && mem.points < dep ? 'poor' : ''}" id="${key === 'free' ? 'bldFreeBtn' : 'bldDepBtn'}">${esc(t('bldPick'))}</button>
+      </div>`;
 
     let actionArea = '';
     if (isAct) {
-      const pct = Math.min(100, Math.round(((cb.monthsDone || 0) / 3) * 100));
       actionArea = `
-        <div class="bld-prog">
-          <p style="font-size:13px;color:var(--tx)">${esc(t('bldActiveProg', { m: cb.monthsDone || 0 }))}</p>
-          <div class="bld-prog-bar"><i style="width:${pct}%"></i></div>
-          <div class="data-row"><button type="button" class="btn-danger" id="bldCancelBtn">${esc(t('bldBtnCancel'))}</button></div>
-        </div>`;
+        <div class="bld-steps">
+          ${[1, 2, 3].map((i) => `<div class="bs ${i <= md ? 'done' : i === md + 1 ? 'cur' : ''}"><i>${i <= md ? '✓' : i}</i><span>M${i}</span><small>+◆${fmt(isDep ? 1200 : 900)}</small></div>`).join('<span class="bs-line"></span>')}
+          <span class="bs-line"></span>
+          <div class="bs grad"><i>🎓</i><span>${esc(t('bldGrad'))}</span><small>+◆${fmt(isDep ? 3000 : 1800)}</small></div>
+        </div>
+        <button type="button" class="bld-exit" id="bldCancelBtn">${esc(t('bldExit'))}</button>`;
     } else if (inCool) {
       actionArea = `<p class="refer-hint err">${esc(t('bldCoolNote', { ym: mem.builderCoolUntil }))}</p>`;
     } else {
-      actionArea = `
-        <div class="data-row" style="flex-direction:column;align-items:stretch">
-          <button type="button" class="btn-gold" style="height:44px;font-size:13px" id="bldFreeBtn">${esc(t('bldBtnFree'))}</button>
-          <button type="button" class="btn-line ${mem.points < 500 ? 'poor' : ''}" style="height:42px;font-size:13px" id="bldDepBtn">${esc(t('bldBtnDep'))}</button>
-        </div>`;
+      actionArea = `<div class="bld-plans">${plan('free', 0, 300, 900, 1800, true)}${plan('dep', 500, 1000, 1200, 3000, false)}</div>`;
     }
 
     $('builderDialogBody').innerHTML = `
       <div class="bld-head">
         <p class="eyebrow">${esc(t('bldEyebrow'))}</p>
         <h2 id="bldTitle">${esc(t('bldTitle'))}</h2>
-        <p class="lounge-sub">${esc(t('bldDesc'))}</p>
       </div>
-      <div class="bld-card-art">
-        <div class="bld-art-top"><span>USCCG SECURED</span><span>0 HP · BUILDER</span></div>
-        <div class="bld-art-mid">Credit Builder</div>
-        <div class="bld-art-bot"><span>FICO ${rep.score}</span><span>${isAct ? `MONTH ${cb.monthsDone || 0}/3 · $${cb.limit}` : '3-MONTH PLAN'}</span></div>
+      <div class="bld-hero">
+        <div class="bld-card-art">
+          <div class="bld-art-top"><span>USCCG SECURED</span><span class="bld-chip"></span></div>
+          <div class="bld-art-mid">Credit Builder</div>
+          <div class="bld-art-bot"><span>FICO ${Number(rep.score) || 0}</span><span>${isAct ? `${md}/3 · $${fmt(cbLim)}` : '0 HP'}</span></div>
+        </div>
+        <div class="bld-proj">
+          <small>${esc(t('bldProjTitle'))}</small>
+          ${spark}
+        </div>
       </div>
-      <div class="bld-grid">
-        <div class="bld-panel pros">
-          <h4>${esc(t('bldProsTitle'))}</h4>
-          <ul>
-            <li>${esc(t('bldPro1'))}</li>
-            <li>${esc(t('bldPro2'))}</li>
-            <li>${esc(t('bldPro3'))}</li>
-          </ul>
-        </div>
-        <div class="bld-panel cons">
-          <h4>${esc(t('bldConsTitle'))}</h4>
-          <ul>
-            <li>${esc(t('bldCon1'))}</li>
-            <li>${esc(t('bldCon2'))}</li>
-            <li>${esc(t('bldCon3'))}</li>
-          </ul>
-        </div>
+      <div class="bld-stats">
+        <div><b>0</b><small>${esc(t('bldStatHp'))}</small></div>
+        <div class="up"><b>+12–18</b><small>${esc(t('bldStatSc'))}</small></div>
+        <div class="up"><b>−12%</b><small>${esc(t('bldStatUtil'))}</small></div>
+        <div class="gold"><b>◆${isAct ? fmt(isDep ? 1200 : 900) : '900+'}</b><small>${esc(t('bldStatReb'))}</small></div>
+      </div>
+      <div class="bld-locks">
+        <span class="bl-k">${esc(t('bldLocksTitle'))}</span>
+        ${['bldLock1', 'bldLock2', 'bldLock3', 'bldLock4'].map((k) => `<span class="bl-chip"><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>${esc(t(k))}</span>`).join('')}
       </div>
       ${actionArea}`;
 
@@ -3991,18 +4265,23 @@
         </div>
       </div>
       <div class="log-list">
-        ${filtered.length ? filtered.map((x) => `
+        ${filtered.length ? filtered.map((x) => {
+          const dPts = Number(x?.dPts) || 0;
+          const dScore = Number(x?.dScore) || 0;
+          const catStr = String(x?.cat || 'system').replace(/[^a-z0-9_-]/gi, '').slice(0, 20) || 'system';
+          return `
           <div class="log-row">
             <div class="log-meta">
-              <span class="log-cat c-${esc(x.cat)}">${esc(x.cat.toUpperCase())}</span>
-              <span>${esc(x.sim)} · ${esc(x.ts)}</span>
-              ${(x.dPts || x.dScore) ? `<span class="log-deltas">
-                ${x.dPts ? `<b class="${x.dPts > 0 ? 'pos' : 'neg'}">${x.dPts > 0 ? '+' : ''}◆${fmt(x.dPts)}</b>` : ''}
-                ${x.dScore ? `<b class="${x.dScore > 0 ? 'pos' : 'neg'}">FICO ${x.dScore > 0 ? '+' : ''}${x.dScore}</b>` : ''}
+              <span class="log-cat c-${esc(catStr)}">${esc(catStr.toUpperCase())}</span>
+              <span>${esc(x?.sim)} · ${esc(x?.ts)}</span>
+              ${(dPts || dScore) ? `<span class="log-deltas">
+                ${dPts ? `<b class="${dPts > 0 ? 'pos' : 'neg'}">${dPts > 0 ? '+' : ''}◆${fmt(dPts)}</b>` : ''}
+                ${dScore ? `<b class="${dScore > 0 ? 'pos' : 'neg'}">FICO ${dScore > 0 ? '+' : ''}${fmt(dScore)}</b>` : ''}
               </span>` : ''}
             </div>
-            <div class="log-msg">${esc(x.msg)}</div>
-          </div>`).join('') : `<p class="empty-line" style="padding:24px 0">${esc(t('logEmpty'))}</p>`}
+            <div class="log-msg">${esc(x?.msg)}</div>
+          </div>`;
+        }).join('') : `<p class="empty-line" style="padding:24px 0">${esc(t('logEmpty'))}</p>`}
       </div>`;
 
     $('logDialogBody').querySelectorAll('[data-logf]').forEach((b) => {
@@ -4101,7 +4380,7 @@
       const cp = e.target.closest('[data-copy]');
       if (cp) {
         if (cp.dataset.refCode && ONLINE) {
-          ONLINE.createRefer(cp.dataset.refCode, cp.dataset.refCard, mem.saveId, Number(cp.dataset.refPts || 400));
+          ONLINE.createRefer(cp.dataset.refCode, cp.dataset.refCard, mem.saveId);
         }
         copyText(cp.dataset.copy);
         return;
@@ -4115,7 +4394,7 @@
       const sell = e.target.closest('[data-sell]');
       if (sell) { sellCard(sell.dataset.sell, sell); return; }
       const mt = e.target.closest('[data-mtab]');
-      if (mt) { mtab = mt.dataset.mtab; renderMarket(); if (mtab === 'refer') pollReferRewards(); return; }
+      if (mt) { mtab = mt.dataset.mtab; renderMarket(); if (mtab === 'refer') pollReferRewards(false, 30_000); return; }
       const trf = e.target.closest('[data-tfilter]');
       if (trf) {
         trophyFilter = trf.dataset.tfilter;
@@ -4183,9 +4462,12 @@
     window.addEventListener('storage', (e) => {
       if (e.key === OFFLINE_KEY && getOfflineSeal()) renderOfflineScreen();
     });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        checkOnlineSession(false).then(() => pollReferRewards(false));
+      }
+    });
     setInterval(tickClaims, 1000);
-    setInterval(() => { if (!document.hidden) checkOnlineSession(); }, 60000);
-    setInterval(() => { if (!document.hidden) pollReferRewards(); }, 45000);
     renderTop();
 
     // If this device was sealed offline via Transfer Code or Anti-Clone Lock, keep screen active!
@@ -4197,7 +4479,7 @@
 
     // Persist saveId cleanly for legacy saves upgrading seamlessly (zero data loss)
     save();
-    checkOnlineSession().then(() => pollReferRewards());
+    checkOnlineSession(true).then(() => pollReferRewards(true));
 
     const urlRef = new URLSearchParams(location.search).get('ref');
     if (urlRef) {

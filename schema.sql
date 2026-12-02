@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS saves (
 );
 
 CREATE INDEX IF NOT EXISTS idx_saves_pending_hash ON saves(pending_transfer_hash);
+CREATE INDEX IF NOT EXISTS idx_saves_updated_at ON saves(updated_at);
 
 -- Prevents re-importing legacy/offline Transfer Codes more than once
 CREATE TABLE IF NOT EXISTS redeemed_codes (
@@ -41,6 +42,7 @@ CREATE TABLE IF NOT EXISTS referrals (
 );
 
 CREATE INDEX IF NOT EXISTS idx_referrals_referrer_status ON referrals(referrer_save_id, status);
+CREATE INDEX IF NOT EXISTS idx_referrals_referrer_created ON referrals(referrer_save_id, created_at);
 
 -- Multi-friend referral claims: 1 REF code can be shared to many friends,
 -- while blocking self-refer and limiting each friend (save or device) to 1 claim per code.
@@ -58,3 +60,5 @@ CREATE TABLE IF NOT EXISTS referral_claims (
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_ref_claims_code_dev ON referral_claims(code, redeemer_device_id);
 CREATE INDEX IF NOT EXISTS idx_ref_claims_code_status ON referral_claims(code, status);
+CREATE INDEX IF NOT EXISTS idx_ref_claims_code_status_app ON referral_claims(code, status, approved_at);
+CREATE INDEX IF NOT EXISTS idx_ref_claims_ip_time ON referral_claims(redeemed_ip_hash, redeemed_at);

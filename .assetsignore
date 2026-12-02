@@ -1,0 +1,13 @@
+# Exclude non-frontend files from static asset uploads
+schema.sql
+wrangler.toml
+README.md
+LICENSE
+.gitignore
+.git
+.wrangler
+deploy
+scripts
+functions
+node_modules
+*.log

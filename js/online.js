@@ -3,13 +3,15 @@
  * - Gracefully degrades to offline mode on localhost / file:// (when /api/* returns 404).
  * - Enforces single-device save binding + rotating seqToken via Web Locks API so multiple
  *   tabs in the same browser stay synced while raw localStorage / profile clones lock out.
- * - Registers & burns one-time Transfer Codes and powers automatic online Referral payouts.
+ * - Registers & burns one-time Transfer Codes and powers automatic online Referral payouts
+ *   with POST requests, seqToken authentication, and local dedupe to minimize D1 usage.
  */
 (function () {
   'use strict';
 
   const DEVICE_KEY = 'usccg_bank_device_id';
   const SEQ_KEY = 'usccg_bank_seq_token';
+  const REG_REFS_KEY = 'usccg_bank_reg_refs_v1';
 
   function randHex(len) {
     const bytes = new Uint8Array(Math.ceil(len / 2));
@@ -52,7 +54,32 @@
   }
 
   function clearSeqToken() {
-    try { localStorage.removeItem(SEQ_KEY); } catch (_) {}
+    try {
+      localStorage.removeItem(SEQ_KEY);
+      localStorage.removeItem(REG_REFS_KEY);
+    } catch (_) {}
+  }
+
+  function loadRegisteredRefs() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(REG_REFS_KEY) || '[]');
+      return new Set(Array.isArray(raw) ? raw.filter((x) => typeof x === 'string') : []);
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function markRefRegistered(saveId, code) {
+    try {
+      const set = loadRegisteredRefs();
+      set.add(`${saveId}:${code}`);
+      const arr = Array.from(set).slice(-400);
+      localStorage.setItem(REG_REFS_KEY, JSON.stringify(arr));
+    } catch (_) {}
+  }
+
+  function isRefRegistered(saveId, code) {
+    return loadRegisteredRefs().has(`${saveId}:${code}`);
   }
 
   // Pure-JS SHA-256 fallback for insecure origins where crypto.subtle is unavailable
@@ -134,6 +161,7 @@
     try {
       const res = await fetch(path, {
         cache: 'no-store',
+        credentials: 'same-origin',
         ...opts,
         headers: {
           'Content-Type': 'application/json',
@@ -143,6 +171,10 @@
       if (res.status === 404 || res.status === 405 || res.status === 501) {
         backendOnline = false;
         return { offline: true, ok: false, status: 'offline' };
+      }
+      if (res.status === 429) {
+        backendOnline = true;
+        return { offline: false, ok: false, httpStatus: 429, status: 'rate_limited' };
       }
       const ct = res.headers.get('content-type') || '';
       if (!ct.includes('application/json')) {
@@ -165,20 +197,28 @@
     return backendOnline === true;
   }
 
+  async function verifySessionUnlocked(saveId) {
+    const deviceId = getDeviceId();
+    const seqToken = getSeqToken();
+    const res = await apiFetch('/api/session/verify', {
+      method: 'POST',
+      body: JSON.stringify({ saveId, deviceId, seqToken }),
+    });
+    if (res.ok && res.seqToken) {
+      setSeqToken(res.seqToken);
+    }
+    return res;
+  }
+
+  async function ensureSessionUnlocked(saveId) {
+    if (getSeqToken()) return { offline: false, ok: true };
+    if (backendOnline === false) return { offline: true, ok: false, status: 'offline' };
+    return verifySessionUnlocked(saveId);
+  }
+
   async function verifySession(saveId) {
     if (!saveId) return { offline: true, ok: false };
-    return withSessionLock(async () => {
-      const deviceId = getDeviceId();
-      const seqToken = getSeqToken();
-      const res = await apiFetch('/api/session/verify', {
-        method: 'POST',
-        body: JSON.stringify({ saveId, deviceId, seqToken }),
-      });
-      if (res.ok && res.seqToken) {
-        setSeqToken(res.seqToken);
-      }
-      return res;
-    });
+    return withSessionLock(() => verifySessionUnlocked(saveId));
   }
 
   async function issueTransfer(saveId, codeStr) {
@@ -221,46 +261,78 @@
     });
   }
 
-  async function createRefer(code, cardId, referrerSaveId, bonusPts) {
-    return apiFetch('/api/refer/create', {
-      method: 'POST',
-      body: JSON.stringify({
-        code,
-        cardId,
-        referrerSaveId,
-        referrerDeviceId: getDeviceId(),
-        bonusPts,
-      }),
+  async function createRefer(code, cardId, referrerSaveId) {
+    if (!code || !cardId || !referrerSaveId) return { offline: true, ok: false };
+    if (isRefRegistered(referrerSaveId, code)) {
+      return { offline: false, ok: true, code, cached: true };
+    }
+    return withSessionLock(async () => {
+      const ensured = await ensureSessionUnlocked(referrerSaveId);
+      if (ensured.offline || !ensured.ok) return ensured;
+      const res = await apiFetch('/api/refer/create', {
+        method: 'POST',
+        body: JSON.stringify({
+          code,
+          cardId,
+          referrerSaveId,
+          referrerDeviceId: getDeviceId(),
+          seqToken: getSeqToken(),
+        }),
+      });
+      if (res.ok) markRefRegistered(referrerSaveId, code);
+      return res;
     });
   }
 
   async function redeemRefer(code, cardId, redeemerSaveId) {
-    return apiFetch('/api/refer/redeem', {
-      method: 'POST',
-      body: JSON.stringify({
-        code,
-        cardId,
-        redeemerSaveId,
-        redeemerDeviceId: getDeviceId(),
-      }),
+    if (!code || !redeemerSaveId) return { offline: true, ok: false };
+    return withSessionLock(async () => {
+      const ensured = await ensureSessionUnlocked(redeemerSaveId);
+      if (ensured.offline || !ensured.ok) return ensured;
+      return apiFetch('/api/refer/redeem', {
+        method: 'POST',
+        body: JSON.stringify({
+          code,
+          cardId,
+          redeemerSaveId,
+          redeemerDeviceId: getDeviceId(),
+          seqToken: getSeqToken(),
+        }),
+      });
     });
   }
 
   async function approveRefer(code, redeemerSaveId) {
-    return apiFetch('/api/refer/approve', {
-      method: 'POST',
-      body: JSON.stringify({
-        code,
-        redeemerSaveId,
-        redeemerDeviceId: getDeviceId(),
-      }),
+    if (!code || !redeemerSaveId) return { offline: true, ok: false };
+    return withSessionLock(async () => {
+      const ensured = await ensureSessionUnlocked(redeemerSaveId);
+      if (ensured.offline || !ensured.ok) return ensured;
+      return apiFetch('/api/refer/approve', {
+        method: 'POST',
+        body: JSON.stringify({
+          code,
+          redeemerSaveId,
+          redeemerDeviceId: getDeviceId(),
+          seqToken: getSeqToken(),
+        }),
+      });
     });
   }
 
   async function pollReferRewards(saveId) {
     if (!saveId) return { offline: true, ok: false, rewards: [] };
-    const qs = new URLSearchParams({ saveId, deviceId: getDeviceId() });
-    return apiFetch(`/api/refer/rewards?${qs.toString()}`, { method: 'GET' });
+    return withSessionLock(async () => {
+      const ensured = await ensureSessionUnlocked(saveId);
+      if (ensured.offline || !ensured.ok) return { ...ensured, rewards: [] };
+      return apiFetch('/api/refer/rewards', {
+        method: 'POST',
+        body: JSON.stringify({
+          saveId,
+          deviceId: getDeviceId(),
+          seqToken: getSeqToken(),
+        }),
+      });
+    });
   }
 
   window.USCCG_ONLINE = {
