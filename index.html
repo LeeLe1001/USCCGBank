@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0D12">
+  <title>USCCG Bank</title>
+  <link rel="icon" type="image/png" href="assets/usccg-bank-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=22">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="bg-spot" aria-hidden="true"></div>
+
+  <!-- ================= HEADER ================= -->
+  <header class="top">
+    <a href="#home" class="brand" aria-label="USCCG Bank">
+      <img src="assets/usccg-bank-logo-white.png" alt="" width="30" height="21">
+      <span>USCCG <em>Bank</em></span>
+    </a>
+
+    <nav class="nav" aria-label="Primary Navigation">
+      <a href="#home" data-route="home" data-i18n="navHome">主页</a>
+      <a href="#draw" data-route="draw" data-i18n="navDraw">拆信</a>
+      <a href="#dex" data-route="dex" data-i18n="navDex">图鉴</a>
+      <a href="#trophy" data-route="trophy" data-i18n="navTrophy">奖杯</a>
+      <a href="#market" data-route="market" data-i18n="navMarket">市场</a>
+    </nav>
+
+    <div class="top-actions">
+      <span class="chip" id="ptsChip">
+        <svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M10 1.5 18 8l-8 10.5L2 8l8-6.5Z"/></svg>
+        <b id="ptsVal">0</b>
+      </span>
+      <span class="chip" id="envChip">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M3.5 6.5h17v11h-17zM3.5 6.5l8.5 7 8.5-7"/></svg>
+        <b id="envVal">0</b>
+      </span>
+      <button type="button" class="chip chip-data" id="settingsBtn">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Zm7.4-2.1a1.6 1.6 0 0 0 .3 1.7l.1.1a1.9 1.9 0 0 1-2.7 2.7l-.1-.1a1.6 1.6 0 0 0-1.7-.3 1.6 1.6 0 0 0-1 1.5v.2a1.9 1.9 0 0 1-3.8 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.7.3l-.1.1a1.9 1.9 0 1 1-2.7-2.7l.1-.1a1.6 1.6 0 0 0 .3-1.7 1.6 1.6 0 0 0-1.5-1H4a1.9 1.9 0 0 1 0-3.8h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.7l-.1-.1a1.9 1.9 0 1 1 2.7-2.7l.1.1a1.6 1.6 0 0 0 1.7.3h.1a1.6 1.6 0 0 0 1-1.5V4a1.9 1.9 0 0 1 3.8 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.7-.3l.1-.1a1.9 1.9 0 1 1 2.7 2.7l-.1.1a1.6 1.6 0 0 0-.3 1.7v.1a1.6 1.6 0 0 0 1.5 1h.2a1.9 1.9 0 0 1 0 3.8h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg>
+        <span class="hide-sm" data-i18n="settingsBtn">设置</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= HOME ================= -->
+    <section class="view" id="view-home" data-view="home">
+      <div class="wrap">
+        <div class="acct-head">
+          <h1 class="home-title" id="greetTitle">晚上好</h1>
+          <div class="balance">
+            <small data-i18n="availPts">可用积分</small>
+            <b><span class="dia">◆</span><span id="balVal">0</span></b>
+          </div>
+        </div>
+
+        <div class="home-grid">
+          <!-- Left: Mailbox -->
+          <section class="panel mailbox">
+            <div class="panel-head">
+              <h2><span data-i18n="mailboxTitle">信箱</span><span class="cap-pill" id="mailboxCap">0 / 30</span></h2>
+              <a href="#draw" class="panel-link" data-i18n="goDraw">去拆信 →</a>
+            </div>
+            <a href="#draw" class="stack" id="homeStack" aria-label="Open Mail">
+              <div class="mini-env s3"></div>
+              <div class="mini-env s2"></div>
+              <div class="mini-env s1"></div>
+              <span class="stack-badge" id="stackBadge">×0</span>
+            </a>
+            <div class="claims">
+              <div class="claim" id="claimMail">
+                <div class="claim-body"><b data-i18n="claimMailTitle">本月信箱 · 5 封标准信</b><span id="mailTimer">本月可领</span></div>
+                <button type="button" class="claim-btn" id="mailBtn" data-i18n="btnClaim">领取</button>
+              </div>
+              <div class="claim" id="claimPost">
+                <div class="claim-body"><b data-i18n="claimPostTitle">本月邮局 · 6 封随机信</b><span id="postTimer">本月可领</span></div>
+                <button type="button" class="claim-btn" id="postBtn" data-i18n="btnEnter">进站</button>
+              </div>
+              <div class="claim" id="claimDaily">
+                <div class="claim-body"><b data-i18n="claimDailyTitle">每日登录 · ◆5,000</b><span id="dailyTimer">可领取</span></div>
+                <button type="button" class="claim-btn" id="dailyBtn" data-i18n="btnClaim">领取</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right: Credit Score -->
+          <section class="panel report">
+            <div class="panel-head">
+              <h2><span data-i18n="creditTitle">信用分</span> <span class="sim-month" id="simMonthBadge">2025-01</span></h2>
+              <div class="panel-head-actions">
+                <button type="button" class="panel-wait" id="waitMonthBtn">等下个月</button>
+                <button type="button" class="panel-toggle" id="factorTipToggle" aria-expanded="false">涨跌规则 ▾</button>
+              </div>
+            </div>
+            <div class="report-top">
+              <div class="gauge">
+                <svg viewBox="0 0 200 116" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="gGrad" x1="0" x2="1">
+                      <stop offset="0" stop-color="#C2504A"/>
+                      <stop offset="0.45" stop-color="#D9A84E"/>
+                      <stop offset="1" stop-color="#3FB37F"/>
+                    </linearGradient>
+                  </defs>
+                  <path class="g-track" d="M16 104 A84 84 0 0 1 184 104"/>
+                  <path class="g-fill" id="gFill" d="M16 104 A84 84 0 0 1 184 104"/>
+                </svg>
+                <div class="gauge-num"><b id="scoreVal">786</b><span id="scoreLabel">Very Good</span></div>
+              </div>
+              <div class="report-kpis">
+                <div><small data-i18n="kpiCards">持卡</small><b id="statCards">0</b></div>
+                <div><small data-i18n="kpiLimit">总额度</small><b id="statLimit">$0</b></div>
+                <button type="button" class="kpi-btn" id="kpi524Btn"><small data-i18n="kpi524">5/24</small><b id="stat524">0/5</b></button>
+              </div>
+            </div>
+            <div class="report-tools">
+              <button type="button" class="rt-btn" id="openCalBtn" data-i18n="calQuickBtn">📅 规则冷却日历</button>
+              <button type="button" class="rt-btn" id="openLoungeBtn" data-i18n="loungeQuickBtn">☕ 休息室小游戏</button>
+            </div>
+            <div class="builder-banner" id="builderBanner" hidden></div>
+            <div class="sock-banner" id="sockBanner" hidden></div>
+            <div class="factors" id="factors"></div>
+          </section>
+        </div>
+
+        <div class="sec" id="recentSec" hidden>
+          <div class="sec-head"><h2 data-i18n="recentTitle">最近抽到</h2><a href="#dex" class="sec-link" data-i18n="goDex">图鉴 →</a></div>
+          <div class="recent-strip" id="recentStrip"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DRAW ================= -->
+    <section class="view view-draw" id="view-draw" data-view="draw">
+      <div class="type-bar" id="typeBar" role="tablist" aria-label="Envelope Types"></div>
+
+      <div class="stage" id="stage">
+        <div class="rays" id="rays" aria-hidden="true"></div>
+
+        <!-- Envelope -->
+        <div class="env-scene" id="envScene">
+          <div class="env-tilt" id="envTilt">
+            <div class="env-float">
+              <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Tear open envelope">
+                <div class="env-stack-back b2" aria-hidden="true"></div>
+                <div class="env-stack-back b1" aria-hidden="true"></div>
+                <div class="env-back"></div>
+                <div class="env-glow" id="envGlow"></div>
+                <div class="env-letter" id="envLetter"></div>
+
+                <div class="env-front">
+                  <div class="ef-top">
+                    <div class="ef-sender">
+                      <img class="ef-logo" src="assets/usccg-bank-logo.png" alt="">
+                      <div>
+                        <b>USCCG Bank, N.A.</b>
+                        <span>P.O. Box 15298 · Wilmington, DE 19850</span>
+                      </div>
+                    </div>
+                    <div class="ef-indicia">
+                      <span>PRESORTED</span>
+                      <span>FIRST-CLASS MAIL</span>
+                      <span>U.S. POSTAGE PAID</span>
+                      <b>USCCG</b>
+                    </div>
+                  </div>
+                  <div class="ef-window">
+                    <svg class="ef-barcode" viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true"><g fill="currentColor"><rect x="0" width="2" height="10"/><rect x="5" y="3" width="2" height="7"/><rect x="10" width="2" height="7"/><rect x="15" y="3" width="2" height="4"/><rect x="20" width="2" height="10"/><rect x="25" width="2" height="7"/><rect x="30" y="3" width="2" height="7"/><rect x="35" width="2" height="10"/><rect x="40" y="3" width="2" height="4"/><rect x="45" width="2" height="7"/><rect x="50" y="3" width="2" height="7"/><rect x="55" width="2" height="10"/><rect x="60" y="3" width="2" height="7"/><rect x="65" width="2" height="7"/><rect x="70" y="3" width="2" height="4"/><rect x="75" width="2" height="10"/><rect x="80" y="3" width="2" height="7"/><rect x="85" width="2" height="7"/><rect x="90" width="2" height="10"/><rect x="95" y="3" width="2" height="4"/><rect x="100" width="2" height="10"/><rect x="105" y="3" width="2" height="7"/><rect x="110" width="2" height="7"/><rect x="115" width="2" height="10"/><rect x="120" y="3" width="2" height="4"/><rect x="125" width="2" height="7"/><rect x="130" y="3" width="2" height="7"/><rect x="135" width="2" height="10"/><rect x="140" y="3" width="2" height="7"/><rect x="145" width="2" height="10"/><rect x="150" y="3" width="2" height="7"/><rect x="155" y="3" width="2" height="4"/><rect x="160" width="2" height="10"/><rect x="165" y="3" width="2" height="7"/><rect x="170" width="2" height="7"/><rect x="175" width="2" height="10"/><rect x="180" y="3" width="2" height="7"/><rect x="185" y="3" width="2" height="4"/><rect x="190" width="2" height="10"/><rect x="195" y="3" width="2" height="7"/></g></svg>
+                    <span class="ef-kicker" id="efKicker">PRE-QUALIFIED · NO IMPACT TO YOUR CREDIT SCORE</span>
+                    <b class="ef-title" id="efTitle">USCCG 预批邀请</b>
+                    <span class="ef-sub" id="efSub">PRE-QUALIFIED CARDMEMBER</span>
+                  </div>
+                  <div class="ef-band">
+                    <span id="efBand">IMPORTANT ACCOUNT INFORMATION ENCLOSED</span>
+                    <b class="ef-count" id="efCount">×1</b>
+                  </div>
+                  <div class="postmark" id="postmark" aria-hidden="true">
+                    <svg class="pm-waves" viewBox="0 0 120 44"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M0 8 q10 -6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0"/><path d="M0 22 q10 -6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0"/><path d="M0 36 q10 -6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0"/></g></svg>
+                    <svg class="pm-ring" viewBox="0 0 120 120">
+                      <defs><path id="pmArc" d="M 22 60 A 38 38 0 0 1 98 60"/></defs>
+                      <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="3"/>
+                      <circle cx="60" cy="60" r="44" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                      <text font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="currentColor" letter-spacing="1.5"><textPath href="#pmArc" startOffset="50%" text-anchor="middle">WILMINGTON DE</textPath></text>
+                      <text id="pmDate" x="60" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" fill="currentColor">2025-01-15</text>
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- Easy-open tear strip -->
+                <div class="tear" id="tear">
+                  <div class="tear-remain" id="tearRemain"><span class="tear-text" data-i18n="tearStrip">◀ PULL · 沿虚线撕开</span></div>
+                  <div class="tear-peel" id="tearPeel"><span class="tear-text" data-i18n="tearStrip">◀ PULL · 沿虚线撕开</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="env-shadow" aria-hidden="true"></div>
+          <p class="env-hint" id="envHint">向右滑动撕开 · 或轻点</p>
+          <div class="env-exp-badge" id="envExpBadge" hidden></div>
+
+          <!-- Single vs 10-Pull Switch (Standard Mail ONLY) -->
+          <div class="pull-switch" id="pullSwitch">
+            <button type="button" class="pull-btn active" data-qty="1" data-i18n="pull1">单拆 ×1</button>
+            <button type="button" class="pull-btn" data-qty="10" id="pull10Btn">十连 ×10 · 保底 SR+</button>
+          </div>
+        </div>
+
+        <!-- Empty -->
+        <div class="draw-empty" id="drawEmpty" hidden>
+          <div class="mini-env big ghost"></div>
+          <h2 data-i18n="emptyHead">信箱空了</h2>
+          <p class="regen" id="emptyTimer"></p>
+          <div class="draw-empty-actions">
+            <button type="button" class="btn-gold" id="emptyNextMonthBtn" data-i18n="emptyNextBtn">进入下个月 →</button>
+            <button type="button" class="btn-line" id="emptyClaimBtn" data-i18n="emptyMailBtn">领本月 5 封</button>
+            <button type="button" class="btn-line" id="emptyPostBtn" data-i18n="emptyPostBtn">本月邮局 6 封</button>
+            <a href="#market" class="btn-line" data-i18n="emptyMarketBtn">去市场</a>
+          </div>
+        </div>
+
+        <!-- Letter -->
+        <div class="letter-scene" id="letterScene" hidden></div>
+      </div>
+
+      <!-- Full-bleed Centered Rest Lock Veil (covers #typeBar + #stage cleanly!) -->
+      <div class="rest-veil" id="drawResting" hidden>
+        <div class="rest-card">
+          <div class="rest-orb" aria-hidden="true">☕</div>
+          <p class="eyebrow" data-i18n="restEyebrow">GARDENING · 休养期暂停申卡</p>
+          <h2 data-i18n="restTitle">账户正在休养中</h2>
+          <p class="regen" id="restDescLine"></p>
+          <div class="draw-empty-actions">
+            <button type="button" class="btn-gold" id="restLoungeBtn" data-i18n="restGoLounge">☕ 去休息室玩小游戏</button>
+            <a href="#market" class="btn-line" id="restMarketBtn" data-i18n="restGoMarket">⏳ 去市场看时光机</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DEX ================= -->
+    <section class="view" id="view-dex" data-view="dex">
+      <div class="wrap">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">COLLECTION</p>
+            <h1 class="page-title"><span data-i18n="dexTitle">图鉴</span> <span id="dexCount" class="page-count">0 / 357</span></h1>
+          </div>
+          <div class="dex-bars" id="dexBars"></div>
+        </div>
+        <div class="filters" id="dexFilters">
+          <button type="button" class="f-btn active" data-tier="ALL" data-i18n="fAll">全部</button>
+          <button type="button" class="f-btn" data-tier="UR">UR</button>
+          <button type="button" class="f-btn" data-tier="SSR">SSR</button>
+          <button type="button" class="f-btn" data-tier="SR">SR</button>
+          <button type="button" class="f-btn" data-tier="R">R</button>
+          <button type="button" class="f-btn" data-tier="N">N</button>
+          <span class="f-sep"></span>
+          <button type="button" class="f-btn" data-own="seen" data-i18n="fSeen">已解锁</button>
+          <button type="button" class="f-btn" data-own="owned" data-i18n="fOwned">持有中</button>
+        </div>
+        <div class="dex-grid" id="dexGrid"></div>
+      </div>
+    </section>
+
+    <!-- ================= TROPHY ================= -->
+    <section class="view" id="view-trophy" data-view="trophy">
+      <div class="wrap">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">ACHIEVEMENTS</p>
+            <h1 class="page-title"><span data-i18n="trophyTitle">奖杯</span> <span id="trophyCount" class="page-count">0 / 0</span></h1>
+          </div>
+          <div class="market-tabs" id="trophyFilters" role="tablist">
+            <button type="button" class="f-btn active" data-tfilter="all" data-i18n="fAll">全部</button>
+            <button type="button" class="f-btn" data-tfilter="done" data-i18n="fSeen">已解锁</button>
+            <button type="button" class="f-btn" data-tfilter="todo" data-i18n="fTodo">未解锁</button>
+          </div>
+        </div>
+        <div class="trophy-grid" id="trophyGrid"></div>
+      </div>
+    </section>
+
+    <!-- ================= MARKET ================= -->
+    <section class="view" id="view-market" data-view="market">
+      <div class="wrap">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">MARKETPLACE</p>
+            <h1 class="page-title" data-i18n="marketTitle">市场</h1>
+          </div>
+          <div class="market-tabs" role="tablist">
+            <button type="button" class="f-btn active" data-mtab="buy" data-i18n="mBuy">信函</button>
+            <button type="button" class="f-btn" data-mtab="svc" data-i18n="mSvc">信用服务</button>
+            <button type="button" class="f-btn" data-mtab="refer" data-i18n="mRefer">Refer 推荐</button>
+            <button type="button" class="f-btn" data-mtab="sell" data-i18n="mSell">出售持卡</button>
+          </div>
+        </div>
+        <div id="marketBuy"><div class="shop-grid" id="shopEnvelopes"></div></div>
+        <div id="marketSvc" hidden><div class="shop-grid items" id="shopItems"></div></div>
+        <div id="marketRefer" hidden>
+          <div class="refer-grid">
+            <section class="panel refer-panel">
+              <h3 data-i18n="refRedeemTitle">兑换好友 Refer 码 / 回执码</h3>
+              <p class="refer-desc" id="refRedeemDesc"></p>
+              <p class="refer-cap" id="referCapLine"></p>
+              <div class="refer-input-row">
+                <input type="text" id="referInput" class="refer-input" autocomplete="off" spellcheck="false">
+                <button type="button" class="claim-btn refer-redeem-btn" id="referRedeemBtn" data-i18n="btnRedeem">兑换</button>
+              </div>
+              <p class="refer-hint" id="referFeedback"></p>
+            </section>
+            <section class="panel refer-panel">
+              <h3 data-i18n="refMineTitle">推荐我的持卡给好友</h3>
+              <p class="refer-desc" data-i18n="refMineDesc">选择任意一张持有中的卡片生成专属 Refer 链接与推荐码。无需联网服务器，复制给好友即可直接领取。</p>
+              <div class="refer-my-list" id="referMyList"></div>
+            </section>
+          </div>
+        </div>
+        <div id="marketSell" hidden>
+          <div class="sell-head-row">
+            <p class="sell-note" data-i18n="sellNote"></p>
+            <button type="button" class="rt-btn shrink-0" data-open-cal data-i18n="calQuickBtn">📅 规则冷却日历</button>
+          </div>
+          <div class="sell-list" id="sellList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= MOBILE DOCK ================= -->
+  <nav class="dock" aria-label="Bottom Navigation">
+    <a href="#home" data-route="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z"/></svg><span data-i18n="navHome">主页</span></a>
+    <a href="#dex" data-route="dex"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg><span data-i18n="navDex">图鉴</span></a>
+    <a href="#draw" data-route="draw" class="dock-main"><span class="dock-orb"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.5 6.5h17v11h-17zM3.5 6.5l8.5 7 8.5-7"/></svg></span><span data-i18n="navDraw">拆信</span></a>
+    <a href="#trophy" data-route="trophy"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8.5 20h7l-1-3h-5z"/></svg><span data-i18n="navTrophy">奖杯</span></a>
+    <a href="#market" data-route="market"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M4 9h16l-1.2 10.5H5.2zM8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg><span data-i18n="navMarket">市场</span></a>
+  </nav>
+
+  <!-- ================= OVERLAYS & DIALOGS ================= -->
+  <dialog id="cardDialog" class="sheet" closedby="any" aria-labelledby="cdTitle">
+    <button type="button" class="sheet-close" data-close aria-label="Close">✕</button>
+    <div id="cardDialogBody"></div>
+  </dialog>
+
+  <dialog id="postDialog" class="sheet sheet-dark" closedby="any" aria-labelledby="postTitle">
+    <button type="button" class="sheet-close dark" data-close aria-label="Close">✕</button>
+    <div class="post-box">
+      <p class="eyebrow">USCCG POST OFFICE · SORTING HUB</p>
+      <h2 class="post-title" id="postTitle" data-i18n="postTitle">邮局分拣站</h2>
+      <p class="post-sub" id="postSub"></p>
+      <div class="post-odds" id="postOdds"></div>
+      <div class="post-drop" id="postDrop" hidden></div>
+      <div class="post-actions">
+        <button type="button" class="btn-gold" id="postClaimBtn">立即领取 6 封</button>
+        <a href="#draw" class="btn-line" id="postGoDraw" data-i18n="goDraw" hidden>去拆信 →</a>
+      </div>
+      <p class="post-timer-line" id="postDialogTimer"></p>
+    </div>
+  </dialog>
+
+  <dialog id="dataDialog" class="sheet sheet-dark" closedby="any" aria-labelledby="dataTitle">
+    <button type="button" class="sheet-close dark" data-close aria-label="Close">✕</button>
+    <div id="dataDialogBody" class="data-box"></div>
+  </dialog>
+
+  <dialog id="calendarDialog" class="sheet sheet-dark sheet-wide" closedby="any" aria-labelledby="calTitle">
+    <button type="button" class="sheet-close dark" data-close aria-label="Close">✕</button>
+    <div id="calendarDialogBody" class="cal-box"></div>
+  </dialog>
+
+  <dialog id="loungeDialog" class="sheet sheet-dark sheet-wide" closedby="any" aria-labelledby="loungeTitle">
+    <button type="button" class="sheet-close dark" data-close aria-label="Close">✕</button>
+    <div id="loungeDialogBody" class="lounge-box"></div>
+  </dialog>
+
+  <dialog id="builderDialog" class="sheet sheet-dark" closedby="any" aria-labelledby="bldTitle">
+    <button type="button" class="sheet-close dark" data-close aria-label="Close">✕</button>
+    <div id="builderDialogBody" class="bld-box"></div>
+  </dialog>
+
+  <dialog id="logDialog" class="sheet sheet-dark sheet-wide" closedby="any" aria-labelledby="logTitle">
+    <button type="button" class="sheet-close dark" data-close aria-label="Close">✕</button>
+    <div id="logDialogBody" class="log-box"></div>
+  </dialog>
+
+  <dialog id="reconRollDialog" class="sheet sheet-dark recon-roll-sheet" aria-labelledby="rcRollTitle">
+    <div id="reconRollBody" class="rc-roll-box"></div>
+  </dialog>
+
+  <dialog id="eventDialog" class="sheet" aria-labelledby="evTitle">
+    <div id="eventDialogBody"></div>
+  </dialog>
+
+  <!-- Full-screen Offline Handoff Seal (after exporting Transfer Code on this device!) -->
+  <div id="offlineScreen" class="offline-screen" hidden>
+    <div class="offline-card" id="offlineCard"></div>
+  </div>
+
+  <div class="tier-slam" id="tierSlam" aria-hidden="true"></div>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+  <div class="trophy-banner" id="trophyBanner" role="status" aria-live="polite"></div>
+  <canvas id="confettiCanvas" class="confetti" aria-hidden="true"></canvas>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data/cards.js?v=22"></script>
+  <script src="js/i18n.js?v=22"></script>
+  <script src="js/rules.js?v=22"></script>
+  <script src="js/online.js?v=22"></script>
+  <script src="js/transfer.js?v=22"></script>
+  <script src="js/arcade.js?v=22"></script>
+  <script src="js/fx.js?v=22"></script>
+  <script src="js/app.js?v=22"></script>
+</body>
+</html>

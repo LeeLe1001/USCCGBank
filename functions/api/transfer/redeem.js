@@ -1,0 +1,77 @@
+import { json, readJson, cleanId, cleanHash, requireDb } from '../_util.js';
+
+/**
+ * POST /api/transfer/redeem
+ * Atomically consumes a one-time Transfer Code and rebinds save_id to newDeviceId.
+ * Any second import attempt of the same code (anywhere) is rejected with 409 already_used.
+ */
+export async function onRequestPost({ request, env }) {
+  const db = requireDb(env);
+  if (!db) return json({ ok: false, status: 'no_db' }, 503);
+
+  const body = await readJson(request);
+  const saveId = cleanId(body?.saveId);
+  const newDeviceId = cleanId(body?.newDeviceId);
+  const codeHash = cleanHash(body?.codeHash);
+  if (!saveId || !newDeviceId || !codeHash) {
+    return json({ ok: false, error: 'Missing saveId, newDeviceId, or codeHash' }, 400);
+  }
+
+  const now = Date.now();
+
+  // Hard burn-after-import guard across all codes (online + legacy/localhost)
+  const used = await db.prepare(
+    'SELECT code_hash FROM redeemed_codes WHERE code_hash = ?'
+  ).bind(codeHash).first();
+  if (used) {
+    return json({ ok: false, status: 'already_used' }, 409);
+  }
+
+  const row = await db.prepare(
+    'SELECT save_id, pending_transfer_hash, pending_transfer_exp FROM saves WHERE save_id = ?'
+  ).bind(saveId).first();
+
+  const nextSeq = crypto.randomUUID();
+
+  if (row) {
+    if (!row.pending_transfer_hash || row.pending_transfer_hash !== codeHash) {
+      return json({ ok: false, status: 'already_used' }, 409);
+    }
+    if (row.pending_transfer_exp && row.pending_transfer_exp < now) {
+      return json({ ok: false, status: 'expired' }, 409);
+    }
+
+    const upd = await db.prepare(
+      'UPDATE saves SET bound_device_id = ?, seq_token = ?, prev_seq_token = NULL, pending_transfer_hash = NULL, pending_transfer_exp = NULL, transfer_count = transfer_count + 1, updated_at = ? WHERE save_id = ? AND pending_transfer_hash = ?'
+    ).bind(newDeviceId, nextSeq, now, saveId, codeHash).run();
+
+    if (!upd.meta || upd.meta.changes !== 1) {
+      return json({ ok: false, status: 'already_used' }, 409);
+    }
+
+    await db.prepare(
+      'INSERT OR IGNORE INTO redeemed_codes (code_hash, save_id, redeemed_by_device_id, redeemed_at) VALUES (?, ?, ?, ?)'
+    ).bind(codeHash, saveId, newDeviceId, now).run();
+
+    return json({ ok: true, status: 'redeemed', seqToken: nextSeq });
+  }
+
+  // First-time migration of a legacy/offline code into D1: allow strictly ONCE
+  try {
+    await db.prepare(
+      'INSERT INTO redeemed_codes (code_hash, save_id, redeemed_by_device_id, redeemed_at) VALUES (?, ?, ?, ?)'
+    ).bind(codeHash, saveId, newDeviceId, now).run();
+  } catch (_) {
+    return json({ ok: false, status: 'already_used' }, 409);
+  }
+
+  try {
+    await db.prepare(
+      'INSERT INTO saves (save_id, bound_device_id, seq_token, transfer_count, created_at, updated_at) VALUES (?, ?, ?, 1, ?, ?)'
+    ).bind(saveId, newDeviceId, nextSeq, now, now).run();
+  } catch (_) {
+    return json({ ok: false, status: 'already_used' }, 409);
+  }
+
+  return json({ ok: true, status: 'migrated', seqToken: nextSeq });
+}

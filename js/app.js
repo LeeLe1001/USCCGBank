@@ -1,0 +1,3967 @@
+/**
+ * USCCG Bank — Envelope Gacha (v11)
+ * - Complete ZH / EN bilingual UI via window.USCCG_I18N (instant live switch).
+ * - Monthly turn-based cycle: Mailbox (5 Standard, once/month + 5-min cooldown),
+ *   Post Office (6 Random, once/month), Daily ◆5,000.
+ * - Multi-card & 10-pull result letters lock to "Back to Pre-Qual" while pending cards remain.
+ * - Floating Pay Statement (-5% ~ -15% util) & Floating Recon Script (+5% ~ +20% odds).
+ * - Retired partial "Reset Memory" -> replaced with Offline Encrypted/Hashed Transfer Code
+ *   (takes current device offline immediately upon export) + 3-Step Factory Reset.
+ * - 65 authentic 美卡论坛 / USCardForum trophies + Retention, FR 4506-C, $500 Floor, NLL & MDD eggs.
+ */
+(function () {
+  'use strict';
+
+  const CARDS = window.USCCG_CARDS || [];
+  const BY_ID = Object.fromEntries(CARDS.map((c) => [c.id, c]));
+  const R = window.USCCG_RULES;
+  const FX = window.USCCG_FX;
+  const I18N = window.USCCG_I18N;
+  const XFER = window.USCCG_TRANSFER;
+  const ONLINE = window.USCCG_ONLINE;
+  const t = (k, v) => I18N.t(k, v);
+  const fmtOffer = (s) => I18N.formatOffer(s);
+
+  const KEY = 'usccg_bank_gacha_v11';
+  const LEGACY_KEYS = ['usccg_bank_gacha_v10', 'usccg_bank_gacha_v9'];
+  const OFFLINE_KEY = 'usccg_bank_offline_seal';
+
+  const TIERS = ['UR', 'SSR', 'SR', 'R', 'N'];
+  const TIER_GLOW = { UR: '#F0C75E', SSR: '#A08BFF', SR: '#5B9BFF', R: '#86C2B8', N: '#B9BDC4' };
+  const TIER_RANK = { UR: 5, SSR: 4, SR: 3, R: 2, N: 1 };
+  const CARD_REP_BASE = { N: 90, R: 160, SR: 280, SSR: 480, UR: 800 };
+  const BONUS_TIER_MULT = { N: 0.35, R: 0.90, SR: 1.25, SSR: 1.70, UR: 2.35 };
+  const SELL_PRICE = { N: 80, R: 160, SR: 320, SSR: 700, UR: 1600 };
+  const REFER_BONUS = { N: 250, R: 400, SR: 600, SSR: 900, UR: 1300 };
+  const BASE_W = { N: 28, R: 32, SR: 22, SSR: 13, UR: 5 };
+  const PITY_W = { SR: 64, SSR: 28, UR: 8 };
+
+  const MAIL_MS = 5 * 60 * 1000;
+  const MAIL_QTY = 5;
+  const POST_QTY = 6;
+  const WAIT_MS = 5 * 60 * 1000;
+  const DAILY_PTS = 5000;
+  const NEW_CARD_BONUS = 60;
+  const MAILBOX_CAP = 30;
+  const REFER_MONTH_CAP = 5;
+  const BUILDER_SCORE_THRESHOLD = 670;
+  const SPEED_KEY = 'usccg_bank_speed';
+  const SPEED_SCALE = { slow: 1.5, normal: 1.0, fast: 0.45, none: 0 };
+
+  let animSpeed = 'normal';
+  try {
+    const savedSpd = localStorage.getItem(SPEED_KEY);
+    if (savedSpd && SPEED_SCALE[savedSpd] !== undefined) animSpeed = savedSpd;
+  } catch (_) {}
+  function applyAnimSpeed(spd) {
+    animSpeed = SPEED_SCALE[spd] !== undefined ? spd : 'normal';
+    try { localStorage.setItem(SPEED_KEY, animSpeed); } catch (_) {}
+    document.documentElement.dataset.speed = animSpeed;
+  }
+  applyAnimSpeed(animSpeed);
+  const ms = (base) => {
+    const k = SPEED_SCALE[animSpeed] ?? 1;
+    return k === 0 ? 0 : Math.max(16, Math.round(base * k));
+  };
+
+  const RANDOM_BANKS = [
+    'Chase', 'AmEx', 'Citi', 'BoA', 'Capital One', 'US Bank', 'Wells Fargo',
+    'Barclays', 'Cardless', 'Synchrony', 'FNBO', 'HSBC',
+  ];
+  const LOUNGE_MAX_PTS = 350;
+  const LOUNGE_MAX_SCORE = 10;
+  const LOUNGE_MAX_TOTAL_SCORE = 25;
+
+  const POST_POOL = [
+    { type: 'standard', weight: 38.0, rarity: 'common' },
+    { type: 'bank',     weight: 16.0, rarity: 'rare' },
+    { type: 'hotel',    weight: 12.0, rarity: 'rare' },
+    { type: 'airline',  weight: 12.0, rarity: 'rare' },
+    { type: 'business', weight: 9.0,  rarity: 'rare' },
+    { type: 'archive',  weight: 7.0,  rarity: 'epic' },
+    { type: 'premium',  weight: 4.5,  rarity: 'epic' },
+    { type: 'legend',   weight: 1.5,  rarity: 'legend' },
+  ];
+
+  const ENV_TYPES = {
+    refer:    { count: 1, price: 0,    allowTen: false, shopHidden: true, theme: 't-refer',    icon: '🎁', weights: BASE_W, pool: () => true },
+    standard: { count: 1, price: 500,  allowTen: true,  theme: '',           icon: '✉️', weights: BASE_W, pool: () => true },
+    bank:     { count: 3, price: 2100, allowTen: false, theme: 't-bank',     icon: '🏦', weights: BASE_W, randomBank: true, pool: () => true },
+    hotel:    { count: 1, price: 850,  allowTen: false, theme: 't-hotel',    icon: '🏨', weights: BASE_W, pool: (c) => c.cats.includes('hotel') },
+    airline:  { count: 1, price: 850,  allowTen: false, theme: 't-airline',  icon: '✈️', weights: BASE_W, pool: (c) => c.cats.includes('airline') },
+    business: { count: 2, price: 1600, allowTen: false, theme: 't-business', icon: '💼', weights: BASE_W, pool: (c) => c.segment === 'business' },
+    archive:  { count: 1, price: 1800, allowTen: false, theme: 't-archive',  icon: '📜', weights: { N: 18, R: 30, SR: 26, SSR: 16, UR: 10 }, pool: (c) => c.status !== 'active' },
+    premium:  { count: 1, price: 3200, allowTen: false, theme: 't-premium',  icon: '🖤', weights: { SR: 55, SSR: 33, UR: 12 }, pool: () => true },
+    legend:   { count: 1, price: 8500, allowTen: false, theme: 't-legend',   icon: '🌈', weights: { SSR: 72, UR: 28 }, pool: () => true },
+  };
+  const TYPE_ORDER = ['refer', 'standard', 'bank', 'hotel', 'airline', 'business', 'archive', 'premium', 'legend'];
+  const SHOP_ORDER = TYPE_ORDER.filter((k) => !ENV_TYPES[k].shopHidden);
+  const envName = (k) => t(`env_${k}_name`);
+  const envTitle = (k) => t(`env_${k}_title`);
+  const envDesc = (k) => t(`env_${k}_desc`);
+
+  const ISSUER_THEME = {
+    Chase: 't-chase', AmEx: 't-amex', Citi: 't-citi', BoA: 't-boa',
+    'Capital One': 't-c1', 'Wells Fargo': 't-wf', 'US Bank': 't-usbank',
+    Barclays: 't-barclays', Cardless: 't-cardless', Synchrony: 't-sync',
+    Discover: 't-discover', HSBC: 't-hsbc', Bilt: 't-bilt', FNBO: 't-fnbo',
+  };
+
+  const ITEMS = {
+    payoff:      { icon: '🧾', price: 1500 },
+    cli:         { icon: '📈', price: 2800 },
+    timeMachine: { icon: '⏳', price: 4500 },
+    reconBoost:  { icon: '📞', price: 2200 },
+  };
+
+  const BY_TIER = {};
+  for (const c of CARDS) (BY_TIER[c.rep] = BY_TIER[c.rep] || []).push(c);
+
+  /* ---------------- Memory ---------------- */
+  const blankStats = () => ({
+    opened: 0, declined: 0, burned: 0, reconWins: 0, reconDoubleHP: 0, reconCounterAccept: 0,
+    beyond: 0, popup: 0, sold: 0, clawbacks: 0, xfers: 0,
+    citiBlocked: 0, boaBlocked: 0, barclaysBlocked: 0, c1Blocked: 0, wfBlocked: 0, usbBlocked: 0, chase524Blocked: 0,
+    legendOpened: 0, maxChase524: 0, maxAmexSlots: 0, totalBonus: 0, approvedTotal: 0,
+    mailClaims: 0, packsOpened: 0, tenPulls: 0, maxScore: 0, minScore: 900,
+    monthsPassed: 0, highUtilSaves: 0, refersUsed: 0,
+    floorLimits: 0, nllWins: 0, mddWins: 0, retentionWins: 0, frSurvived: 0, shutdowns: 0,
+    retGanks: 0, citiIt: 0, pujCancels: 0, loungeGames: 0, builderGrads: 0, sockSwipes: 0, inactCloses: 0,
+  });
+  const blank = () => ({
+    saveId: ONLINE ? ONLINE.newSaveId() : ('s_' + Math.random().toString(36).slice(2) + Date.now().toString(36)),
+    points: 2000,
+    envelopes: { standard: 5, bank: 1 },
+    timedOffers: [],
+    referInbox: [],
+    redeemedRefs: [],
+    redeemedAcks: [],
+    referMonth: null, referMonthCount: 0,
+    items: { reconBoost: 0 },
+    accounts: [], inquiries: [],
+    simDate: '2025-01-01', lastAppDate: '2025-01-01', baseOpen: '2025-01-01',
+    monthlyUtil: 0.12, monthPayoffDrop: 0, monthUtilPenalty: 0, baseLimitBoost: 0,
+    mailClaimedMonth: null, postClaimedMonth: null, mailNext: 0, lastFrMonth: null,
+    openedMonth: null, restUntil: 0,
+    loungeMonth: null, loungePts: 0, loungeScore: 0, loungeTotalScore: 0,
+    issuerGreed: {}, issuerFreeze: {},
+    creditBuilder: null, builderScoreBonus: 0, builderCoolUntil: null, builderHpForgiven: 0,
+    logs: [],
+    seen: [], everOwned: [], recent: [], trophies: [],
+    stats: blankStats(),
+    waitNext: 0, lastPostDrop: [], dailyLast: null,
+  });
+
+  function load() {
+    try {
+      let rawStr = localStorage.getItem(KEY);
+      if (!rawStr) {
+        for (const lk of LEGACY_KEYS) { rawStr = localStorage.getItem(lk); if (rawStr) break; }
+      }
+      if (!rawStr) return blank();
+      const raw = JSON.parse(rawStr);
+      if (!raw) return blank();
+      const b = blank();
+      const simDate = raw.simDate || raw.lastAppDate || '2025-01-01';
+      return {
+        ...b,
+        ...raw,
+        saveId: raw.saveId || b.saveId,
+        simDate,
+        lastAppDate: raw.lastAppDate && raw.lastAppDate > simDate ? raw.lastAppDate : simDate,
+        baseOpen: raw.baseOpen || '2025-01-01',
+        monthlyUtil: typeof raw.monthlyUtil === 'number' ? raw.monthlyUtil : 0.12,
+        monthPayoffDrop: Number(raw.monthPayoffDrop || (raw.monthPaid ? 0.15 : 0)),
+        monthUtilPenalty: Number(raw.monthUtilPenalty || 0),
+        baseLimitBoost: Number(raw.baseLimitBoost || 0),
+        mailClaimedMonth: raw.mailClaimedMonth || null,
+        postClaimedMonth: raw.postClaimedMonth || null,
+        mailNext: Number(raw.mailNext || 0),
+        lastFrMonth: raw.lastFrMonth || null,
+        openedMonth: raw.openedMonth || null,
+        restUntil: Number(raw.restUntil || 0),
+        loungeMonth: raw.loungeMonth || null,
+        loungePts: Number(raw.loungePts || 0),
+        loungeScore: Number(raw.loungeScore || 0),
+        loungeTotalScore: Number(raw.loungeTotalScore || 0),
+        issuerGreed: raw.issuerGreed && typeof raw.issuerGreed === 'object' ? raw.issuerGreed : {},
+        issuerFreeze: raw.issuerFreeze && typeof raw.issuerFreeze === 'object' ? raw.issuerFreeze : {},
+        timedOffers: Array.isArray(raw.timedOffers) ? raw.timedOffers : [],
+        creditBuilder: raw.creditBuilder && typeof raw.creditBuilder === 'object' ? raw.creditBuilder : null,
+        builderScoreBonus: Number(raw.builderScoreBonus || 0),
+        builderCoolUntil: raw.builderCoolUntil || null,
+        builderHpForgiven: Number(raw.builderHpForgiven || 0),
+        logs: Array.isArray(raw.logs) ? raw.logs : [],
+        envelopes: { ...b.envelopes, ...raw.envelopes },
+        referInbox: Array.isArray(raw.referInbox) ? raw.referInbox : [],
+        redeemedRefs: Array.isArray(raw.redeemedRefs) ? raw.redeemedRefs : [],
+        redeemedAcks: Array.isArray(raw.redeemedAcks) ? raw.redeemedAcks : [],
+        referMonth: raw.referMonth || null,
+        referMonthCount: Number(raw.referMonthCount || 0),
+        items: { ...b.items, ...raw.items },
+        stats: { ...b.stats, ...raw.stats },
+        waitNext: Number(raw.waitNext || 0),
+        lastPostDrop: Array.isArray(raw.lastPostDrop) ? raw.lastPostDrop : [],
+      };
+    } catch (_) { return blank(); }
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (_) {} }
+  let mem = load();
+
+  /* ---------------- Helpers ---------------- */
+  const $ = (id) => document.getElementById(id);
+  const wait = (dur) => {
+    const d = ms(dur);
+    return d <= 0 ? Promise.resolve() : new Promise((r) => setTimeout(r, d));
+  };
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const fmt = (n) => Number(n || 0).toLocaleString('en-US');
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const curMonth = () => String(mem.simDate || '2025-01-01').slice(0, 7);
+  const envCount = (k) => (k === 'refer' ? (mem.referInbox || []).length : (mem.envelopes[k] || 0));
+  const regularEnvelopeCount = () => TYPE_ORDER.filter((k) => k !== 'refer').reduce((s, k) => s + envCount(k), 0);
+  const totalEnvelopes = () => TYPE_ORDER.reduce((s, k) => s + envCount(k), 0);
+  const openAccounts = () => mem.accounts.filter((a) => !a.closedDate);
+  const todayStr = () => new Date().toLocaleDateString('en-CA');
+  const setGlow = (c) => document.documentElement.style.setProperty('--glow', c);
+  const mmss = (dur) => { const s = Math.max(0, Math.ceil(dur / 1000)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+  const bonusLabel = (tier) => t(`b${tier}`);
+  const calcApprovalPoints = (cardRep, bonusTier) => {
+    const base = CARD_REP_BASE[cardRep] || 120;
+    const mult = BONUS_TIER_MULT[bonusTier] || 0.9;
+    return Math.max(30, Math.round((base * mult) / 10) * 10);
+  };
+
+  const isResting = () => Date.now() < (mem.restUntil || 0);
+  const canAdvanceFree = () => totalEnvelopes() === 0 && mem.openedMonth === curMonth();
+
+  /* ---------------- Background Audit Logger ---------------- */
+  function addLog(cat, msg, meta = {}) {
+    if (!mem.logs) mem.logs = [];
+    const now = new Date();
+    const ts = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+    mem.logs.unshift({
+      ts,
+      sim: mem.simDate || '2025-01-01',
+      cat: cat || 'system',
+      msg: String(msg || ''),
+      dPts: typeof meta.dPts === 'number' && meta.dPts !== 0 ? meta.dPts : 0,
+      dScore: typeof meta.dScore === 'number' && meta.dScore !== 0 ? meta.dScore : 0,
+    });
+    if (mem.logs.length > 300) mem.logs.length = 300;
+    if ($('logDialog')?.open) renderLogDialog();
+  }
+
+  /* ---------------- Mailbox Cap (30) & Boosted Limited-Time Offer Expiry ---------------- */
+  function addEnvelopesWithCap(type, qty, expMonth = null, boosted = false) {
+    if (type === 'refer') return { added: qty, dropped: 0 };
+    const room = Math.max(0, MAILBOX_CAP - regularEnvelopeCount());
+    const added = Math.min(qty, room);
+    const dropped = qty - added;
+    if (added > 0) {
+      mem.envelopes[type] = envCount(type) + added;
+      if (expMonth) {
+        mem.timedOffers = mem.timedOffers || [];
+        for (let i = 0; i < added; i++) mem.timedOffers.push({ type, expMonth, boosted: Boolean(boosted) });
+      }
+    }
+    return { added, dropped };
+  }
+
+  function consumeTimedOffers(type, qty) {
+    if (!mem.timedOffers || !mem.timedOffers.length) return 0;
+    const matchingIdx = [];
+    mem.timedOffers.forEach((x, idx) => { if (x.type === type) matchingIdx.push({ idx, exp: x.expMonth, boosted: Boolean(x.boosted) }); });
+    matchingIdx.sort((a, b) => a.exp.localeCompare(b.exp));
+    const picked = matchingIdx.slice(0, qty);
+    const toRemove = new Set(picked.map((x) => x.idx));
+    if (toRemove.size) mem.timedOffers = mem.timedOffers.filter((_, idx) => !toRemove.has(idx));
+    return picked.filter((x) => x.boosted).length;
+  }
+
+  function soonestExpForType(type) {
+    if (!mem.timedOffers || !mem.timedOffers.length) return null;
+    const list = mem.timedOffers.filter((x) => x.type === type).map((x) => x.expMonth).sort();
+    return list[0] || null;
+  }
+
+  function expireTimedOffers() {
+    if (!mem.timedOffers || !mem.timedOffers.length) return [];
+    const ym = curMonth();
+    const expired = {};
+    const kept = [];
+    for (const item of mem.timedOffers) {
+      if (item.expMonth < ym) {
+        if (envCount(item.type) > 0) {
+          mem.envelopes[item.type] = Math.max(0, envCount(item.type) - 1);
+          expired[item.type] = (expired[item.type] || 0) + 1;
+        }
+      } else {
+        kept.push(item);
+      }
+    }
+    mem.timedOffers = kept;
+    const entries = Object.entries(expired);
+    if (entries.length) {
+      const totalExp = entries.reduce((s, [, n]) => s + n, 0);
+      const listStr = entries.map(([k, n]) => `${envName(k)} ×${n}`).join('、');
+      addLog('mail', t('tExpWarn', { n: totalExp, list: listStr }));
+      setTimeout(() => toast(t('tExpWarn', { n: totalExp, list: listStr })), 850);
+    }
+    return entries;
+  }
+
+  function applyStaticI18n() {
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = t(el.dataset.i18n);
+    });
+    if ($('ptsChip')) $('ptsChip').title = t('chipPtsTitle');
+    if ($('envChip')) $('envChip').title = t('chipEnvTitle');
+    if ($('settingsBtn')) $('settingsBtn').title = t('settingsBtnTitle');
+    if ($('postSub')) $('postSub').innerHTML = t('postSub');
+    if ($('refRedeemDesc')) $('refRedeemDesc').innerHTML = t('refRedeemDesc');
+    if ($('referInput')) $('referInput').placeholder = t('refInputPh');
+    if ($('factorTipToggle')) $('factorTipToggle').textContent = showFactorTips ? t('rulesHide') : t('rulesShow');
+  }
+
+  let toastT = null;
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+  function bump(el) { if (!el) return; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+
+  let shownPts = mem.points;
+  function renderTop() {
+    const target = mem.points;
+    const from = shownPts;
+    shownPts = target;
+    const els = [$('ptsVal'), $('balVal')];
+    if (from === target || animSpeed === 'none') els.forEach((el) => { if (el) el.textContent = fmt(target); });
+    else {
+      const dur = ms(650);
+      const t0 = performance.now();
+      const step = (now) => {
+        const k = Math.min(1, (now - t0) / Math.max(16, dur));
+        const v = fmt(Math.round(from + (target - from) * (1 - Math.pow(1 - k, 3))));
+        els.forEach((el) => { if (el) el.textContent = v; });
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+      bump($('ptsChip'));
+    }
+    const regCnt = regularEnvelopeCount();
+    const refCnt = envCount('refer');
+    $('envVal').textContent = refCnt > 0 ? `${regCnt}/${MAILBOX_CAP}+${refCnt}` : `${regCnt}/${MAILBOX_CAP}`;
+    const mc = $('mailboxCap');
+    if (mc) {
+      mc.textContent = `${regCnt} / ${MAILBOX_CAP}`;
+      mc.classList.toggle('full', regCnt >= MAILBOX_CAP);
+    }
+  }
+
+  function flyTo(fromEl, toEl, html) {
+    if (!fromEl || !toEl) return;
+    if (animSpeed === 'none') { bump(toEl); return; }
+    const a = fromEl.getBoundingClientRect();
+    const b = toEl.getBoundingClientRect();
+    const f = document.createElement('div');
+    f.className = 'fly';
+    f.innerHTML = html;
+    document.body.appendChild(f);
+    const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2;
+    const x1 = b.left + b.width / 2, y1 = b.top + b.height / 2;
+    f.animate([
+      { transform: `translate(${x0}px, ${y0}px) translate(-50%, -50%) scale(0.6)`, opacity: 0 },
+      { transform: `translate(${x0}px, ${y0 - 40}px) translate(-50%, -50%) scale(1.2)`, opacity: 1, offset: 0.3 },
+      { transform: `translate(${x1}px, ${y1}px) translate(-50%, -50%) scale(0.7)`, opacity: 0.9 },
+    ], { duration: ms(920), easing: 'cubic-bezier(.5,0,.3,1)' }).onfinish = () => { f.remove(); bump(toEl); };
+  }
+
+  /* ---------------- Monthly Banking Cycle & Stricter FICO 8 ---------------- */
+  const BASE_LIMIT = 24000;
+  const BASE_AGES_DAYS = [1640, 1180, 820];
+
+  function rollMonthlyUtil() {
+    const r = Math.random();
+    if (r < 0.28) return { ratio: Number((0.04 + Math.random() * 0.10).toFixed(3)), tagKey: 'uLow' };
+    if (r < 0.56) return { ratio: Number((0.15 + Math.random() * 0.14).toFixed(3)), tagKey: 'uNorm' };
+    if (r < 0.78) return { ratio: Number((0.30 + Math.random() * 0.19).toFixed(3)), tagKey: 'uHigh' };
+    if (r < 0.93) return { ratio: Number((0.50 + Math.random() * 0.24).toFixed(3)), tagKey: 'uChurn' };
+    return { ratio: Number((0.75 + Math.random() * 0.17).toFixed(3)), tagKey: 'uMax' };
+  }
+
+  function settleBuilderMonths(months) {
+    const cb = mem.creditBuilder;
+    if (!cb || !cb.active) return;
+    const isDep = (cb.deposit || 0) > 0;
+    const monthlyRebate = isDep ? 1200 : 900;
+    const steps = Math.min(months, Math.max(0, 3 - (cb.monthsDone || 0)));
+    for (let s = 0; s < steps; s++) {
+      cb.monthsDone = (cb.monthsDone || 0) + 1;
+      const gainSc = 12 + Math.floor(Math.random() * 7); // +12..18 FICO
+      mem.builderScoreBonus = Math.min(75, (mem.builderScoreBonus || 0) + gainSc);
+      mem.builderHpForgiven = (mem.builderHpForgiven || 0) + 1;
+      mem.points += monthlyRebate;
+      addLog('credit', t('tBldMonthTick', { m: cb.monthsDone, sc: gainSc, reb: fmt(monthlyRebate) }), { dPts: monthlyRebate, dScore: gainSc });
+      if (cb.monthsDone >= 3) {
+        const gradPayout = isDep ? 3000 : 1800;
+        mem.points += gradPayout;
+        mem.creditBuilder = null;
+        mem.builderCoolUntil = R.addMonthsExact(mem.simDate || '2025-01-01', 6, 1).slice(0, 7);
+        mem.stats.builderGrads = (mem.stats.builderGrads || 0) + 1;
+        addLog('credit', t('tBldGraduated', { pts: fmt(gradPayout) }), { dPts: gradPayout });
+        setTimeout(() => toast(t('tBldGraduated', { pts: fmt(gradPayout) })), ms(1100));
+        break;
+      } else if (s === steps - 1) {
+        setTimeout(() => toast(t('tBldMonthTick', { m: cb.monthsDone, sc: gainSc, reb: fmt(monthlyRebate) })), ms(1100));
+      }
+    }
+  }
+
+  // Zero-AF Sock-Drawer Keep-Alive: 3-5 active played months -> manual swipe due; 18m unused -> auto-closed!
+  function processSockDrawer(activePlayMonth) {
+    const ref = mem.simDate || '2025-01-01';
+    const closedNames = [];
+    for (const a of openAccounts()) {
+      const card = BY_ID[a.cardId];
+      if (!card || card.af > 0) continue;
+      if (!a.lastUsedDate) a.lastUsedDate = a.openDate;
+      if (!a.nextUseDueIn) a.nextUseDueIn = 3 + Math.floor(Math.random() * 3);
+      if (activePlayMonth) {
+        a.activeMonthsSinceUse = (a.activeMonthsSinceUse || 0) + 1;
+        if (a.activeMonthsSinceUse >= a.nextUseDueIn) a.needsUse = true;
+      }
+      if (R.diffDays(ref, a.lastUsedDate) >= 540) {
+        a.closedDate = ref;
+        a.needsUse = false;
+        closedNames.push(a.name);
+        mem.stats.inactCloses = (mem.stats.inactCloses || 0) + 1;
+      }
+    }
+    if (closedNames.length) {
+      const msg = t('tSockClosed', { names: closedNames.join(', ') });
+      addLog('event', msg);
+      setTimeout(() => toast(msg), ms(1200));
+    }
+  }
+
+  function advanceMonth(months = 1, opts = {}) {
+    const oldYm = curMonth();
+    const wasPlayedMonth = mem.openedMonth === oldYm;
+    const curDate = mem.simDate || '2025-01-01';
+    mem.simDate = R.addMonthsExact(curDate, months, 1);
+    mem.lastAppDate = mem.simDate;
+    mem.monthPayoffDrop = 0;
+    mem.monthUtilPenalty = 0;
+    mem.stats.monthsPassed = (mem.stats.monthsPassed || 0) + months;
+    const newYm = curMonth();
+
+    // Time Machine does NOT grant extra free monthly Mailbox/Post Office claims!
+    if (opts.preserveMailClaims) {
+      if (mem.mailClaimedMonth === oldYm) mem.mailClaimedMonth = newYm;
+      if (mem.postClaimedMonth === oldYm) mem.postClaimedMonth = newYm;
+      mem.restUntil = 0;
+    }
+
+    const rolled = rollMonthlyUtil();
+    mem.monthlyUtil = rolled.ratio;
+    expireTimedOffers();
+    settleBuilderMonths(months);
+    // Only increment sock-drawer active-month counter on genuine played months (skipped/Time Machine don't count!)
+    processSockDrawer(!opts.skipped && months === 1 && wasPlayedMonth);
+    return rolled;
+  }
+
+  // Real-world US bureau reporting: Personal cards + Capital One Business cards report to personal bureaus!
+  const reportsToPersonal = (a) => a.segment === 'personal' || a.issuer === 'Capital One';
+
+  function creditReport(asOfDate) {
+    const baseRef = mem.simDate || '2025-01-01';
+    const ref = asOfDate && asOfDate > baseRef
+      ? asOfDate
+      : (mem.lastAppDate && mem.lastAppDate > baseRef ? mem.lastAppDate : baseRef);
+    const anchor = mem.baseOpen || '2025-01-01';
+    const shiftDays = Math.max(0, R.diffDays(ref, anchor));
+    const open = openAccounts();
+    const openPersonal = open.filter(reportsToPersonal);
+
+    let cardLimit = 0;
+    let recentUnpaidCards = 0;
+    for (const a of openPersonal) {
+      if (a.isCharge) continue;
+      cardLimit += a.creditLimit || 0;
+      const d = R.diffDays(ref, a.openDate);
+      if (!a.paid && d >= -30 && d < 90) recentUnpaidCards++;
+    }
+    const builderLimit = mem.creditBuilder?.active ? (mem.creditBuilder.limit || 300) : 0;
+    const totalLimit = BASE_LIMIT + (mem.baseLimitBoost || 0) + cardLimit + builderLimit;
+
+    // 1) Utilization (30%) — non-C1 business limits excluded from personal denominator!
+    const limitFactor = clamp(Math.pow(BASE_LIMIT / Math.max(12000, totalLimit), 0.24), 0.74, 1.32);
+    const builderUtilRelief = mem.creditBuilder?.active ? 0.12 : 0;
+    const rawUtil = clamp((mem.monthlyUtil || 0.12) * limitFactor + recentUnpaidCards * 0.045 + (mem.monthUtilPenalty || 0) - builderUtilRelief, 0.02, 0.96);
+    const util = clamp(rawUtil - (mem.monthPayoffDrop || 0), 0.01, 0.96);
+
+    let qUtil;
+    if (util <= 0.08) qUtil = 1.0;
+    else if (util <= 0.20) qUtil = 1.0 - (util - 0.08) * 1.15;
+    else if (util <= 0.40) qUtil = 0.862 - (util - 0.20) * 1.65;
+    else if (util <= 0.65) qUtil = 0.532 - (util - 0.40) * 1.45;
+    else qUtil = Math.max(0.02, 0.1695 - (util - 0.65) * 0.50);
+    qUtil = clamp(qUtil, 0.02, 1);
+
+    // 2) Average Age (15%) — fade legacy virtual anchors as real personal cards grow!
+    const allPersonal = mem.accounts.filter(reportsToPersonal);
+    const anchorKeep = allPersonal.length >= 6 ? 1 : allPersonal.length >= 3 ? 2 : 3;
+    const baseAges = BASE_AGES_DAYS.slice(0, anchorKeep).map((d) => Math.min(3287, d + shiftDays));
+    const acctAges = allPersonal.map((a) => Math.max(0, R.diffDays(ref, a.openDate)));
+    const allAges = baseAges.concat(acctAges);
+    const avgM = allAges.reduce((s, x) => s + x, 0) / allAges.length / 30.4375;
+    const qAge = clamp(0.16 + 0.84 * Math.pow(Math.min(avgM, 108) / 108, 0.72), 0.16, 1);
+
+    // 3) Hard Inquiries (15%) — continuous drag even past 10+ HPs!
+    const rawInq = mem.inquiries.filter((q) => { const d = R.diffDays(ref, q.date); return d >= -30 && d < 365; }).length;
+    const inq = Math.max(0, rawInq - Math.min(rawInq, mem.builderHpForgiven || 0));
+    const qInq = clamp(1 - Math.min(inq, 6) * 0.105 - Math.max(0, inq - 6) * 0.075, 0.02, 1);
+    const excessInqDrag = Math.max(0, inq - 10) * 5;
+
+    // 4) Credit Mix & Velocity (10%) — deeper 6-month velocity penalty!
+    const issuers = new Set(open.map((a) => a.issuer)).size + 2 + (mem.creditBuilder?.active ? 1 : 0);
+    const recent6m = allPersonal.filter((a) => { const d = R.diffDays(ref, a.openDate); return d >= -30 && d < 180; }).length;
+    const velDrag = Math.max(0, recent6m - 2) * 0.095;
+    const excessVelDrag = Math.max(0, recent6m - 4) * 4;
+    const qMix = clamp(0.55 + issuers * 0.035 - velDrag, 0.04, 1);
+
+    // 5) Payment History (30%) + Lounge/Builder buffers - excess HP & velocity drags
+    const qPay = 1;
+    const sum = 0.30 * qPay + 0.30 * qUtil + 0.15 * qAge + 0.15 * qInq + 0.10 * qMix;
+    const loungeBoost = clamp(mem.loungeTotalScore || 0, 0, LOUNGE_MAX_TOTAL_SCORE);
+    const builderBoost = clamp(mem.builderScoreBonus || 0, 0, 75);
+    const score = clamp(Math.round(300 + 550 * sum + loungeBoost + builderBoost - excessInqDrag - excessVelDrag), 300, 850);
+    const q = (v) => (v >= 0.75 ? 'good' : v >= 0.45 ? 'ok' : 'bad');
+    const y = Math.floor(avgM / 12), mo = Math.round(avgM % 12);
+
+    return {
+      ref, score, util, limit: totalLimit, cardLimit,
+      factors: [
+        { name: t('fPay'),  w: '30%', val: '100%', q: qPay, cls: q(qPay), tip: t('fPayTip') },
+        { name: t('fUtil'), w: '30%', val: `${Math.round(util * 100)}%`, q: qUtil, cls: q(qUtil), tip: t('fUtilTip') },
+        { name: t('fAge'),  w: '15%', val: t('ageFmt', { y, m: mo }), q: qAge, cls: q(qAge), tip: t('fAgeTip') },
+        { name: t('fInq'),  w: '15%', val: t('inqFmt', { n: inq }), q: qInq, cls: q(qInq), tip: t('fInqTip') },
+        { name: t('fMix'),  w: '10%', val: t('bankFmt', { n: issuers }), q: qMix, cls: q(qMix), tip: t('fMixTip') },
+      ],
+    };
+  }
+  const scoreLabel = (s) => (s >= 800 ? 'Exceptional' : s >= 740 ? 'Very Good' : s >= 670 ? 'Good' : s >= 580 ? 'Fair' : 'Poor');
+  function trackScore() {
+    const s = creditReport().score;
+    mem.stats.maxScore = Math.max(mem.stats.maxScore, s);
+    mem.stats.minScore = Math.min(mem.stats.minScore, s);
+  }
+
+  /* ---------------- Trophies (65 Authentic 美卡论坛 / USCardForum Trophies) ---------------- */
+  const has = (id) => openAccounts().some((a) => a.cardId === id);
+  const ever = (id) => mem.everOwned.includes(id) || mem.accounts.some((a) => a.cardId === id);
+  const seenAny = (ids) => ids.some((id) => mem.seen.includes(id));
+  const everAny = (ids) => ids.some((id) => ever(id));
+  const countOpenBy = (fn) => openAccounts().filter(fn).length;
+  const countEverBy = (fn) => mem.accounts.filter(fn).length;
+  const totalOpenAF = () => openAccounts().reduce((s, a) => s + (BY_ID[a.cardId]?.af || 0), 0);
+
+  const TROPHIES = [
+    { id: 'first',      icon: '💳', name: '第一张卡',         desc: '获批人生第一张信用卡',                       reward: 250,  prog: () => [mem.stats.approvedTotal, 1] },
+    { id: 'five',       icon: '🗂️', name: '卡包初成',         desc: '累计获批 5 张卡',                            reward: 450,  prog: () => [mem.stats.approvedTotal, 5] },
+    { id: 'twenty',     icon: '🃏', name: '资深卡奴',         desc: '累计获批 20 张卡',                           reward: 1000, prog: () => [mem.stats.approvedTotal, 20] },
+    { id: 'fifty',      icon: '🏛️', name: '五十卡大满贯',     desc: '累计获批 50 张卡',                           reward: 1800, prog: () => [mem.stats.approvedTotal, 50] },
+    { id: 'tenpull',    icon: '⚡', name: '十连起飞',         desc: '完成一次标准信 10 连拆信',                   reward: 350,  prog: () => [mem.stats.tenPulls, 1] },
+    { id: 'tenpull5',   icon: '🌪️', name: '十连常客',         desc: '累计完成 5 次标准信 10 连',                  reward: 750,  prog: () => [mem.stats.tenPulls, 5] },
+    { id: 'mail',       icon: '📬', name: '勤快的邮差',       desc: '领取本月信箱或邮局累计 10 次',               reward: 450,  prog: () => [mem.stats.mailClaims, 10] },
+    { id: 'packs',      icon: '📦', name: '主题收藏家',       desc: '拆开 5 封主题信封',                          reward: 450,  prog: () => [mem.stats.packsOpened, 5] },
+    { id: 'legend',     icon: '🌈', name: '镭射之光',         desc: '拆开一封传奇镭射信',                         reward: 500,  prog: () => [mem.stats.legendOpened, 1] },
+    { id: 'months12',   icon: '🗓️', name: '时光旅人',         desc: '银行日历累计推进 12 个月（1 年）',           reward: 600,  prog: () => [mem.stats.monthsPassed || 0, 12] },
+
+    { id: 'disney',     icon: '🏰', name: '迪士尼宇宙神卡',   desc: '批下任意 Chase Disney 联名卡（泥潭顶级反串梗）', reward: 500, prog: () => [everAny(['chase-disney-rewards', 'chase-disney-premier', 'chase-disney-inspire']) ? 1 : 0, 1] },
+    { id: 'waste524',   icon: '🤡', name: '5/24 浪费大师',    desc: '把宝贵的 Chase 申卡位花在 Bold/Slate/Starbucks/Gateway 等渣卡上', reward: 400, prog: () => [everAny(['chase-marriott-bonvoy-bold', 'chase-ihg-traveler', 'chase-united-gateway', 'chase-slate', 'chase-slate-edge', 'chase-starbucks', 'chase-aarp', 'chase-freedom-rise']) ? 1 : 0, 1] },
+    { id: 'ritz',       icon: '🦁', name: '栗子传家宝',       desc: '获批 Chase Ritz-Carlton 栗子卡',             reward: 700,  prog: () => [ever('chase-ritz-carlton') ? 1 : 0, 1] },
+    { id: 'trifecta',   icon: '🎯', name: 'Chase 三宝',       desc: '同时持有蓝宝石 (CSP/CSR) + CFU + CFF',       reward: 950,  prog: () => [[(has('chase-sapphire-reserve') || has('chase-sapphire-preferred')), has('chase-freedom-unlimited'), has('chase-freedom-flex')].filter(Boolean).length, 3] },
+    { id: 'inktrain',   icon: '🚂', name: 'Ink 商业火车',     desc: '累计获批 3 张 Chase Ink 商业卡',             reward: 750,  prog: () => [countEverBy((a) => a.cardId.startsWith('chase-ink-')), 3] },
+    { id: 'hyatt',      icon: '🌐', name: '凯悦环球客',       desc: '获批 Chase World of Hyatt 个人或商业卡',     reward: 500,  prog: () => [everAny(['chase-world-of-hyatt', 'chase-world-of-hyatt-business', 'chase-hyatt']) ? 1 : 0, 1] },
+    { id: 'aspire2',    icon: '💎', name: '水钻多持军团',     desc: '同时持有 2 张及以上 Hilton Aspire / 希尔顿卡', reward: 650, prog: () => [countOpenBy((a) => a.cardId.includes('hilton')), 2] },
+    { id: 'couponbook', icon: '🎟️', name: 'Coupon Book 集邮', desc: '同时持有 AmEx 白金 / 金卡 / CSR 任意 2 张（每月定闹钟报销）', reward: 650, prog: () => [[has('amex-platinum') || has('amex-platinum-for-schwab') || has('amex-platinum-for-morgan-stanley'), has('amex-premier-rewards-gold'), has('chase-sapphire-reserve')].filter(Boolean).length, 2] },
+    { id: 'platmulti',  icon: '🪞', name: '白金多胞胎',       desc: '同时持有 2 张不同版本的 AmEx Platinum',      reward: 700,  prog: () => [countOpenBy((a) => a.cardId.includes('amex-platinum') || a.cardId === 'amex-business-platinum'), 2] },
+    { id: 'blackcard',  icon: '🖤', name: '黑卡传说',         desc: '解锁或获批百夫长黑卡 / 摩根钯金卡',          reward: 900,  prog: () => [seenAny(['american-express-centurion-card', 'jp-morgan-palladium']) ? 1 : 0, 1] },
+    { id: 'syw',        icon: '⛽', name: '神油卡信徒',       desc: '获批 Citi SYW / SYW 5321 定向返现神油卡',    reward: 650,  prog: () => [everAny(['citi-sears-shop-your-way', 'shop-your-way-syw-5321']) ? 1 : 0, 1] },
+    { id: 'c1duo',      icon: '⚔️', name: 'C1 双剑合璧',      desc: '同时持有 Capital One Venture X 与 Savor',    reward: 750,  prog: () => [[has('capital-one-venture-x') || has('capital-one-venture-x-business'), has('capital-one-savorone') || has('capital-one-savor')].filter(Boolean).length, 2] },
+    { id: 'luxury',     icon: '🧱', name: '智商税镀金砖',     desc: '获批任意 Luxury Card（泥潭公认顶级反面教材）', reward: 550,  prog: () => [everAny(['luxury-card-mastercard-gold-card', 'luxury-card-mastercard-black-card', 'luxury-card-mastercard-titanium-card']) ? 1 : 0, 1] },
+    { id: 'student',    icon: '🎒', name: '留学生起手式',     desc: '获批 Discover it 或 BoA 123 启蒙神卡',       reward: 350,  prog: () => [everAny(['discover-it', 'boa-cash-rewards']) ? 1 : 0, 1] },
+    { id: 'bilt',       icon: '🏠', name: '交房租攒点教徒',   desc: '获批任意 Bilt 信用卡',                       reward: 450,  prog: () => [everAny(['bilt-mastercard', 'bilt-palladium', 'bilt-obsidian', 'bilt-blue']) ? 1 : 0, 1] },
+    { id: 'lazy3',      icon: '🦥', name: '万物一卡流',       desc: '获批 Robinhood Gold 或 Capital One Venture X', reward: 550, prog: () => [everAny(['robinhood-gold-card', 'capital-one-venture-x']) ? 1 : 0, 1] },
+    { id: 'ripfintech', icon: '🪦', name: '跑路 Fintech 纪念馆', desc: '解锁或获批 Mesa / Deserve / Paceline 等短命卡', reward: 400, prog: () => [seenAny(['mesa-homeowners-card', 'deserve-edu', 'deserve-pro', 'paceline']) ? 1 : 0, 1] },
+    { id: 'redfly',     icon: '✈️', name: '刷一笔传说',       desc: '解锁或获批巴克莱红飞 / 夏威夷商卡等刷一笔神车', reward: 500, prog: () => [seenAny(['barclaycard-aadvantage-aviator-red', 'barclaycard-hawaiian-airlines-business', 'barclaycard-us-airways']) ? 1 : 0, 1] },
+    { id: 'highaf',     icon: '💸', name: '年费大冤种',       desc: '当前持有卡片总年费达到 $2,000 以上',         reward: 750,  prog: () => [totalOpenAF(), 2000] },
+
+    { id: 'c524',       icon: '🎓', name: '5/24 毕业生',      desc: 'Chase 5/24 计数达到 5',                      reward: 500,  prog: () => [mem.stats.maxChase524, 5] },
+    { id: 'c524hit',    icon: '🚧', name: '5/24 撞墙实录',    desc: '因 Chase 5/24 规则被当场秒拒',               reward: 350,  prog: () => [mem.stats.chase524Blocked || 0, 1] },
+    { id: 'citi',       icon: '🧊', name: '花旗冷却中',       desc: '撞上 Citi 1/8 或 2/65 规则',                 reward: 350,  prog: () => [mem.stats.citiBlocked, 1] },
+    { id: 'boa234',     icon: '🧱', name: 'BoA 2/3/4 封顶',   desc: '触发 Bank of America 2/3/4 规则',            reward: 350,  prog: () => [mem.stats.boaBlocked || 0, 1] },
+    { id: 'amex5',      icon: '🖐️', name: '运通五子登科',     desc: '同时持有 5 张 AmEx 信用卡',                  reward: 700,  prog: () => [mem.stats.maxAmexSlots, 5] },
+    { id: 'barc624',    icon: '🦅', name: '巴克莱 6/24 劝退', desc: '撞上 Barclays 6/24 规则',                    reward: 350,  prog: () => [mem.stats.barclaysBlocked || 0, 1] },
+    { id: 'c1_16',      icon: '🔒', name: 'C1 渣 IT 冷却',    desc: '撞上 Capital One 1/6 规则',                  reward: 350,  prog: () => [mem.stats.c1Blocked || 0, 1] },
+    { id: 'wf_16',      icon: '🐎', name: '富国 1/6 冷却',    desc: '撞上 Wells Fargo 1/6 规则',                  reward: 350,  prog: () => [mem.stats.wfBlocked || 0, 1] },
+    { id: 'usb012',     icon: '🛡️', name: 'US Bank 0/12 守门', desc: '触发 US Bank 0/12 严格风控预警',            reward: 350,  prog: () => [mem.stats.usbBlocked || 0, 1] },
+
+    { id: 'decline',    icon: '📭', name: '人生第一封拒信',   desc: '收到第一封银行拒批信',                       reward: 200,  prog: () => [mem.stats.declined, 1] },
+    { id: 'ashes',      icon: '🔥', name: '骨灰收藏家',       desc: '累计 10 张卡在拒批后化成灰',                 reward: 650,  prog: () => [mem.stats.burned, 10] },
+    { id: 'recon',      icon: '📞', name: '电话战神',         desc: 'Recon 复议翻盘成功',                         reward: 500,  prog: () => [mem.stats.reconWins, 1] },
+    { id: 'recondhp',   icon: '💀', name: 'Recon 翻车双 HP',  desc: 'Recon 复议意外被审批官补拉额外硬查询',       reward: 400,  prog: () => [mem.stats.reconDoubleHP || 0, 1] },
+    { id: 'reconco',    icon: '🤝', name: '屈辱降级接盘',     desc: '接受银行在 Recon 中给出的同行低等级替代方案', reward: 450,  prog: () => [mem.stats.reconCounterAccept || 0, 1] },
+    { id: 'beyond',     icon: '🚀', name: '超越史高',         desc: '拿到超越 USCCG 史高的 UR 浮动开卡奖励',      reward: 700,  prog: () => [mem.stats.beyond, 1] },
+    { id: 'popup',      icon: '🫥', name: '弹窗监狱常客',     desc: '批卡成功但触发弹窗，无开卡奖励',             reward: 250,  prog: () => [mem.stats.popup, 1] },
+    { id: 'floor500',   icon: '🪜', name: '$500 地板羞辱',    desc: '在 US Bank 或 Capital One 批出 $500 地板额度', reward: 450, prog: () => [mem.stats.floorLimits || 0, 1] },
+    { id: 'nll',        icon: '🏄', name: 'NLL 冲浪手',       desc: '触发 AmEx NLL 无终身限制链接破弹窗批卡',     reward: 650,  prog: () => [mem.stats.nllWins || 0, 1] },
+    { id: 'mdd',        icon: '🧙', name: 'MDD 奇技淫巧',     desc: '触发同月连申双卡 MDD 奇技淫巧彩蛋',          reward: 600,  prog: () => [mem.stats.mddWins || 0, 1] },
+    { id: 'retention',  icon: '🙏', name: '顶级要饭人',       desc: '卡片满 12 个月周年化缘 Retention Offer 成功', reward: 600,  prog: () => [mem.stats.retentionWins || 0, 1] },
+    { id: 'frpass',     icon: '📑', name: '4506-C 幸存者',    desc: '遭遇 AmEx FR / Chase 风控审查并安全过关',    reward: 750,  prog: () => [mem.stats.frSurvived || 0, 1] },
+    { id: 'shutdown',   icon: '☠️', name: '喜提杀全家',       desc: '在风控审查中惨遭银行强关持卡',               reward: 500,  prog: () => [mem.stats.shutdowns || 0, 1] },
+
+    { id: 'score800',   icon: '🏅', name: '800 俱乐部',       desc: '信用分达到 800 Exceptional',                 reward: 650,  prog: () => [mem.stats.maxScore, 800] },
+    { id: 'score650',   icon: '📉', name: '信用透支',         desc: '信用分跌破 650',                             reward: 300,  prog: () => [mem.stats.minScore <= 650 ? 1 : 0, 1] },
+    { id: 'score600',   icon: '🆘', name: '信用破产边缘',     desc: '信用分跌破 600 Poor',                        reward: 450,  prog: () => [mem.stats.minScore < 600 ? 1 : 0, 1] },
+    { id: 'highsave',   icon: '🧯', name: '账单拆弹专家',     desc: '在 70%+ 高危使用率月份购买还清账单救命',     reward: 450,  prog: () => [mem.stats.highUtilSaves || 0, 1] },
+    { id: 'clawback',   icon: '🪝', name: 'Clawback 受害者',  desc: '持卡未满 12 个月卖卡触发银行爬回扣减',       reward: 250,  prog: () => [mem.stats.clawbacks || 0, 1] },
+    { id: 'refer',      icon: '🎁', name: 'Refer 传销大师',   desc: '成功兑换好友 Refer 推荐码或批卡回执码',      reward: 450,  prog: () => [mem.stats.refersUsed || 0, 1] },
+    { id: 'banks6',     icon: '🏦', name: '全美大行通吃',     desc: '同时持有 6 家以上不同银行的信用卡',          reward: 750,  prog: () => [new Set(openAccounts().map((a) => a.issuer)).size, 6] },
+    { id: 'urcard',     icon: '✨', name: '真神降临',         desc: '图鉴解锁第一张 UR 口碑神卡',                 reward: 500,  prog: () => [mem.seen.filter((id) => BY_ID[id]?.rep === 'UR').length, 1] },
+    { id: 'ur5',        icon: '👑', name: '泥潭五神',         desc: '图鉴解锁 5 张 UR 口碑神卡',                  reward: 1200, prog: () => [mem.seen.filter((id) => BY_ID[id]?.rep === 'UR').length, 5] },
+    { id: 'dex50',      icon: '📚', name: '图鉴 50',          desc: '图鉴解锁 50 张不同信用卡',                   reward: 700,  prog: () => [mem.seen.length, 50] },
+    { id: 'dex150',     icon: '🗺️', name: '图鉴 150',         desc: '图鉴解锁 150 张不同信用卡',                  reward: 1500, prog: () => [mem.seen.length, 150] },
+    { id: 'bonus10k',   icon: '💰', name: '万元户',           desc: '累计获批开卡奖励估值 $10,000',               reward: 700,  prog: () => [mem.stats.totalBonus, 10000] },
+    { id: 'seller',     icon: '🏷️', name: '无情关卡人',       desc: '在市场卖出（关闭）3 张持卡',                 reward: 300,  prog: () => [mem.stats.sold, 3] },
+    { id: 'xfer',       icon: '🔐', name: '数据迁徙者',       desc: '生成或导入一次离线加密移动码',               reward: 250,  prog: () => [mem.stats.xfers || 0, 1] },
+    { id: 'retgank',    icon: '🤡', name: '化缘反被 Gank',    desc: '周年化缘激怒客服遭遇砍额度、风控巡检或误关卡', reward: 450,  prog: () => [mem.stats.retGanks || 0, 1] },
+    { id: 'citiit',     icon: '📠', name: '花旗渣 IT 受害者', desc: '触发 Citi 网页 500 白屏 / 传真机重复 HP 彩蛋', reward: 350,  prog: () => [mem.stats.citiIt || 0, 1] },
+    { id: 'pujcancel',  icon: '🏃', name: '弹窗光速撤退',     desc: '触发 AmEx 弹窗后选择取消，0 Hard Pull 无损脱身', reward: 300, prog: () => [mem.stats.pujCancels || 0, 1] },
+    { id: 'lounge',     icon: '☕', name: '休息室摸鱼王',     desc: '在银行休息室累计完成 5 局街机小游戏',         reward: 300,  prog: () => [mem.stats.loungeGames || 0, 5] },
+    { id: 'builder',    icon: '🛡️', name: '信用重建毕业生',   desc: '完成 3 个月 USCCG Credit Builder 计划顺利毕业', reward: 500, prog: () => [mem.stats.builderGrads || 0, 1] },
+    { id: 'sockdrawer', icon: '🧹', name: '抽屉卡保活大师',   desc: '对 3 张零年费抽屉卡手动刷 $1 保活',           reward: 300,  prog: () => [mem.stats.sockSwipes || 0, 3] },
+    { id: 'inactclose', icon: '💤', name: '吃灰被银行销卡',   desc: '零年费抽屉卡超 18 个月未刷被银行自动关卡',   reward: 250,  prog: () => [mem.stats.inactCloses || 0, 1] },
+  ];
+
+  const bannerQueue = [];
+  let bannerBusy = false;
+  function checkTrophies() {
+    trackScore();
+    const unlocked = [];
+    for (const tr of TROPHIES) {
+      if (mem.trophies.includes(tr.id)) continue;
+      const [c, n] = tr.prog();
+      if (c >= n) { mem.trophies.push(tr.id); mem.points += tr.reward; unlocked.push(tr); }
+    }
+    save();
+    if (unlocked.length) { renderTop(); bannerQueue.push(...unlocked); runBanners(); }
+  }
+  async function runBanners() {
+    if (bannerBusy) return;
+    bannerBusy = true;
+    const el = $('trophyBanner');
+    while (bannerQueue.length) {
+      const tr = bannerQueue.shift();
+      const tx = I18N.trophyText(tr);
+      el.innerHTML = `<span class="tb-icon">${tr.icon}</span><span class="tb-text"><small>TROPHY UNLOCKED</small><b>${esc(tx.name)}</b></span><span class="tb-pts">+◆${fmt(tr.reward)}</span>`;
+      el.classList.add('show');
+      await wait(2400);
+      el.classList.remove('show');
+      await wait(450);
+    }
+    bannerBusy = false;
+  }
+  function updateRuleStats() {
+    const r = R.evaluateAllRules(mem.simDate || mem.lastAppDate || '2025-01-15', mem.accounts, mem.inquiries);
+    mem.stats.maxChase524 = Math.max(mem.stats.maxChase524, r.chase524.count);
+    mem.stats.maxAmexSlots = Math.max(mem.stats.maxAmexSlots, r.amex.slots);
+  }
+
+  /* ---------------- Router ---------------- */
+  let route = 'home';
+  function go(name) {
+    if (!['home', 'draw', 'dex', 'trophy', 'market'].includes(name)) name = 'home';
+    route = name;
+    document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.dataset.view === name));
+    document.querySelectorAll('[data-route]').forEach((a) => a.classList.toggle('active', a.dataset.route === name));
+    if (name === 'home') renderHome();
+    if (name === 'draw') enterDraw();
+    if (name === 'dex') renderDex();
+    if (name === 'trophy') renderTrophies();
+    if (name === 'market') renderMarket();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function refreshAllUI() {
+    applyStaticI18n();
+    renderTop();
+    if (route === 'home') renderHome();
+    if (route === 'dex') renderDex();
+    if (route === 'trophy') renderTrophies();
+    if (route === 'market') renderMarket();
+    if (route === 'draw') {
+      renderTypeBar();
+      if (phase === 'idle') showEnvelope('preq');
+      else if (phase === 'preq' && cur) { const L = buildPreqLetter(); showLetterDirect(L.el); L.activate(); }
+      else if (phase === 'result' && cur) { const L = buildResultLetter(false); showLetterDirect(L.el); L.activate(); }
+    }
+    if ($('postDialog')?.open) openPostOffice();
+    if ($('dataDialog')?.open) renderDataDialog();
+    if ($('calendarDialog')?.open) renderCalendarDialog();
+    if ($('loungeDialog')?.open) renderLoungeDialog();
+    if ($('builderDialog')?.open) renderBuilderDialog();
+    if ($('logDialog')?.open) renderLogDialog();
+    if (!$('offlineScreen').hidden) renderOfflineScreen();
+  }
+
+  /* ---------------- HOME ---------------- */
+  let showFactorTips = false;
+  function renderHome() {
+    const h = new Date().getHours();
+    $('greetTitle').textContent = h < 5 ? t('greetNight') : h < 12 ? t('greetMorning') : h < 18 ? t('greetAfternoon') : t('greetEvening');
+
+    const rep = creditReport();
+    if ($('simMonthBadge')) $('simMonthBadge').textContent = String(rep.ref || '2025-01-15').slice(0, 7);
+    $('scoreVal').textContent = String(rep.score);
+    $('scoreLabel').textContent = scoreLabel(rep.score);
+    requestAnimationFrame(() => { $('gFill').style.strokeDashoffset = String(264 * (1 - (rep.score - 300) / 550)); });
+
+    const fWrap = $('factors');
+    fWrap.className = `factors ${showFactorTips ? 'show-tips' : ''}`;
+    fWrap.innerHTML = rep.factors.map((f) => `
+      <div class="fx-row">
+        <span class="fx-name">${esc(f.name)}<small>${f.w}</small></span>
+        <span class="fx-val q-${f.cls}">${esc(f.val)}</span>
+        <div class="fx-bar"><i class="q-${f.cls}-bg" style="width:${Math.round(f.q * 100)}%"></i></div>
+        <span class="fx-tip">${esc(f.tip)}</span>
+      </div>`).join('');
+
+    const r = R.evaluateAllRules(rep.ref, mem.accounts, mem.inquiries);
+    $('statCards').textContent = String(openAccounts().length);
+    $('statLimit').textContent = `$${fmt(rep.cardLimit + (mem.baseLimitBoost || 0) + (mem.creditBuilder?.active ? (mem.creditBuilder.limit || 300) : 0))}`;
+    $('stat524').textContent = `${r.chase524.count}/5`;
+
+    // USCCG Credit Builder low-score banner (<670 FICO or currently active)
+    const bb = $('builderBanner');
+    if (bb) {
+      const cb = mem.creditBuilder;
+      const inCool = Boolean(mem.builderCoolUntil && curMonth() < mem.builderCoolUntil);
+      const showBuilder = Boolean((cb && cb.active) || (rep.score < BUILDER_SCORE_THRESHOLD && !inCool));
+      bb.hidden = !showBuilder;
+      if (showBuilder) {
+        const isAct = Boolean(cb && cb.active);
+        const reb = isAct && (cb.deposit || 0) > 0 ? 1200 : 900;
+        bb.className = `builder-banner ${isAct ? 'active' : ''}`.trim();
+        bb.innerHTML = `
+          <div class="builder-banner-info">
+            <b>${esc(isAct ? t('bldBannerActTitle', { m: cb.monthsDone || 0 }) : t('bldBannerLowTitle'))}</b>
+            <span>${esc(isAct ? t('bldBannerActSub', { reb: fmt(reb) }) : t('bldBannerLowSub'))}</span>
+          </div>
+          <button type="button" class="claim-btn shrink-0" id="builderBannerBtn">${esc(t(isAct ? 'bldBannerBtnManage' : 'bldBannerBtnOpen'))}</button>`;
+        $('builderBannerBtn')?.addEventListener('click', openBuilderDialog);
+      }
+    }
+
+    // Zero-AF Sock-Drawer Keep-Alive Banner (cards needing a $1 swipe every 3–5 active months)
+    const sb = $('sockBanner');
+    if (sb) {
+      const dueCards = openAccounts().filter((a) => a.needsUse && (BY_ID[a.cardId]?.af || 0) === 0);
+      sb.hidden = !dueCards.length;
+      if (dueCards.length) {
+        sb.innerHTML = `
+          <div class="sock-banner-head">${esc(t('sockBannerTitle', { n: dueCards.length }))}</div>
+          <div class="sock-list">
+            ${dueCards.slice(0, 4).map((a) => `
+              <div class="sock-item">
+                <span>${esc(a.name)}</span>
+                <button type="button" class="sock-swipe-btn" data-swipe="${esc(a.uid)}">${esc(t('sockBtnSwipe'))}</button>
+              </div>`).join('')}
+          </div>`;
+        sb.querySelectorAll('[data-swipe]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const acct = mem.accounts.find((x) => x.uid === btn.dataset.swipe && !x.closedDate);
+            if (!acct) return;
+            acct.lastUsedDate = mem.simDate || '2025-01-01';
+            acct.activeMonthsSinceUse = 0;
+            acct.nextUseDueIn = 3 + Math.floor(Math.random() * 3);
+            acct.needsUse = false;
+            mem.stats.sockSwipes = (mem.stats.sockSwipes || 0) + 1;
+            addLog('credit', t('tSockUsed', { name: acct.name }));
+            save();
+            toast(t('tSockUsed', { name: acct.name }));
+            renderHome();
+            checkTrophies();
+          });
+        });
+      }
+    }
+
+    const n = totalEnvelopes();
+    const regN = regularEnvelopeCount();
+    $('stackBadge').textContent = `×${n}`;
+    if ($('mailboxCap')) {
+      $('mailboxCap').textContent = `${regN} / ${MAILBOX_CAP}`;
+      $('mailboxCap').classList.toggle('full', regN >= MAILBOX_CAP);
+    }
+    $('homeStack').classList.toggle('empty', n === 0);
+    const owned = TYPE_ORDER.filter((k) => envCount(k) > 0);
+    const themes = [owned[0], owned[1] || owned[0], owned[2] || owned[0]].map((k) => (k ? ENV_TYPES[k].theme : ''));
+    ['s1', 's2', 's3'].forEach((s, i) => { document.querySelector(`#homeStack .${s}`).className = `mini-env ${s} ${themes[i]}`; });
+
+    tickClaims();
+
+    const sec = $('recentSec');
+    sec.hidden = !mem.recent.length;
+    if (mem.recent.length) {
+      $('recentStrip').innerHTML = mem.recent.map((id) => {
+        const c = BY_ID[id];
+        return c ? `<div class="rc" data-card="${esc(c.id)}" style="--tc:${TIER_GLOW[c.rep]}"><img src="${esc(c.img)}" alt="" loading="lazy"><span>${esc(c.name)}</span></div>` : '';
+      }).join('');
+    }
+  }
+
+  function tickClaims() {
+    const now = Date.now();
+    const ym = curMonth();
+    const set = (rowId, btnId, timerId, ready, text, allowClickAlways) => {
+      const row = $(rowId); if (!row) return;
+      row.classList.toggle('ready', ready);
+      $(btnId).disabled = allowClickAlways ? false : !ready;
+      $(timerId).textContent = text;
+    };
+
+    // Monthly Mailbox (5 Standard): once per banking month + 5-min cooldown started after claim!
+    const mailMonthDone = mem.mailClaimedMonth === ym;
+    const mailCdLeft = Math.max(0, (mem.mailNext || 0) - now);
+    const mailReady = !mailMonthDone && mailCdLeft === 0;
+    const mailStatus = mailMonthDone ? t('claimedMonth') : (mailCdLeft > 0 ? mmss(mailCdLeft) : t('readyMonth', { ym }));
+    set('claimMail', 'mailBtn', 'mailTimer', mailReady, mailStatus, false);
+
+    // Monthly Post Office (6 Random): once per banking month
+    const postReady = mem.postClaimedMonth !== ym;
+    set('claimPost', 'postBtn', 'postTimer', postReady, postReady ? t('readyMonth', { ym }) : t('claimedMonth'), true);
+    if ($('postBtn')) $('postBtn').textContent = postReady ? t('btnClaim') : t('btnEnter');
+
+    const dailyReady = mem.dailyLast !== todayStr();
+    set('claimDaily', 'dailyBtn', 'dailyTimer', dailyReady, dailyReady ? t('readyNow') : t('comeTomorrow'), false);
+
+    const wb = $('waitMonthBtn');
+    const resting = isResting();
+    const restLeft = Math.max(0, (mem.restUntil || 0) - now);
+    const freeAdvance = canAdvanceFree();
+    if (wb) {
+      wb.disabled = resting;
+      wb.textContent = resting ? t('waitCd', { t: mmss(restLeft) }) : (freeAdvance ? t('waitEnterNext') : t('waitSkipNext'));
+    }
+
+    // Pulse Lounge button gently when score < 700, resting, or waiting on 5-min mail timer
+    const lb = $('openLoungeBtn');
+    if (lb) lb.classList.toggle('pulse', resting || creditReport().score < 700 || (mailCdLeft > 0 && totalEnvelopes() === 0));
+
+    // Update Rest screen countdown on Draw view & auto-release when timer reaches 0
+    const restBox = $('drawResting');
+    if (restBox && !restBox.hidden) {
+      if (!resting) {
+        if (route === 'draw' && phase === 'idle') showEnvelope('preq');
+      } else if ($('restDescLine')) {
+        $('restDescLine').textContent = t('restDesc', { t: mmss(restLeft) });
+      }
+    }
+
+    const et = $('emptyTimer');
+    if (et) {
+      et.textContent = mailReady
+        ? t('emptyMailReady', { ym })
+        : (!mailMonthDone && mailCdLeft > 0)
+          ? t('emptyMailWait', { t: mmss(mailCdLeft), ym })
+          : postReady
+            ? t('emptyPostReady', { ym })
+            : t('emptyAllDone', { ym });
+      if ($('emptyClaimBtn')) {
+        $('emptyClaimBtn').hidden = mailMonthDone;
+        $('emptyClaimBtn').disabled = !mailReady;
+      }
+      if ($('emptyPostBtn')) $('emptyPostBtn').hidden = !postReady;
+    }
+
+    if ($('postDialog')?.open) updatePostDialogState();
+  }
+
+  function claimMail(btn) {
+    const ym = curMonth();
+    if (mem.mailClaimedMonth === ym) { toast(t('tMailDone')); return; }
+    const left = (mem.mailNext || 0) - Date.now();
+    if (left > 0) { toast(t('tMailCd', { t: mmss(left) })); return; }
+    if (regularEnvelopeCount() >= MAILBOX_CAP) { toast(t('tCapFull', { cap: MAILBOX_CAP })); return; }
+    const nextYm = R.addMonthsExact(mem.simDate || '2025-01-01', 1, 1).slice(0, 7);
+    let added = 0, dropped = 0, boostedCnt = 0;
+    for (let i = 0; i < MAIL_QTY; i++) {
+      // 25% chance a free monthly standard offer is a Boosted Limited-Time Offer!
+      const isBoosted = Math.random() < 0.25;
+      const res = addEnvelopesWithCap('standard', 1, isBoosted ? nextYm : null, isBoosted);
+      added += res.added; dropped += res.dropped;
+      if (res.added && isBoosted) boostedCnt++;
+    }
+    mem.mailClaimedMonth = ym;
+    mem.mailNext = Date.now() + MAIL_MS; // 5-min timer starts AFTER claiming!
+    mem.stats.mailClaims++;
+    addLog('mail', `${t('claimMailTitle')} (+${added}${boostedCnt ? `, ⚡${boostedCnt}` : ''}${dropped ? `, cap -${dropped}` : ''})`);
+    save();
+    if (dropped > 0) toast(t('tCapPartial', { cap: MAILBOX_CAP, got: added, drop: dropped }));
+    flyTo(btn, $('envChip'), `✉ +${added}`);
+    renderTop();
+    if (route === 'home') renderHome();
+    if (route === 'draw' && phase === 'idle') { renderTypeBar(); showEnvelope('preq'); }
+    checkTrophies();
+  }
+
+  /* ---- Post Office Sorting Hub (Once per Banking Month -> 6 Random Envelopes) ---- */
+  function rollPostDrop() {
+    const pickFrom = (pool) => {
+      const total = pool.reduce((s, p) => s + p.weight, 0);
+      let r = Math.random() * total;
+      for (const p of pool) { r -= p.weight; if (r <= 0) return p; }
+      return pool[0];
+    };
+    const items = [];
+    for (let i = 0; i < POST_QTY; i++) items.push(pickFrom(POST_POOL));
+    if (!items.some((x) => x.type !== 'standard')) {
+      items[POST_QTY - 1] = pickFrom(POST_POOL.filter((p) => p.type !== 'standard'));
+    }
+    return items;
+  }
+
+  function renderPostDropGrid(items) {
+    const box = $('postDrop');
+    if (!items || !items.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = items.map((it, idx) => {
+      const T = ENV_TYPES[it.type];
+      return `<div class="post-item r-${it.rarity}" style="animation-delay:${idx * 0.08}s">
+        <div class="mini-env ${T.theme}"></div>
+        <b>${esc(envName(it.type))}</b>
+        <span class="post-rarity">${esc(t(`postRarity_${it.rarity}`))} · ${esc(t('shopQty', { n: T.count }))}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function updatePostDialogState() {
+    const ym = curMonth();
+    const ready = mem.postClaimedMonth !== ym;
+    const btn = $('postClaimBtn');
+    const goBtn = $('postGoDraw');
+    const timer = $('postDialogTimer');
+    btn.disabled = !ready;
+    btn.textContent = ready ? t('postBtnClaim', { ym }) : t('postBtnDone', { ym });
+    timer.textContent = ready ? t('postTimerReady', { ym }) : t('postTimerDone');
+    goBtn.hidden = totalEnvelopes() === 0;
+  }
+
+  function openPostOffice() {
+    $('postOdds').innerHTML = POST_POOL.map((p) =>
+      `<span class="po-pill r-${p.rarity}">${esc(envName(p.type))}<b>${p.weight}%</b></span>`
+    ).join('');
+    renderPostDropGrid(mem.postClaimedMonth === curMonth() ? mem.lastPostDrop : []);
+    updatePostDialogState();
+    if (!$('postDialog').open) $('postDialog').showModal();
+  }
+
+  function claimPostOffice(btn) {
+    const ym = curMonth();
+    if (mem.postClaimedMonth === ym) { toast(t('tPostDone')); return; }
+    if (regularEnvelopeCount() >= MAILBOX_CAP) { toast(t('tCapFull', { cap: MAILBOX_CAP })); return; }
+    const drops = rollPostDrop();
+    const nextYm = R.addMonthsExact(mem.simDate || '2025-01-01', 1, 1).slice(0, 7);
+    let totalAdded = 0, totalDropped = 0;
+    const acceptedDrops = [];
+    for (const d of drops) {
+      // Only a chance (45% specialty / 20% standard) rolls as a Boosted Limited-Time Offer (bought mail NEVER expires!)
+      const rollLimited = Math.random() < (d.type === 'standard' ? 0.20 : 0.45);
+      const exp = rollLimited ? ((d.type === 'legend' || d.type === 'premium') ? ym : nextYm) : null;
+      const { added, dropped } = addEnvelopesWithCap(d.type, 1, exp, rollLimited);
+      totalAdded += added;
+      totalDropped += dropped;
+      if (added > 0) acceptedDrops.push(d);
+    }
+    mem.postClaimedMonth = ym;
+    mem.lastPostDrop = acceptedDrops;
+    mem.stats.mailClaims++;
+    addLog('mail', `${t('postTitle')} (${ym}): ${acceptedDrops.map((x) => envName(x.type)).join(', ')}${totalDropped ? ` [cap -${totalDropped}]` : ''}`);
+    save();
+    renderPostDropGrid(acceptedDrops);
+    updatePostDialogState();
+    renderTop();
+    if (route === 'home') renderHome();
+    if (route === 'draw' && phase === 'idle') { renderTypeBar(); showEnvelope('preq'); }
+    const hasLegend = acceptedDrops.some((d) => d.type === 'legend');
+    const hasEpic = acceptedDrops.some((d) => d.type === 'premium' || d.type === 'archive');
+    if (hasLegend && animSpeed !== 'none') FX.launchConfetti('UR');
+    else if (hasEpic && animSpeed !== 'none') FX.launchConfetti('SSR');
+    flyTo(btn, $('envChip'), `📮 +${totalAdded}`);
+    toast(totalDropped > 0 ? t('tCapPartial', { cap: MAILBOX_CAP, got: totalAdded, drop: totalDropped }) : t('tPostOk', { ym }));
+    checkTrophies();
+  }
+
+  function claimDaily(btn) {
+    if (mem.dailyLast === todayStr()) return;
+    mem.dailyLast = todayStr();
+    mem.points += DAILY_PTS;
+    addLog('mail', `${t('claimDailyTitle')}`, { dPts: DAILY_PTS });
+    save();
+    flyTo(btn, $('ptsChip'), `+◆${fmt(DAILY_PTS)}`);
+    renderTop();
+    renderHome();
+  }
+
+  /* ---- Monthly Turn Progression + Rest Lock + Anniversary Retention (with Gank!) & FR 4506-C ---- */
+  function waitOneMonth() {
+    if (isResting()) {
+      toast(t('tWaitLocked', { t: mmss(mem.restUntil - Date.now()) }));
+      return;
+    }
+    const freeAdvance = canAdvanceFree();
+    const before = creditReport().score;
+    const rolled = advanceMonth(1, { preserveMailClaims: false, skipped: !freeAdvance });
+    if (!freeAdvance) {
+      mem.restUntil = Date.now() + WAIT_MS;
+    } else {
+      mem.restUntil = 0;
+    }
+    const afterRep = creditReport();
+    addLog('credit', `${freeAdvance ? t('waitEnterNext') : t('waitSkipNext')} → ${afterRep.ref.slice(0, 7)} (${t(rolled.tagKey)} · ${Math.round(afterRep.util * 100)}%)`, { dScore: afterRep.score - before });
+    save();
+    toast(t(freeAdvance ? 'tNextMonth' : 'tRestStarted', {
+      ym: afterRep.ref.slice(0, 7),
+      tag: t(rolled.tagKey),
+      u: Math.round(afterRep.util * 100),
+      s0: before,
+      s1: afterRep.score,
+    }));
+    if (route === 'home') renderHome();
+    if (route === 'draw') { phase = 'idle'; renderTypeBar(); showEnvelope('preq'); }
+    if (route === 'market') renderMarket();
+    checkTrophies();
+    setTimeout(checkAnniversaryEvent, ms(420));
+  }
+
+  function checkAnniversaryEvent() {
+    if ($('eventDialog')?.open) return;
+    const ref = mem.simDate || '2025-01-01';
+    const due = openAccounts().find((a) => {
+      const card = BY_ID[a.cardId];
+      if (!card || card.af < 49) return false;
+      const years = Math.floor(R.diffDays(ref, a.openDate) / 365);
+      return years > (a.annivPaid || 0);
+    });
+    if (!due) return;
+    const card = BY_ID[due.cardId];
+    const yearNum = Math.floor(R.diffDays(ref, due.openDate) / 365);
+    const feePts = Math.min(2500, card.af);
+    const dlg = $('eventDialog');
+    let retTried = false;
+    let oopsMode = false;
+
+    const renderBody = (msgHtml, msgCls, finalDone) => {
+      let actionsHtml = '';
+      if (finalDone) {
+        actionsHtml = `<button type="button" class="btn" data-ev-close>${esc(t('btnOk'))}</button>`;
+      } else if (oopsMode) {
+        actionsHtml = `
+          <button type="button" class="btn" data-ev-rescue>${esc(t('btnRetRescue'))}</button>
+          <button type="button" class="btn-ghost" data-ev-oops-accept>${esc(t('btnRetAcceptClose'))}</button>`;
+      } else {
+        actionsHtml = `
+          ${!retTried ? `<button type="button" class="btn" data-ev-ret>${esc(t('btnRetAsk'))}</button>` : ''}
+          <button type="button" class="btn-ghost" data-ev-pay>${esc(t('btnRetPay', { pts: fmt(feePts) }))}</button>
+          <button type="button" class="btn-ghost" data-ev-close-card>${esc(t('btnRetClose'))}</button>`;
+      }
+
+      $('eventDialogBody').innerHTML = `
+        <div class="ev-box">
+          <p class="eyebrow">${esc(t('annivEyebrow', { y: yearNum }))}</p>
+          <img class="ev-card" src="${esc(card.img)}" alt="${esc(card.name)}">
+          <h2 id="evTitle">${esc(t('annivTitle', { name: card.name }))}</h2>
+          <div>${t('annivDesc', { y: yearNum, issuer: esc(card.issuer), af: fmt(card.af), pts: fmt(feePts) })}</div>
+          ${!retTried && !finalDone ? `<p class="ev-warn">${esc(t('retGankWarn'))}</p>` : ''}
+          ${msgHtml ? `<div class="ev-result ${msgCls || ''}">${msgHtml}</div>` : ''}
+          <div class="ev-actions">${actionsHtml}</div>
+        </div>`;
+
+      $('eventDialogBody').querySelector('[data-ev-ret]')?.addEventListener('click', () => {
+        retTried = true;
+        mem.issuerGreed = mem.issuerGreed || {};
+        const greed = (mem.issuerGreed[card.issuer] || 0) + 1;
+        mem.issuerGreed[card.issuer] = greed;
+        // Gank risk starts at 18% and escalates by +7% each time you beg the same issuer!
+        const gankProb = Math.min(0.45, 0.18 + (greed - 1) * 0.07);
+        const roll = Math.random();
+
+        if (roll < gankProb) {
+          mem.stats.retGanks = (mem.stats.retGanks || 0) + 1;
+          const gankType = Math.random();
+          if (gankType < 0.42) {
+            // Gank A: Credit Limit Decrease across ALL open cards at this issuer -> Utilization spikes!
+            const s0 = creditReport().score;
+            const slashPct = 35 + Math.floor(Math.random() * 16); // 35..50%
+            const issuerOpen = openAccounts().filter((a) => a.issuer === card.issuer && !a.isCharge);
+            issuerOpen.forEach((a) => {
+              a.creditLimit = Math.max(500, Math.round((a.creditLimit * (100 - slashPct) / 100) / 100) * 100);
+            });
+            mem.monthUtilPenalty = (mem.monthUtilPenalty || 0) + 0.16;
+            const after = creditReport();
+            addLog('event', `🤡 RETENTION GANK (CLD -${slashPct}%) · ${card.issuer} · Util ${Math.round(after.util * 100)}%`, { dScore: after.score - s0 });
+            save(); renderTop(); checkTrophies();
+            if (route === 'home') renderHome();
+            renderBody(t('retGankCld', {
+              issuer: esc(card.issuer), pct: slashPct,
+              u: Math.round(after.util * 100), s0, s1: after.score,
+            }), 'bad', false);
+          } else if (gankType < 0.78) {
+            // Gank B: Full Issuer Account Audit / 2-Month Freeze + Utilization Spike!
+            const s0 = creditReport().score;
+            mem.issuerFreeze = mem.issuerFreeze || {};
+            mem.issuerFreeze[card.issuer] = R.addMonthsExact(ref, 2, 1).slice(0, 7);
+            mem.monthUtilPenalty = (mem.monthUtilPenalty || 0) + 0.18;
+            const after = creditReport();
+            addLog('event', `🚨 RETENTION GANK (Audit/Freeze 2m) · ${card.issuer} · Util ${Math.round(after.util * 100)}%`, { dScore: after.score - s0 });
+            save(); renderTop(); checkTrophies();
+            if (route === 'home') renderHome();
+            renderBody(t('retGankAudit', {
+              issuer: esc(card.issuer), u: Math.round(after.util * 100), s0, s1: after.score,
+            }), 'bad', false);
+          } else {
+            // Gank C: Rep "Oops, I closed your account!" panic choice!
+            oopsMode = true;
+            addLog('event', `😱 RETENTION GANK (Accidental Cancel!) · ${card.name}`);
+            save(); checkTrophies();
+            renderBody(t('retGankOops', { issuer: esc(card.issuer) }), 'bad', false);
+          }
+          return;
+        }
+
+        const norm = (roll - gankProb) / (1 - gankProb);
+        if (norm < 0.42) {
+          const bonus = Math.min(600, Math.max(150, Math.round((feePts * 0.6) / 10) * 10));
+          due.annivPaid = yearNum;
+          mem.points += bonus;
+          mem.stats.retentionWins = (mem.stats.retentionWins || 0) + 1;
+          addLog('event', `🙏 RETENTION WIN · ${card.name} (+◆${bonus})`, { dPts: bonus });
+          save(); renderTop(); checkTrophies();
+          renderBody(t('retWin', { issuer: esc(card.issuer), bonus: fmt(bonus) }), 'ok', true);
+        } else if (norm < 0.74) {
+          const half = Math.round(feePts * 0.5);
+          due.annivPaid = yearNum;
+          mem.points = Math.max(0, mem.points - half);
+          mem.stats.retentionWins = (mem.stats.retentionWins || 0) + 1;
+          addLog('event', `🙏 RETENTION 50% OFF · ${card.name} (-◆${half})`, { dPts: -half });
+          save(); renderTop(); checkTrophies();
+          renderBody(t('retHalf', { half: fmt(half) }), 'ok', true);
+        } else {
+          addLog('event', `RETENTION REJECTED · ${card.name}`);
+          save();
+          renderBody(t('retNo'), 'bad', false);
+        }
+      });
+
+      $('eventDialogBody').querySelector('[data-ev-rescue]')?.addEventListener('click', () => {
+        const total = feePts + 400;
+        due.annivPaid = yearNum;
+        mem.points = Math.max(0, mem.points - total);
+        oopsMode = false;
+        save(); renderTop();
+        renderBody(t('retRescued', { total: fmt(total), name: esc(card.name) }), 'ok', true);
+      });
+
+      $('eventDialogBody').querySelector('[data-ev-oops-accept]')?.addEventListener('click', () => {
+        due.closedDate = ref;
+        due.annivPaid = yearNum;
+        oopsMode = false;
+        save();
+        if (route === 'home') renderHome();
+        if (route === 'market') renderMarket();
+        renderBody(t('retOopsClosed', { name: esc(card.name) }), 'bad', true);
+      });
+
+      $('eventDialogBody').querySelector('[data-ev-pay]')?.addEventListener('click', () => {
+        due.annivPaid = yearNum;
+        mem.points = Math.max(0, mem.points - feePts);
+        save(); renderTop();
+        renderBody(t('retPaid', { pts: fmt(feePts), name: esc(card.name) }), '', true);
+      });
+
+      $('eventDialogBody').querySelector('[data-ev-close-card]')?.addEventListener('click', () => {
+        due.closedDate = ref;
+        due.annivPaid = yearNum;
+        save();
+        if (route === 'home') renderHome();
+        if (route === 'market') renderMarket();
+        renderBody(t('retClosed', { name: esc(card.name) }), '', true);
+      });
+
+      $('eventDialogBody').querySelector('[data-ev-close]')?.addEventListener('click', () => {
+        dlg.close();
+        if (route === 'home') renderHome();
+        if (route === 'market') renderMarket();
+      });
+    };
+
+    renderBody('', '', false);
+    dlg.showModal();
+  }
+
+  function maybeTriggerFREvent(card) {
+    if (!['Chase', 'AmEx'].includes(card.issuer)) return;
+    const ym = curMonth();
+    if (mem.lastFrMonth && R.diffDays(`${ym}-01`, `${mem.lastFrMonth}-01`) < 180) return;
+    const ref = mem.simDate || '2025-01-15';
+    const issuerCards = openAccounts().filter((a) => a.issuer === card.issuer);
+    if (issuerCards.length < 2) return;
+    const recent6m = mem.accounts.filter((a) => { const d = R.diffDays(ref, a.openDate); return d >= 0 && d < 180; }).length;
+    const rep = creditReport();
+    if (!(recent6m >= 5 || rep.score < 660)) return;
+    if (Math.random() > 0.14) return;
+
+    mem.lastFrMonth = ym;
+    save();
+    const isAmex = card.issuer === 'AmEx';
+    const dlg = $('eventDialog');
+    const renderFR = (msgHtml, msgCls, done) => {
+      $('eventDialogBody').innerHTML = `
+        <div class="ev-box">
+          <p class="eyebrow" style="color:var(--red)">${isAmex ? 'AMEX FINANCIAL REVIEW · 4506-C' : 'CHASE RISK REVIEW · SHUTDOWN'}</p>
+          <h2 id="evTitle">${esc(isAmex ? t('frAmexTitle') : t('frChaseTitle'))}</h2>
+          <div>${t('frDesc', { score: rep.score, issuer: esc(card.issuer), cnt: issuerCards.length })}</div>
+          ${msgHtml ? `<div class="ev-result ${msgCls || ''}">${msgHtml}</div>` : ''}
+          <div class="ev-actions">
+            ${done
+              ? `<button type="button" class="btn" data-ev-close>${esc(t('btnBack'))}</button>`
+              : `<button type="button" class="btn" data-ev-tax>${esc(t('btnFrTax'))}</button>
+                 <button type="button" class="btn-ghost" data-ev-sac>${esc(t('btnFrSac'))}</button>`}
+          </div>
+        </div>`;
+
+      $('eventDialogBody').querySelector('[data-ev-tax]')?.addEventListener('click', () => {
+        if (Math.random() < 0.68) {
+          mem.stats.frSurvived = (mem.stats.frSurvived || 0) + 1;
+          mem.points += 300;
+          addLog('event', `📑 4506-C FR PASSED · ${card.issuer}`, { dPts: 300 });
+          save(); renderTop(); checkTrophies();
+          renderFR(t('frPass', { issuer: esc(card.issuer) }), 'ok', true);
+        } else {
+          const victims = openAccounts().filter((a) => a.issuer === card.issuer).slice(-2);
+          victims.forEach((v) => { v.closedDate = ref; });
+          mem.stats.shutdowns = (mem.stats.shutdowns || 0) + 1;
+          addLog('event', `☠️ SHUTDOWN · ${card.issuer} closed ${victims.map((v) => v.name).join(', ')}`);
+          save(); checkTrophies();
+          renderFR(t('frKilled', { issuer: esc(card.issuer), cards: victims.map((v) => esc(v.name)).join(', ') }), 'bad', true);
+        }
+      });
+
+      $('eventDialogBody').querySelector('[data-ev-sac]')?.addEventListener('click', () => {
+        const newest = openAccounts().filter((a) => a.issuer === card.issuer).slice(-1)[0];
+        if (newest) newest.closedDate = ref;
+        mem.stats.frSurvived = (mem.stats.frSurvived || 0) + 1;
+        addLog('event', `✂️ FR Voluntarily Closed ${newest ? newest.name : '1 card'}`);
+        save(); checkTrophies();
+        renderFR(t('frSacDone', { card: newest ? esc(newest.name) : '1 card' }), 'ok', true);
+      });
+
+      $('eventDialogBody').querySelector('[data-ev-close]')?.addEventListener('click', () => {
+        dlg.close();
+        if (route === 'home') renderHome();
+      });
+    };
+    setTimeout(() => { renderFR('', '', false); dlg.showModal(); }, 950);
+  }
+
+  /* ---------------- DRAW ---------------- */
+  let busy = false;
+  let burnToken = 0;
+  let phase = 'idle';
+  let mode = 'preq';
+  let selType = 'standard';
+  let pullQty = 1;
+  let cur = null;
+  let pendingLetter = null;
+
+  function renderTypeBar() {
+    const ym = curMonth();
+    const types = TYPE_ORDER.filter((k) => envCount(k) > 0 || k === selType || k === 'standard');
+    $('typeBar').innerHTML = types.map((k) => {
+      const T = ENV_TYPES[k];
+      const exp = envCount(k) > 0 ? soonestExpForType(k) : null;
+      const urgent = exp && exp <= ym;
+      const expTag = exp ? `<span class="type-exp ${urgent ? 'urgent' : ''}">${esc(urgent ? t('expPillUrgent') : t('expPillMonth', { ym: exp.slice(5) }))}</span>` : '';
+      return `<button type="button" class="type-pill ${k === selType ? 'active' : ''}" data-type="${k}" role="tab" aria-selected="${k === selType}">
+        <span class="mini-env ${T.theme}"></span>${esc(envName(k))}<b>×${envCount(k)}</b>${expTag}</button>`;
+    }).join('');
+  }
+
+  function updatePullSwitch() {
+    const sw = $('pullSwitch');
+    if (mode !== 'preq') { sw.hidden = true; return; }
+    const T = ENV_TYPES[selType];
+    // Cleanly hide 10-pull switch on all non-standard envelopes (no awkward banner!)
+    if (!T.allowTen) {
+      pullQty = 1;
+      sw.hidden = true;
+      return;
+    }
+    sw.hidden = false;
+    const have = envCount(selType);
+    if (pullQty === 10 && have < 10) pullQty = 1;
+    sw.querySelectorAll('.pull-btn').forEach((b) => {
+      const q = Number(b.dataset.qty);
+      b.classList.toggle('active', q === pullQty);
+      if (q === 1) b.textContent = t('pull1');
+      if (q === 10) {
+        b.classList.toggle('short', have < 10);
+        b.textContent = have >= 10 ? t('pull10') : t('pull10Short', { n: 10 - have });
+      }
+    });
+  }
+
+  function enterDraw() {
+    if (!(envCount(selType) > 0)) selType = TYPE_ORDER.find((k) => envCount(k) > 0) || 'standard';
+    renderTypeBar();
+    if (phase === 'idle') showEnvelope('preq');
+  }
+
+  function setFace({ theme, bundle, kicker, title, sub, band, count }) {
+    const env = $('envelope');
+    env.className = `envelope ${theme || ''} ${bundle ? 'bundle' : ''}`.trim();
+    $('efKicker').textContent = kicker;
+    $('efTitle').textContent = title;
+    $('efSub').textContent = sub;
+    $('efBand').textContent = band;
+    $('efCount').textContent = count || '';
+  }
+
+  function resetEnvelopeDom() {
+    tearP = 0;
+    prepared = false;
+    applyTear(0);
+    $('tearPeel').getAnimations().forEach((a) => a.cancel());
+    $('tear').style.display = '';
+    $('envLetter').className = 'env-letter';
+    $('envLetter').innerHTML = '';
+    $('envGlow').className = 'env-glow';
+    $('envGlow').style.opacity = '0';
+    $('rays').classList.remove('on');
+    $('postmark').className = 'postmark';
+    $('envTilt').style.transform = '';
+  }
+
+  function showEnvelope(nextMode) {
+    mode = nextMode;
+    phase = nextMode === 'preq' ? 'idle' : 'decision';
+    pendingLetter = null;
+    resetEnvelopeDom();
+    const scene = $('envScene');
+    $('letterScene').hidden = true;
+    $('letterScene').innerHTML = '';
+    $('drawEmpty').hidden = true;
+    if ($('drawResting')) $('drawResting').hidden = true;
+
+    if (mode === 'preq') {
+      if (isResting()) {
+        scene.hidden = true;
+        if ($('drawResting')) {
+          $('drawResting').hidden = false;
+          if ($('restDescLine')) $('restDescLine').textContent = t('restDesc', { t: mmss(mem.restUntil - Date.now()) });
+        }
+        renderTypeBar();
+        return;
+      }
+      if (!(envCount(selType) > 0)) {
+        scene.hidden = true;
+        $('drawEmpty').hidden = false;
+        tickClaims();
+        renderTypeBar();
+        return;
+      }
+      updatePullSwitch();
+      const T = ENV_TYPES[selType];
+      const isTen = Boolean(T.allowTen && pullQty === 10);
+      const totalCards = T.count * (isTen ? 10 : 1);
+      const refItem = selType === 'refer' ? mem.referInbox[0] : null;
+      const refCard = refItem ? BY_ID[refItem.cardId] : null;
+      setFace({
+        theme: T.theme,
+        bundle: isTen,
+        kicker: selType === 'refer' ? t('envKickerRef') : isTen ? t('envKickerTen') : 'PRE-QUALIFIED · NO IMPACT TO CREDIT SCORE',
+        title: isTen ? `${envTitle(selType)} · ×10` : envTitle(selType),
+        sub: selType === 'refer' && refCard
+          ? `RECOMMENDED · ${refCard.issuer.toUpperCase()} EXCLUSIVE`
+          : isTen ? t('envSubTen', { n: totalCards }) : (T.count > 1 ? t('envSubMulti', { n: T.count }) : 'PRE-QUALIFIED CARDMEMBER'),
+        band: selType === 'refer'
+          ? 'FREE REFERRAL INVITATION · SUBJECT TO YOUR CREDIT PROFILE'
+          : isTen ? '10 ENVELOPES · GUARANTEED SR+ INSIDE' : 'IMPORTANT ACCOUNT INFORMATION ENCLOSED',
+        count: isTen ? '×10' : `×${T.count}`,
+      });
+      $('envHint').textContent = isTen ? t('hintTen') : t('hintSingle');
+      const expBadge = $('envExpBadge');
+      if (expBadge) {
+        const exp = soonestExpForType(selType);
+        expBadge.hidden = !exp;
+        if (exp) {
+          const urgent = exp <= curMonth();
+          expBadge.className = `env-exp-badge ${urgent ? 'urgent' : ''}`.trim();
+          expBadge.textContent = urgent ? t('expUrgent') : t('expMonth', { ym: exp });
+        }
+      }
+    } else {
+      $('pullSwitch').hidden = true;
+      if ($('envExpBadge')) $('envExpBadge').hidden = true;
+      const o = cur.offers[cur.active];
+      setFace({
+        theme: ISSUER_THEME[o.card.issuer] || '',
+        bundle: false,
+        kicker: 'RESPONSE TO YOUR APPLICATION',
+        title: 'Application Decision',
+        sub: o.card.name.toUpperCase(),
+        band: 'TIME-SENSITIVE · SINGLE APPROVAL DECISION',
+        count: '',
+      });
+      $('pmDate').textContent = o.date;
+      $('envHint').textContent = t('hintDecision');
+      setTimeout(() => $('postmark').classList.add('show'), ms(780));
+    }
+
+    scene.hidden = false;
+    $('view-draw').scrollLeft = 0;
+    $('stage').scrollLeft = 0;
+    scene.classList.remove('leaving', 'arriving');
+    void scene.offsetWidth;
+    scene.classList.add('arriving');
+  }
+
+  function pickWeighted(pool, weights, excludeSet) {
+    const avail = excludeSet ? pool.filter((c) => !excludeSet.has(c.id)) : pool;
+    const use = avail.length ? avail : pool;
+    const byTier = {};
+    for (const c of use) (byTier[c.rep] = byTier[c.rep] || []).push(c);
+    const entries = Object.entries(weights).filter(([k]) => byTier[k]);
+    if (!entries.length) return use[Math.floor(Math.random() * use.length)];
+    const total = entries.reduce((s, [, w]) => s + w, 0);
+    let r = Math.random() * total;
+    let tier = entries[0][0];
+    for (const [k, w] of entries) { r -= w; if (r <= 0) { tier = k; break; } }
+    const list = byTier[tier];
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  function drawPackCards(type, qty, boostedOffer = false) {
+    const T = ENV_TYPES[type];
+    const weights = boostedOffer
+      ? {
+        ...T.weights,
+        N: Math.max(0, (T.weights.N || 0) - 8),
+        SR: (T.weights.SR || 0) + 4,
+        SSR: (T.weights.SSR || 0) + 3,
+        UR: (T.weights.UR || 0) + 2,
+      }
+      : T.weights;
+    const pickedCards = [];
+    const bankNames = new Set();
+
+    for (let p = 0; p < qty; p++) {
+      let pool;
+      if (T.randomBank) {
+        const bank = RANDOM_BANKS[Math.floor(Math.random() * RANDOM_BANKS.length)];
+        bankNames.add(bank);
+        pool = CARDS.filter((c) => c.issuer === bank);
+      } else {
+        pool = CARDS.filter(T.pool);
+      }
+      const packSeen = new Set();
+      for (let i = 0; i < T.count; i++) {
+        const card = pickWeighted(pool, weights, packSeen);
+        if (card) { packSeen.add(card.id); pickedCards.push(card); }
+      }
+    }
+
+    let pityTriggered = false;
+    if (qty >= 10 && !pickedCards.some((c) => TIER_RANK[c.rep] >= TIER_RANK.SR)) {
+      const fullPool = CARDS.filter(T.pool);
+      const srPlus = fullPool.filter((c) => TIER_RANK[c.rep] >= TIER_RANK.SR);
+      if (srPlus.length) {
+        pickedCards[pickedCards.length - 1] = pickWeighted(srPlus, PITY_W, null);
+        pityTriggered = true;
+      }
+    }
+
+    const baseDate = mem.simDate || '2025-01-01';
+    const baseYM = baseDate.slice(0, 7);
+    const baseDay = Number(baseDate.slice(8, 10)) || 1;
+    const offers = pickedCards.map((card, idx) => {
+      const day = Math.min(28, baseDay + idx);
+      const date = `${baseYM}-${String(day).padStart(2, '0')}`;
+      const isNew = !mem.seen.includes(card.id);
+      return { card, date, isNew, status: 'pending', flipped: false, referMeta: null };
+    });
+    return { offers, bankLabel: T.randomBank ? [...bankNames][0] : null, pityTriggered };
+  }
+
+  function letterWidth(sizeMode) {
+    const stageW = $('stage').clientWidth - 32;
+    const max = sizeMode === 'xl' ? 1100 : sizeMode === 'wide' ? 940 : 560;
+    return Math.max(300, Math.min(max, stageW));
+  }
+
+  function prepareOpen() {
+    if (mode === 'preq') {
+      if (isResting()) { toast(t('tWaitLocked', { t: mmss(mem.restUntil - Date.now()) })); return false; }
+      const T = ENV_TYPES[selType];
+      const qty = (T.allowTen && pullQty === 10 && envCount(selType) >= 10) ? 10 : 1;
+      if (envCount(selType) < qty) return false;
+
+      if (mem.stats.opened > 0) {
+        const curYM = curMonth();
+        const curDay = Number((mem.simDate || '2025-01-01').slice(8, 10)) || 1;
+        const nextDay = Math.min(28, curDay + 1 + Math.floor(Math.random() * 2));
+        mem.simDate = `${curYM}-${String(nextDay).padStart(2, '0')}`;
+        mem.lastAppDate = mem.simDate;
+      }
+      mem.openedMonth = curMonth();
+
+      let offers, bankLabel = null, pityTriggered = false, boostedOffer = false;
+      if (selType === 'refer') {
+        const refItem = mem.referInbox.shift();
+        const refCard = refItem && BY_ID[refItem.cardId];
+        if (!refCard) return false;
+        offers = [{
+          card: refCard,
+          date: mem.simDate || '2025-01-01',
+          isNew: !mem.seen.includes(refCard.id),
+          status: 'pending',
+          flipped: false,
+          referMeta: refItem,
+        }];
+        mem.stats.opened += 1;
+      } else {
+        mem.envelopes[selType] -= qty;
+        boostedOffer = consumeTimedOffers(selType, qty) > 0;
+        mem.stats.opened += qty;
+        if (qty === 10) mem.stats.tenPulls++;
+        if (selType === 'legend') mem.stats.legendOpened += qty;
+        if (selType !== 'standard') mem.stats.packsOpened += qty;
+        const drawn = drawPackCards(selType, qty, boostedOffer);
+        offers = drawn.offers;
+        bankLabel = drawn.bankLabel;
+        pityTriggered = drawn.pityTriggered;
+      }
+
+      cur = { type: selType, qty, offers, bankLabel, pityTriggered, boostedOffer, active: 0, decision: null };
+
+      let newCount = 0;
+      for (const o of offers) {
+        if (!mem.seen.includes(o.card.id)) { mem.seen.push(o.card.id); newCount++; }
+        mem.recent = [o.card.id, ...mem.recent.filter((x) => x !== o.card.id)].slice(0, 12);
+      }
+      if (newCount > 0) {
+        const bonusPts = newCount * NEW_CARD_BONUS;
+        mem.points += bonusPts;
+        cur.newBonusPts = bonusPts;
+        cur.newCount = newCount;
+      }
+      addLog('draw', `${envName(selType)} ×${qty}${bankLabel ? ` (${bankLabel})` : ''}: ${offers.slice(0, 3).map((x) => x.card.name).join(', ')}${offers.length > 3 ? ` +${offers.length - 3}` : ''}`, { dPts: cur.newBonusPts || 0 });
+
+      trackScore();
+      save();
+      renderTop();
+      renderTypeBar();
+
+      const best = offers.reduce((b, o) => (TIER_RANK[o.card.rep] > TIER_RANK[b] ? o.card.rep : b), 'N');
+      setGlow(TIER_GLOW[best]);
+      cur.hot = best === 'UR' || best === 'SSR';
+      pendingLetter = buildPreqLetter();
+    } else {
+      const d = cur.decision;
+      setGlow(d.approved ? TIER_GLOW[d.tier] : '#E0563F');
+      cur.hot = d.approved && (d.tier === 'UR' || d.tier === 'SSR');
+      pendingLetter = buildResultLetter(false);
+    }
+    placeInEnvelope(pendingLetter.el, pendingLetter.size);
+    phase = 'opening';
+    return true;
+  }
+
+  function placeInEnvelope(el, sizeMode) {
+    const holder = $('envLetter');
+    const W = letterWidth(sizeMode);
+    el.style.width = `${W}px`;
+    holder.innerHTML = '';
+    holder.appendChild(el);
+    const k = holder.clientWidth / W;
+    el.style.transform = `scale(${k})`;
+  }
+
+  /* ---- Real-Time Tear Strip ---- */
+  let tearP = 0, tearing = false, startX = 0, baseP = 0, moved = false, prepared = false;
+
+  function applyTear(p) {
+    const remain = $('tearRemain');
+    const peel = $('tearPeel');
+    remain.style.clipPath = `inset(0 0 0 ${p * 100}%)`;
+    peel.style.clipPath = `inset(0 ${(1 - p) * 100}% 0 0)`;
+    peel.style.transformOrigin = `${p * 100}% 100%`;
+    peel.style.transform = p > 0 ? `translateY(${-p * 10}px) rotate(${-(2 + p * 10)}deg)` : '';
+    $('envGlow').style.opacity = String(Math.min(0.85, p * 0.9));
+  }
+
+  function setTear(p) {
+    if (p <= tearP) return;
+    if (!prepared) {
+      if (!prepareOpen()) { nope(); tearing = false; return; }
+      prepared = true;
+    }
+    tearP = p;
+    applyTear(p);
+  }
+
+  function nope() {
+    const env = $('envelope');
+    env.classList.add('nope');
+    setTimeout(() => env.classList.remove('nope'), 500);
+    toast(t('tNoEnv'));
+  }
+
+  function bindTear() {
+    const env = $('envelope');
+    env.addEventListener('pointerdown', (e) => {
+      if (busy || (phase === 'opening' && tearP >= 1)) return;
+      if (!(phase === 'idle' || phase === 'decision' || phase === 'opening')) return;
+      tearing = true; moved = false; startX = e.clientX; baseP = tearP;
+      env.setPointerCapture(e.pointerId);
+    });
+    env.addEventListener('pointermove', (e) => {
+      if (!tearing) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 6) moved = true;
+      if (!moved) return;
+      const w = env.getBoundingClientRect().width;
+      setTear(clamp(baseP + dx / (w * 0.78), 0, 1));
+      if (tearP >= 0.86) { tearing = false; finishTear(); }
+    });
+    const up = () => {
+      if (!tearing) return;
+      tearing = false;
+      if (!moved) autoTear();
+      else if (tearP > 0.5) finishTear();
+    };
+    env.addEventListener('pointerup', up);
+    env.addEventListener('pointercancel', () => { tearing = false; });
+    env.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); autoTear(); } });
+  }
+
+  function animateTearTo(target, dur) {
+    const scaled = ms(dur);
+    if (scaled <= 0) { setTear(target); return Promise.resolve(); }
+    return new Promise((res) => {
+      const from = tearP;
+      const t0 = performance.now();
+      const step = (now) => {
+        const k = Math.min(1, (now - t0) / scaled);
+        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        setTear(from + (target - from) * e);
+        if (!prepared) return res();
+        if (k < 1) requestAnimationFrame(step); else res();
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  async function autoTear() {
+    if (busy) return;
+    if (!(phase === 'idle' || phase === 'decision' || phase === 'opening')) return;
+    busy = true;
+    await animateTearTo(1, 500);
+    busy = false;
+    if (prepared) finishTear();
+  }
+
+  async function finishTear() {
+    if (busy && tearP < 1) return;
+    busy = true;
+    try {
+      if (tearP < 1) await animateTearTo(1, 150);
+      if (!prepared) return;
+
+      const peel = $('tearPeel');
+      $('tearRemain').style.clipPath = 'inset(0 0 0 100%)';
+      if (animSpeed !== 'none') {
+        await peel.animate([
+          { transform: peel.style.transform || 'none', opacity: 1 },
+          { transform: 'translate(40px, -140px) rotate(-28deg)', opacity: 0 },
+        ], { duration: ms(480), easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'forwards' }).finished;
+      }
+      $('tear').style.display = 'none';
+      $('envelope').classList.add('torn');
+
+      const env = $('envelope');
+      if (cur.hot && animSpeed !== 'none') {
+        env.classList.add('rumble');
+        $('envGlow').classList.add('pulse');
+        $('rays').classList.add('on');
+        await wait(650);
+        env.classList.remove('rumble');
+      }
+      $('envGlow').style.opacity = '0.95';
+      $('envTilt').style.transform = '';
+      $('envLetter').classList.add('out');
+      await wait(950);
+
+      await flipOut(pendingLetter.el);
+      prepared = false;
+      const pl = pendingLetter;
+      pendingLetter = null;
+      busy = false;
+      pl.activate();
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function flipOut(el) {
+    if (animSpeed === 'none') {
+      const scene = $('letterScene');
+      scene.innerHTML = '';
+      scene.hidden = false;
+      el.style.transform = '';
+      el.style.width = '';
+      el.style.transformOrigin = '';
+      scene.appendChild(el);
+      $('envScene').hidden = true;
+      $('rays').classList.remove('on');
+      return;
+    }
+    const env = $('envelope');
+    const rectA = el.getBoundingClientRect();
+    const frontTop = env.querySelector('.env-front').getBoundingClientRect().top;
+    const W = parseFloat(el.style.width);
+    const k = rectA.width / W;
+    const visH = Math.max(30, frontTop - rectA.top);
+
+    const scene = $('letterScene');
+    scene.innerHTML = '';
+    scene.hidden = false;
+    el.style.transform = '';
+    scene.appendChild(el);
+    const rectB = el.getBoundingClientRect();
+    const insetB = Math.max(0, rectB.height - visH / k);
+
+    $('envScene').classList.add('leaving');
+    el.style.transformOrigin = '0 0';
+    await el.animate([
+      { transform: `translate(${rectA.left - rectB.left}px, ${rectA.top - rectB.top}px) scale(${k})`, clipPath: `inset(0px 0px ${insetB}px 0px)` },
+      { transform: `translate(${(rectA.left - rectB.left) * 0.15}px, ${(rectA.top - rectB.top) * 0.35}px) scale(${k + (1 - k) * 0.7})`, clipPath: `inset(0px 0px ${insetB * 0.55}px 0px)`, offset: 0.45 },
+      { transform: 'translate(0px, 0px) scale(1)', clipPath: 'inset(0px 0px 0px 0px)' },
+    ], { duration: ms(1000), easing: 'cubic-bezier(.25,.8,.25,1)' }).finished;
+    el.style.width = '';
+    el.style.transformOrigin = '';
+    $('envScene').hidden = true;
+    $('rays').classList.remove('on');
+  }
+
+  function showLetterDirect(el) {
+    const scene = $('letterScene');
+    scene.innerHTML = '';
+    scene.hidden = false;
+    $('envScene').hidden = true;
+    el.classList.add('unfold');
+    scene.appendChild(el);
+  }
+
+  /* ---------------- Pre-Q Letter ---------------- */
+  const statusTag = (c) => (c.status === 'discontinued' ? `<span class="tag-mute">${esc(t('tagDiscontinued'))}</span>` : c.status === 'pc_only' ? `<span class="tag-mute">${esc(t('tagPcOnly'))}</span>` : '');
+  const head = (right) => `
+    <header class="lt-head">
+      <span class="lt-brand"><img src="assets/usccg-bank-logo.png" alt="">USCCG Bank</span>
+      <span class="lt-date">${right}</span>
+    </header>`;
+
+  function buildPreqLetter() {
+    const n = cur.offers.length;
+    const multi = n > 1;
+    const isMany = n > 3;
+    const size = isMany ? 'xl' : multi ? 'wide' : 'normal';
+    const el = document.createElement('article');
+    el.className = `letter ${isMany ? 'xl' : multi ? 'wide' : ''}`.trim();
+
+    const pending = cur.offers.filter((o) => o.status === 'pending').length;
+    const gridCls = isMany ? 'many' : `n${n}`;
+    const bankPrefix = cur.bankLabel ? `${cur.bankLabel} · ` : '';
+    const headRight = multi
+      ? `${esc(bankPrefix)}${esc(envName(cur.type))} · <b>${esc(t('cardsQty', { n }))}</b>`
+      : `${esc(t('appDateLbl'))} <b>${esc(cur.offers[0].date)}</b>`;
+    const hasUnflipped = cur.offers.some((o) => !o.flipped);
+    const kicker = cur.type === 'refer'
+      ? t('preqKickerRef')
+      : cur.qty === 10
+        ? t('preqKickerTen', { n })
+        : multi ? t('preqKickerMulti', { n }) : t('preqKickerSingle');
+
+    el.innerHTML = `
+      ${head(headRight)}
+      <div class="preq">
+        <p class="lt-kicker">${esc(kicker)}</p>
+        ${cur.boostedOffer ? `<span class="preq-boost-pill">${esc(t('preqBoostTag'))}</span>` : ''}
+        ${isMany ? `
+          <div class="preq-bar">
+            <span class="preq-bar-note">${esc(t('preqBarNote'))}${cur.newBonusPts ? esc(t('preqNewBonus', { pts: fmt(cur.newBonusPts) })) : ''}</span>
+            ${hasUnflipped ? `<button type="button" class="flip-all-btn" data-flipall>${esc(t('flipAll'))}</button>` : ''}
+          </div>` : ''}
+        <div class="offers ${gridCls}">
+          ${cur.offers.map((o, i) => {
+            const c = o.card;
+            const bldLocked = Boolean(mem.creditBuilder?.active && (c.af >= 95 || c.rep === 'UR' || c.rep === 'SSR'));
+            const action = o.status === 'pending'
+              ? (bldLocked
+                ? `<button type="button" class="btn ${multi ? 'sm' : ''} bld-locked" disabled>${esc(t('btnApply'))}</button><span class="bld-lock-hint">${esc(t('bldApplyHint'))}</span>`
+                : `<button type="button" class="btn ${multi ? 'sm' : ''}" data-apply="${i}">${esc(t('btnApply'))}</button>`)
+              : o.status === 'approved' ? `<span class="offer-status ok">${esc(t('statusOk'))}</span>` : `<span class="offer-status no">${esc(t('statusNo'))}</span>`;
+            const noteStr = I18N.cardTag(c);
+            return `
+            <div class="offer" data-i="${i}">
+              <div class="card-stage ${o.flipped ? 'revealed' : ''}" style="--tc:${TIER_GLOW[c.rep]}">
+                <div class="flip ${o.flipped ? 'flipped' : ''}" data-flip="${i}">
+                  <div class="face cardback"><img src="assets/usccg-bank-logo-white.png" alt=""><span>USCCG BANK</span></div>
+                  <div class="face front"><img src="${esc(c.img)}" alt="${esc(c.name)}"><div class="sheen"></div></div>
+                </div>
+                <div class="burst"></div>
+              </div>
+              <div class="reveal-info ${o.flipped ? '' : 'hidden'}">
+                <div class="tier-row"><span class="tier tier-${c.rep}">${c.rep}</span>${statusTag(c)}${o.isNew ? '<span class="tag-new">NEW</span>' : ''}</div>
+                ${multi ? `<h2 class="lt-name">${esc(c.name)}</h2>` : `<h1 class="lt-name">${esc(c.name)}</h1>`}
+                ${!multi && noteStr ? `<p class="forum-note">${esc(noteStr)}</p>` : ''}
+                <div class="figs">
+                  <div><small>${esc(t('figAf'))}</small><b>${c.af ? '$' + c.af : '$0'}</b></div>
+                  <div><small>${esc(t('figCur'))}</small><b>${esc(fmtOffer(c.currentOffer))}</b></div>
+                  <div><small>${esc(t('figAth'))}</small><b>${esc(fmtOffer(c.athOffer))}</b></div>
+                </div>
+                ${multi ? `<p class="offer-date"><b>${esc(o.date)}</b> · <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(t('detailsLink'))}</a></p>` : ''}
+                ${action}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+        ${!isMany ? `<p class="flip-hint">${hasUnflipped ? esc(t('flipHint')) : ''}</p>` : ''}
+        <div class="links">
+          ${!multi ? `<a href="${esc(cur.offers[0].card.url)}" target="_blank" rel="noopener">${esc(t('cardDetailsLink'))}</a>` : ''}
+          <button type="button" data-skip>${esc(pending ? (multi ? t('skipBatch') : t('skipSingle')) : t('nextEnv'))}</button>
+        </div>
+      </div>`;
+
+    const activate = () => {
+      phase = 'preq';
+      el.querySelectorAll('[data-apply]').forEach((b) => b.addEventListener('click', () => apply(Number(b.dataset.apply))));
+      el.querySelector('[data-skip]').addEventListener('click', () => { if (!busy) again(); });
+      el.querySelectorAll('[data-flip]').forEach((f) => f.addEventListener('click', () => flipOffer(el, Number(f.dataset.flip), false)));
+      const flipAllBtn = el.querySelector('[data-flipall]');
+      if (flipAllBtn) {
+        flipAllBtn.addEventListener('click', () => {
+          flipAllBtn.remove();
+          cur.offers.forEach((o, i) => { if (!o.flipped) setTimeout(() => flipOffer(el, i, true), i * 65); });
+        });
+      }
+      el.querySelectorAll('.card-stage').forEach(bindTilt3d);
+
+      if (cur.newBonusPts && !cur.newAwarded) {
+        cur.newAwarded = true;
+        if (!isMany) toast(t('tNewDex', { n: cur.newCount, pts: fmt(cur.newBonusPts) }));
+      }
+
+      const stepDelay = ms(isMany ? 180 : 620);
+      const startDelay = ms(isMany ? 450 : 850);
+      cur.offers.forEach((o, i) => {
+        if (!o.flipped) {
+          if (animSpeed === 'none') flipOffer(el, i, isMany);
+          else setTimeout(() => flipOffer(el, i, isMany), startDelay + i * stepDelay);
+        }
+      });
+    };
+    return { el, size, activate };
+  }
+
+  let slamFiredThisBatch = false;
+  async function flipOffer(el, i, quiet) {
+    const o = cur.offers[i];
+    if (!o || o.flipped || !el.isConnected) return;
+    o.flipped = true;
+    const box = el.querySelector(`.offer[data-i="${i}"]`);
+    if (!box) return;
+    box.querySelector('.flip').classList.add('flipped');
+    await wait(360);
+    box.querySelector('.card-stage').classList.add('revealed');
+    if ((o.card.rep === 'UR' || (o.card.rep === 'SSR' && (!quiet || !slamFiredThisBatch))) && animSpeed !== 'none') {
+      slamFiredThisBatch = true;
+      slam(o.card.rep);
+      FX.launchConfetti(o.card.rep);
+    }
+    await wait(180);
+    box.querySelector('.reveal-info').classList.remove('hidden');
+    if (cur.offers.every((x) => x.flipped)) {
+      slamFiredThisBatch = false;
+      const h = el.querySelector('.flip-hint'); if (h) h.textContent = '';
+      const fa = el.querySelector('[data-flipall]'); if (fa) fa.remove();
+      checkTrophies();
+    }
+  }
+
+  function slam(tier) {
+    const el = $('tierSlam');
+    el.className = `tier-slam ${tier}`;
+    el.textContent = tier;
+    void el.offsetWidth;
+    el.classList.add('go');
+    const fl = $('flash');
+    fl.className = `flash ${tier === 'UR' ? 'gold' : ''}`;
+    void fl.offsetWidth;
+    fl.classList.add('go');
+  }
+
+  function bindTilt3d(stage) {
+    const flip = stage.querySelector('.flip');
+    stage.addEventListener('pointermove', (e) => {
+      if (!flip.classList.contains('flipped')) return;
+      const r = stage.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      flip.style.transition = 'transform 0.15s ease-out';
+      flip.style.transform = `rotateY(${180 + x * 16}deg) rotateX(${-y * 12}deg)`;
+    });
+    stage.addEventListener('pointerleave', () => { flip.style.transition = ''; flip.style.transform = ''; });
+  }
+
+  /* ---------------- Dynamic Floating Welcome Bonuses ---------------- */
+  function randRange(min, max) { return min + Math.random() * (max - min); }
+  function snapStep(val, step) { return Math.round(val / step) * step; }
+
+  function rollFloatingBonus(card, tier) {
+    if (tier === 'N') {
+      return { hero: t('noBonusHero'), sub: t('noBonusSub'), val: 0, pctOver: 0, athLabel: fmtOffer(card.athOffer) };
+    }
+    const base = card.bonusBase;
+    if (!base) return { ...(card.applyTiers[tier] || card.applyTiers.R), pctOver: 0, athLabel: fmtOffer(card.athOffer) };
+
+    const ath = base.athAmount;
+    const athLabel = fmtOffer(base.athLabel);
+    const spend = fmtOffer(card.spend || '$3k / 3月');
+
+    if (base.kind === 'pts') {
+      const unit = fmtOffer(base.unit);
+      let amt;
+      if (tier === 'R') {
+        const hi = Math.max(5, ath - (ath >= 30 ? 15 : 5));
+        const lo = Math.max(5, Math.min(hi, snapStep(ath * 0.42, 5)));
+        amt = clamp(snapStep(ath * randRange(0.42, 0.65), 5), lo, hi);
+      } else if (tier === 'SR') {
+        const hi = Math.max(5, ath - 5);
+        const lo = Math.max(5, Math.min(hi, snapStep(ath * 0.70, 5)));
+        amt = clamp(snapStep(ath * randRange(0.70, 0.92), 5), lo, hi);
+      } else if (tier === 'SSR') {
+        amt = Math.random() < 0.50 ? ath : snapStep(ath * randRange(0.95, 1.10), 5);
+        amt = Math.max(Math.min(ath, Math.max(5, ath - 5)), amt);
+      } else {
+        const minUR = Math.max(ath + 15, Math.ceil((ath * 1.30) / 5) * 5);
+        amt = Math.max(minUR, snapStep(ath * randRange(1.30, 1.80), 5));
+      }
+      const val = Math.max(60, Math.round(amt * 10 * base.cpp));
+      const pctOver = Math.round(((amt - ath) / ath) * 100);
+      const sub = tier === 'UR'
+        ? t('subUR', { ath: athLabel, pct: pctOver, val: fmt(val) })
+        : tier === 'SSR'
+          ? (amt > ath ? t('subSSRBoost', { ath: athLabel, val: fmt(val) }) : t('subSSR', { ath: athLabel, val: fmt(val) }))
+          : t(tier === 'SR' ? 'subSR' : 'subR', { spend, val: fmt(val) });
+      return { hero: `${amt}k ${unit}`, sub, val, pctOver, athLabel };
+    }
+
+    if (base.kind === 'fn') {
+      let amt;
+      if (tier === 'R') amt = 1 + Math.floor(Math.random() * Math.max(1, Math.floor(ath * 0.5)));
+      else if (tier === 'SR') { const lo = Math.max(1, ath - 2), hi = Math.max(1, ath - 1); amt = lo + Math.floor(Math.random() * (hi - lo + 1)); }
+      else if (tier === 'SSR') amt = Math.random() < 0.7 ? ath : ath + 1;
+      else { const lo = ath + 2, hi = ath + Math.max(3, Math.ceil(ath * 0.8)); amt = lo + Math.floor(Math.random() * (hi - lo + 1)); }
+      const val = Math.max(200, Math.round(amt * base.cpp));
+      const pctOver = Math.round(((amt - ath) / ath) * 100);
+      const sub = tier === 'UR'
+        ? t('subUR', { ath: athLabel, pct: pctOver, val: fmt(val) })
+        : tier === 'SSR'
+          ? (amt > ath ? t('subSSRBoost', { ath: athLabel, val: fmt(val) }) : t('subSSR', { ath: athLabel, val: fmt(val) }))
+          : t(tier === 'SR' ? 'subSR' : 'subR', { spend, val: fmt(val) });
+      return { hero: fmtOffer(`${amt} 晚房券`), sub, val, pctOver, athLabel };
+    }
+
+    let amt;
+    if (tier === 'R') {
+      const hi = Math.max(50, ath - 50);
+      amt = clamp(snapStep(ath * randRange(0.42, 0.65), 25), 50, hi);
+    } else if (tier === 'SR') {
+      const hi = Math.max(75, ath - 25);
+      const lo = Math.max(75, Math.min(hi, snapStep(ath * 0.70, 25)));
+      amt = clamp(snapStep(ath * randRange(0.70, 0.92), 25), lo, hi);
+    } else if (tier === 'SSR') {
+      amt = Math.random() < 0.55 ? ath : snapStep(ath * randRange(1.0, 1.12), 25);
+    } else {
+      const minUR = Math.max(ath + 100, Math.ceil((ath * 1.35) / 25) * 25);
+      amt = Math.max(minUR, snapStep(ath * randRange(1.35, 1.85), 25));
+    }
+    const val = Math.max(50, amt);
+    const pctOver = Math.round(((amt - ath) / ath) * 100);
+    const sub = tier === 'UR'
+      ? t('subUR', { ath: athLabel, pct: pctOver, val: fmt(val) })
+      : tier === 'SSR'
+        ? (base.noBonusCard ? t('subSSRTarget', { val: fmt(val) }) : t('subSSR', { ath: athLabel, val: fmt(val) }))
+        : t(tier === 'SR' ? 'subSR' : 'subR', { spend, val: fmt(val) });
+    return { hero: `$${fmt(amt)}`, sub, val, pctOver, athLabel };
+  }
+
+  /* ---------------- Apply ---------------- */
+  function rollBonusTier(elig, boosted = false) {
+    if (elig && elig.popupRisk && Math.random() < 0.72) return 'N';
+    const r = Math.random();
+    if (boosted) {
+      // Boosted Limited-Time Offer: slightly higher SR / SSR / UR bonus probabilities!
+      if (r < 0.06) return 'N';
+      if (r < 0.25) return 'R';
+      if (r < 0.56) return 'SR';
+      if (r < 0.83) return 'SSR';
+      return 'UR';
+    }
+    if (r < 0.12) return 'N';
+    if (r < 0.38) return 'R';
+    if (r < 0.65) return 'SR';
+    if (r < 0.88) return 'SSR';
+    return 'UR';
+  }
+  function rollLimit(card) {
+    if (card.isCharge) return { limit: 0, floorEgg: false };
+    if ((card.issuer === 'US Bank' || card.issuer === 'Capital One') && Math.random() < 0.14) {
+      return { limit: 500, floorEgg: true };
+    }
+    const base = card.af >= 350 ? 15000 : card.af >= 95 ? 8000 : 3000;
+    const step = card.af >= 350 ? 2500 : 1000;
+    return { limit: base + Math.floor(Math.random() * 9) * step, floorEgg: false };
+  }
+  function recordApproval(uid, card, date, elig, forcedTier, forcedBonus) {
+    const eggs = [];
+    let effectiveElig = elig;
+    if (!forcedTier && card.issuer === 'AmEx' && elig && elig.popupRisk && Math.random() < 0.18) {
+      effectiveElig = { ...elig, popupRisk: false };
+      eggs.push({ kind: 'gold', key: 'eggNll' });
+      mem.stats.nllWins = (mem.stats.nllWins || 0) + 1;
+    }
+    let tier = forcedTier || rollBonusTier(effectiveElig, Boolean(cur && cur.boostedOffer));
+    if (eggs.some((e) => e.key === 'eggNll') && TIER_RANK[tier] < TIER_RANK.SR) tier = 'SR';
+    const bonus = forcedBonus || rollFloatingBonus(card, tier);
+    const { limit, floorEgg } = rollLimit(card);
+    if (floorEgg) {
+      eggs.push({ kind: 'red', key: 'eggFloor' });
+      mem.stats.floorLimits = (mem.stats.floorLimits || 0) + 1;
+    }
+    let extraPts = 0;
+    if ((card.issuer === 'Chase' || card.issuer === 'Citi') && mem.accounts.some((a) => a.issuer === card.issuer && Math.abs(R.diffDays(date, a.openDate)) <= 5) && Math.random() < 0.25) {
+      extraPts = 250;
+      eggs.push({ kind: 'gold', key: 'eggMdd' });
+      mem.stats.mddWins = (mem.stats.mddWins || 0) + 1;
+    }
+
+    mem.accounts.push({
+      uid, cardId: card.id, name: card.name, issuer: card.issuer, segment: card.segment,
+      isCharge: Boolean(card.isCharge), openDate: date, closedDate: null, creditLimit: limit,
+      paid: false, annivPaid: 0, bonusTier: tier, bonusHero: bonus.hero, bonusVal: bonus.val,
+      lastUsedDate: date, activeMonthsSinceUse: 0, nextUseDueIn: 3 + Math.floor(Math.random() * 3), needsUse: false,
+      img: card.img, rep: card.rep,
+    });
+    if (!mem.everOwned.includes(card.id)) mem.everOwned.push(card.id);
+    if (!mem.seen.includes(card.id)) mem.seen.push(card.id);
+    mem.stats.approvedTotal++;
+    mem.stats.totalBonus += bonus.val || 0;
+    if (tier === 'UR') mem.stats.beyond++;
+    if (tier === 'N') mem.stats.popup++;
+    updateRuleStats();
+    return { approved: true, approvedCard: card, tier, bonus, limit, eggs, extraPts, uid, elig, awarded: false };
+  }
+
+  function showAmexPopupChoice(card) {
+    return new Promise((resolve) => {
+      const dlg = $('eventDialog');
+      $('eventDialogBody').innerHTML = `
+        <div class="ev-box">
+          <p class="eyebrow" style="color:var(--red)">${esc(t('pujEyebrow'))}</p>
+          <img class="ev-card" src="${esc(card.img)}" alt="${esc(card.name)}">
+          <h2 id="evTitle">${esc(t('pujTitle'))}</h2>
+          <div>${t('pujDesc', { name: esc(card.name) })}</div>
+          <div class="ev-actions">
+            <button type="button" class="btn" data-puj-cancel>${esc(t('btnPujCancel'))}</button>
+            <button type="button" class="btn-ghost" data-puj-force>${esc(t('btnPujForce'))}</button>
+          </div>
+        </div>`;
+      const finish = (choice) => {
+        if (dlg.open) dlg.close();
+        resolve(choice);
+      };
+      $('eventDialogBody').querySelector('[data-puj-cancel]').addEventListener('click', () => finish('cancel'));
+      $('eventDialogBody').querySelector('[data-puj-force]').addEventListener('click', () => finish('force'));
+      dlg.showModal();
+    });
+  }
+
+  async function apply(i) {
+    if (busy || !cur) return;
+    const o = cur.offers[i];
+    if (!o || o.status !== 'pending') return;
+    busy = true;
+    try {
+      cur.active = i;
+      const { card, date } = o;
+      if (!mem.baseOpen) mem.baseOpen = '2025-01-01';
+
+      // Credit Builder Gardening Restriction: block premium/high-AF cards cleanly (0 HP!)
+      if (mem.creditBuilder?.active && (card.af >= 95 || card.rep === 'UR' || card.rep === 'SSR')) {
+        toast(`${t('bldBlockedTitle')} — ${card.name}`);
+        addLog('apply', `${t('bldBlockedTitle')}: ${card.name}`);
+        return;
+      }
+
+      // Sync simDate monotonically so newly recorded Hard Pulls NEVER fall in the future!
+      if (date > (mem.simDate || '2025-01-01')) mem.simDate = date;
+      if (!mem.lastAppDate || date > mem.lastAppDate) mem.lastAppDate = date;
+
+      const s0 = creditReport(date).score;
+      const elig = R.checkCardEligibility(card, date, mem.accounts, mem.inquiries);
+
+      // Interactive AmEx Pop-Up Jail Easter Egg! (unless 18% NLL bypass triggers)
+      let forceNoSub = false;
+      let bypassedPopup = false;
+      if (card.issuer === 'AmEx' && elig.popupRisk && !elig.hardBlock) {
+        if (Math.random() < 0.18) {
+          bypassedPopup = true;
+        } else {
+          const pujChoice = await showAmexPopupChoice(card);
+          if (pujChoice === 'cancel') {
+            o.status = 'declined';
+            mem.stats.pujCancels = (mem.stats.pujCancels || 0) + 1;
+            addLog('apply', `${t('tPujCancel', { name: card.name })}`);
+            save();
+            toast(t('tPujCancel', { name: card.name }));
+            checkTrophies();
+            const L = buildPreqLetter();
+            showLetterDirect(L.el);
+            L.activate();
+            return;
+          }
+          forceNoSub = true;
+        }
+      }
+
+      let approved = true;
+      let reason = null;
+      const frozenUntil = mem.issuerFreeze && mem.issuerFreeze[card.issuer];
+      const isIssuerFrozen = Boolean(frozenUntil && frozenUntil > curMonth());
+      if (elig.hardBlock) {
+        approved = false;
+        reason = { title: elig.title, body: elig.detail };
+        if (elig.ruleCode === 'CHASE_524') mem.stats.chase524Blocked = (mem.stats.chase524Blocked || 0) + 1;
+        if (elig.ruleCode === 'CITI_865') mem.stats.citiBlocked++;
+        if (elig.ruleCode === 'BOA_234') mem.stats.boaBlocked = (mem.stats.boaBlocked || 0) + 1;
+        if (elig.ruleCode === 'BARCLAYS_624') mem.stats.barclaysBlocked = (mem.stats.barclaysBlocked || 0) + 1;
+        if (elig.ruleCode === 'C1_16') mem.stats.c1Blocked = (mem.stats.c1Blocked || 0) + 1;
+        if (elig.ruleCode === 'WF_16') mem.stats.wfBlocked = (mem.stats.wfBlocked || 0) + 1;
+      } else {
+        if (elig.ruleCode === 'USB_012') mem.stats.usbBlocked = (mem.stats.usbBlocked || 0) + 1;
+        const scorePenalty = s0 < 720 ? (720 - s0) / 220 : 0;
+        const freezePenalty = isIssuerFrozen ? 0.30 : 0;
+        const p = Math.min(0.90, (elig.highDeclineRisk ? 0.45 : 0.10) + scorePenalty + freezePenalty);
+        if (isIssuerFrozen) toast(t('tIssuerFreeze', { issuer: card.issuer }));
+        if (Math.random() < p) {
+          approved = false;
+          reason = elig.highDeclineRisk
+            ? { title: elig.title, body: elig.detail }
+            : { title: t('scoreDeclineTitle', { s: s0 }), body: t('scoreDeclineBody', { issuer: card.issuer, date }) };
+        }
+      }
+
+      const uid = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      mem.inquiries.push({ uid, cardId: card.id, name: card.name, issuer: card.issuer, date, approved, img: card.img });
+
+      // Citi IT 500 Glitch Easter Egg (12% chance on non-hard-blocked Citi apps: duplicate HP!)
+      let citiItGlitch = false;
+      if (card.issuer === 'Citi' && !elig.hardBlock && Math.random() < 0.12) {
+        citiItGlitch = true;
+        mem.inquiries.push({ uid: `${uid}-citi500`, cardId: card.id, name: `${card.name} (Citi IT 500 HP)`, issuer: 'Citi', date, approved, img: card.img });
+        mem.stats.citiIt = (mem.stats.citiIt || 0) + 1;
+      }
+
+      if (approved) {
+        const effElig = bypassedPopup ? { ...elig, popupRisk: false } : elig;
+        cur.decision = recordApproval(uid, card, date, effElig, forceNoSub ? 'N' : undefined);
+        if (bypassedPopup && !cur.decision.eggs.some((e) => e.key === 'eggNll')) {
+          cur.decision.eggs.push({ kind: 'gold', key: 'eggNll' });
+          mem.stats.nllWins = (mem.stats.nllWins || 0) + 1;
+        }
+        if (citiItGlitch) cur.decision.eggs.push({ kind: 'red', key: 'eggCitiIt' });
+        o.status = 'approved';
+        await notifyReferApprovalIfNeeded(o);
+      } else {
+        mem.stats.declined++;
+        mem.stats.burned++;
+        if (citiItGlitch && reason) reason.body += ` [${t('eggCitiIt')}]`;
+        // Low-balance rescue postage stipend so broke low-score players never hard-lock
+        if (mem.points < 500) {
+          mem.points += 50;
+          setTimeout(() => toast(t('tDenialStipend')), ms(1100));
+        }
+        cur.decision = { approved: false, reason, elig, uid, reconUsed: false };
+        o.status = 'declined';
+      }
+      cur.decision.s0 = s0;
+      cur.decision.s1 = creditReport(date).score;
+      addLog('apply', `${approved ? '✓ APPROVED' : '✕ DECLINED'} · ${card.name} (${card.issuer})${approved ? ` [${cur.decision.tier}: ${cur.decision.bonus.hero}]` : ` [${reason?.title || ''}]`}${citiItGlitch ? ' +Citi500HP' : ''}`, { dScore: cur.decision.s1 - s0 });
+      trackScore();
+      save();
+
+      const letter = $('letterScene').querySelector('.letter');
+      if (letter) { letter.classList.remove('unfold'); letter.classList.add('leaving'); }
+      await wait(430);
+      showEnvelope('decision');
+      await wait(860);
+    } finally {
+      busy = false;
+    }
+  }
+
+  /* ---------------- Result Letters (Anti-Misclick: Pending Multi-Card -> Back to Pre-Q ONLY!) ---------------- */
+  function buildResultLetter(reconKickerKey) {
+    const o = cur.offers[cur.active];
+    const d = cur.decision;
+    const c = (d.approved && d.approvedCard) ? d.approvedCard : o.card;
+    const remaining = cur.offers.filter((x) => x.status === 'pending').length;
+    const el = document.createElement('article');
+    el.className = 'letter wide';
+    const ledgerHtml = () => `
+      <div class="ledger" data-ledger>
+        ${d.approved ? `<div><small>${esc(t('ledgerLimit'))}</small><b>${d.limit ? '$' + fmt(d.limit) : esc(t('ledgerNoLimit'))}</b></div>` : ''}
+        <div><small>${esc(t('ledgerScore'))}</small><b>${d.s0} → <span class="${d.s1 < d.s0 ? 'down' : 'up'}">${d.s1}</span></b></div>
+        <div><small>${esc(t('ledgerCurAth'))}</small><b>${esc(fmtOffer(c.currentOffer))} / ${esc(fmtOffer(c.athOffer))}</b></div>
+      </div>`;
+
+    // Anti-Misclick Rule: When pending cards remain on a multi-card / 10-pull Pre-Q, ONLY allow returning to Pre-Q!
+    const primaryNavBtn = remaining > 0
+      ? `<button type="button" class="btn" data-back>${esc(t('btnBackPreq', { n: remaining }))}</button>`
+      : (totalEnvelopes() > 0
+        ? `<button type="button" class="btn" data-again>${esc(t('btnNextEnv'))}</button>`
+        : `<button type="button" class="btn" data-nextmonth>${esc(t('btnNextMonth'))}</button>`);
+
+    if (d.approved) {
+      const b = d.bonus;
+      const earn = calcApprovalPoints(c.rep, d.tier) + (d.extraPts || 0);
+      d.earn = earn;
+      const word = 'Congratulations!'.split('').map((ch, i) => `<span style="animation-delay:${0.08 + i * 0.025}s">${ch}</span>`).join('');
+      const explain = b.sub || (d.tier === 'N' ? t('noBonusSub') : `Est. $${fmt(b.val)}`);
+      const kickerText = reconKickerKey ? t(reconKickerKey) : t('kickerApproved');
+      const eggPills = (d.eggs || []).map((eg) => `<span class="egg-pill ${eg.kind}">${esc(t(eg.key))}</span>`).join('');
+
+      let ackHtml = '';
+      if (o.referMeta) {
+        const ackCode = encodeAckCode(c.id, o.referMeta.nonce);
+        const ackPts = REFER_BONUS[c.rep] || 400;
+        if (o.referMeta.autoPaid) {
+          ackHtml = `
+          <div class="ack-box">
+            <span>${t('refAutoPaid', { pts: fmt(ackPts) })}</span>
+          </div>`;
+        } else {
+          ackHtml = `
+          <div class="ack-box">
+            <span>${t('ackPrompt', { pts: fmt(ackPts) })}</span>
+            <code>${esc(ackCode)}</code>
+            <button type="button" class="ack-copy" data-copy="${esc(ackCode)}">${esc(t('ackCopy'))}</button>
+          </div>`;
+        }
+      }
+
+      el.innerHTML = `
+        ${head(`${esc(t('appDateLbl'))} <b>${esc(o.date)}</b>`)}
+        <div class="result">
+          <div class="result-grid">
+            <div class="result-main">
+              <p class="lt-kicker green">${esc(kickerText)}${eggPills}</p>
+              <h1 class="congrats" aria-label="Congratulations!">${word}</h1>
+              <p class="subhead">We have approved your Card!</p>
+              <p class="delivery">You'll receive your card within 5–7 business days.</p>
+              <div class="bonus b-${d.tier}">
+                <div class="bonus-top">
+                  <span class="bonus-label">${esc(t('bonusLbl'))}</span>
+                  <span class="tier tier-${d.tier}">${esc(bonusLabel(d.tier))}</span>
+                </div>
+                <div class="bonus-hero">${esc(b.hero)}</div>
+                <div class="bonus-sub">
+                  <span>${esc(explain)}</span>
+                  <span class="pts-earn" data-earn>+◆${fmt(earn)}</span>
+                </div>
+              </div>
+              ${ackHtml}
+            </div>
+            <div class="result-card">
+              <div class="slot"><img class="card-img" src="${esc(c.img)}" alt="${esc(c.name)}"></div>
+              <div class="rc-name">${esc(c.name)}</div>
+              <span class="tier tier-${c.rep}">${c.rep}</span>
+            </div>
+          </div>
+          <footer class="lt-foot">
+            ${ledgerHtml()}
+            <div class="actions">
+              ${remaining === 0 ? `<a class="btn-ghost" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(t('cardDetailsLink'))}</a>` : ''}
+              ${primaryNavBtn}
+            </div>
+          </footer>
+        </div>`;
+    } else {
+      const hasBoost = mem.items.reconBoost > 0;
+      const baseRate = Math.round(Math.min(0.85, d.elig?.reconRate ?? 0.4) * 100);
+      const reconBtnLabel = hasBoost ? t('btnReconBoost', { rate: baseRate }) : t('btnRecon', { rate: baseRate });
+      el.innerHTML = `
+        ${head(`${esc(t('appDateLbl'))} <b>${esc(o.date)}</b>`)}
+        <div class="result">
+          <div class="result-grid">
+            <div class="result-main">
+              <p class="lt-kicker red">${esc(t('kickerDeclined'))}</p>
+              <h1 class="decline-h">We're unable to approve your application.</h1>
+              <div class="reason"><b>${esc(d.reason.title)}</b><p>${esc(d.reason.body)}</p></div>
+              <div class="actions" style="justify-content:flex-start">
+                <button type="button" class="btn-ghost" data-recon>${esc(reconBtnLabel)}</button>
+                ${primaryNavBtn}
+              </div>
+              <p class="recon-line" data-reconline></p>
+              <div data-counterwrap></div>
+            </div>
+            <div class="result-card">
+              <div class="slot" data-slot>
+                <img class="card-img" data-burn src="${esc(c.img)}" alt="${esc(c.name)}">
+                <canvas id="ashCanvas" class="ash-canvas"></canvas>
+                <div class="stamp" data-stamp>DECLINED</div>
+              </div>
+              <div class="rc-name">${esc(c.name)}</div>
+            </div>
+          </div>
+          <footer class="lt-foot">${ledgerHtml()}</footer>
+        </div>`;
+    }
+
+    const activate = () => {
+      phase = 'result';
+      el.classList.add('live');
+      el.querySelector('[data-again]')?.addEventListener('click', again);
+      el.querySelector('[data-nextmonth]')?.addEventListener('click', waitOneMonth);
+      el.querySelector('[data-back]')?.addEventListener('click', backToPreq);
+
+      if (d.approved) {
+        if (['SR', 'SSR', 'UR'].includes(d.tier) && animSpeed !== 'none') setTimeout(() => FX.launchConfetti(d.tier), ms(280));
+        if (d.tier === 'UR' && animSpeed !== 'none') setTimeout(() => slam('UR'), ms(180));
+        if (!d.awarded) {
+          d.awarded = true;
+          mem.points += d.earn;
+          addLog('apply', `💰 SUB Settled · ${c.name} (${d.bonus.hero})`, { dPts: d.earn });
+          save();
+          setTimeout(() => { flyTo(el.querySelector('[data-earn]'), $('ptsChip'), `+◆${fmt(d.earn)}`); renderTop(); }, ms(800));
+        }
+        setTimeout(() => { checkTrophies(); maybeTriggerFREvent(c); }, ms(1400));
+      } else {
+        el.querySelector('[data-recon]').addEventListener('click', () => recon(el));
+        runDecorativeBurn(el);
+      }
+    };
+    return { el, size: 'wide', activate };
+  }
+
+  async function runDecorativeBurn(el) {
+    const myToken = ++burnToken;
+    if (animSpeed === 'none') {
+      const slot = el.querySelector('[data-slot]');
+      if (slot) slot.classList.add('burned');
+      checkTrophies();
+      return;
+    }
+    await wait(620);
+    if (burnToken !== myToken || !el.isConnected) return;
+    el.querySelector('[data-stamp]')?.classList.add('slam');
+    el.classList.add('shake');
+    await wait(820);
+    if (burnToken !== myToken || !el.isConnected) return;
+    el.querySelector('[data-stamp]')?.classList.add('fade');
+    const slot = el.querySelector('[data-slot]');
+    if (!slot) return;
+    slot.classList.add('burning');
+    await new Promise((res) => FX.burnCardToAsh(el.querySelector('[data-burn]'), res));
+    if (burnToken !== myToken || !el.isConnected) return;
+    slot.classList.remove('burning');
+    slot.classList.add('burned');
+    checkTrophies();
+  }
+
+  function findDowngradeCounterCard(orig) {
+    const sameIssuer = CARDS.filter((x) => x.issuer === orig.issuer && x.id !== orig.id);
+    if (!sameIssuer.length) return null;
+    const strictlyLower = sameIssuer.filter((x) => TIER_RANK[x.rep] < TIER_RANK[orig.rep]);
+    const lowerAf = sameIssuer.filter((x) => x.af <= orig.af);
+    const pool = strictlyLower.length ? strictlyLower : (lowerAf.length ? lowerAf : sameIssuer);
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function animateNeedle(needleEl, keyframes, durationMs) {
+    const dur = ms(durationMs);
+    if (!needleEl || !needleEl.animate || dur <= 0) {
+      if (needleEl) needleEl.style.left = keyframes[keyframes.length - 1].left;
+      return Promise.resolve();
+    }
+    const anim = needleEl.animate(keyframes, {
+      duration: dur,
+      easing: 'cubic-bezier(0.14, 0.86, 0.24, 1)',
+      fill: 'forwards',
+    });
+    return anim.finished.then(() => {
+      needleEl.style.left = keyframes[keyframes.length - 1].left;
+      anim.cancel();
+    }).catch(() => {});
+  }
+
+  async function showReconScriptModal(baseRate, boostPct, finalRate) {
+    const dlg = $('reconRollDialog');
+    const body = $('reconRollBody');
+    if (!dlg || !body) return;
+    const basePct = Math.round(baseRate * 100);
+    const totalPct = Math.round(finalRate * 100);
+    body.innerHTML = `
+      <p class="eyebrow">${esc(t('rcRollEyebrow'))}</p>
+      <h2 id="rcRollTitle">${esc(t('rcRollTitle'))}</h2>
+      <p class="rc-roll-sub">${esc(t('rcRollSub'))}</p>
+      <div class="rc-roll-big" data-rc-num>+5%</div>
+      <div class="rc-roll-meter">
+        <div class="rc-roll-track">
+          <div class="rc-roll-ticks"><span>+5%</span><span>+10%</span><span>+15%</span><span>+20%</span></div>
+        </div>
+        <div class="rc-roll-needle" data-rc-needle style="left:6%"></div>
+      </div>
+      <p class="rc-roll-calc" data-rc-calc></p>`;
+    dlg.showModal();
+
+    const numEl = body.querySelector('[data-rc-num]');
+    const needle = body.querySelector('[data-rc-needle]');
+    const calcEl = body.querySelector('[data-rc-calc]');
+    const targetLeft = clamp(((boostPct - 5) / 15) * 88 + 6, 6, 94);
+
+    if (animSpeed === 'none') {
+      if (needle) needle.style.left = `${targetLeft.toFixed(1)}%`;
+      if (numEl) numEl.textContent = `+${boostPct}%`;
+      if (calcEl) calcEl.innerHTML = t('rcRollCalc', { base: basePct, pct: boostPct, total: totalPct });
+      await new Promise((r) => setTimeout(r, 420));
+      if (dlg.open) dlg.close();
+      return;
+    }
+
+    // Slower, dramatic velvety sweep across +5% ~ +20% with live readout!
+    const rollDur = ms(2150);
+    const tickTimer = setInterval(() => {
+      if (numEl) numEl.textContent = `+${5 + Math.floor(Math.random() * 16)}%`;
+    }, 68);
+    await animateNeedle(needle, [
+      { left: '6%' },
+      { left: '94%', offset: 0.28 },
+      { left: '10%', offset: 0.56 },
+      { left: '84%', offset: 0.78 },
+      { left: `${targetLeft.toFixed(1)}%` },
+    ], rollDur / (SPEED_SCALE[animSpeed] || 1));
+    clearInterval(tickTimer);
+
+    if (numEl) numEl.textContent = `+${boostPct}%`;
+    if (calcEl) calcEl.innerHTML = t('rcRollCalc', { base: basePct, pct: boostPct, total: totalPct });
+    await wait(1150);
+    if (dlg.open) dlg.close();
+  }
+
+  async function recon(el) {
+    const d = cur && cur.decision;
+    if (busy || !d || d.approved || d.reconUsed) return;
+
+    burnToken++;
+    FX.stopAsh();
+
+    busy = true;
+    d.reconUsed = true;
+    try {
+      const o = cur.offers[cur.active];
+      const baseRate = Math.min(0.85, d.elig?.reconRate ?? 0.4);
+      let boostPct = 0;
+      if (mem.items.reconBoost > 0) {
+        mem.items.reconBoost--;
+        boostPct = 5 + Math.floor(Math.random() * 16); // 5..20%
+      }
+      const finalRate = Math.min(0.88, baseRate + boostPct / 100);
+      const altCard = findDowngradeCounterCard(o.card);
+
+      const btn = el.querySelector('[data-recon]');
+      if (btn) btn.disabled = true;
+      const line = el.querySelector('[data-reconline]');
+      line.className = 'recon-line calling';
+      line.textContent = t('reconCalling');
+
+      // Top-layer floating Recon Script roller ONLY (no horizontal approval probability needle!)
+      if (boostPct > 0) {
+        await wait(350);
+        await showReconScriptModal(baseRate, boostPct, finalRate);
+        line.textContent = t('reconBoostHit', { pct: boostPct });
+        await wait(650);
+      } else {
+        await wait(700);
+        line.textContent = t('reconReviewing');
+        await wait(750);
+      }
+
+      const roll = Math.random();
+      const rem = Math.max(0, 1 - finalRate);
+      const pAlt = altCard ? rem * 0.28 : 0;
+      const pDhp = rem * 0.26;
+      let outcome = 'deny';
+      if (roll < finalRate) outcome = 'win';
+      else if (altCard && roll < finalRate + pAlt) outcome = 'alt';
+      else if (roll < finalRate + pAlt + pDhp) outcome = 'dhp';
+
+      if (outcome === 'win') {
+        const inq = mem.inquiries.find((q) => q.uid === d.uid);
+        if (inq) inq.approved = true;
+        let winKey = 'kickerReconWin';
+        if (Math.random() < 0.10) {
+          mem.inquiries.push({ uid: `${d.uid}-hp2`, cardId: o.card.id, name: `${o.card.name} (Recon HP)`, issuer: o.card.issuer, date: o.date, approved: true, img: o.card.img });
+          mem.stats.reconDoubleHP = (mem.stats.reconDoubleHP || 0) + 1;
+          winKey = 'kickerReconHP';
+        }
+        mem.stats.reconWins++;
+        mem.stats.burned = Math.max(0, mem.stats.burned - 1);
+        const s0 = d.s0;
+        cur.decision = recordApproval(d.uid, o.card, o.date, d.elig);
+        cur.decision.s0 = s0;
+        cur.decision.s1 = creditReport(o.date).score;
+        o.status = 'approved';
+        await notifyReferApprovalIfNeeded(o);
+        addLog('recon', `✓ RECON WIN · ${o.card.name}${boostPct ? ` (+${boostPct}% script)` : ''} → ${cur.decision.bonus.hero}`, { dScore: cur.decision.s1 - s0 });
+        trackScore();
+        save();
+        const L = buildResultLetter(winKey);
+        showLetterDirect(L.el);
+        L.activate();
+        return;
+      }
+
+      if (outcome === 'alt' && altCard) {
+        const altTier = rollBonusTier(null);
+        const altBonus = rollFloatingBonus(altCard, altTier);
+        const altPts = calcApprovalPoints(altCard.rep, altTier);
+        line.className = 'recon-line';
+        line.textContent = t('reconCounterIntro', { issuer: o.card.issuer });
+        const wrap = el.querySelector('[data-counterwrap]');
+        wrap.innerHTML = `
+          <div class="counter-offer">
+            <div class="co-head">
+              <span class="co-kicker">${esc(t('reconCounterKicker'))}</span>
+              <span class="tier tier-${altCard.rep}">${altCard.rep}</span>
+            </div>
+            <div class="co-body">
+              <img src="${esc(altCard.img)}" alt="${esc(altCard.name)}">
+              <div class="co-info">
+                <span class="cd-issuer">${esc(altCard.issuer)} · ${esc(t('figAf'))} ${altCard.af ? '$' + altCard.af : '$0'}</span>
+                <b>${esc(altCard.name)}</b>
+                <p class="co-bonus">${t('reconCounterBonus', { tier: esc(bonusLabel(altTier)), hero: esc(altBonus.hero), pts: fmt(altPts) })}</p>
+              </div>
+            </div>
+            <div class="co-actions">
+              <button type="button" class="btn" data-co-accept>${esc(t('reconAccept'))}</button>
+              <button type="button" class="btn-ghost" data-co-decline>${esc(t('reconDecline'))}</button>
+            </div>
+          </div>`;
+        wrap.querySelector('[data-co-accept]').addEventListener('click', async () => {
+          const inq = mem.inquiries.find((q) => q.uid === d.uid);
+          if (inq) inq.approved = true;
+          mem.stats.reconWins++;
+          mem.stats.reconCounterAccept = (mem.stats.reconCounterAccept || 0) + 1;
+          mem.stats.burned = Math.max(0, mem.stats.burned - 1);
+          const s0 = d.s0;
+          cur.decision = recordApproval(`${d.uid}-co`, altCard, o.date, null, altTier, altBonus);
+          cur.decision.s0 = s0;
+          cur.decision.s1 = creditReport(o.date).score;
+          o.status = 'approved';
+          await notifyReferApprovalIfNeeded(o);
+          addLog('recon', `🤝 RECON COUNTER ACCEPTED · ${altCard.name}`, { dScore: cur.decision.s1 - s0 });
+          trackScore();
+          save();
+          const L = buildResultLetter('kickerReconAlt');
+          showLetterDirect(L.el);
+          L.activate();
+        });
+        wrap.querySelector('[data-co-decline]').addEventListener('click', () => {
+          wrap.innerHTML = '';
+          line.className = 'recon-line';
+          line.textContent = t('reconDeclinedMsg');
+          addLog('recon', `Declined counter-offer: ${altCard.name}`);
+          checkTrophies();
+        });
+        save();
+        return;
+      }
+
+      if (outcome === 'dhp') {
+        const prevScore = d.s1;
+        mem.inquiries.push({
+          uid: `${d.uid}-hp2`, cardId: o.card.id, name: `${o.card.name} (Recon HP)`,
+          issuer: o.card.issuer, date: o.date, approved: false, img: o.card.img,
+        });
+        mem.stats.reconDoubleHP = (mem.stats.reconDoubleHP || 0) + 1;
+        const newScore = creditReport(o.date).score;
+        d.s1 = newScore;
+        addLog('recon', `💀 RECON DOUBLE HP · ${o.card.name} (${prevScore} → ${newScore})`, { dScore: newScore - prevScore });
+        trackScore();
+        save();
+        const ledger = el.querySelector('[data-ledger]');
+        if (ledger) {
+          ledger.innerHTML = `
+            <div><small>${esc(t('ledgerScore'))}</small><b>${d.s0} → <span class="${d.s1 < d.s0 ? 'down' : 'up'}">${d.s1}</span></b></div>
+            <div><small>${esc(t('ledgerCurAth'))}</small><b>${esc(fmtOffer(o.card.currentOffer))} / ${esc(fmtOffer(o.card.athOffer))}</b></div>`;
+        }
+        line.className = 'recon-line danger';
+        line.innerHTML = t('reconDoubleHP', { s0: prevScore, s1: newScore });
+        toast(t('tReconHpToast', { s0: prevScore, s1: newScore }));
+        checkTrophies();
+        return;
+      }
+
+      addLog('recon', `✕ RECON DENIED · ${o.card.name}${boostPct ? ` (+${boostPct}% script)` : ''}`);
+      save();
+      line.className = 'recon-line';
+      line.textContent = d.elig?.hardBlock ? t('reconHardBlock') : t('reconUpheld');
+      checkTrophies();
+    } finally {
+      busy = false;
+    }
+  }
+
+  function backToPreq() {
+    if (busy) return;
+    burnToken++;
+    FX.stopAsh();
+    const L = buildPreqLetter();
+    showLetterDirect(L.el);
+    L.activate();
+  }
+
+  function again() {
+    if (busy) return;
+    burnToken++;
+    FX.stopAsh();
+    if (!(envCount(selType) > 0)) selType = TYPE_ORDER.find((k) => envCount(k) > 0) || 'standard';
+    renderTypeBar();
+    showEnvelope('preq');
+  }
+
+  /* ---------------- DEX ---------------- */
+  let dexTier = 'ALL';
+  let dexOwn = null;
+  function renderDex() {
+    const seen = new Set(mem.seen);
+    const owned = new Set(openAccounts().map((a) => a.cardId));
+    $('dexCount').textContent = `${seen.size} / ${CARDS.length}`;
+    $('dexBars').innerHTML = TIERS.map((k) => {
+      const all = (BY_TIER[k] || []).length;
+      const got = (BY_TIER[k] || []).filter((c) => seen.has(c.id)).length;
+      return `<div class="db" style="--bc:${TIER_GLOW[k]}"><small><span>${k}</span><b>${got}/${all}</b></small><div><i style="width:${all ? (got / all) * 100 : 0}%"></i></div></div>`;
+    }).join('');
+    const list = CARDS.filter((c) => {
+      if (dexTier !== 'ALL' && c.rep !== dexTier) return false;
+      if (dexOwn === 'seen' && !seen.has(c.id)) return false;
+      if (dexOwn === 'owned' && !owned.has(c.id)) return false;
+      return true;
+    });
+    $('dexGrid').innerHTML = list.map((c) => {
+      const s = seen.has(c.id);
+      return `<div class="dx ${s ? '' : 'locked'}" ${s ? `data-card="${esc(c.id)}"` : ''} style="--tc:${TIER_GLOW[c.rep]}">
+        <div class="dx-art">${s ? `<img src="${esc(c.img)}" alt="" loading="lazy">` : ''}${owned.has(c.id) ? '<span class="dx-own">✓</span>' : ''}</div>
+        <div class="dx-meta">${s ? `<span class="tier tier-${c.rep}">${c.rep}</span>` : ''}<span>${s ? esc(c.name) : '???'}</span></div>
+      </div>`;
+    }).join('') || `<p class="empty-line">${esc(t('emptyLine'))}</p>`;
+  }
+
+  /* ---------------- Zero-Server Card Referral System ---------------- */
+  const CARD_INDEX = Object.fromEntries(CARDS.map((c, idx) => [c.id, idx]));
+
+  function refChecksum(prefix, idxStr, nonce) {
+    const s = `${prefix}:${idxStr}:${nonce}:USCCG2026`;
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return ((h >>> 0) % 46656).toString(36).toUpperCase().padStart(3, '0');
+  }
+  function encodeReferCode(cardId) {
+    const idx = CARD_INDEX[cardId];
+    if (idx === undefined) return null;
+    const idxStr = idx.toString(36).toUpperCase().padStart(2, '0');
+    const nonce = Math.floor(Math.random() * 1679616).toString(36).toUpperCase().padStart(4, '0');
+    return `REF-${idxStr}-${nonce}-${refChecksum('REF', idxStr, nonce)}`;
+  }
+  function decodeReferCode(raw) {
+    const m = String(raw || '').toUpperCase().match(/\bREF-([0-9A-Z]{2,3})-([0-9A-Z]{4})-([0-9A-Z]{3})\b/);
+    if (!m) return null;
+    const [, idxStr, nonce, chk] = m;
+    if (refChecksum('REF', idxStr, nonce) !== chk) return null;
+    const card = CARDS[parseInt(idxStr, 36)];
+    return card ? { code: m[0], cardId: card.id, card, nonce } : null;
+  }
+  function encodeAckCode(cardId, nonce) {
+    const idx = CARD_INDEX[cardId];
+    if (idx === undefined) return null;
+    const idxStr = idx.toString(36).toUpperCase().padStart(2, '0');
+    const n = String(nonce || '0000').toUpperCase().slice(0, 4).padStart(4, '0');
+    return `ACK-${idxStr}-${n}-${refChecksum('ACK', idxStr, n)}`;
+  }
+  function decodeAckCode(raw) {
+    const m = String(raw || '').toUpperCase().match(/\bACK-([0-9A-Z]{2,3})-([0-9A-Z]{4})-([0-9A-Z]{3})\b/);
+    if (!m) return null;
+    const [, idxStr, nonce, chk] = m;
+    if (refChecksum('ACK', idxStr, nonce) !== chk) return null;
+    const card = CARDS[parseInt(idxStr, 36)];
+    return card ? { code: m[0], cardId: card.id, card, nonce } : null;
+  }
+  function makeReferUrl(code) { return `${location.origin}${location.pathname}?ref=${encodeURIComponent(code)}#draw`; }
+
+  function copyText(text, okMsg) {
+    const msg = okMsg || t('tCopied');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => toast(msg)).catch(() => fallbackCopy(text, msg));
+    } else fallbackCopy(text, msg);
+  }
+  function fallbackCopy(text, msg) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(msg); } catch (_) { toast(text); }
+    ta.remove();
+  }
+
+  function ensureReferMonth() {
+    const ym = curMonth();
+    if (mem.referMonth !== ym) {
+      mem.referMonth = ym;
+      mem.referMonthCount = 0;
+    }
+  }
+
+  async function notifyReferApprovalIfNeeded(o) {
+    if (!o || !o.referMeta || !o.referMeta.code || !ONLINE) return;
+    try {
+      const res = await ONLINE.approveRefer(o.referMeta.code, mem.saveId);
+      if (res && res.ok && res.notified) {
+        o.referMeta.autoPaid = true;
+      }
+    } catch (_) {}
+  }
+
+  async function redeemReferInput(rawInput, fromUrl) {
+    ensureReferMonth();
+    const text = String(rawInput || '').trim();
+    const fb = $('referFeedback');
+    const setFb = (msg, cls) => {
+      if (fb) { fb.textContent = msg; fb.className = `refer-hint ${cls || ''}`.trim(); }
+      toast(msg);
+    };
+    if (!text) { setFb(t('refErrEmpty'), 'err'); return false; }
+    if ((mem.referMonthCount || 0) >= REFER_MONTH_CAP) { setFb(t('refErrCap'), 'err'); return false; }
+
+    const ack = decodeAckCode(text);
+    if (ack) {
+      if (mem.redeemedAcks.includes(ack.code)) { setFb(t('refErrAckDup'), 'err'); return false; }
+      const pts = REFER_BONUS[ack.card.rep] || 400;
+      mem.redeemedAcks.push(ack.code);
+      mem.referMonthCount = (mem.referMonthCount || 0) + 1;
+      mem.points += pts;
+      mem.stats.refersUsed = (mem.stats.refersUsed || 0) + 1;
+      addLog('market', `ACK Redeemed · ${ack.card.name}`, { dPts: pts });
+      save(); renderTop();
+      setFb(t('refOkAck', { name: ack.card.name, pts: fmt(pts) }), 'ok');
+      if (route === 'market') renderMarket();
+      checkTrophies();
+      return true;
+    }
+
+    const ref = decodeReferCode(text);
+    if (ref) {
+      if (mem.redeemedRefs.includes(ref.code)) { setFb(t('refErrRefDup'), 'err'); return false; }
+      if (ONLINE) {
+        const res = await ONLINE.redeemRefer(ref.code, ref.cardId, mem.saveId);
+        if (!res.offline && !res.ok) {
+          if (res.status === 'self_refer') { setFb(t('refErrSelf'), 'err'); return false; }
+          if (res.status === 'already_redeemed') { setFb(t('refErrUsedOnline'), 'err'); return false; }
+        }
+      }
+      mem.redeemedRefs.push(ref.code);
+      mem.referMonthCount = (mem.referMonthCount || 0) + 1;
+      mem.referInbox.push({ code: ref.code, cardId: ref.cardId, nonce: ref.nonce });
+      mem.stats.refersUsed = (mem.stats.refersUsed || 0) + 1;
+      addLog('mail', `REF Redeemed · ${ref.card.name}`);
+      selType = 'refer';
+      save(); renderTop();
+      if (route === 'home') renderHome();
+      if (route === 'draw' && phase === 'idle') { renderTypeBar(); showEnvelope('preq'); }
+      if (route === 'market') renderMarket();
+      setFb(t('refOkRef', { name: ref.card.name }), 'ok');
+      if (fromUrl) { try { history.replaceState(null, '', `${location.pathname}#draw`); } catch (_) {} }
+      checkTrophies();
+      return true;
+    }
+
+    setFb(t('refErrBad'), 'err');
+    return false;
+  }
+
+  function openCard(id) {
+    const c = BY_ID[id];
+    if (!c) return;
+    const owned = openAccounts().filter((a) => a.cardId === id);
+    const refCode = owned.length ? encodeReferCode(c.id) : null;
+    const refUrl = refCode ? makeReferUrl(refCode) : null;
+    const noteStr = I18N.cardTag(c);
+    $('cardDialogBody').innerHTML = `
+      <div class="cd">
+        <img class="card-img" src="${esc(c.img)}" alt="${esc(c.name)}">
+        <div class="tier-row"><span class="tier tier-${c.rep}">${c.rep}</span><span class="cd-issuer">${esc(c.issuer)}</span>${statusTag(c)}</div>
+        <h2 class="lt-name" id="cdTitle">${esc(c.name)}</h2>
+        ${noteStr ? `<p class="forum-note">${esc(noteStr)}</p>` : ''}
+        <div class="figs">
+          <div><small>${esc(t('figAf'))}</small><b>${c.af ? '$' + c.af : '$0'}</b></div>
+          <div><small>${esc(t('figCur'))}</small><b>${esc(fmtOffer(c.currentOffer))}</b></div>
+          <div><small>${esc(t('figAth'))}</small><b>${esc(fmtOffer(c.athOffer))}</b></div>
+        </div>
+        ${owned.length ? `<p style="font-size:13px;color:var(--ink-2);margin-bottom:14px">${esc(t('heldSince', { dates: owned.map((a) => a.openDate).join(', ') }))}</p>` : ''}
+        <a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(t('usccgDetailsLink'))}</a>
+        ${owned.length ? `
+          <div class="cd-refer-row">
+            <button type="button" class="btn-ghost" style="height:38px;padding:0 16px;font-size:12.5px" data-copy="${esc(refUrl)}" data-ref-code="${esc(refCode)}" data-ref-card="${esc(c.id)}" data-ref-pts="${REFER_BONUS[c.rep] || 400}">${esc(t('copyRefLink'))}</button>
+            <button type="button" class="btn-ghost" style="height:38px;padding:0 16px;font-size:12.5px" data-copy="${esc(refCode)}" data-ref-code="${esc(refCode)}" data-ref-card="${esc(c.id)}" data-ref-pts="${REFER_BONUS[c.rep] || 400}">${esc(t('copyRefCode', { code: refCode }))}</button>
+          </div>` : ''}
+      </div>`;
+    $('cardDialog').showModal();
+  }
+
+  /* ---------------- TROPHY ---------------- */
+  let trophyFilter = 'all';
+  function renderTrophies() {
+    $('trophyCount').textContent = `${mem.trophies.length} / ${TROPHIES.length}`;
+    const sorted = [...TROPHIES]
+      .filter((tr) => {
+        const done = mem.trophies.includes(tr.id);
+        if (trophyFilter === 'done') return done;
+        if (trophyFilter === 'todo') return !done;
+        return true;
+      })
+      .sort((a, b) => Number(mem.trophies.includes(b.id)) - Number(mem.trophies.includes(a.id)));
+    $('trophyGrid').innerHTML = sorted.map((tr) => {
+      const done = mem.trophies.includes(tr.id);
+      const tx = I18N.trophyText(tr);
+      const [c, n] = tr.prog();
+      const pct = Math.min(100, (c / n) * 100);
+      const shown = (tr.id === 'bonus10k' || tr.id === 'highaf')
+        ? `$${fmt(Math.min(c, n))} / $${fmt(n)}`
+        : tr.id.startsWith('score')
+          ? (tr.id === 'score800' ? t('trophyMaxScore', { s: c }) : '')
+          : `${Math.min(c, n)} / ${n}`;
+      return `<div class="tr ${done ? 'done' : ''}">
+        <div class="tr-icon">${tr.icon}</div>
+        <div class="tr-body">
+          <div class="tr-name">${esc(tx.name)}</div>
+          <div class="tr-desc">${esc(tx.desc)}</div>
+          <div class="tr-bar"><i style="width:${done ? 100 : pct}%"></i></div>
+          <div class="tr-foot"><span>${esc(done ? t('trophyUnlocked') : shown)}</span><span>+◆${fmt(tr.reward)}</span></div>
+        </div>
+      </div>`;
+    }).join('') || `<p class="empty-line">${esc(t('trophyEmpty'))}</p>`;
+  }
+
+  /* ---------------- MARKET ---------------- */
+  let mtab = 'buy';
+  function renderMarket() {
+    $('marketBuy').hidden = mtab !== 'buy';
+    $('marketSvc').hidden = mtab !== 'svc';
+    $('marketRefer').hidden = mtab !== 'refer';
+    $('marketSell').hidden = mtab !== 'sell';
+    document.querySelectorAll('[data-mtab]').forEach((b) => b.classList.toggle('active', b.dataset.mtab === mtab));
+
+    $('shopEnvelopes').innerHTML = SHOP_ORDER.map((k) => {
+      const T = ENV_TYPES[k];
+      const odds = Object.entries(T.weights);
+      const sum = odds.reduce((s, [, w]) => s + w, 0);
+      const tenPrice = Math.round(T.price * 9);
+      return `<div class="shop">
+        <div class="shop-vis"><div class="mini-env ${T.theme}"></div><span class="shop-qty">${esc(t('shopQty', { n: T.count }))}</span></div>
+        <div class="shop-name">${esc(envName(k))}<small>${esc(t('shopOwned', { n: envCount(k) }))}</small></div>
+        <p class="shop-desc">${esc(envDesc(k))}</p>
+        <div class="shop-odds">${odds.map(([r, w]) => `<span>${r} ${Math.round((w / sum) * 100)}%</span>`).join('')}</div>
+        <div class="shop-buy-row ${T.allowTen ? '' : 'single'}">
+          <button type="button" class="buy-btn ${mem.points < T.price ? 'poor' : ''}" data-buy="${k}" data-bqty="1">×1 ◆${fmt(T.price)}</button>
+          ${T.allowTen ? `<button type="button" class="buy-btn ten ${mem.points < tenPrice ? 'poor' : ''}" data-buy="${k}" data-bqty="10">×10 ◆${fmt(tenPrice)}</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+    const rep = creditReport();
+    $('shopItems').innerHTML = Object.entries(ITEMS).map(([k, it]) => {
+      const extra = k === 'payoff' ? `<small>${esc(t('svcUtil', { p: Math.round(rep.util * 100) }))}</small>`
+        : k === 'reconBoost' && mem.items.reconBoost ? `<small>${esc(t('shopOwned', { n: mem.items.reconBoost }))}</small>`
+        : k === 'timeMachine' ? `<small>${esc(rep.ref.slice(0, 7))}</small>` : '';
+      return `<div class="shop">
+        <div class="shop-vis"><span class="shop-icon">${it.icon}</span></div>
+        <div class="shop-name">${esc(t(`item_${k}_name`))}${extra}</div>
+        <p class="shop-desc">${esc(t(`item_${k}_desc`))}</p>
+        <button type="button" class="buy-btn ${mem.points < it.price ? 'poor' : ''}" data-item="${k}">◆ ${fmt(it.price)}</button>
+      </div>`;
+    }).join('');
+
+    ensureReferMonth();
+    if ($('referCapLine')) {
+      $('referCapLine').textContent = t('refCapLine', { used: mem.referMonthCount || 0, max: REFER_MONTH_CAP });
+    }
+    const open = openAccounts().slice().reverse();
+    const uniqHeld = [];
+    const seenHeld = new Set();
+    for (const a of open) {
+      if (seenHeld.has(a.cardId)) continue;
+      seenHeld.add(a.cardId);
+      uniqHeld.push(a);
+    }
+    const rList = $('referMyList');
+    if (rList) {
+      rList.innerHTML = uniqHeld.length ? uniqHeld.map((a) => {
+        const code = encodeReferCode(a.cardId);
+        const url = makeReferUrl(code);
+        const bonusPts = REFER_BONUS[a.rep] || 400;
+        return `
+          <div class="refer-card-row">
+            <img src="${esc(a.img)}" alt="" loading="lazy">
+            <div class="refer-card-info">
+              <b>${esc(a.name)}</b>
+              <span>${esc(t('refCardSub', { issuer: a.issuer, rep: a.rep, pts: fmt(bonusPts) }))}</span>
+            </div>
+            <div class="refer-gen-btns">
+              <button type="button" class="refer-mini-btn" data-copy="${esc(url)}" data-ref-code="${esc(code)}" data-ref-card="${esc(a.cardId)}" data-ref-pts="${bonusPts}">${esc(t('btnCopyLink'))}</button>
+              <button type="button" class="refer-mini-btn" data-copy="${esc(code)}" data-ref-code="${esc(code)}" data-ref-card="${esc(a.cardId)}" data-ref-pts="${bonusPts}">${esc(t('btnCopyCode'))}</button>
+            </div>
+          </div>`;
+      }).join('') : `<p class="empty-line">${esc(t('refMineEmpty'))}</p>`;
+    }
+
+    const refDate = mem.simDate || '2025-01-15';
+    $('sellList').innerHTML = open.length ? open.map((a) => {
+      const isClaw = Math.max(0, R.diffDays(refDate, a.openDate)) < 365;
+      const baseP = SELL_PRICE[a.rep] || 80;
+      const actualP = isClaw ? Math.max(20, Math.round(baseP * 0.25)) : baseP;
+      return `
+      <div class="sell">
+        <img src="${esc(a.img)}" alt="" loading="lazy">
+        <div class="sell-info"><b>${esc(a.name)}</b><span>${esc(a.openDate)} · ${esc(a.rep)} · ${a.creditLimit ? '$' + fmt(a.creditLimit) : esc(t('ledgerNoLimit'))}${isClaw ? `<em class="sell-claw">${esc(t('sellClawTag'))}</em>` : ''}</span></div>
+        <button type="button" class="sell-btn" data-sell="${esc(a.uid)}">◆ ${fmt(actualP)}</button>
+      </div>`;
+    }).join('') : `<p class="empty-line">${esc(t('sellEmpty'))}</p>`;
+  }
+
+  function buyEnvelope(k, qty, btn) {
+    const T = ENV_TYPES[k];
+    if (!T || T.shopHidden) return;
+    if (mem.creditBuilder?.active && (k === 'premium' || k === 'legend')) {
+      toast(t('tBldShopLock'));
+      return;
+    }
+    if (qty > 1 && !T.allowTen) { toast(t('tOnlySingleBuy', { name: envName(k) })); return; }
+    if (regularEnvelopeCount() + qty > MAILBOX_CAP) {
+      toast(t('tCapFull', { cap: MAILBOX_CAP }));
+      return;
+    }
+    const cost = qty === 10 ? Math.round(T.price * 9) : T.price;
+    if (mem.points < cost) { toast(t('tNoPts')); return; }
+    mem.points -= cost;
+    addEnvelopesWithCap(k, qty, null);
+    addLog('market', `${envName(k)} ×${qty}`, { dPts: -cost });
+    save();
+    flyTo(btn, $('envChip'), `${T.icon} +${qty}`);
+    renderTop();
+    renderMarket();
+  }
+
+  function buyItem(k, btn) {
+    const it = ITEMS[k];
+    if (mem.points < it.price) { toast(t('tNoPts')); return; }
+    const repBefore = creditReport();
+    const before = repBefore.score;
+
+    if (k === 'payoff') {
+      if (repBefore.util <= 0.02) { toast(t('tPayoffMin')); return; }
+      mem.points -= it.price;
+      if (repBefore.util >= 0.70) mem.stats.highUtilSaves = (mem.stats.highUtilSaves || 0) + 1;
+      const dropPct = 5 + Math.floor(Math.random() * 11);
+      mem.monthPayoffDrop = (mem.monthPayoffDrop || 0) + dropPct / 100;
+      const afterRep = creditReport();
+      toast(t('tPayoff', { d: dropPct, u: Math.round(afterRep.util * 100) }));
+      addLog('credit', t('tPayoff', { d: dropPct, u: Math.round(afterRep.util * 100) }), { dPts: -it.price, dScore: afterRep.score - before });
+    } else if (k === 'cli') {
+      const pool = openAccounts().filter((a) => !a.isCharge);
+      mem.points -= it.price;
+      let msg;
+      if (pool.length) {
+        const a = pool[Math.floor(Math.random() * pool.length)];
+        const old = a.creditLimit;
+        a.creditLimit = Math.round((old * 1.5) / 500) * 500;
+        msg = t('tCliCard', { name: a.name, o: fmt(old), n: fmt(a.creditLimit) });
+      } else {
+        mem.baseLimitBoost = (mem.baseLimitBoost || 0) + 10000;
+        msg = t('tCliBase', { n: fmt(BASE_LIMIT + mem.baseLimitBoost) });
+      }
+      toast(msg);
+      addLog('credit', msg, { dPts: -it.price, dScore: creditReport().score - before });
+    } else if (k === 'timeMachine') {
+      mem.points -= it.price;
+      const rolled = advanceMonth(6, { preserveMailClaims: true, skipped: true });
+      const msg = t('tTimeMachine', { ym: mem.simDate.slice(0, 7), tag: t(rolled.tagKey) });
+      toast(msg);
+      addLog('credit', msg, { dPts: -it.price, dScore: creditReport().score - before });
+      setTimeout(checkAnniversaryEvent, ms(600));
+    } else if (k === 'reconBoost') {
+      mem.points -= it.price;
+      mem.items.reconBoost++;
+      toast(t('tReconBoost'));
+      addLog('market', t('tReconBoost'), { dPts: -it.price });
+    }
+
+    const after = creditReport().score;
+    if (after !== before) setTimeout(() => toast(t('tScoreDelta', { s0: before, s1: after })), ms(1300));
+    save();
+    renderTop();
+    renderMarket();
+    checkTrophies();
+  }
+
+  function sellCard(uid, btn) {
+    const a = mem.accounts.find((x) => x.uid === uid && !x.closedDate);
+    if (!a) return;
+    const refDate = mem.simDate || mem.lastAppDate || a.openDate;
+    const isClaw = Math.max(0, R.diffDays(refDate, a.openDate)) < 365;
+    const baseP = SELL_PRICE[a.rep] || 80;
+    const price = isClaw ? Math.max(20, Math.round(baseP * 0.25)) : baseP;
+    const s0 = creditReport().score;
+    a.closedDate = refDate;
+    mem.points += price;
+    mem.stats.sold++;
+    if (isClaw) {
+      mem.stats.clawbacks = (mem.stats.clawbacks || 0) + 1;
+      toast(t('tClawback', { p: fmt(price) }));
+    }
+    const s1 = creditReport().score;
+    addLog('market', `${a.name} (${isClaw ? 'Clawback 25%' : 'Closed'})`, { dPts: price, dScore: s1 - s0 });
+    save();
+    flyTo(btn, $('ptsChip'), `+◆${fmt(price)}`);
+    renderTop();
+    btn.closest('.sell').classList.add('gone');
+    setTimeout(() => { renderMarket(); checkTrophies(); }, ms(460));
+  }
+
+  /* ---------------- Offline Transfer Code (Device Handoff) & 3-Step Factory Reset ---------------- */
+  let xferConfirming = false;
+  let resetStep = 0;
+
+  function clearAllSaveKeys() {
+    try {
+      localStorage.removeItem(KEY);
+      for (const lk of LEGACY_KEYS) localStorage.removeItem(lk);
+    } catch (_) {}
+  }
+
+  function getOfflineSeal() {
+    try { return JSON.parse(localStorage.getItem(OFFLINE_KEY) || 'null'); } catch (_) { return null; }
+  }
+
+  function downloadTxt(filename, content) {
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  let sessionLocked = false;
+
+  function lockSession(reason) {
+    sessionLocked = true;
+    const curSeal = getOfflineSeal();
+    if (!curSeal || !curSeal.code) {
+      try { localStorage.setItem(OFFLINE_KEY, JSON.stringify({ locked: true, reason: reason || 'cloned', at: Date.now() })); } catch (_) {}
+    }
+    if ($('dataDialog')?.open) $('dataDialog').close();
+    renderOfflineScreen();
+  }
+
+  async function checkOnlineSession() {
+    if (!ONLINE || sessionLocked || getOfflineSeal()) return;
+    const res = await ONLINE.verifySession(mem.saveId);
+    if (!res.offline && !res.ok && (res.status === 'cloned' || res.status === 'desynced' || res.status === 'transferred')) {
+      lockSession(res.status);
+    }
+  }
+
+  async function pollReferRewards() {
+    if (!ONLINE || sessionLocked || getOfflineSeal()) return;
+    const res = await ONLINE.pollReferRewards(mem.saveId);
+    if (!res.offline && !res.ok && (res.status === 'cloned' || res.status === 'transferred')) {
+      lockSession(res.status);
+      return;
+    }
+    if (res && res.ok && Array.isArray(res.rewards) && res.rewards.length) {
+      for (const rw of res.rewards) {
+        const card = BY_ID[rw.cardId];
+        const pts = Number(rw.bonusPts || 400);
+        const decoded = decodeReferCode(rw.code);
+        if (decoded) {
+          const ack = encodeAckCode(rw.cardId, decoded.nonce);
+          if (ack && !mem.redeemedAcks.includes(ack)) mem.redeemedAcks.push(ack);
+        }
+        mem.points += pts;
+        mem.stats.refersUsed = (mem.stats.refersUsed || 0) + 1;
+        addLog('market', `Online Refer Reward · ${card ? card.name : rw.cardId}`, { dPts: pts });
+        toast(t('refRewardArrived', { name: card ? card.name : rw.cardId, pts: fmt(pts) }));
+      }
+      save();
+      renderTop();
+      if (route === 'market') renderMarket();
+      checkTrophies();
+    }
+  }
+
+  async function exportAndGoOffline() {
+    mem.stats.xfers = (mem.stats.xfers || 0) + 1;
+    checkTrophies();
+    const code = await XFER.encode(mem, CARDS);
+    if (ONLINE) {
+      const res = await ONLINE.issueTransfer(mem.saveId, code);
+      if (!res.offline && !res.ok) {
+        if (res.status === 'cloned' || res.status === 'desynced' || res.status === 'transferred') {
+          lockSession(res.status);
+          return;
+        }
+        toast(t('xferErrBad'));
+        return;
+      }
+    }
+    // Seal this device offline & clear active save immediately!
+    clearAllSaveKeys();
+    try { localStorage.setItem(OFFLINE_KEY, JSON.stringify({ code, at: Date.now() })); } catch (_) {}
+    mem = blank();
+    if ($('dataDialog')?.open) $('dataDialog').close();
+    copyText(code);
+    renderOfflineScreen();
+  }
+
+  async function handleImportCode(rawStr, fbEl) {
+    try {
+      const restored = await XFER.decode(rawStr, CARDS, blank);
+      if (ONLINE) {
+        const sidArg = restored._hadSaveId ? restored.saveId : '';
+        const res = await ONLINE.redeemTransfer(sidArg, rawStr);
+        if (!res.offline && !res.ok) {
+          const msg = res.status === 'expired' ? t('xferErrExpired') : t('xferErrUsed');
+          if (fbEl) { fbEl.textContent = msg; fbEl.className = 'refer-hint err'; }
+          toast(msg);
+          return false;
+        }
+        if (res.resolvedSaveId) restored.saveId = res.resolvedSaveId;
+      }
+      delete restored._hadSaveId;
+      restored.stats.xfers = (restored.stats.xfers || 0) + 1;
+      sessionLocked = false;
+      mem = restored;
+      try { localStorage.removeItem(OFFLINE_KEY); } catch (_) {}
+      save();
+      $('offlineScreen').hidden = true;
+      if ($('dataDialog')?.open) $('dataDialog').close();
+      shownPts = mem.points;
+      phase = 'idle';
+      prepared = false;
+      refreshAllUI();
+      checkTrophies();
+      toast(t('xferOkImport', { seen: mem.seen.length, trophies: mem.trophies.length, pts: fmt(mem.points) }));
+      pollReferRewards();
+      return true;
+    } catch (_) {
+      if (fbEl) { fbEl.textContent = t('xferErrBad'); fbEl.className = 'refer-hint err'; }
+      toast(t('xferErrBad'));
+      return false;
+    }
+  }
+
+  function renderOfflineScreen() {
+    const seal = getOfflineSeal();
+    if (!seal || (!seal.code && !seal.locked)) { $('offlineScreen').hidden = true; return; }
+    $('offlineScreen').hidden = false;
+    if (seal.code) {
+      $('offlineCard').innerHTML = `
+        <p class="eyebrow">${esc(t('offlineEyebrow'))}</p>
+        <h1>${esc(t('offlineTitle'))}</h1>
+        <p>${esc(t('offlineDesc'))}</p>
+        <textarea class="xfer-code-box" id="offlineCodeBox" rows="4" readonly>${esc(seal.code)}</textarea>
+        <div class="data-row" style="justify-content:center">
+          <button type="button" class="btn-gold" style="height:42px;padding:0 22px;font-size:13.5px" data-copy="${esc(seal.code)}">${esc(t('btnCopyXfer'))}</button>
+          <button type="button" class="btn-line" style="height:42px" id="offlineDlBtn">${esc(t('btnDownloadXfer'))}</button>
+        </div>
+        <div class="offline-import-area">
+          <div class="refer-input-row">
+            <input type="text" id="offlineImportInput" class="refer-input" placeholder="${esc(t('xferInputPh'))}" autocomplete="off" spellcheck="false">
+            <button type="button" class="claim-btn refer-redeem-btn" id="offlineImportBtn">${esc(t('btnImportXfer'))}</button>
+          </div>
+          <p class="refer-hint" id="offlineImportFb"></p>
+          <button type="button" class="panel-link" id="offlineFreshBtn" style="margin-top:4px">${esc(t('btnStartFresh'))}</button>
+        </div>`;
+      $('offlineDlBtn')?.addEventListener('click', () => downloadTxt(`usccg-bank-transfer-${todayStr()}.txt`, seal.code));
+    } else {
+      const descKey = seal.reason === 'transferred'
+        ? 'lockDescTransferred'
+        : (seal.reason === 'desynced' ? 'lockDescDesynced' : 'lockDescCloned');
+      $('offlineCard').innerHTML = `
+        <p class="eyebrow">${esc(t('lockEyebrow'))}</p>
+        <h1>${esc(t('lockTitle'))}</h1>
+        <p>${esc(t(descKey))}</p>
+        <div class="offline-import-area">
+          <div class="refer-input-row">
+            <input type="text" id="offlineImportInput" class="refer-input" placeholder="${esc(t('xferInputPh'))}" autocomplete="off" spellcheck="false">
+            <button type="button" class="claim-btn refer-redeem-btn" id="offlineImportBtn">${esc(t('btnImportXfer'))}</button>
+          </div>
+          <p class="refer-hint" id="offlineImportFb"></p>
+          <button type="button" class="panel-link" id="offlineFreshBtn" style="margin-top:4px">${esc(t('btnStartFresh'))}</button>
+        </div>`;
+    }
+
+    $('offlineImportBtn')?.addEventListener('click', () => handleImportCode($('offlineImportInput').value, $('offlineImportFb')));
+    $('offlineFreshBtn')?.addEventListener('click', () => {
+      try { localStorage.removeItem(OFFLINE_KEY); } catch (_) {}
+      clearAllSaveKeys();
+      ONLINE?.clearSeqToken();
+      sessionLocked = false;
+      mem = blank();
+      save();
+      $('offlineScreen').hidden = true;
+      shownPts = mem.points;
+      refreshAllUI();
+      go('home');
+      checkOnlineSession();
+    });
+  }
+
+  function renderDataDialog() {
+    const resetBlock = resetStep === 0
+      ? `<div class="data-row"><button type="button" class="btn-danger" id="resetGo1">${esc(t('resetBtn1'))}</button></div>`
+      : resetStep === 1
+        ? `<div class="reset-step-box">
+             <p>${esc(t('resetStep1', { seen: mem.seen.length, trophies: mem.trophies.length }))}</p>
+             <div class="data-row">
+               <button type="button" class="btn-danger" id="resetGo2">${esc(t('resetBtn2'))}</button>
+               <button type="button" class="btn-line" style="height:38px" id="resetCancel">${esc(t('xferCancelBtn'))}</button>
+             </div>
+           </div>`
+        : resetStep === 2
+          ? `<div class="reset-step-box">
+               <p>${esc(t('resetStep2'))}</p>
+               <div class="data-row">
+                 <button type="button" class="btn-danger" id="resetGo3">${esc(t('resetBtn3'))}</button>
+                 <button type="button" class="btn-line" style="height:38px" id="resetCancel">${esc(t('xferCancelBtn'))}</button>
+               </div>
+             </div>`
+          : `<div class="reset-step-box">
+               <p>${esc(t('resetStep3'))}</p>
+               <div class="refer-input-row">
+                 <input type="text" id="resetWordInput" class="refer-input" placeholder="${esc(t('resetInputPh'))}" autocomplete="off" spellcheck="false">
+                 <button type="button" class="btn-danger" id="resetGoFinal" disabled>${esc(t('resetBtnFinal'))}</button>
+               </div>
+               <div class="data-row"><button type="button" class="btn-line" style="height:36px" id="resetCancel">${esc(t('xferCancelBtn'))}</button></div>
+             </div>`;
+
+    const curLang = I18N.getLang();
+    $('dataDialogBody').innerHTML = `
+      <div class="data-head">
+        <p class="eyebrow">${esc(t('dataEyebrow'))}</p>
+        <h2 id="dataTitle">${esc(t('dataTitle'))}</h2>
+      </div>
+
+      <section class="data-sec">
+        <h3>${esc(t('langSecTitle'))}</h3>
+        <p>${esc(t('langSecDesc'))}</p>
+        <div class="lang-seg" role="group" aria-label="Language">
+          <button type="button" class="${curLang === 'zh' ? 'active' : ''}" data-set-lang="zh">中文</button>
+          <button type="button" class="${curLang === 'en' ? 'active' : ''}" data-set-lang="en">English</button>
+        </div>
+      </section>
+
+      <section class="data-sec">
+        <h3>${esc(t('speedSecTitle'))}</h3>
+        <p>${esc(t('speedSecDesc'))}</p>
+        <div class="speed-seg" role="group" aria-label="Animation Speed">
+          ${['slow', 'normal', 'fast', 'none'].map((sp) => `<button type="button" class="${animSpeed === sp ? 'active' : ''}" data-set-speed="${sp}">${esc(t(`spd_${sp}`))}</button>`).join('')}
+        </div>
+      </section>
+
+      <section class="data-sec">
+        <h3>${esc(t('logSecTitle'))}</h3>
+        <p>${esc(t('logSecDesc'))}</p>
+        <div class="data-row">
+          <button type="button" class="btn-line" style="height:36px;font-size:12.5px" id="settingsExportLogBtn">${esc(t('btnExportLogDirect'))}</button>
+          <button type="button" class="panel-link" id="settingsOpenLogBtn" style="padding:0 8px">${esc(t('btnOpenLog'))}</button>
+        </div>
+      </section>
+
+      <section class="data-sec">
+        <h3>${esc(t('xferExportTitle'))}</h3>
+        <p>${t('xferExportDesc')}</p>
+        <div class="data-row">
+          ${xferConfirming
+            ? `<button type="button" class="btn-gold" style="height:40px;padding:0 20px;font-size:13px" id="xferConfirmDo">${esc(t('xferConfirmBtn'))}</button>
+               <button type="button" class="btn-line" style="height:40px" id="xferCancel">${esc(t('xferCancelBtn'))}</button>`
+            : `<button type="button" class="btn-gold" style="height:40px;padding:0 22px;font-size:13.5px" id="xferStartBtn">${esc(t('btnGenXfer'))}</button>`}
+        </div>
+      </section>
+
+      <section class="data-sec">
+        <h3>${esc(t('xferImportTitle'))}</h3>
+        <p>${t('xferImportDesc')}</p>
+        <div class="refer-input-row">
+          <input type="text" id="xferImportInput" class="refer-input" placeholder="${esc(t('xferInputPh'))}" autocomplete="off" spellcheck="false">
+          <button type="button" class="claim-btn refer-redeem-btn" id="xferImportBtn">${esc(t('btnImportXfer'))}</button>
+        </div>
+        <p class="refer-hint" id="xferImportFb"></p>
+      </section>
+
+      <section class="data-sec danger">
+        <h3>${esc(t('resetTitle'))}</h3>
+        <p>${esc(t('resetDesc'))}</p>
+        ${resetBlock}
+      </section>`;
+
+    $('dataDialogBody').querySelectorAll('[data-set-lang]').forEach((b) => {
+      b.addEventListener('click', () => {
+        I18N.setLang(b.dataset.setLang);
+        refreshAllUI();
+      });
+    });
+    $('dataDialogBody').querySelectorAll('[data-set-speed]').forEach((b) => {
+      b.addEventListener('click', () => {
+        applyAnimSpeed(b.dataset.setSpeed);
+        addLog('system', `Animation speed → ${b.dataset.setSpeed}`);
+        save();
+        renderDataDialog();
+      });
+    });
+    $('settingsExportLogBtn')?.addEventListener('click', () => {
+      downloadTxt(`usccg-bank-log-${todayStr()}.txt`, formatLogsAsText(mem.logs || []) || '(empty)');
+      toast(t('tCopied'));
+    });
+    $('settingsOpenLogBtn')?.addEventListener('click', () => {
+      $('dataDialog').close();
+      openLogDialog();
+    });
+    $('xferStartBtn')?.addEventListener('click', () => { xferConfirming = true; renderDataDialog(); });
+    $('xferCancel')?.addEventListener('click', () => { xferConfirming = false; renderDataDialog(); });
+    $('xferConfirmDo')?.addEventListener('click', () => { xferConfirming = false; exportAndGoOffline(); });
+    $('xferImportBtn')?.addEventListener('click', () => handleImportCode($('xferImportInput').value, $('xferImportFb')));
+
+    $('resetGo1')?.addEventListener('click', () => { resetStep = 1; renderDataDialog(); });
+    $('resetGo2')?.addEventListener('click', () => { resetStep = 2; renderDataDialog(); });
+    $('resetGo3')?.addEventListener('click', () => { resetStep = 3; renderDataDialog(); });
+    $('resetCancel')?.addEventListener('click', () => { resetStep = 0; renderDataDialog(); });
+    $('resetWordInput')?.addEventListener('input', (e) => {
+      const btn = $('resetGoFinal');
+      if (btn) btn.disabled = e.target.value.trim() !== 'RESET';
+    });
+    $('resetGoFinal')?.addEventListener('click', () => {
+      if ($('resetWordInput')?.value.trim() !== 'RESET') return;
+      burnToken++;
+      FX.stopAsh();
+      clearAllSaveKeys();
+      try { localStorage.removeItem(OFFLINE_KEY); } catch (_) {}
+      ONLINE?.clearSeqToken();
+      sessionLocked = false;
+      mem = blank();
+      save();
+      shownPts = mem.points;
+      phase = 'idle';
+      prepared = false;
+      resetStep = 0;
+      $('dataDialog').close();
+      toast(t('resetDone'));
+      refreshAllUI();
+      go('home');
+      checkOnlineSession();
+    });
+  }
+
+  function openDataDialog() {
+    if (busy) return;
+    xferConfirming = false;
+    resetStep = 0;
+    renderDataDialog();
+    $('dataDialog').showModal();
+  }
+
+  /* ---------------- Issuer Cooldown Calendar ---------------- */
+  function renderCalendarDialog() {
+    const cal = R.computeCooldownCalendar(mem.simDate || '2025-01-01', mem.accounts, mem.inquiries);
+    const blkCnt = cal.issuers.filter((x) => x.blocked).length;
+    const okCnt = cal.issuers.length - blkCnt;
+    const badgeLbl = (st) => t(st === 'danger' ? 'calStatusDanger' : st === 'warn' ? 'calStatusWarn' : 'calStatusOk');
+
+    $('calendarDialogBody').innerHTML = `
+      <div class="cal-head">
+        <p class="eyebrow">${esc(t('calEyebrow'))}</p>
+        <h2 id="calTitle">${esc(t('calTitle'))}</h2>
+        <p class="cal-sub">${esc(t('calSub', { date: cal.refDate, ok: okCnt, blk: blkCnt }))}</p>
+      </div>
+      <div class="cal-grid">
+        ${cal.issuers.map((it) => {
+          const rightTag = it.clearMonth
+            ? `${it.clearMonth} · ${it.monthsAway > 0 ? t('calMonthsAway', { m: it.monthsAway }) : t('calThisMonth')}`
+            : (it.nextMonth ? `→ ${it.nextMonth}` : '');
+          return `
+            <div class="cal-card st-${it.status}">
+              <div class="cal-card-top">
+                <span class="cal-issuer">${esc(it.issuer)}<small>${esc(it.ruleName)}</small></span>
+                <span class="cal-badge ${it.status}">${esc(badgeLbl(it.status))}</span>
+              </div>
+              <div class="cal-metric">
+                <b>${esc(it.metric)}</b>
+                ${rightTag ? `<span>${esc(rightTag)}</span>` : ''}
+              </div>
+              <p class="cal-note">${esc(it.note)}</p>
+            </div>`;
+        }).join('')}
+      </div>
+      <div class="cal-tl-sec">
+        <h3>${esc(t('calTimelineTitle'))}</h3>
+        ${cal.timeline.length ? `
+          <div class="cal-tl">
+            ${cal.timeline.slice(0, 14).map((ev) => `
+              <div class="cal-ev ${ev.critical ? 'crit' : ''}">
+                <div class="cal-ev-left">
+                  <b>${esc(ev.ruleName)} · ${esc(ev.effect)}</b>
+                  <span>${esc(ev.cardName)} (${esc(t('calCardOrigin', { d: ev.openDate }))})</span>
+                </div>
+                <div class="cal-ev-right">
+                  <strong>${esc(ev.month)}</strong>
+                  <small>${esc(ev.date)} · ${esc(ev.monthsAway > 0 ? t('calMonthsAway', { m: ev.monthsAway }) : t('calThisMonth'))}</small>
+                </div>
+              </div>`).join('')}
+          </div>` : `<p class="empty-line" style="padding:18px 0">${esc(t('calTimelineEmpty'))}</p>`}
+      </div>`;
+  }
+
+  function openCalendarDialog() {
+    renderCalendarDialog();
+    $('calendarDialog').showModal();
+  }
+
+  /* ---------------- Bank Lounge Arcade Mini-Games (5/24 Dino Runner & Credit Snake) ---------------- */
+  function ensureLoungeMonth() {
+    const ym = curMonth();
+    if (mem.loungeMonth !== ym) {
+      mem.loungeMonth = ym;
+      mem.loungePts = 0;
+      mem.loungeScore = 0;
+    }
+  }
+
+  let loungeTab = 'dino';
+  let arcadeInst = null;
+  let arcadeLastMsg = '';
+
+  function stopArcade() {
+    if (arcadeInst && typeof arcadeInst.destroy === 'function') {
+      arcadeInst.destroy();
+    }
+    arcadeInst = null;
+  }
+
+  function renderLoungeDialog() {
+    stopArcade();
+    ensureLoungeMonth();
+    const capLine = t('loungeCap', {
+      pts: mem.loungePts || 0, maxPts: LOUNGE_MAX_PTS,
+      sc: mem.loungeScore || 0, maxSc: LOUNGE_MAX_SCORE,
+      tot: mem.loungeTotalScore || 0, maxTot: LOUNGE_MAX_TOTAL_SCORE,
+    });
+
+    const isDino = loungeTab === 'dino';
+    $('loungeDialogBody').innerHTML = `
+      <div class="lounge-head">
+        <p class="eyebrow">${esc(t('loungeEyebrow'))}</p>
+        <h2 id="loungeTitle">${esc(t('loungeTitle'))}</h2>
+        <p class="lounge-sub">${esc(t('loungeSub'))}</p>
+      </div>
+      <div class="lounge-cap" id="loungeCapEl">${esc(capLine)}</div>
+      <div class="lounge-tabs" role="tablist">
+        <button type="button" class="f-btn ${isDino ? 'active' : ''}" data-lgtab="dino">${esc(t('loungeTabDino'))}</button>
+        <button type="button" class="f-btn ${!isDino ? 'active' : ''}" data-lgtab="snake">${esc(t('loungeTabSnake'))}</button>
+      </div>
+      <div class="lounge-stage">
+        <div class="arcade-wrap">
+          <p class="arcade-hint">${esc(t(isDino ? 'arcDinoHint' : 'arcSnakeHint'))}</p>
+          <canvas id="arcadeCanvas" class="arcade-canvas ${isDino ? '' : 'snake'}"></canvas>
+          ${isDino ? `
+            <div class="arcade-ctrls">
+              <button type="button" class="arc-btn primary" id="arcJumpBtn">${esc(t('arcBtnJump'))}</button>
+              <button type="button" class="arc-btn" id="arcDuckBtn">${esc(t('arcBtnDuck'))}</button>
+              <button type="button" class="arc-btn" id="arcStartBtn">${esc(t('arcBtnStart'))}</button>
+            </div>` : `
+            <div class="arcade-ctrls">
+              <div class="dpad" aria-label="Directional pad">
+                <button type="button" class="up" data-dir="0,-1">▲</button>
+                <button type="button" class="left" data-dir="-1,0">◀</button>
+                <button type="button" class="down" data-dir="0,1">▼</button>
+                <button type="button" class="right" data-dir="1,0">▶</button>
+              </div>
+              <button type="button" class="arc-btn primary" id="arcStartBtn">${esc(t('arcBtnStart'))}</button>
+            </div>`}
+          <div class="arcade-result" id="arcadeResult" ${arcadeLastMsg ? '' : 'hidden'}>${arcadeLastMsg}</div>
+        </div>
+      </div>`;
+
+    $('loungeDialogBody').querySelectorAll('[data-lgtab]').forEach((b) => {
+      b.addEventListener('click', () => {
+        loungeTab = b.dataset.lgtab;
+        arcadeLastMsg = '';
+        renderLoungeDialog();
+      });
+    });
+
+    const canvas = $('arcadeCanvas');
+    const resEl = $('arcadeResult');
+    const updateCapUi = () => {
+      if ($('loungeCapEl')) {
+        $('loungeCapEl').textContent = t('loungeCap', {
+          pts: mem.loungePts || 0, maxPts: LOUNGE_MAX_PTS,
+          sc: mem.loungeScore || 0, maxSc: LOUNGE_MAX_SCORE,
+          tot: mem.loungeTotalScore || 0, maxTot: LOUNGE_MAX_TOTAL_SCORE,
+        });
+      }
+    };
+
+    if (isDino && window.USCCG_ARCADE) {
+      arcadeInst = window.USCCG_ARCADE.mountDino(canvas, {
+        onGameOver({ score, stars }) {
+          ensureLoungeMonth();
+          mem.stats.loungeGames = (mem.stats.loungeGames || 0) + 1;
+          const rawGain = Math.min(120, Math.max(10, Math.round(score / 4) + stars * 4));
+          const room = Math.max(0, LOUNGE_MAX_PTS - (mem.loungePts || 0));
+          const gain = Math.min(rawGain, room);
+          const capped = gain < rawGain || room === 0;
+          mem.loungePts = (mem.loungePts || 0) + gain;
+          mem.points += gain;
+          addLog('lounge', `🦖 5/24 Runner (score ${score}, ◆${stars}) +◆${gain}`, { dPts: gain });
+          save(); renderTop(); updateCapUi();
+          if (route === 'home') renderHome();
+          checkTrophies();
+          arcadeLastMsg = t('arcDinoDone', { sc: score, st: stars, gain, capped: capped ? t('lgCapHit') : '' });
+          if (resEl) { resEl.hidden = false; resEl.innerHTML = arcadeLastMsg; }
+        },
+      });
+      $('arcJumpBtn')?.addEventListener('pointerdown', (e) => { e.preventDefault(); arcadeInst?.jump(); });
+      $('arcDuckBtn')?.addEventListener('pointerdown', (e) => { e.preventDefault(); arcadeInst?.setDuck(true); });
+      $('arcDuckBtn')?.addEventListener('pointerup', () => arcadeInst?.setDuck(false));
+      $('arcDuckBtn')?.addEventListener('pointerleave', () => arcadeInst?.setDuck(false));
+      $('arcStartBtn')?.addEventListener('click', () => arcadeInst?.start());
+    } else if (!isDino && window.USCCG_ARCADE) {
+      arcadeInst = window.USCCG_ARCADE.mountSnake(canvas, {
+        onGameOver({ eaten }) {
+          ensureLoungeMonth();
+          mem.stats.loungeGames = (mem.stats.loungeGames || 0) + 1;
+          if (eaten < 3) {
+            addLog('lounge', `🐍 Credit Snake (${eaten} records — <3 no repair)`);
+            save(); checkTrophies();
+            arcadeLastMsg = esc(t('arcSnakeNeed', { n: eaten }));
+            if (resEl) { resEl.hidden = false; resEl.innerHTML = arcadeLastMsg; }
+            return;
+          }
+          const rawGain = Math.min(5, Math.floor(eaten / 2) + 1);
+          const mRoom = Math.max(0, LOUNGE_MAX_SCORE - (mem.loungeScore || 0));
+          const tRoom = Math.max(0, LOUNGE_MAX_TOTAL_SCORE - (mem.loungeTotalScore || 0));
+          const gain = Math.min(rawGain, mRoom, tRoom);
+          const capped = gain < rawGain || mRoom === 0 || tRoom === 0;
+          mem.loungeScore = (mem.loungeScore || 0) + gain;
+          mem.loungeTotalScore = (mem.loungeTotalScore || 0) + gain;
+          addLog('lounge', `🐍 Credit Snake (${eaten} records) +${gain} FICO`, { dScore: gain });
+          trackScore(); save(); renderTop(); updateCapUi();
+          if (route === 'home') renderHome();
+          checkTrophies();
+          arcadeLastMsg = t('arcSnakeDone', { n: eaten, gain, capped: capped ? t('lgCapHit') : '' });
+          if (resEl) { resEl.hidden = false; resEl.innerHTML = arcadeLastMsg; }
+        },
+      });
+      $('loungeDialogBody').querySelectorAll('[data-dir]').forEach((b) => {
+        b.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const [dx, dy] = b.dataset.dir.split(',').map(Number);
+          arcadeInst?.setDir(dx, dy);
+        });
+      });
+      $('arcStartBtn')?.addEventListener('click', () => arcadeInst?.start());
+    }
+  }
+
+  function openLoungeDialog(defaultTab) {
+    if (defaultTab) loungeTab = defaultTab;
+    arcadeLastMsg = '';
+    renderLoungeDialog();
+    $('loungeDialog').showModal();
+  }
+
+  /* ---------------- USCCG Credit Builder Card (FICO < 670 Rescue) ---------------- */
+  function enrollCreditBuilder(deposit) {
+    if (mem.creditBuilder?.active) return;
+    const score = creditReport().score;
+    if (score >= BUILDER_SCORE_THRESHOLD) return;
+    if (deposit > 0 && mem.points < deposit) { toast(t('tNoPts')); return; }
+    const s0 = score;
+    if (deposit > 0) mem.points -= deposit;
+    mem.creditBuilder = {
+      active: true,
+      deposit,
+      limit: deposit > 0 ? 1000 : 300,
+      monthsDone: 0,
+      startMonth: curMonth(),
+    };
+    const s1 = creditReport().score;
+    addLog('credit', `🛡️ Enrolled USCCG Credit Builder (${deposit > 0 ? `◆${deposit} Secured` : '◆0 Relief'}, $${mem.creditBuilder.limit} limit)`, { dPts: -deposit, dScore: s1 - s0 });
+    save();
+    renderTop();
+    if (route === 'home') renderHome();
+    renderBuilderDialog();
+    toast(t('tBldStarted'));
+  }
+
+  function cancelCreditBuilder() {
+    if (!mem.creditBuilder?.active) return;
+    const s0 = creditReport().score;
+    mem.creditBuilder = null;
+    const s1 = creditReport().score;
+    addLog('credit', 'Exited USCCG Credit Builder early (deposit/graduation bonus forfeited)', { dScore: s1 - s0 });
+    save();
+    renderTop();
+    if (route === 'home') renderHome();
+    renderBuilderDialog();
+    toast(t('tBldCanceled'));
+  }
+
+  function renderBuilderDialog() {
+    const cb = mem.creditBuilder;
+    const isAct = Boolean(cb && cb.active);
+    const rep = creditReport();
+    const inCool = Boolean(mem.builderCoolUntil && curMonth() < mem.builderCoolUntil);
+
+    let actionArea = '';
+    if (isAct) {
+      const pct = Math.min(100, Math.round(((cb.monthsDone || 0) / 3) * 100));
+      actionArea = `
+        <div class="bld-prog">
+          <p style="font-size:13px;color:var(--tx)">${esc(t('bldActiveProg', { m: cb.monthsDone || 0 }))}</p>
+          <div class="bld-prog-bar"><i style="width:${pct}%"></i></div>
+          <div class="data-row"><button type="button" class="btn-danger" id="bldCancelBtn">${esc(t('bldBtnCancel'))}</button></div>
+        </div>`;
+    } else if (inCool) {
+      actionArea = `<p class="refer-hint err">${esc(t('bldCoolNote', { ym: mem.builderCoolUntil }))}</p>`;
+    } else {
+      actionArea = `
+        <div class="data-row" style="flex-direction:column;align-items:stretch">
+          <button type="button" class="btn-gold" style="height:44px;font-size:13px" id="bldFreeBtn">${esc(t('bldBtnFree'))}</button>
+          <button type="button" class="btn-line ${mem.points < 500 ? 'poor' : ''}" style="height:42px;font-size:13px" id="bldDepBtn">${esc(t('bldBtnDep'))}</button>
+        </div>`;
+    }
+
+    $('builderDialogBody').innerHTML = `
+      <div class="bld-head">
+        <p class="eyebrow">${esc(t('bldEyebrow'))}</p>
+        <h2 id="bldTitle">${esc(t('bldTitle'))}</h2>
+        <p class="lounge-sub">${esc(t('bldDesc'))}</p>
+      </div>
+      <div class="bld-card-art">
+        <div class="bld-art-top"><span>USCCG SECURED</span><span>0 HP · BUILDER</span></div>
+        <div class="bld-art-mid">Credit Builder</div>
+        <div class="bld-art-bot"><span>FICO ${rep.score}</span><span>${isAct ? `MONTH ${cb.monthsDone || 0}/3 · $${cb.limit}` : '3-MONTH PLAN'}</span></div>
+      </div>
+      <div class="bld-grid">
+        <div class="bld-panel pros">
+          <h4>${esc(t('bldProsTitle'))}</h4>
+          <ul>
+            <li>${esc(t('bldPro1'))}</li>
+            <li>${esc(t('bldPro2'))}</li>
+            <li>${esc(t('bldPro3'))}</li>
+          </ul>
+        </div>
+        <div class="bld-panel cons">
+          <h4>${esc(t('bldConsTitle'))}</h4>
+          <ul>
+            <li>${esc(t('bldCon1'))}</li>
+            <li>${esc(t('bldCon2'))}</li>
+            <li>${esc(t('bldCon3'))}</li>
+          </ul>
+        </div>
+      </div>
+      ${actionArea}`;
+
+    $('bldFreeBtn')?.addEventListener('click', () => enrollCreditBuilder(0));
+    $('bldDepBtn')?.addEventListener('click', () => enrollCreditBuilder(500));
+    $('bldCancelBtn')?.addEventListener('click', cancelCreditBuilder);
+  }
+
+  function openBuilderDialog() {
+    renderBuilderDialog();
+    $('builderDialog').showModal();
+  }
+
+  /* ---------------- Background Audit Log Viewer ---------------- */
+  let logFilter = 'all';
+  function formatLogsAsText(list) {
+    return (list || []).map((x) => {
+      const deltas = [
+        x.dPts ? `${x.dPts > 0 ? '+' : ''}◆${fmt(x.dPts)}` : '',
+        x.dScore ? `FICO ${x.dScore > 0 ? '+' : ''}${x.dScore}` : '',
+      ].filter(Boolean).join(' | ');
+      return `[${x.sim} ${x.ts}] [${x.cat.toUpperCase()}] ${x.msg}${deltas ? ` (${deltas})` : ''}`;
+    }).join('\n');
+  }
+
+  function renderLogDialog() {
+    const all = mem.logs || [];
+    const filtered = all.filter((x) => {
+      if (logFilter === 'all') return true;
+      if (logFilter === 'apply') return x.cat === 'apply' || x.cat === 'recon' || x.cat === 'draw';
+      if (logFilter === 'credit') return x.cat === 'credit';
+      if (logFilter === 'market') return x.cat === 'market' || x.cat === 'mail';
+      if (logFilter === 'event') return x.cat === 'event' || x.cat === 'system';
+      if (logFilter === 'lounge') return x.cat === 'lounge';
+      return true;
+    });
+    const tabs = [
+      ['all', t('logAll')], ['apply', t('logApply')], ['credit', t('logCredit')],
+      ['market', t('logMarket')], ['event', t('logEvent')], ['lounge', t('logLounge')],
+    ];
+
+    $('logDialogBody').innerHTML = `
+      <div class="log-head">
+        <p class="eyebrow">${esc(t('logEyebrow'))}</p>
+        <h2 id="logTitle">${esc(t('logTitle'))} <span class="page-count" style="font-size:14px">${all.length}</span></h2>
+        <p class="lounge-sub">${esc(t('logSub'))}</p>
+      </div>
+      <div class="log-toolbar">
+        <div class="log-filters">
+          ${tabs.map(([id, lbl]) => `<button type="button" class="f-btn ${logFilter === id ? 'active' : ''}" data-logf="${id}">${esc(lbl)}</button>`).join('')}
+        </div>
+        <div class="data-row">
+          <button type="button" class="btn-line" style="height:32px;padding:0 12px;font-size:12px" id="logCopyBtn">${esc(t('logCopy'))}</button>
+          <button type="button" class="btn-line" style="height:32px;padding:0 12px;font-size:12px" id="logExportBtn">${esc(t('logExport'))}</button>
+          <button type="button" class="btn-line" style="height:32px;padding:0 12px;font-size:12px" id="logClearBtn">${esc(t('logClear'))}</button>
+        </div>
+      </div>
+      <div class="log-list">
+        ${filtered.length ? filtered.map((x) => `
+          <div class="log-row">
+            <div class="log-meta">
+              <span class="log-cat c-${esc(x.cat)}">${esc(x.cat.toUpperCase())}</span>
+              <span>${esc(x.sim)} · ${esc(x.ts)}</span>
+              ${(x.dPts || x.dScore) ? `<span class="log-deltas">
+                ${x.dPts ? `<b class="${x.dPts > 0 ? 'pos' : 'neg'}">${x.dPts > 0 ? '+' : ''}◆${fmt(x.dPts)}</b>` : ''}
+                ${x.dScore ? `<b class="${x.dScore > 0 ? 'pos' : 'neg'}">FICO ${x.dScore > 0 ? '+' : ''}${x.dScore}</b>` : ''}
+              </span>` : ''}
+            </div>
+            <div class="log-msg">${esc(x.msg)}</div>
+          </div>`).join('') : `<p class="empty-line" style="padding:24px 0">${esc(t('logEmpty'))}</p>`}
+      </div>`;
+
+    $('logDialogBody').querySelectorAll('[data-logf]').forEach((b) => {
+      b.addEventListener('click', () => { logFilter = b.dataset.logf; renderLogDialog(); });
+    });
+    $('logCopyBtn')?.addEventListener('click', () => copyText(formatLogsAsText(filtered) || '(empty)'));
+    $('logExportBtn')?.addEventListener('click', () => downloadTxt(`usccg-bank-log-${todayStr()}.txt`, formatLogsAsText(all) || '(empty)'));
+    $('logClearBtn')?.addEventListener('click', () => {
+      mem.logs = [];
+      save();
+      toast(t('logCleared'));
+      renderLogDialog();
+    });
+  }
+
+  function openLogDialog() {
+    renderLogDialog();
+    $('logDialog').showModal();
+  }
+
+  /* ---------------- Envelope Tilt ---------------- */
+  function bindEnvTilt() {
+    const stage = $('stage');
+    const tilt = $('envTilt');
+    stage.addEventListener('pointermove', (e) => {
+      if ($('envScene').hidden || phase === 'opening' || tearing) return;
+      const x = e.clientX / window.innerWidth - 0.5;
+      const y = e.clientY / window.innerHeight - 0.5;
+      tilt.style.transform = `rotateY(${x * 10}deg) rotateX(${-y * 8}deg)`;
+    });
+    stage.addEventListener('pointerleave', () => { tilt.style.transform = ''; });
+  }
+
+  /* ---------------- Boot ---------------- */
+  function init() {
+    applyStaticI18n();
+    bindTear();
+    bindEnvTilt();
+
+    $('settingsBtn')?.addEventListener('click', openDataDialog);
+    $('openCalBtn')?.addEventListener('click', openCalendarDialog);
+    $('kpi524Btn')?.addEventListener('click', openCalendarDialog);
+    $('openLoungeBtn')?.addEventListener('click', () => openLoungeDialog());
+    $('restLoungeBtn')?.addEventListener('click', () => openLoungeDialog());
+    $('loungeDialog')?.addEventListener('close', stopArcade);
+    $('restMarketBtn')?.addEventListener('click', () => { mtab = 'svc'; });
+    $('mailBtn').addEventListener('click', (e) => claimMail(e.currentTarget));
+    $('emptyClaimBtn').addEventListener('click', (e) => claimMail(e.currentTarget));
+    $('postBtn').addEventListener('click', openPostOffice);
+    $('emptyPostBtn').addEventListener('click', openPostOffice);
+    $('postClaimBtn').addEventListener('click', (e) => claimPostOffice(e.currentTarget));
+    $('postGoDraw').addEventListener('click', () => { $('postDialog').close(); });
+    $('dailyBtn').addEventListener('click', (e) => claimDaily(e.currentTarget));
+    $('waitMonthBtn')?.addEventListener('click', waitOneMonth);
+    $('emptyNextMonthBtn')?.addEventListener('click', waitOneMonth);
+
+    $('referRedeemBtn')?.addEventListener('click', async () => {
+      if (await redeemReferInput($('referInput').value, false)) $('referInput').value = '';
+    });
+    $('referInput')?.addEventListener('keydown', async (e) => {
+      if (e.key === 'Enter' && await redeemReferInput($('referInput').value, false)) $('referInput').value = '';
+    });
+
+    $('factorTipToggle').addEventListener('click', (e) => {
+      showFactorTips = !showFactorTips;
+      const btn = e.currentTarget;
+      btn.setAttribute('aria-expanded', String(showFactorTips));
+      btn.textContent = showFactorTips ? t('rulesHide') : t('rulesShow');
+      $('factors').classList.toggle('show-tips', showFactorTips);
+    });
+
+    $('typeBar').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-type]');
+      if (!b || busy || phase !== 'idle') return;
+      selType = b.dataset.type;
+      renderTypeBar();
+      showEnvelope('preq');
+    });
+
+    $('pullSwitch').addEventListener('click', (e) => {
+      const b = e.target.closest('.pull-btn');
+      if (!b || busy || phase !== 'idle') return;
+      if (!ENV_TYPES[selType].allowTen) { pullQty = 1; toast(t('tOnlyStd10')); return; }
+      const q = Number(b.dataset.qty);
+      if (q === 10 && envCount(selType) < 10) {
+        toast(t('tNeed10', { n: envCount(selType) }));
+        return;
+      }
+      pullQty = q;
+      showEnvelope('preq');
+    });
+
+    document.addEventListener('click', (e) => {
+      const cal = e.target.closest('[data-open-cal]');
+      if (cal) { openCalendarDialog(); return; }
+      const cp = e.target.closest('[data-copy]');
+      if (cp) {
+        if (cp.dataset.refCode && ONLINE) {
+          ONLINE.createRefer(cp.dataset.refCode, cp.dataset.refCard, mem.saveId, Number(cp.dataset.refPts || 400));
+        }
+        copyText(cp.dataset.copy);
+        return;
+      }
+      const card = e.target.closest('[data-card]');
+      if (card) { openCard(card.dataset.card); return; }
+      const buy = e.target.closest('[data-buy]');
+      if (buy) { buyEnvelope(buy.dataset.buy, Number(buy.dataset.bqty || 1), buy); return; }
+      const item = e.target.closest('[data-item]');
+      if (item) { buyItem(item.dataset.item, item); return; }
+      const sell = e.target.closest('[data-sell]');
+      if (sell) { sellCard(sell.dataset.sell, sell); return; }
+      const mt = e.target.closest('[data-mtab]');
+      if (mt) { mtab = mt.dataset.mtab; renderMarket(); if (mtab === 'refer') pollReferRewards(); return; }
+      const trf = e.target.closest('[data-tfilter]');
+      if (trf) {
+        trophyFilter = trf.dataset.tfilter;
+        document.querySelectorAll('[data-tfilter]').forEach((b) => b.classList.toggle('active', b === trf));
+        renderTrophies();
+        return;
+      }
+      const ft = e.target.closest('#dexFilters [data-tier]');
+      if (ft) {
+        dexTier = ft.dataset.tier;
+        document.querySelectorAll('#dexFilters [data-tier]').forEach((b) => b.classList.toggle('active', b === ft));
+        renderDex();
+        return;
+      }
+      const fo = e.target.closest('#dexFilters [data-own]');
+      if (fo) {
+        dexOwn = dexOwn === fo.dataset.own ? null : fo.dataset.own;
+        document.querySelectorAll('#dexFilters [data-own]').forEach((b) => b.classList.toggle('active', b.dataset.own === dexOwn));
+        renderDex();
+      }
+    });
+
+    [$('cardDialog'), $('postDialog'), $('dataDialog'), $('calendarDialog'), $('loungeDialog'), $('builderDialog'), $('logDialog')].forEach((dlg) => {
+      if (!dlg) return;
+      dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
+      dlg.addEventListener('click', (e) => {
+        if (e.target !== dlg) return;
+        const r = dlg.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close();
+      });
+    });
+
+    window.addEventListener('hashchange', () => go(location.hash.slice(1)));
+    window.addEventListener('storage', (e) => {
+      if (e.key === OFFLINE_KEY && getOfflineSeal()) renderOfflineScreen();
+    });
+    setInterval(tickClaims, 1000);
+    setInterval(() => { if (!document.hidden) checkOnlineSession(); }, 60000);
+    setInterval(() => { if (!document.hidden) pollReferRewards(); }, 45000);
+    renderTop();
+
+    // If this device was sealed offline via Transfer Code or Anti-Clone Lock, keep screen active!
+    if (getOfflineSeal()) {
+      renderOfflineScreen();
+      go('home');
+      return;
+    }
+
+    // Persist saveId cleanly for legacy saves upgrading seamlessly (zero data loss)
+    save();
+    checkOnlineSession().then(() => pollReferRewards());
+
+    const urlRef = new URLSearchParams(location.search).get('ref');
+    if (urlRef) {
+      go(location.hash.slice(1) || 'home');
+      redeemReferInput(urlRef, true).then((ok) => { if (ok) go('draw'); });
+      return;
+    }
+    go(location.hash.slice(1) || 'home');
+  }
+
+  init();
+})();
