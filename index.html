@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=28">
+  <link rel="stylesheet" href="styles.css?v=30">
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -128,7 +128,7 @@
                 <div class="gauge-num"><b id="scoreVal">786</b><span id="scoreLabel">Very Good</span></div>
               </div>
               <div class="report-kpis">
-                <div><small data-i18n="kpiCards">持卡</small><b id="statCards">0</b></div>
+                <button type="button" class="kpi-btn" id="kpiCardsBtn"><small data-i18n="kpiCards">持卡</small><b id="statCards">0</b><i class="kpi-dot" id="kpiCardsDot" hidden></i></button>
                 <div><small data-i18n="kpiLimit">总额度</small><b id="statLimit">$0</b></div>
                 <button type="button" class="kpi-btn" id="kpi524Btn"><small data-i18n="kpi524">5/24</small><b id="stat524">0/5</b></button>
               </div>
@@ -136,19 +136,14 @@
             <button type="button" class="lounge-strip" id="openLoungeBtn" aria-label="Bank Lounge"></button>
             <div class="builder-banner" id="builderBanner" hidden></div>
             <div class="sock-banner" id="sockBanner" hidden></div>
+            <div class="rp-tabs" role="tablist">
+              <button type="button" class="rp-tab active" role="tab" data-rptab="factors" aria-selected="true"><span data-i18n="rpTabFactors">信用因子</span></button>
+              <button type="button" class="rp-tab" role="tab" data-rptab="rules" aria-selected="false"><span data-i18n="rpTabRules">规则冷却</span><span class="rp-badge" id="rpRuleBadge" hidden>0</span></button>
+            </div>
             <div class="factors" id="factors"></div>
+            <div class="rule-list" id="ruleList" hidden></div>
           </section>
         </div>
-
-        <section class="panel radar" id="ruleRadar" aria-labelledby="radarTitle">
-          <div class="panel-head">
-            <h2><span id="radarTitle" data-i18n="radarTitle">规则冷却</span><span class="sim-month" id="radarDate">2025-01-01</span></h2>
-            <div class="radar-sum" id="radarSum"></div>
-            <button type="button" class="panel-link radar-open" id="openCalBtn"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4"/></svg><span data-i18n="radarOpen">完整日历</span> →</button>
-          </div>
-          <div class="radar-grid" id="radarGrid"></div>
-          <div class="radar-track" id="radarTrack"></div>
-        </section>
 
         <div class="sec" id="recentSec" hidden>
           <div class="sec-head"><h2 data-i18n="recentTitle">最近抽到</h2><a href="#dex" class="sec-link" data-i18n="goDex">图鉴 →</a></div>
@@ -322,7 +317,7 @@
             <button type="button" class="f-btn active" data-mtab="buy" data-i18n="mBuy">信函</button>
             <button type="button" class="f-btn" data-mtab="svc" data-i18n="mSvc">信用服务</button>
             <button type="button" class="f-btn" data-mtab="refer" data-i18n="mRefer">Refer 推荐</button>
-            <button type="button" class="f-btn" data-mtab="sell" data-i18n="mSell">出售持卡</button>
+            <button type="button" class="f-btn" data-mtab="sell"><span data-i18n="mSell">持卡管理</span><span class="rp-badge" id="mSellBadge" hidden>0</span></button>
           </div>
         </div>
         <div id="marketBuy"><div class="shop-grid" id="shopEnvelopes"></div></div>
@@ -444,13 +439,13 @@
   <canvas id="confettiCanvas" class="confetti" aria-hidden="true"></canvas>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="data/cards.js?v=28"></script>
-  <script src="js/i18n.js?v=28"></script>
-  <script src="js/rules.js?v=28"></script>
-  <script src="js/online.js?v=28"></script>
-  <script src="js/transfer.js?v=28"></script>
-  <script src="js/arcade.js?v=28"></script>
-  <script src="js/fx.js?v=28"></script>
-  <script src="js/app.js?v=28"></script>
+  <script src="data/cards.js?v=30"></script>
+  <script src="js/i18n.js?v=30"></script>
+  <script src="js/rules.js?v=30"></script>
+  <script src="js/online.js?v=30"></script>
+  <script src="js/transfer.js?v=30"></script>
+  <script src="js/lounge.js?v=30"></script>
+  <script src="js/fx.js?v=30"></script>
+  <script src="js/app.js?v=30"></script>
 </body>
 </html>

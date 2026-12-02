@@ -70,7 +70,7 @@
     'Chase', 'AmEx', 'Citi', 'BoA', 'Capital One', 'US Bank', 'Wells Fargo',
     'Barclays', 'Cardless', 'Synchrony', 'FNBO', 'HSBC',
   ];
-  const LOUNGE_MAX_PTS = 350;
+  const LOUNGE_MAX_PTS = 600;
   const LOUNGE_MAX_SCORE = 10;
   const LOUNGE_MAX_TOTAL_SCORE = 25;
 
@@ -129,6 +129,7 @@
     monthsPassed: 0, highUtilSaves: 0, refersUsed: 0,
     floorLimits: 0, nllWins: 0, mddWins: 0, retentionWins: 0, frSurvived: 0, shutdowns: 0,
     retGanks: 0, citiIt: 0, pujCancels: 0, loungeGames: 0, builderGrads: 0, sockSwipes: 0, inactCloses: 0,
+    amexSoftPulls: 0, c1TriplePulls: 0, productChanges: 0, ritzPc: 0, q5Payouts: 0,
   });
   const blank = () => ({
     saveId: ONLINE ? ONLINE.newSaveId() : ('s_' + Math.random().toString(36).slice(2) + Date.now().toString(36)),
@@ -146,7 +147,7 @@
     monthlyUtil: 0.12, monthPayoffDrop: 0, monthUtilPenalty: 0, baseLimitBoost: 0,
     mailClaimedMonth: null, postClaimedMonth: null, mailNext: 0, postNext: 0, lastFrMonth: null,
     openedMonth: null, restUntil: 0, pendingMonthAdvance: false,
-    loungeMonth: null, loungePts: 0, loungeScore: 0, loungeTotalScore: 0,
+    loungeMonth: null, loungePts: 0, loungeScore: 0, loungeTotalScore: 0, loungeBest: {},
     issuerGreed: {}, issuerFreeze: {},
     creditBuilder: null, builderScoreBonus: 0, builderCoolUntil: null, builderHpForgiven: 0,
     logs: [],
@@ -189,6 +190,7 @@
         loungePts: Number(raw.loungePts || 0),
         loungeScore: Number(raw.loungeScore || 0),
         loungeTotalScore: Number(raw.loungeTotalScore || 0),
+        loungeBest: raw.loungeBest && typeof raw.loungeBest === 'object' ? raw.loungeBest : {},
         issuerGreed: raw.issuerGreed && typeof raw.issuerGreed === 'object' ? raw.issuerGreed : {},
         issuerFreeze: raw.issuerFreeze && typeof raw.issuerFreeze === 'object' ? raw.issuerFreeze : {},
         timedOffers: Array.isArray(raw.timedOffers) ? raw.timedOffers : [],
@@ -228,6 +230,41 @@
   const regularEnvelopeCount = () => TYPE_ORDER.filter((k) => k !== 'refer').reduce((s, k) => s + envCount(k), 0);
   const totalEnvelopes = () => TYPE_ORDER.reduce((s, k) => s + envCount(k), 0);
   const openAccounts = () => mem.accounts.filter((a) => !a.closedDate);
+  // Real-world AmEx rule: existing open AmEx cardholders get Soft Pulls (0 HP) on subsequent AmEx apps & Recon!
+  const isAmexSoftPull = (card) => Boolean(card && card.issuer === 'AmEx' && openAccounts().some((a) => a.issuer === 'AmEx'));
+
+  // Authentic US Credit Card Product Change (Upgrade/Downgrade) families (held >= 12m, 0 HP, 0 5/24 impact)
+  const PC_FAMILIES = [
+    ['chase-sapphire-reserve', 'chase-sapphire-preferred', 'chase-freedom-flex', 'chase-freedom-unlimited', 'chase-freedom'],
+    ['chase-marriott-premier-plus', 'chase-marriott-bonvoy-bountiful', 'chase-marriott-bonvoy-bold', 'chase-marriott', 'chase-ritz-carlton'],
+    ['amex-green', 'amex-premier-rewards-gold', 'amex-platinum'],
+    ['amex-hilton', 'amex-hilton-surpass', 'amex-hilton-aspire'],
+    ['amex-blue-delta-skymiles', 'amex-gold-delta-skymiles', 'amex-platinum-delta-skymiles', 'amex-delta-reserve'],
+    ['citi-double-cash', 'citi-custom-cash', 'citi-thankyou-premier', 'citi-strata-elite', 'citi-rewards-plus'],
+  ];
+  const QUARTER_5X_IDS = new Set([
+    'chase-freedom', 'chase-freedom-flex', 'discover-it', 'citi-custom-cash', 'us-bank-cash-plus',
+  ]);
+
+  function getPcTargets(acct, refDate) {
+    if (!acct || acct.closedDate) return [];
+    if (Math.max(0, R.diffDays(refDate || mem.simDate || '2025-01-01', acct.openDate)) < 365) return [];
+    const curCard = BY_ID[acct.cardId];
+    if (!curCard) return [];
+    const ids = new Set();
+    for (const fam of PC_FAMILIES) {
+      if (fam.includes(acct.cardId)) {
+        for (const id of fam) if (id !== acct.cardId && BY_ID[id]) ids.add(id);
+      }
+    }
+    // Universal fallback: any card with AF >= $95 can downgrade to a $0-AF same-issuer card of same segment
+    if (curCard.af >= 95) {
+      CARDS.filter((c) => c.issuer === curCard.issuer && c.segment === curCard.segment && c.af === 0 && c.id !== curCard.id && c.status === 'active')
+        .slice(0, 3)
+        .forEach((c) => ids.add(c.id));
+    }
+    return Array.from(ids).map((id) => BY_ID[id]).filter(Boolean);
+  }
   const todayStr = () => new Date().toLocaleDateString('en-CA');
   const setGlow = (c) => document.documentElement.style.setProperty('--glow', c);
   const mmss = (dur) => { const s = Math.max(0, Math.ceil(dur / 1000)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
@@ -432,10 +469,8 @@
     return steps > 0 ? { monthsDone: lastDone, graduated, ptsGain: totalPts, scoreGain: totalScore } : null;
   }
 
-  // Zero-AF Sock-Drawer Keep-Alive: 3-5 active played months -> manual swipe due; 18m unused -> auto-closed!
+  // Zero-AF Sock-Drawer Keep-Alive: 3-5 active played months -> remind player to swipe in My Cards (NEVER auto-close!)
   function processSockDrawer(activePlayMonth) {
-    const ref = mem.simDate || '2025-01-01';
-    const closedNames = [];
     let dueCount = 0;
     for (const a of openAccounts()) {
       const card = BY_ID[a.cardId];
@@ -446,20 +481,30 @@
         a.activeMonthsSinceUse = (a.activeMonthsSinceUse || 0) + 1;
         if (a.activeMonthsSinceUse >= a.nextUseDueIn) a.needsUse = true;
       }
-      if (R.diffDays(ref, a.lastUsedDate) >= 540) {
-        a.closedDate = ref;
-        a.needsUse = false;
-        closedNames.push(a.name);
-        mem.stats.inactCloses = (mem.stats.inactCloses || 0) + 1;
-      } else if (a.needsUse) {
-        dueCount++;
-      }
+      if (a.needsUse) dueCount++;
     }
-    if (closedNames.length) {
-      const msg = t('tSockClosed', { names: closedNames.join(', ') });
-      addLog('event', msg);
+    return { dueCount, closedCount: 0, closedNames: [] };
+  }
+
+  // Quarterly 5% Rotating Category Cashback Dividend (Q1/Q2/Q3/Q4 on active non-idle 5% cards!)
+  function settleQuarterly5x(oldYm, newYm) {
+    const [y0, m0] = String(oldYm || '2025-01').split('-').map(Number);
+    const [y1, m1] = String(newYm || '2025-01').split('-').map(Number);
+    const q0 = Math.floor((m0 - 1) / 3) + y0 * 4;
+    const q1 = Math.floor((m1 - 1) / 3) + y1 * 4;
+    if (q1 <= q0) return null;
+    const active5x = new Set();
+    for (const a of openAccounts()) {
+      if (QUARTER_5X_IDS.has(a.cardId) && !a.needsUse) active5x.add(a.cardId);
     }
-    return { dueCount, closedCount: closedNames.length, closedNames };
+    if (!active5x.size) return null;
+    const quartersCrossed = Math.min(2, q1 - q0);
+    const pts = Math.min(600, active5x.size * 150) * quartersCrossed;
+    const quarter = Math.floor((m1 - 1) / 3) + 1;
+    mem.points += pts;
+    mem.stats.q5Payouts = (mem.stats.q5Payouts || 0) + quartersCrossed;
+    addLog('credit', t('tQ5Bonus', { q: quarter, pts: fmt(pts), n: active5x.size }), { dPts: pts });
+    return { quarter, pts, count: active5x.size };
   }
 
   function advanceMonth(months = 1, opts = {}) {
@@ -488,7 +533,8 @@
     const builderInfo = settleBuilderMonths(months);
     // Only increment sock-drawer active-month counter on genuine played months (skipped/Time Machine don't count!)
     const sockInfo = processSockDrawer(!opts.skipped && months === 1 && wasPlayedMonth);
-    return { oldYm, newYm, months, rolled, expiredCount, builderInfo, sockInfo };
+    const q5Info = settleQuarterly5x(oldYm, newYm);
+    return { oldYm, newYm, months, rolled, expiredCount, builderInfo, sockInfo, q5Info };
   }
 
   // Real-world US bureau reporting: Personal cards + Capital One Business cards report to personal bureaus!
@@ -661,9 +707,13 @@
     { id: 'citiit',     icon: '📠', name: '花旗渣 IT 受害者', desc: '触发 Citi 网页 500 白屏 / 传真机重复 HP 彩蛋', reward: 350,  prog: () => [mem.stats.citiIt || 0, 1] },
     { id: 'pujcancel',  icon: '🏃', name: '弹窗光速撤退',     desc: '触发 AmEx 弹窗后选择取消，0 Hard Pull 无损脱身', reward: 300, prog: () => [mem.stats.pujCancels || 0, 1] },
     { id: 'lounge',     icon: '☕', name: '休息室摸鱼王',     desc: '在银行休息室累计完成 5 局街机小游戏',         reward: 300,  prog: () => [mem.stats.loungeGames || 0, 5] },
+    { id: 'zhait',      icon: '🎰', name: '渣 IT 救我狗命',   desc: '头铁硬申触发罕见渣 IT 漏洞奇迹批卡',           reward: 1500, prog: () => [mem.stats.zhaItWins || 0, 1] },
     { id: 'builder',    icon: '🛡️', name: '信用重建毕业生',   desc: '完成 3 个月 USCCG Credit Builder 计划顺利毕业', reward: 500, prog: () => [mem.stats.builderGrads || 0, 1] },
-    { id: 'sockdrawer', icon: '🧹', name: '抽屉卡保活大师',   desc: '对 3 张零年费抽屉卡手动刷 $1 保活',           reward: 300,  prog: () => [mem.stats.sockSwipes || 0, 3] },
-    { id: 'inactclose', icon: '💤', name: '吃灰被银行销卡',   desc: '零年费抽屉卡超 18 个月未刷被银行自动关卡',   reward: 250,  prog: () => [mem.stats.inactCloses || 0, 1] },
+    { id: 'sockdrawer', icon: '🧹', name: '抽屉卡保活大师',   desc: '在「持卡管理」对 3 张 0 年费卡刷 $1 保活',      reward: 300,  prog: () => [mem.stats.sockSwipes || 0, 3] },
+    { id: 'amexsp',     icon: '✨', name: 'AmEx 软拉大师',    desc: '凭借已有 AmEx 持卡触发 3 次 0 HP Soft Pull',   reward: 400,  prog: () => [mem.stats.amexSoftPulls || 0, 3] },
+    { id: 'ritzpc',     icon: '🌰', name: '转卡炼金术',       desc: '通过转卡获得栗子卡（Ritz-Carlton）或完成 3 次转卡', reward: 650, prog: () => [mem.stats.ritzPc ? 3 : (mem.stats.productChanges || 0), 3] },
+    { id: 'c1triple',   icon: '💀', name: '三局全拉受害者',   desc: '亲身体验 Capital One 传说中的三局全拉',         reward: 350,  prog: () => [mem.stats.c1TriplePulls || 0, 1] },
+    { id: 'q5bonus',    icon: '💰', name: '季度 5% 薅毛王',   desc: '累计领取 2 次季度 5% 轮换返现分红',            reward: 400,  prog: () => [mem.stats.q5Payouts || 0, 2] },
   ];
 
   const bannerQueue = [];
@@ -731,7 +781,7 @@
     if ($('postDialog')?.open) openPostOffice();
     if ($('dataDialog')?.open) renderDataDialog();
     if ($('calendarDialog')?.open) renderCalendarDialog();
-    if ($('loungeDialog')?.open) renderLoungeDialog();
+    if ($('loungeDialog')?.open && loungeView === 'menu') renderLoungeDialog();
     if ($('builderDialog')?.open) renderBuilderDialog();
     if ($('logDialog')?.open) renderLogDialog();
     if (!$('offlineScreen').hidden) renderOfflineScreen();
@@ -739,6 +789,19 @@
 
   /* ---------------- HOME ---------------- */
   let showFactorTips = false;
+  let reportTab = 'factors';
+  function setReportTab(tab) {
+    reportTab = tab === 'rules' ? 'rules' : 'factors';
+    document.querySelectorAll('[data-rptab]').forEach((b) => {
+      const on = b.dataset.rptab === reportTab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    if ($('factors')) $('factors').hidden = reportTab !== 'factors';
+    if ($('ruleList')) $('ruleList').hidden = reportTab !== 'rules';
+    if ($('factorTipToggle')) $('factorTipToggle').hidden = reportTab !== 'factors';
+    if (reportTab === 'rules') renderRuleList();
+  }
   function capRing(cur, max, cls) {
     const k = clamp(max ? cur / max : 0, 0, 1);
     const C = 2 * Math.PI * 15;
@@ -810,6 +873,9 @@
     }
     if (sum.sockInfo && sum.sockInfo.closedCount > 0) {
       chips.push(`<span class="mf-chip bad"><i></i><b>✕</b>${esc(t('mflipSockClosed', { n: sum.sockInfo.closedCount }))}</span>`);
+    }
+    if (sum.q5Info && sum.q5Info.pts > 0) {
+      chips.push(`<span class="mf-chip ok"><i></i><b>5%</b>${esc(t('mflipQ5', { q: sum.q5Info.quarter, pts: fmt(sum.q5Info.pts) }))}</span>`);
     }
     if (sum.annivDue) {
       chips.push(`<span class="mf-chip gold"><i></i><b>🎂</b>${esc(t('mflipAnniv'))}</span>`);
@@ -926,41 +992,36 @@
       }
     }
 
-    // Zero-AF Sock-Drawer Keep-Alive Banner (cards needing a $1 swipe every 3–5 active months)
+    // Zero-AF Sock-Drawer Keep-Alive Reminder (NEVER auto-closes; directs player to My Cards to click swipe!)
+    const dueCards = openAccounts().filter((a) => a.needsUse && (BY_ID[a.cardId]?.af || 0) === 0);
+    if ($('kpiCardsDot')) $('kpiCardsDot').hidden = !dueCards.length;
+    if ($('mSellBadge')) {
+      $('mSellBadge').hidden = !dueCards.length;
+      $('mSellBadge').textContent = String(dueCards.length);
+    }
     const sb = $('sockBanner');
     if (sb) {
-      const dueCards = openAccounts().filter((a) => a.needsUse && (BY_ID[a.cardId]?.af || 0) === 0);
       sb.hidden = !dueCards.length;
       if (dueCards.length) {
         sb.innerHTML = `
           <div class="sock-banner-head">
             <span class="sock-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M3.5 6.5h17v11h-17zM3.5 10h17M7 14.5h4"/></svg></span>
-            <b>${esc(t('sockTitle2', { n: dueCards.length }))}</b>
-            <small>${esc(t('sockHint'))}</small>
+            <div>
+              <b>${esc(t('sockTitle2', { n: dueCards.length }))}</b>
+              <small style="display:block;margin-left:0">${esc(t('sockHint'))}</small>
+            </div>
+            <button type="button" class="claim-btn shrink-0" id="goHeldSwipeBtn" style="margin-left:auto">${esc(t('sockGoWallet'))}</button>
           </div>
           <div class="sock-list">
             ${dueCards.slice(0, 4).map((a) => `
-              <div class="sock-item">
+              <span class="sock-item">
                 ${issuerBadge(a.issuer, 'xs')}
                 <span>${esc(a.name)}</span>
-                <button type="button" class="sock-swipe-btn" data-swipe="${esc(a.uid)}">${esc(t('sockBtnSwipe'))}</button>
-              </div>`).join('')}
+              </span>`).join('')}
           </div>`;
-        sb.querySelectorAll('[data-swipe]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const acct = mem.accounts.find((x) => x.uid === btn.dataset.swipe && !x.closedDate);
-            if (!acct) return;
-            acct.lastUsedDate = mem.simDate || '2025-01-01';
-            acct.activeMonthsSinceUse = 0;
-            acct.nextUseDueIn = 3 + Math.floor(Math.random() * 3);
-            acct.needsUse = false;
-            mem.stats.sockSwipes = (mem.stats.sockSwipes || 0) + 1;
-            addLog('credit', t('tSockUsed', { name: acct.name }));
-            save();
-            toast(t('tSockUsed', { name: acct.name }));
-            renderHome();
-            checkTrophies();
-          });
+        $('goHeldSwipeBtn')?.addEventListener('click', () => {
+          mtab = 'sell';
+          go('market');
         });
       }
     }
@@ -978,7 +1039,7 @@
     ['s1', 's2', 's3'].forEach((s, i) => { document.querySelector(`#homeStack .${s}`).className = `mini-env ${s} ${themes[i]}`; });
 
     renderLoungeStrip();
-    renderRuleRadar();
+    renderRuleList();
     tickClaims();
 
     const sec = $('recentSec');
@@ -1009,24 +1070,22 @@
       $(timerId).textContent = text;
     };
 
-    // Monthly Mailbox (5 Standard): blocked while resting; once per banking month + 5-min cooldown
+    // Monthly Mailbox (5 Standard): independent 5-min cooldown; never overwritten by the 5-min rest clock!
     const mailMonthDone = mem.mailClaimedMonth === ym;
     const mailCdLeft = Math.max(0, (mem.mailNext || 0) - now);
     const mailReady = !resting && !mailMonthDone && mailCdLeft === 0;
-    const mailStatus = resting
-      ? t('restWaitingShort', { t: mmss(restLeft) })
-      : (mailMonthDone ? t('claimedMonth') : (mailCdLeft > 0 ? mmss(mailCdLeft) : t('readyMonth', { ym })));
+    const mailStatus = mailCdLeft > 0
+      ? (mailMonthDone ? `${t('claimedMonthShort')} · ${mmss(mailCdLeft)}` : mmss(mailCdLeft))
+      : (mailMonthDone ? t('claimedMonth') : (resting ? t('restPausedShort') : t('readyMonth', { ym })));
     set('claimMail', 'mailBtn', 'mailTimer', mailReady, mailStatus, false);
 
-    // Monthly Post Office (6 Random): blocked while resting; once per banking month + 15-min cooldown (persists across months)
+    // Monthly Post Office (6 Random): independent 15-min cooldown (persists across months); never overwritten by rest clock!
     const postMonthDone = mem.postClaimedMonth === ym;
     const postCdLeft = Math.max(0, (mem.postNext || 0) - now);
     const postReady = !resting && !postMonthDone && postCdLeft === 0;
-    const postStatus = resting
-      ? t('restWaitingShort', { t: mmss(restLeft) })
-      : (postMonthDone
-        ? (postCdLeft > 0 ? `${t('claimedMonth')} · ${mmss(postCdLeft)}` : t('claimedMonth'))
-        : (postCdLeft > 0 ? mmss(postCdLeft) : t('readyMonth', { ym })));
+    const postStatus = postCdLeft > 0
+      ? (postMonthDone ? `${t('claimedMonthShort')} · ${mmss(postCdLeft)}` : mmss(postCdLeft))
+      : (postMonthDone ? t('claimedMonth') : (resting ? t('restPausedShort') : t('readyMonth', { ym })));
     set('claimPost', 'postBtn', 'postTimer', postReady, postStatus, !resting);
     if ($('postBtn')) $('postBtn').textContent = postReady ? t('btnClaim') : t('btnEnter');
 
@@ -1096,6 +1155,7 @@
     }
 
     if ($('postDialog')?.open) updatePostDialogState();
+    if ($('loungeDialog')?.open && loungeView === 'menu') renderLoungeBoard();
   }
 
   function claimMail(btn) {
@@ -1168,16 +1228,12 @@
     const goBtn = $('postGoDraw');
     const timer = $('postDialogTimer');
     btn.disabled = !ready;
-    btn.textContent = resting
-      ? t('waitCd', { t: mmss(restLeft) })
-      : (ready ? t('postBtnClaim', { ym }) : (monthDone ? t('postBtnDone', { ym }) : t('postBtnCd', { t: mmss(cdLeft) })));
-    timer.textContent = resting
-      ? t('restWaitingShort', { t: mmss(restLeft) })
-      : (ready
-        ? t('postTimerReady', { ym })
-        : (monthDone
-          ? (cdLeft > 0 ? t('postTimerDoneCd', { t: mmss(cdLeft) }) : t('postTimerDone'))
-          : t('postTimerCd', { ym, t: mmss(cdLeft) })));
+    btn.textContent = cdLeft > 0
+      ? t('postBtnCd', { t: mmss(cdLeft) })
+      : (monthDone ? t('postBtnDone', { ym }) : (resting ? t('restPausedShort') : t('postBtnClaim', { ym })));
+    timer.textContent = cdLeft > 0
+      ? (monthDone ? t('postTimerDoneCd', { t: mmss(cdLeft) }) : t('postTimerCd', { ym, t: mmss(cdLeft) }))
+      : (monthDone ? t('postTimerDone') : (resting ? t('restPausedShort') : t('postTimerReady', { ym })));
     goBtn.hidden = resting || totalEnvelopes() === 0;
   }
 
@@ -1287,6 +1343,7 @@
       expiredCount: adv.expiredCount,
       builderInfo: adv.builderInfo,
       sockInfo: adv.sockInfo,
+      q5Info: adv.q5Info,
       annivDue,
       fromRest: Boolean(opts.fromRest),
       fromTimeMachine: Boolean(opts.fromTimeMachine),
@@ -2104,7 +2161,8 @@
               ? (bldLocked
                 ? `<button type="button" class="btn ${multi ? 'sm' : ''} bld-locked" disabled>${esc(t('btnApply'))}</button><span class="bld-lock-hint">${esc(t('bldApplyHint'))}</span>`
                 : `<button type="button" class="btn ${multi ? 'sm' : ''}" data-apply="${i}">${esc(t('btnApply'))}</button>`)
-              : o.status === 'approved' ? `<span class="offer-status ok">${esc(t('statusOk'))}</span>` : `<span class="offer-status no">${esc(t('statusNo'))}</span>`;
+              : o.status === 'approved' ? `<span class="offer-status ok">${esc(t('statusOk'))}</span>`
+                : o.status === 'withdrawn' ? `<span class="offer-status wd">${esc(t('statusWithdrawn'))}</span>` : `<span class="offer-status no">${esc(t('statusNo'))}</span>`;
             const noteStr = I18N.cardTag(c);
             return `
             <div class="offer" data-i="${i}">
@@ -2303,9 +2361,14 @@
   }
 
   /* ---------------- Apply ---------------- */
-  function rollBonusTier(elig, boosted = false) {
+  function rollBonusTier(elig, boosted = false, afterRecon = false) {
     if (elig && elig.popupRisk && Math.random() < 0.72) return 'N';
     const r = Math.random();
+    // Approved only after a declined-then-Recon review: SR+ bonus odds are slightly lower
+    if (afterRecon) {
+      const tb = boosted ? [0.10, 0.46, 0.79, 0.945] : [0.20, 0.65, 0.885, 0.97];
+      return r < tb[0] ? 'N' : r < tb[1] ? 'R' : r < tb[2] ? 'SR' : r < tb[3] ? 'SSR' : 'UR';
+    }
     if (boosted) {
       // Boosted Limited-Time Offer: moderately higher SR / SSR / UR bonus probabilities
       if (r < 0.08) return 'N';
@@ -2393,6 +2456,69 @@
     });
   }
 
+  const HARD_GAMBLE_P = 0.005;
+  function showHardRuleWarning(card, elig, date) {
+    return new Promise((resolve) => {
+      const dlg = $('eventDialog');
+      const sp = isAmexSoftPull(card);
+      const isC1 = card.issuer === 'Capital One';
+      const pullBadge = sp
+        ? `<span class="hw-hp soft">${esc(t('hwSoftPull'))}</span>`
+        : `<span class="hw-hp">${esc(isC1 ? t('hwC1Triple') : t('hwHp'))}</span>`;
+      $('eventDialogBody').innerHTML = `
+        <div class="ev-box hard-warn">
+          <p class="eyebrow hw-eyebrow">${esc(t('hwEyebrow'))}</p>
+          <div class="hw-top">
+            <img class="hw-card" src="${esc(card.img)}" alt="${esc(card.name)}">
+            <div class="hw-meta">
+              <span class="hw-issuer">${esc(card.issuer)} · ${esc(card.rep)}</span>
+              <b class="hw-cname">${esc(card.name)}</b>
+              ${pullBadge}
+            </div>
+          </div>
+          <h2 id="evTitle">${esc(elig.title)}</h2>
+          ${ruleStripHtml(elig.ruleCode, date)}
+          <p class="hw-detail">${esc(elig.detail || '')}</p>
+          <div class="ev-actions hw-actions">
+            <button type="button" class="btn" data-hw-cancel>${esc(t('hwCancel'))}</button>
+            <button type="button" class="btn-ghost hw-gamble" data-hw-gamble>${esc(t('hwGamble'))}</button>
+          </div>
+        </div>`;
+      let picked = null;
+      const finish = (choice) => { picked = choice; if (dlg.open) dlg.close(); };
+      dlg.addEventListener('close', function onClose() { dlg.removeEventListener('close', onClose); resolve(picked || 'cancel'); });
+      $('eventDialogBody').querySelector('[data-hw-cancel]').addEventListener('click', () => finish('cancel'));
+      $('eventDialogBody').querySelector('[data-hw-gamble]').addEventListener('click', () => finish('gamble'));
+      dlg.showModal();
+      $('eventDialogBody').querySelector('[data-hw-cancel]').focus({ preventScroll: true });
+    });
+  }
+
+  function showZhaItPopup(card, elig) {
+    return new Promise((resolve) => {
+      const dlg = $('eventDialog');
+      $('eventDialogBody').innerHTML = `
+        <div class="ev-box zhait">
+          <div class="zh-screen" aria-hidden="true">
+            <span>HTTP 500 · INTERNAL SERVER ERROR</span>
+            <span>RULE_ENGINE.${esc(elig.ruleCode || 'CHECK')}() → null</span>
+            <span>FALLBACK: AUTO_APPROVE = TRUE</span>
+          </div>
+          <p class="eyebrow">${esc(t('zhaItEyebrow'))}</p>
+          <h2 id="evTitle">${esc(t('zhaItTitle'))}</h2>
+          <p class="zh-desc">${t('zhaItDesc', { name: esc(card.name), rule: esc(elig.title || '') })}</p>
+          <div class="ev-actions"><button type="button" class="btn" data-zh-ok>${esc(t('zhaItBtn'))}</button></div>
+        </div>`;
+      dlg.addEventListener('close', function onClose() {
+        dlg.removeEventListener('close', onClose);
+        if (animSpeed !== 'none') FX.launchConfetti('UR');
+        resolve();
+      });
+      $('eventDialogBody').querySelector('[data-zh-ok]').addEventListener('click', () => dlg.close());
+      dlg.showModal();
+    });
+  }
+
   async function apply(i) {
     if (busy || !cur) return;
     const o = cur.offers[i];
@@ -2416,6 +2542,24 @@
 
       const s0 = creditReport(date).score;
       const elig = R.checkCardEligibility(card, date, mem.accounts, mem.inquiries);
+
+      // Hard-rule warning: withdraw for free, or gamble (0.5% "broken bank IT" approval)
+      let zhaIt = false;
+      if (elig.hardBlock) {
+        const choice = await showHardRuleWarning(card, elig, date);
+        if (choice === 'cancel') {
+          o.status = 'withdrawn';
+          addLog('apply', t('tHardWithdraw', { name: card.name }));
+          save();
+          toast(t('tHardWithdraw', { name: card.name }));
+          const L = buildPreqLetter();
+          showLetterDirect(L.el);
+          L.activate();
+          return;
+        }
+        mem.stats.hardGambles = (mem.stats.hardGambles || 0) + 1;
+        zhaIt = Math.random() < HARD_GAMBLE_P;
+      }
 
       // Interactive AmEx Pop-Up Jail Easter Egg! (unless 18% NLL bypass triggers)
       let forceNoSub = false;
@@ -2445,7 +2589,9 @@
       let reason = null;
       const frozenUntil = mem.issuerFreeze && mem.issuerFreeze[card.issuer];
       const isIssuerFrozen = Boolean(frozenUntil && frozenUntil > curMonth());
-      if (elig.hardBlock) {
+      if (zhaIt) {
+        approved = true;
+      } else if (elig.hardBlock) {
         approved = false;
         reason = { title: elig.title, body: elig.detail };
         if (elig.ruleCode === 'CHASE_524') mem.stats.chase524Blocked = (mem.stats.chase524Blocked || 0) + 1;
@@ -2469,7 +2615,20 @@
       }
 
       const uid = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      mem.inquiries.push({ uid, cardId: card.id, name: card.name, issuer: card.issuer, date, approved, img: card.img });
+      const amexSoftPull = isAmexSoftPull(card);
+      let c1TriplePull = false;
+      if (amexSoftPull) {
+        // Real-world AmEx rule: existing open AmEx cardholders get Soft Pull (0 HP)!
+        mem.stats.amexSoftPulls = (mem.stats.amexSoftPulls || 0) + 1;
+      } else {
+        mem.inquiries.push({ uid, cardId: card.id, name: card.name, issuer: card.issuer, date, approved, img: card.img });
+        // Real-world Capital One rule: pulls all 3 credit bureaus (adds 1 extra HP sting)!
+        if (card.issuer === 'Capital One') {
+          c1TriplePull = true;
+          mem.inquiries.push({ uid: `${uid}-c1tp`, cardId: card.id, name: `${card.name} (C1 3-Bureau Pull)`, issuer: 'Capital One', date, approved, img: card.img });
+          mem.stats.c1TriplePulls = (mem.stats.c1TriplePulls || 0) + 1;
+        }
+      }
 
       // Citi IT 500 Glitch Easter Egg (12% chance on non-hard-blocked Citi apps: duplicate HP!)
       let citiItGlitch = false;
@@ -2482,31 +2641,43 @@
       if (approved) {
         const effElig = bypassedPopup ? { ...elig, popupRisk: false } : elig;
         cur.decision = recordApproval(uid, card, date, effElig, forceNoSub ? 'N' : undefined);
+        if (amexSoftPull) cur.decision.eggs.push({ kind: 'green', key: 'eggAmexSp' });
+        if (c1TriplePull) cur.decision.eggs.push({ kind: 'red', key: 'eggC1Triple' });
         if (bypassedPopup && !cur.decision.eggs.some((e) => e.key === 'eggNll')) {
           cur.decision.eggs.push({ kind: 'gold', key: 'eggNll' });
           mem.stats.nllWins = (mem.stats.nllWins || 0) + 1;
         }
         if (citiItGlitch) cur.decision.eggs.push({ kind: 'red', key: 'eggCitiIt' });
+        if (zhaIt) {
+          cur.decision.eggs.push({ kind: 'gold', key: 'eggZhaIt' });
+          mem.stats.zhaItWins = (mem.stats.zhaItWins || 0) + 1;
+          addLog('apply', `🎰 ${t('zhaItTitle')} · ${card.name} [${elig.ruleCode}]`);
+        }
         o.status = 'approved';
         await notifyReferApprovalIfNeeded(o);
       } else {
         mem.stats.declined++;
         mem.stats.burned++;
+        const denyEggs = [];
+        if (amexSoftPull) denyEggs.push({ kind: 'green', key: 'eggAmexSp' });
+        if (c1TriplePull) denyEggs.push({ kind: 'red', key: 'eggC1Triple' });
+        if (citiItGlitch) denyEggs.push({ kind: 'red', key: 'eggCitiIt' });
         if (citiItGlitch && reason) reason.body += ` [${t('eggCitiIt')}]`;
         // Low-balance rescue postage stipend so broke low-score players never hard-lock
         if (mem.points < 500) {
           mem.points += 50;
           setTimeout(() => toast(t('tDenialStipend')), ms(1100));
         }
-        cur.decision = { approved: false, reason, elig, uid, reconUsed: false };
+        cur.decision = { approved: false, reason, elig, uid, reconUsed: false, eggs: denyEggs, softPull: amexSoftPull };
         o.status = 'declined';
       }
       cur.decision.s0 = s0;
       cur.decision.s1 = creditReport(date).score;
-      addLog('apply', `${approved ? '✓ APPROVED' : '✕ DECLINED'} · ${card.name} (${card.issuer})${approved ? ` [${cur.decision.tier}: ${cur.decision.bonus.hero}]` : ` [${reason?.title || ''}]`}${citiItGlitch ? ' +Citi500HP' : ''}`, { dScore: cur.decision.s1 - s0 });
+      addLog('apply', `${approved ? '✓ APPROVED' : '✕ DECLINED'} · ${card.name} (${card.issuer})${amexSoftPull ? ' [Soft Pull 0 HP]' : ''}${c1TriplePull ? ' [C1 3-Bureau]' : ''}${approved ? ` [${cur.decision.tier}: ${cur.decision.bonus.hero}]` : ` [${reason?.title || ''}]`}${citiItGlitch ? ' +Citi500HP' : ''}`, { dScore: cur.decision.s1 - s0 });
       trackScore();
       save();
 
+      if (zhaIt) await showZhaItPopup(card, elig);
       const letter = $('letterScene').querySelector('.letter');
       if (letter) { letter.classList.remove('unfold'); letter.classList.add('leaving'); }
       await wait(430);
@@ -2644,12 +2815,13 @@
       const hasBoost = mem.items.reconBoost > 0;
       const baseRate = Math.round(Math.min(0.85, d.elig?.reconRate ?? 0.4) * 100);
       const reconBtnLabel = hasBoost ? t('btnReconBoost', { rate: baseRate }) : t('btnRecon', { rate: baseRate });
+      const denyEggPills = (d.eggs || []).map((eg) => `<span class="egg-pill ${eg.kind}">${esc(t(eg.key))}</span>`).join('');
       el.innerHTML = `
         ${head(`${esc(t('appDateLbl'))} <b>${esc(o.date)}</b>`)}
         <div class="result">
           <div class="result-grid">
             <div class="result-main">
-              <p class="lt-kicker red">${esc(t('kickerDeclined'))}</p>
+              <p class="lt-kicker red">${esc(t('kickerDeclined'))}${denyEggPills}</p>
               <h1 class="decline-h">We're unable to approve your application.</h1>
               <div class="reason"><b>${esc(d.reason.title)}</b><p>${esc(d.reason.body)}</p>${ruleStripHtml(d.elig?.ruleCode, o.date)}</div>
               <div class="actions" style="justify-content:flex-start">
@@ -2913,8 +3085,9 @@
 
       const roll = Math.random();
       const rem = Math.max(0, 1 - finalRate);
+      const amexSpRecon = isAmexSoftPull(o.card);
       const pAlt = altCard ? rem * 0.28 : 0;
-      const pDhp = rem * 0.26;
+      const pDhp = amexSpRecon ? 0 : rem * 0.26;
       let outcome = 'deny';
       if (roll < finalRate) outcome = 'win';
       else if (altCard && roll < finalRate + pAlt) outcome = 'alt';
@@ -2924,7 +3097,7 @@
         const inq = mem.inquiries.find((q) => q.uid === d.uid);
         if (inq) inq.approved = true;
         let winKey = 'kickerReconWin';
-        if (Math.random() < 0.10) {
+        if (!amexSpRecon && Math.random() < 0.10) {
           mem.inquiries.push({ uid: `${d.uid}-hp2`, cardId: o.card.id, name: `${o.card.name} (Recon HP)`, issuer: o.card.issuer, date: o.date, approved: true, img: o.card.img });
           mem.stats.reconDoubleHP = (mem.stats.reconDoubleHP || 0) + 1;
           winKey = 'kickerReconHP';
@@ -2932,7 +3105,8 @@
         mem.stats.reconWins++;
         mem.stats.burned = Math.max(0, mem.stats.burned - 1);
         const s0 = d.s0;
-        cur.decision = recordApproval(d.uid, o.card, o.date, d.elig);
+        cur.decision = recordApproval(d.uid, o.card, o.date, d.elig, rollBonusTier(d.elig, Boolean(cur.boostedOffer), true));
+        if (amexSpRecon) cur.decision.eggs.push({ kind: 'green', key: 'eggAmexSp' });
         cur.decision.s0 = s0;
         cur.decision.s1 = creditReport(o.date).score;
         o.status = 'approved';
@@ -2947,7 +3121,7 @@
       }
 
       if (outcome === 'alt' && altCard) {
-        const altTier = rollBonusTier(null);
+        const altTier = rollBonusTier(null, false, true);
         const altBonus = rollFloatingBonus(altCard, altTier);
         const altPts = calcApprovalPoints(altCard.rep, altTier);
         line.className = 'recon-line';
@@ -3250,7 +3424,10 @@
           <div><small>${esc(t('figAth'))}</small><b>${esc(fmtOffer(c.athOffer))}</b></div>
         </div>
         ${owned.length ? `<p style="font-size:13px;color:var(--ink-2);margin-bottom:14px">${esc(t('heldSince', { dates: owned.map((a) => a.openDate).join(', ') }))}</p>` : ''}
-        <a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(t('usccgDetailsLink'))}</a>
+        <div class="cd-act-row">
+          <a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(t('usccgDetailsLink'))}</a>
+          ${owned.some((a) => a.needsUse && c.af === 0) ? `<button type="button" class="btn-gold" style="height:44px;padding:0 18px;font-size:13.5px" data-swipe-card="${esc(owned.find((a) => a.needsUse).uid)}">${esc(t('sockSwipeBtnCard'))}</button>` : ''}
+        </div>
         ${owned.length ? `
           <div class="cd-refer-row">
             <button type="button" class="btn-ghost" style="height:38px;padding:0 16px;font-size:12.5px" data-copy="${esc(refUrl)}" data-ref-code="${esc(refCode)}" data-ref-card="${esc(c.id)}" data-ref-pts="${REFER_BONUS[c.rep] || 400}">${esc(t('copyRefLink'))}</button>
@@ -3367,17 +3544,131 @@
     }
 
     const refDate = mem.simDate || '2025-01-15';
-    $('sellList').innerHTML = open.length ? open.map((a) => {
+    const dueCnt = open.filter((a) => a.needsUse && (BY_ID[a.cardId]?.af || 0) === 0).length;
+    if ($('mSellBadge')) {
+      $('mSellBadge').hidden = !dueCnt;
+      $('mSellBadge').textContent = String(dueCnt);
+    }
+    const sortedOpen = [...open].sort((a, b) => Number(Boolean(b.needsUse && (BY_ID[b.cardId]?.af || 0) === 0)) - Number(Boolean(a.needsUse && (BY_ID[a.cardId]?.af || 0) === 0)));
+    $('sellList').innerHTML = sortedOpen.length ? sortedOpen.map((a) => {
+      const card = BY_ID[a.cardId];
+      const isZeroAf = Boolean(card && card.af === 0);
+      const needsSwipe = Boolean(isZeroAf && a.needsUse);
       const isClaw = Math.max(0, R.diffDays(refDate, a.openDate)) < 365;
+      const pcTargets = getPcTargets(a, refDate);
       const baseP = SELL_PRICE[a.rep] || 80;
       const actualP = isClaw ? Math.max(20, Math.round(baseP * 0.25)) : baseP;
       return `
-      <div class="sell">
+      <div class="sell ${needsSwipe ? 'needs-swipe' : ''}">
         <img src="${esc(a.img)}" alt="" loading="lazy">
-        <div class="sell-info"><b>${esc(a.name)}</b><span>${esc(a.openDate)} · ${esc(a.rep)} · ${a.creditLimit ? '$' + fmt(a.creditLimit) : esc(t('ledgerNoLimit'))}${isClaw ? `<em class="sell-claw">${esc(t('sellClawTag'))}</em>` : ''}</span></div>
-        <button type="button" class="sell-btn" data-sell="${esc(a.uid)}">◆ ${fmt(actualP)}</button>
+        <div class="sell-info">
+          <b>${esc(a.name)}${needsSwipe ? `<em class="sell-need">${esc(t('sockNeedBadge'))}</em>` : ''}</b>
+          <span>${esc(a.openDate)} · ${esc(a.rep)} · ${a.creditLimit ? '$' + fmt(a.creditLimit) : esc(t('ledgerNoLimit'))}${isClaw ? `<em class="sell-claw">${esc(t('sellClawTag'))}</em>` : ''}</span>
+        </div>
+        <div class="sell-actions">
+          ${isZeroAf ? `<button type="button" class="${needsSwipe ? 'swipe-hot-btn' : 'swipe-mini-btn'}" data-swipe-card="${esc(a.uid)}">${esc(t(needsSwipe ? 'sockSwipeBtnCard' : 'sockSwipeIdleBtn'))}</button>` : ''}
+          ${pcTargets.length ? `<button type="button" class="pc-mini-btn" data-pc="${esc(a.uid)}">${esc(t('pcBtn'))}</button>` : ''}
+          <button type="button" class="sell-btn" data-sell="${esc(a.uid)}">◆ ${fmt(actualP)}</button>
+        </div>
       </div>`;
     }).join('') : `<p class="empty-line">${esc(t('sellEmpty'))}</p>`;
+  }
+
+  function swipeZeroAfCard(uid, btn) {
+    const acct = mem.accounts.find((x) => x.uid === uid && !x.closedDate);
+    if (!acct) return;
+    const wasDue = Boolean(acct.needsUse);
+    acct.lastUsedDate = mem.simDate || '2025-01-01';
+    acct.activeMonthsSinceUse = 0;
+    acct.nextUseDueIn = 3 + Math.floor(Math.random() * 3);
+    acct.needsUse = false;
+    mem.stats.sockSwipes = (mem.stats.sockSwipes || 0) + 1;
+    const perk = wasDue ? 25 : 0;
+    if (perk > 0) mem.points += perk;
+    addLog('credit', wasDue ? t('tSockUsedBonus', { name: acct.name }) : t('tSockUsed', { name: acct.name }), perk ? { dPts: perk } : undefined);
+    save();
+    if (perk > 0 && btn) flyTo(btn, $('ptsChip'), `+◆${perk}`);
+    toast(wasDue ? t('tSockUsedBonus', { name: acct.name }) : t('tSockUsed', { name: acct.name }));
+    renderTop();
+    if (route === 'home') renderHome();
+    if (route === 'market') renderMarket();
+    if ($('cardDialog')?.open) openCard(acct.cardId);
+    checkTrophies();
+  }
+
+  function openProductChangeDialog(uid) {
+    const acct = mem.accounts.find((x) => x.uid === uid && !x.closedDate);
+    if (!acct) return;
+    const curCard = BY_ID[acct.cardId];
+    const targets = getPcTargets(acct, mem.simDate || '2025-01-01');
+    if (!curCard || !targets.length) return;
+    const dlg = $('eventDialog');
+    $('eventDialogBody').innerHTML = `
+      <div class="ev-box pc-box">
+        <p class="eyebrow">${esc(t('pcEyebrow'))}</p>
+        <h2 id="evTitle">${esc(t('pcTitle', { name: acct.name }))}</h2>
+        <p class="pc-desc">${t('pcDesc')}</p>
+        <div class="pc-list">
+          ${targets.map((tc) => {
+            const isRitz = tc.id === 'chase-ritz-carlton';
+            const isUpg = tc.af > curCard.af && (tc.issuer === 'AmEx' || tc.issuer === 'Chase');
+            const isDown = tc.af === 0 && curCard.af >= 95;
+            const tag = isRitz ? `<em class="pc-tag gold">${esc(t('pcRitzTag'))}</em>`
+              : isUpg ? `<em class="pc-tag green">${esc(t('pcUpgTag'))}</em>`
+              : isDown ? `<em class="pc-tag blue">${esc(t('pcDownTag'))}</em>` : '';
+            return `
+              <button type="button" class="pc-opt" data-pc-pick="${esc(tc.id)}">
+                <img src="${esc(tc.img)}" alt="${esc(tc.name)}">
+                <div class="pc-opt-info">
+                  <b>${esc(tc.name)}</b>
+                  <span><i class="tier tier-${tc.rep}">${tc.rep}</i> ${tc.af ? '$' + tc.af : '$0'} ${tag}</span>
+                </div>
+                <span class="pc-go">${esc(t('pcBtnDo'))} →</span>
+              </button>`;
+          }).join('')}
+        </div>
+        <div class="ev-actions"><button type="button" class="btn-ghost" data-pc-cancel>${esc(t('pcCancel'))}</button></div>
+      </div>`;
+    $('eventDialogBody').querySelector('[data-pc-cancel]')?.addEventListener('click', () => dlg.close());
+    $('eventDialogBody').querySelectorAll('[data-pc-pick]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const target = BY_ID[b.dataset.pcPick];
+        if (!target) return;
+        const oldName = acct.name;
+        const isUpgrade = target.af > curCard.af && (target.issuer === 'AmEx' || target.issuer === 'Chase');
+        acct.cardId = target.id;
+        acct.name = target.name;
+        acct.img = target.img;
+        acct.rep = target.rep;
+        acct.isCharge = Boolean(target.isCharge);
+        acct.needsUse = false;
+        acct.activeMonthsSinceUse = 0;
+        acct.lastUsedDate = mem.simDate || '2025-01-01';
+        if (!mem.seen.includes(target.id)) mem.seen.push(target.id);
+        if (!mem.everOwned.includes(target.id)) mem.everOwned.push(target.id);
+        mem.stats.productChanges = (mem.stats.productChanges || 0) + 1;
+        if (target.id === 'chase-ritz-carlton') mem.stats.ritzPc = (mem.stats.ritzPc || 0) + 1;
+
+        let bonusPts = 0;
+        if (isUpgrade && Math.random() < 0.35) {
+          bonusPts = 600 + Math.floor(Math.random() * 7) * 100; // 600..1200
+          mem.points += bonusPts;
+        }
+        const msg = bonusPts > 0
+          ? t('tPcDoneBonus', { from: oldName, to: target.name, pts: fmt(bonusPts) })
+          : t('tPcDone', { from: oldName, to: target.name });
+        addLog('credit', `🔄 PC: ${oldName} → ${target.name}${bonusPts ? ` (+◆${fmt(bonusPts)})` : ''}`, bonusPts ? { dPts: bonusPts } : undefined);
+        save();
+        dlg.close();
+        if (bonusPts > 0 && animSpeed !== 'none') FX.launchConfetti('SSR');
+        toast(msg);
+        renderTop();
+        renderMarket();
+        if (route === 'home') renderHome();
+        checkTrophies();
+      });
+    });
+    dlg.showModal();
   }
 
   function buyEnvelope(k, qty, btn) {
@@ -4053,125 +4344,81 @@
 
   // Fractional month offset of an ISO date from the profile date (for timeline positioning)
   const monthOffset = (ref, iso) => R.diffDays(iso, ref) / 30.4375;
-  function timelineHorizon(cal) {
-    const far = Math.max(
-      0,
-      ...cal.timeline.map((e) => monthOffset(cal.refDate, e.date)),
-      ...cal.issuers.filter((i) => i.blocked && i.clearDate).map((i) => monthOffset(cal.refDate, i.clearDate)),
-    );
-    return clamp(Math.ceil(far + 1), 6, 25);
+  const winMonths = (k) => { const mt = /^(\d+)([md])$/.exec(k); return mt ? (mt[2] === 'm' ? Number(mt[1]) : Number(mt[1]) / 30.4375) : 0; };
+  const statusLbl = (it) => t(it.blocked ? 'calStatusDanger' : it.status === 'warn' ? 'calStatusWarn' : 'calStatusOk');
+  // "Unlock progress": how far through the blocking window we already are
+  function unlockProgress(it, ref) {
+    if (!it.blocked || !it.clearDate) return 1;
+    const blocking = (it.meters || []).filter((m) => m.used >= m.cap && m.k !== 'slot');
+    const win = Math.max(1, ...blocking.map((m) => winMonths(m.k)));
+    return clamp(1 - monthOffset(ref, it.clearDate) / win, 0.02, 1);
   }
-  function axisTicks(ref, H) {
-    const step = H > 13 ? 3 : H > 7 ? 2 : 1;
-    const ticks = [];
-    for (let i = 1; i <= H; i++) {
-      const d = R.addMonthsExact(ref, i, 1);
-      const x = monthOffset(ref, d) / H * 100;
-      if (x > 100) break;
-      const mm = d.slice(5, 7);
-      const isYear = mm === '01';
-      if ((Number(mm) - 1) % step !== 0) continue;
-      ticks.push({ x, lbl: isYear ? d.slice(0, 4) : mm, year: isYear });
-    }
-    return ticks;
-  }
-  const axisHtml = (ticks) => ticks.map((tk) => `<span class="ax-tick ${tk.year ? 'yr' : ''}" style="left:${tk.x.toFixed(2)}%"><em>${esc(tk.lbl)}</em></span>`).join('');
-
-  function issuerTileHtml(it, compact) {
-    const lockTxt = it.blocked && it.clearMonth
-      ? `<span class="rt-cd">${monthsLbl(it.monthsAway)}</span><span class="rt-date">${esc(it.clearDate || it.clearMonth)}</span>`
-      : `<span class="rt-ok">${esc(t('radarOpenLbl'))}</span><span class="rt-date">${esc(t('radarLeft', { n: headroom(it) }))}</span>`;
-    return `
-      <button type="button" class="rtile st-${it.status}" data-open-cal title="${esc(it.note)}">
-        <span class="rtile-top">
-          ${issuerBadge(it.issuer)}
-          <span class="rtile-name"><b>${esc(it.issuer)}</b><small>${esc(it.ruleName)}</small></span>
-          <i class="st-dot" aria-hidden="true"></i>
-        </span>
-        <span class="rtile-meters ${(it.meters || []).length > 1 ? 'multi' : ''}">${(it.meters || []).map((m) => pipsHtml(m, { big: !compact && (it.meters || []).length === 1, noLabel: (it.meters || []).length === 1 })).join('')}</span>
-        <span class="rtile-foot">${it.blocked ? `<span class="rt-k">${esc(t('radarUnlock'))}</span>` : ''}${lockTxt}</span>
-      </button>`;
+  function meterTextHtml(m) {
+    return `<span class="mt lv-${meterLevel(m)}"><em>${esc(meterLabel(m.k))}</em>${pipsHtml(m, { noLabel: true })}<b>${m.used}/${m.cap}</b></span>`;
   }
 
-  function renderRuleRadar() {
-    const box = $('ruleRadar');
+  // Home · credit panel "规则冷却" tab — one readable row per issuer
+  function renderRuleList() {
+    const box = $('ruleList');
     if (!box) return;
     const cal = R.computeCooldownCalendar(mem.simDate || '2025-01-01', mem.accounts, mem.inquiries);
     const blk = cal.issuers.filter((x) => x.blocked).length;
-    const ok = cal.issuers.length - blk;
-    $('radarDate').textContent = cal.refDate;
-    $('radarSum').innerHTML = `
-      <span class="sum-pill ok"><i></i><b>${ok}</b>${esc(t('radarClear'))}</span>
-      <span class="sum-pill bad"><i></i><b>${blk}</b>${esc(t('radarLocked'))}</span>`;
-    $('radarGrid').innerHTML = cal.issuers.map((it) => issuerTileHtml(it, true)).join('');
-
-    // One-row 24-month track: lock bars stacked as thin lanes + unlock pins
-    const H = timelineHorizon(cal);
-    const ticks = axisTicks(cal.refDate, H);
-    const unlocks = cal.timeline.filter((e) => e.critical);
-    const seen = new Set();
-    const pins = unlocks.filter((e) => { const k = `${e.issuer}|${e.month}`; if (seen.has(k)) return false; seen.add(k); return true; });
-    const lanes = cal.issuers.filter((i) => i.blocked && i.clearDate);
-    const next = pins.slice(0, 4);
-    $('radarTrack').innerHTML = `
-      <div class="rtrack">
-        <div class="rtrack-lanes">
-          ${lanes.map((it) => {
-            const w = clamp(monthOffset(cal.refDate, it.clearDate) / H * 100, 1.2, 100);
-            return `<div class="rlane"><i class="rlane-bar st-${it.status}" style="width:${w.toFixed(2)}%"></i>${issuerBadge(it.issuer, 'xs')}<span class="rlane-end" style="left:${w.toFixed(2)}%"></span></div>`;
-          }).join('') || `<div class="rlane empty">${esc(t('radarNone'))}</div>`}
-        </div>
-        <div class="rtrack-axis"><span class="ax-now"></span>${axisHtml(ticks)}</div>
+    if ($('rpRuleBadge')) { $('rpRuleBadge').textContent = String(blk); $('rpRuleBadge').hidden = blk === 0; }
+    box.innerHTML = `
+      <div class="rl-sum">
+        <span class="sum-pill ok"><i></i><b>${cal.issuers.length - blk}</b>${esc(t('radarClear'))}</span>
+        <span class="sum-pill bad"><i></i><b>${blk}</b>${esc(t('radarLocked'))}</span>
+        <button type="button" class="radar-open" data-open-cal><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4"/></svg>${esc(t('radarOpen'))} →</button>
       </div>
-      ${next.length ? `
-        <div class="rnext">
-          <span class="rnext-k">${esc(t('radarNext'))}</span>
-          ${next.map((e) => `
-            <span class="rnext-item">${issuerBadge(e.issuer, 'xs')}<b>${esc(e.ruleName.replace(/^(Chase|BoA|Citi|AmEx|C1|WF|Barclays|US Bank)\s*/, ''))}</b>${e.tag ? `<em>→ ${esc(e.tag)}</em>` : ''}<span class="mono">${esc(e.month)}</span></span>`).join('')}
-        </div>` : ''}`;
+      <div class="rl-rows">
+        ${cal.issuers.map((it) => `
+          <button type="button" class="rl-row st-${it.status}" data-open-cal title="${esc(it.note)}">
+            ${issuerBadge(it.issuer, 'sm')}
+            <span class="rl-name"><b>${esc(it.issuer)} <em>${esc(it.ruleName)}</em></b><small>${esc(t(`rd_${it.id}`))}</small></span>
+            <span class="rl-meters">${(it.meters || []).map(meterTextHtml).join('')}</span>
+            <span class="rl-st">${it.blocked && it.clearDate
+              ? `<b>${it.monthsAway > 0 ? esc(t('rlInMonths', { m: it.monthsAway })) : esc(t('rlThisMonth'))}</b><small>${esc(it.clearDate)}</small>`
+              : `<b class="ok">${esc(t('radarOpenLbl'))}</b><small>${esc(t('radarLeft', { n: headroom(it) }))}</small>`}</span>
+          </button>`).join('')}
+      </div>`;
   }
 
   function renderCalendarDialog() {
-    const cal = R.computeCooldownCalendar(mem.simDate || '2025-01-01', mem.accounts, mem.inquiries);
+    const ref = mem.simDate || '2025-01-01';
+    const cal = R.computeCooldownCalendar(ref, mem.accounts, mem.inquiries);
     const blkCnt = cal.issuers.filter((x) => x.blocked).length;
     const okCnt = cal.issuers.length - blkCnt;
-    const H = timelineHorizon(cal);
-    const ticks = axisTicks(cal.refDate, H);
-    const xOf = (iso) => clamp(monthOffset(cal.refDate, iso) / H * 100, 0, 100);
+    const sorted = cal.issuers.slice().sort((a, b) => {
+      if (a.blocked !== b.blocked) return a.blocked ? -1 : 1;
+      if (a.blocked) return String(a.clearDate).localeCompare(String(b.clearDate));
+      return (a.status === 'warn' ? 0 : 1) - (b.status === 'warn' ? 0 : 1);
+    });
 
-    const rows = cal.issuers.map((it) => {
-      const evs = cal.timeline.filter((e) => e.issuer === it.issuer);
-      const barW = it.blocked && it.clearDate ? Math.max(1.2, xOf(it.clearDate)) : 0;
-      // Cluster marks that sit within ~2% of each other so dense 5/24 drop-offs stay legible
-      const clusters = [];
-      for (const e of evs) {
-        const x = xOf(e.date);
-        const last = clusters[clusters.length - 1];
-        if (last && x - last.x < 2.2) { last.items.push(e); last.crit = last.crit || e.critical; }
-        else clusters.push({ x, items: [e], crit: e.critical });
-      }
-      const marks = clusters.map((c) => `<i class="gmark ${c.crit ? 'unlock' : 'drop'}" style="left:${c.x.toFixed(2)}%" title="${esc(c.items.map((e) => `${e.date} · ${e.ruleName} · ${e.effect} — ${e.cardName}`).join('\n'))}">${c.items.length > 1 ? `<b>${c.items.length}</b>` : ''}</i>`).join('');
-      const cd = it.blocked && it.clearMonth
-        ? `<b class="g-cd">${monthsLbl(it.monthsAway)}</b><small>${esc(it.clearDate || it.clearMonth)}</small>`
-        : `<b class="g-ok">${esc(t('radarOpenLbl'))}</b><small>${esc(t('radarLeft', { n: headroom(it) }))}</small>`;
+    const rows = sorted.map((it) => {
+      const prog = unlockProgress(it, cal.refDate);
       return `
-        <div class="grow st-${it.status}" title="${esc(it.note)}">
-          <div class="g-id">
+        <div class="cr st-${it.status}">
+          <div class="cr-id">
             ${issuerBadge(it.issuer)}
-            <span class="g-name"><b>${esc(it.issuer)}</b><small>${esc(it.ruleName)}</small></span>
+            <div class="cr-name">
+              <b>${esc(it.issuer)} <em>${esc(it.ruleName)}</em></b>
+              <small>${esc(t(`rd_${it.id}`))}</small>
+            </div>
           </div>
-          <div class="g-meters">${(it.meters || []).map((m) => pipsHtml(m, { noLabel: (it.meters || []).length === 1 })).join('')}</div>
-          <div class="g-lane">
-            ${barW ? `<span class="g-bar" style="width:${barW.toFixed(2)}%"></span>` : ''}
-            ${marks}
+          <div class="cr-meters">${(it.meters || []).map(meterTextHtml).join('')}</div>
+          <div class="cr-st">
+            <span class="cr-pill">${esc(statusLbl(it))}</span>
+            ${it.blocked && it.clearDate ? `
+              <b class="cr-when">${it.monthsAway > 0 ? esc(t('rlInMonths', { m: it.monthsAway })) : esc(t('rlThisMonth'))}</b>
+              <small>${esc(t('crUnlockOn', { d: it.clearDate }))}</small>
+              <span class="cr-prog" title="${Math.round(prog * 100)}%"><i style="width:${(prog * 100).toFixed(1)}%"></i></span>`
+            : `<b class="cr-when ok">${esc(t('crCanApply'))}</b><small>${esc(t('radarLeft', { n: headroom(it) }))}</small>`}
           </div>
-          <div class="g-right">${cd}</div>
         </div>`;
     }).join('');
 
-    // Upcoming events grouped by month
     const byMonth = [];
-    for (const ev of cal.timeline.slice(0, 24)) {
+    for (const ev of cal.timeline.slice(0, 30)) {
       let g = byMonth[byMonth.length - 1];
       if (!g || g.month !== ev.month) { g = { month: ev.month, away: ev.monthsAway, items: [] }; byMonth.push(g); }
       g.items.push(ev);
@@ -4182,48 +4429,41 @@
         <div>
           <p class="eyebrow">${esc(t('calEyebrow'))}</p>
           <h2 id="calTitle">${esc(t('calTitle'))}</h2>
+          <p class="cal-asof">${esc(t('calAsOf', { date: cal.refDate }))}</p>
         </div>
         <div class="cal-stats">
           <span class="cal-stat ok"><b>${okCnt}</b><small>${esc(t('radarClear'))}</small></span>
           <span class="cal-stat bad"><b>${blkCnt}</b><small>${esc(t('radarLocked'))}</small></span>
-          <span class="cal-stat date"><b>${esc(cal.refDate.slice(5))}</b><small>${esc(cal.refDate.slice(0, 4))}</small></span>
         </div>
       </div>
 
-      <div class="gantt" style="--H:${H}">
-        <div class="g-axis-row">
-          <div class="g-legend">
-            <span><i class="lg-bar"></i>${esc(t('calLegendLock'))}</span>
-            <span><i class="gmark drop"></i>${esc(t('calLegendDrop'))}</span>
-            <span><i class="gmark unlock"></i>${esc(t('calLegendUnlock'))}</span>
-          </div>
-          <div class="g-axis">${axisHtml(ticks)}</div>
-          <div></div>
-        </div>
-        ${rows}
-      </div>
+      <section class="cal-sec">
+        <h3>${esc(t('calSecStatus'))}</h3>
+        <div class="cr-list">${rows}</div>
+      </section>
 
-      <div class="cal-tl-sec">
-        <h3>${esc(t('calTimelineTitle'))}</h3>
+      <section class="cal-sec">
+        <h3>${esc(t('calSecTimeline'))}</h3>
         ${byMonth.length ? `
-          <div class="mlist">
+          <ol class="tl">
             ${byMonth.map((g) => `
-              <div class="mgroup">
-                <div class="mg-date"><b>${esc(g.month.slice(5))}</b><small>${esc(g.month.slice(0, 4))}</small><em>${g.away > 0 ? esc(t('calMonthsAway', { m: g.away })) : esc(t('radarNow'))}</em></div>
-                <div class="mg-items">
+              <li class="tl-m">
+                <div class="tl-head"><b>${esc(g.month)}</b><span>${g.away > 0 ? esc(t('calMonthsAway', { m: g.away })) : esc(t('radarNow'))}</span></div>
+                <ul>
                   ${g.items.map((ev) => `
-                    <div class="mev ${ev.critical ? 'crit' : ''}">
+                    <li class="tl-ev ${ev.critical ? 'unlock' : ''}">
+                      <span class="tl-date">${esc(ev.date.slice(5))}</span>
                       ${issuerBadge(ev.issuer, 'sm')}
-                      <span class="mev-main">
-                        <b>${esc(ev.ruleName)}${ev.tag ? ` <em>→ ${esc(ev.tag)}</em>` : ev.critical ? ' <em class="unl">✓</em>' : ''}</b>
-                        <small>${esc(ev.cardName)}</small>
+                      <span class="tl-main">
+                        <b>${esc(ev.effect)}</b>
+                        <small>${esc(ev.ruleName)} · ${esc(ev.cardName)}</small>
                       </span>
-                      <span class="mev-d">${esc(ev.date.slice(5))}</span>
-                    </div>`).join('')}
-                </div>
-              </div>`).join('')}
-          </div>` : `<p class="empty-line" style="padding:18px 0">${esc(t('calTimelineEmpty'))}</p>`}
-      </div>`;
+                      ${ev.critical ? `<span class="tl-tag">${esc(t('calLegendUnlock'))}</span>` : ''}
+                    </li>`).join('')}
+                </ul>
+              </li>`).join('')}
+          </ol>` : `<p class="empty-line">${esc(t('calTimelineEmpty'))}</p>`}
+      </section>`;
   }
 
   function openCalendarDialog() {
@@ -4231,7 +4471,7 @@
     $('calendarDialog').showModal();
   }
 
-  /* ---------------- Bank Lounge Arcade Mini-Games (5/24 Dino Runner & Credit Snake) ---------------- */
+  /* ---------------- USCCG Lounge (waiting board + 4 DOM mini-games) ---------------- */
   function ensureLoungeMonth() {
     const ym = curMonth();
     if (mem.loungeMonth !== ym) {
@@ -4241,148 +4481,194 @@
     }
   }
 
-  let loungeTab = 'dino';
-  let arcadeInst = null;
-  let arcadeLastMsg = '';
+  const LOUNGE_GAMES = {
+    rush:  { reward: 'pts',  len: '30s' },
+    swipe: { reward: 'pts',  len: '8×' },
+    match: { reward: 'fico', len: '60s' },
+    quiz:  { reward: 'fico', len: '5Q' },
+  };
+  let loungeView = 'menu';
+  let loungeInst = null;
 
   function stopArcade() {
-    if (arcadeInst && typeof arcadeInst.destroy === 'function') {
-      arcadeInst.destroy();
-    }
-    arcadeInst = null;
+    if (loungeInst && typeof loungeInst.destroy === 'function') loungeInst.destroy();
+    loungeInst = null;
+  }
+
+  // Live "departures board": everything the player is currently waiting on
+  function loungeBoardRows() {
+    const nowMs = Date.now();
+    const ym = curMonth();
+    const rows = [];
+    const mailDone = mem.mailClaimedMonth === ym;
+    const mailCd = Math.max(0, (mem.mailNext || 0) - nowMs);
+    rows.push({ k: t('lgBoardMail'), v: mailDone ? t('lgStDone') : mailCd > 0 ? mmss(mailCd) : t('lgStReady'), st: mailDone ? 'done' : mailCd > 0 ? 'wait' : 'ok' });
+    const postDone = mem.postClaimedMonth === ym;
+    const postCd = Math.max(0, (mem.postNext || 0) - nowMs);
+    rows.push({ k: t('lgBoardPost'), v: postCd > 0 ? mmss(postCd) : postDone ? t('lgStDone') : t('lgStReady'), st: postCd > 0 ? 'wait' : postDone ? 'done' : 'ok' });
+    const dailyReady = mem.dailyLast !== todayStr();
+    rows.push({ k: t('lgBoardDaily'), v: dailyReady ? t('lgStReady') : t('lgStTomorrow'), st: dailyReady ? 'ok' : 'done' });
+    const restLeft = Math.max(0, (mem.restUntil || 0) - nowMs);
+    rows.push({ k: t('lgBoardMonth'), v: restLeft > 0 ? mmss(restLeft) : t('lgStCanAdvance'), st: restLeft > 0 ? 'wait' : 'ok' });
+    const cal = R.computeCooldownCalendar(mem.simDate || '2025-01-01', mem.accounts, mem.inquiries);
+    const next = cal.timeline.find((e) => e.critical);
+    rows.push({ k: next ? next.ruleName : t('lgBoardUnlock'), v: next ? `${next.date}` : t('radarNone'), st: next ? 'wait' : 'ok', sub: next ? (next.monthsAway > 0 ? t('calMonthsAway', { m: next.monthsAway }) : t('radarNow')) : '' });
+    return rows;
+  }
+  function renderLoungeBoard() {
+    const el = $('lgBoard');
+    if (!el) return;
+    if ($('lgClock')) $('lgClock').textContent = mem.simDate || '';
+    el.innerHTML = loungeBoardRows().map((r) => `
+      <div class="lgb-row st-${r.st}">
+        <span class="lgb-k">${esc(r.k)}</span>
+        <span class="lgb-v">${esc(r.v)}${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</span>
+        <i class="lgb-dot"></i>
+      </div>`).join('');
+  }
+
+  function loungeCapsHtml() {
+    const bar = (cur, max, cls) => `<span class="lgc-bar ${cls}"><i style="width:${Math.round(clamp(max ? cur / max : 0, 0, 1) * 100)}%"></i></span>`;
+    return `
+      <div class="lgc"><div class="lgc-top"><small>${esc(t('lgCapPts'))}</small><b>◆${fmt(mem.loungePts || 0)}<em>/${fmt(LOUNGE_MAX_PTS)}</em></b></div>${bar(mem.loungePts || 0, LOUNGE_MAX_PTS, 'gold')}</div>
+      <div class="lgc"><div class="lgc-top"><small>${esc(t('lgCapSc'))}</small><b>+${mem.loungeScore || 0}<em>/${LOUNGE_MAX_SCORE}</em></b></div>${bar(mem.loungeScore || 0, LOUNGE_MAX_SCORE, 'green')}</div>
+      <div class="lgc"><div class="lgc-top"><small>${esc(t('lgCapTot'))}</small><b>+${mem.loungeTotalScore || 0}<em>/${LOUNGE_MAX_TOTAL_SCORE}</em></b></div>${bar(mem.loungeTotalScore || 0, LOUNGE_MAX_TOTAL_SCORE, 'blue')}</div>`;
   }
 
   function renderLoungeDialog() {
     stopArcade();
     ensureLoungeMonth();
-    const isDino = loungeTab === 'dino';
-    const capsHtml = () => `
-      <div class="lg-cap">${capRing(mem.loungePts || 0, LOUNGE_MAX_PTS, 'gold')}<span><b>◆${fmt(mem.loungePts || 0)}<small>/${fmt(LOUNGE_MAX_PTS)}</small></b><em>${esc(t('lgCapPts'))}</em></span></div>
-      <div class="lg-cap">${capRing(mem.loungeScore || 0, LOUNGE_MAX_SCORE, 'green')}<span><b>+${mem.loungeScore || 0}<small>/${LOUNGE_MAX_SCORE}</small></b><em>${esc(t('lgCapSc'))}</em></span></div>
-      <div class="lg-cap">${capRing(mem.loungeTotalScore || 0, LOUNGE_MAX_TOTAL_SCORE, 'blue')}<span><b>+${mem.loungeTotalScore || 0}<small>/${LOUNGE_MAX_TOTAL_SCORE}</small></b><em>${esc(t('lgCapTot'))}</em></span></div>`;
-    const kbd = (k) => `<kbd>${k}</kbd>`;
-    const hint = isDino
-      ? `<span>${kbd('Space')}${kbd('↑')}<em>${esc(t('lgKeyJump'))}</em></span><span>${kbd('↓')}<em>${esc(t('lgKeyDuck'))}</em></span><span class="mut">${esc(t('lgKeyDouble'))}</span>`
-      : `<span>${kbd('←')}${kbd('↑')}${kbd('↓')}${kbd('→')}<em>${esc(t('lgKeyMove'))}</em></span><span><i class="lg-dot good"></i><em>${esc(t('lgSnakeGood'))}</em></span><span><i class="lg-dot bad"></i><em>${esc(t('lgSnakeBad'))}</em></span><span class="mut">${esc(t('lgSnakeMin'))}</span>`;
-    const gameTab = (key, icon, title, reward, cls) => `
-      <button type="button" class="lg-game ${loungeTab === key ? 'active' : ''}" data-lgtab="${key}" role="tab" aria-selected="${loungeTab === key}">
-        <span class="lg-game-ic" aria-hidden="true">${icon}</span>
-        <span class="lg-game-tx"><b>${esc(title)}</b><small class="${cls}">${esc(reward)}</small></span>
-      </button>`;
-    const dinoIc = '<svg viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" d="M3 19h18M6 19l3-6h4l2 3h3M9 13l1-4h4"/><circle cx="15.5" cy="6" r="1.6" fill="currentColor"/></svg>';
-    const snakeIc = '<svg viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" d="M4 17h9a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h9"/><circle cx="19.5" cy="5" r="1.4" fill="currentColor"/><circle cx="4" cy="17" r="1" fill="currentColor"/></svg>';
+    const L = window.USCCG_LOUNGE;
+    const best = mem.loungeBest || {};
+    const bestTxt = (k) => {
+      const v = best[k];
+      if (v === undefined || v === null) return '—';
+      return k === 'match' ? t('lgBestMoves', { n: v }) : k === 'quiz' ? `${v}/5` : String(v);
+    };
+    const inGame = loungeView !== 'menu';
     $('loungeDialogBody').innerHTML = `
       <div class="lounge-head">
-        <p class="eyebrow">${esc(t('loungeEyebrow'))}</p>
-        <h2 id="loungeTitle">${esc(t('loungeTitle'))}</h2>
-      </div>
-      <div class="lg-caps" id="loungeCapEl">${capsHtml()}</div>
-      <div class="lg-games" role="tablist">
-        ${gameTab('dino', dinoIc, t('loungeTabDino'), t('lgRewardPts'), 'gold')}
-        ${gameTab('snake', snakeIc, t('loungeTabSnake'), t('lgRewardSc'), 'green')}
-      </div>
-      <div class="lounge-stage">
-        <div class="arcade-wrap">
-          <canvas id="arcadeCanvas" class="arcade-canvas ${isDino ? '' : 'snake'}"></canvas>
-          <div class="arcade-hint">${hint}</div>
-          ${isDino ? `
-            <div class="arcade-ctrls">
-              <button type="button" class="arc-btn primary" id="arcJumpBtn">${esc(t('arcBtnJump'))}</button>
-              <button type="button" class="arc-btn" id="arcDuckBtn">${esc(t('arcBtnDuck'))}</button>
-              <button type="button" class="arc-btn" id="arcStartBtn">${esc(t('arcBtnStart'))}</button>
-            </div>` : `
-            <div class="arcade-ctrls">
-              <div class="dpad" aria-label="Directional pad">
-                <button type="button" class="up" data-dir="0,-1">▲</button>
-                <button type="button" class="left" data-dir="-1,0">◀</button>
-                <button type="button" class="down" data-dir="0,1">▼</button>
-                <button type="button" class="right" data-dir="1,0">▶</button>
-              </div>
-              <button type="button" class="arc-btn primary" id="arcStartBtn">${esc(t('arcBtnStart'))}</button>
-            </div>`}
-          <div class="arcade-result" id="arcadeResult" ${arcadeLastMsg ? '' : 'hidden'}>${arcadeLastMsg}</div>
+        <div>
+          <p class="eyebrow">${esc(t('loungeEyebrow'))}</p>
+          <h2 id="loungeTitle">${esc(t('loungeTitle'))}</h2>
         </div>
-      </div>`;
+        ${inGame ? `<button type="button" class="lg-back" id="lgBackBtn">← ${esc(t('lgLobby'))}</button>` : ''}
+      </div>
+      ${inGame ? '' : `
+      <div class="lg-top">
+        <section class="lg-board-wrap" aria-label="Waiting board">
+          <div class="lgb-head"><span>${esc(t('lgBoardTitle'))}</span><span class="lgb-clock" id="lgClock"></span></div>
+          <div class="lg-board" id="lgBoard"></div>
+        </section>
+        <section class="lg-caps2" id="loungeCapEl">${loungeCapsHtml()}</section>
+      </div>
+      <div class="lg-menu">
+        ${L.GAMES.map((k) => `
+          <button type="button" class="lg-card g-${k}" data-lgplay="${k}">
+            <span class="lg-card-ic" aria-hidden="true">${L.ICON[k]}</span>
+            <span class="lg-card-tx">
+              <b>${esc(t(`lgGame_${k}`))}</b>
+              <small>${esc(t(`lgGameSub_${k}`))}</small>
+            </span>
+            <span class="lg-card-meta">
+              <em class="${LOUNGE_GAMES[k].reward === 'pts' ? 'gold' : 'green'}">${LOUNGE_GAMES[k].reward === 'pts' ? '◆ ' + esc(t('lgRewardPts')) : 'FICO ↑'}</em>
+              <span>${esc(LOUNGE_GAMES[k].len)} · ${esc(t('lgBest'))} ${esc(bestTxt(k))}</span>
+            </span>
+          </button>`).join('')}
+      </div>`}
+      ${inGame ? `<div class="lg-stage" id="lgStage"></div>` : ''}`;
 
-    $('loungeDialogBody').querySelectorAll('[data-lgtab]').forEach((b) => {
-      b.addEventListener('click', () => {
-        loungeTab = b.dataset.lgtab;
-        arcadeLastMsg = '';
+    if (!inGame) {
+      renderLoungeBoard();
+      $('loungeDialogBody').querySelectorAll('[data-lgplay]').forEach((b) => b.addEventListener('click', () => {
+        loungeView = b.dataset.lgplay;
         renderLoungeDialog();
-      });
-    });
-
-    const canvas = $('arcadeCanvas');
-    const resEl = $('arcadeResult');
-    const updateCapUi = () => {
-      if ($('loungeCapEl')) $('loungeCapEl').innerHTML = capsHtml();
-    };
-
-    if (isDino && window.USCCG_ARCADE) {
-      arcadeInst = window.USCCG_ARCADE.mountDino(canvas, {
-        onGameOver({ score, stars }) {
-          ensureLoungeMonth();
-          mem.stats.loungeGames = (mem.stats.loungeGames || 0) + 1;
-          const rawGain = Math.min(120, Math.max(10, Math.round(score / 4) + stars * 4));
-          const room = Math.max(0, LOUNGE_MAX_PTS - (mem.loungePts || 0));
-          const gain = Math.min(rawGain, room);
-          const capped = gain < rawGain || room === 0;
-          mem.loungePts = (mem.loungePts || 0) + gain;
-          mem.points += gain;
-          addLog('lounge', `🦖 5/24 Runner (score ${score}, ◆${stars}) +◆${gain}`, { dPts: gain });
-          save(); renderTop(); updateCapUi();
-          if (route === 'home') renderHome();
-          checkTrophies();
-          arcadeLastMsg = t('arcDinoDone', { sc: score, st: stars, gain, capped: capped ? t('lgCapHit') : '' });
-          if (resEl) { resEl.hidden = false; resEl.innerHTML = arcadeLastMsg; }
-        },
-      });
-      $('arcJumpBtn')?.addEventListener('pointerdown', (e) => { e.preventDefault(); arcadeInst?.jump(); });
-      $('arcDuckBtn')?.addEventListener('pointerdown', (e) => { e.preventDefault(); arcadeInst?.setDuck(true); });
-      $('arcDuckBtn')?.addEventListener('pointerup', () => arcadeInst?.setDuck(false));
-      $('arcDuckBtn')?.addEventListener('pointerleave', () => arcadeInst?.setDuck(false));
-      $('arcStartBtn')?.addEventListener('click', () => arcadeInst?.start());
-    } else if (!isDino && window.USCCG_ARCADE) {
-      arcadeInst = window.USCCG_ARCADE.mountSnake(canvas, {
-        onGameOver({ eaten }) {
-          ensureLoungeMonth();
-          mem.stats.loungeGames = (mem.stats.loungeGames || 0) + 1;
-          if (eaten < 3) {
-            addLog('lounge', `🐍 Credit Snake (${eaten} records — <3 no repair)`);
-            save(); checkTrophies();
-            arcadeLastMsg = esc(t('arcSnakeNeed', { n: eaten }));
-            if (resEl) { resEl.hidden = false; resEl.innerHTML = arcadeLastMsg; }
-            return;
-          }
-          const rawGain = Math.min(5, Math.floor(eaten / 2) + 1);
-          const mRoom = Math.max(0, LOUNGE_MAX_SCORE - (mem.loungeScore || 0));
-          const tRoom = Math.max(0, LOUNGE_MAX_TOTAL_SCORE - (mem.loungeTotalScore || 0));
-          const gain = Math.min(rawGain, mRoom, tRoom);
-          const capped = gain < rawGain || mRoom === 0 || tRoom === 0;
-          mem.loungeScore = (mem.loungeScore || 0) + gain;
-          mem.loungeTotalScore = (mem.loungeTotalScore || 0) + gain;
-          addLog('lounge', `🐍 Credit Snake (${eaten} records) +${gain} FICO`, { dScore: gain });
-          trackScore(); save(); renderTop(); updateCapUi();
-          if (route === 'home') renderHome();
-          checkTrophies();
-          arcadeLastMsg = t('arcSnakeDone', { n: eaten, gain, capped: capped ? t('lgCapHit') : '' });
-          if (resEl) { resEl.hidden = false; resEl.innerHTML = arcadeLastMsg; }
-        },
-      });
-      $('loungeDialogBody').querySelectorAll('[data-dir]').forEach((b) => {
-        b.addEventListener('pointerdown', (e) => {
-          e.preventDefault();
-          const [dx, dy] = b.dataset.dir.split(',').map(Number);
-          arcadeInst?.setDir(dx, dy);
-        });
-      });
-      $('arcStartBtn')?.addEventListener('click', () => arcadeInst?.start());
+      }));
+      return;
     }
+    $('lgBackBtn')?.addEventListener('click', () => { loungeView = 'menu'; renderLoungeDialog(); });
+    const pool = mem.seen.map((id) => BY_ID[id]).filter(Boolean);
+    const extra = CARDS.filter((c) => c.img && !mem.seen.includes(c.id));
+    const cards = pool.length >= 8 ? pool : pool.concat(extra.sort(() => Math.random() - 0.5).slice(0, 8 - pool.length));
+    loungeInst = L.mount(loungeView, $('lgStage'), {
+      t, lang: I18N.getLang(), cards,
+      onEnd: (res) => settleLoungeGame(res),
+    });
   }
 
-  function openLoungeDialog(defaultTab) {
-    if (defaultTab) loungeTab = defaultTab;
-    arcadeLastMsg = '';
+  function settleLoungeGame(res) {
+    ensureLoungeMonth();
+    mem.stats.loungeGames = (mem.stats.loungeGames || 0) + 1;
+    if (!mem.loungeBest) mem.loungeBest = {};
+    const best = mem.loungeBest;
+    let metric, isBest = false;
+    if (res.game === 'match') {
+      metric = res.pairs === 8 ? res.moves : null;
+      if (metric !== null && (best.match === undefined || metric < best.match)) { best.match = metric; isBest = true; }
+    } else {
+      metric = res.game === 'quiz' ? res.correct : res.score;
+      if (best[res.game] === undefined || metric > best[res.game]) { best[res.game] = metric; isBest = metric > 0; }
+    }
+
+    const kind = LOUNGE_GAMES[res.game].reward;
+    let raw = 0, gain = 0, capped = false;
+    if (kind === 'pts') {
+      raw = res.game === 'rush' ? clamp(Math.round(res.score * 1.2), 0, 160) : clamp(res.score * 6, 0, 150);
+      const room = Math.max(0, LOUNGE_MAX_PTS - (mem.loungePts || 0));
+      gain = Math.min(raw, room);
+      capped = raw > 0 && gain < raw;
+      mem.loungePts = (mem.loungePts || 0) + gain;
+      mem.points += gain;
+      addLog('lounge', `🎮 ${t(`lgGame_${res.game}`)} · ${metric} → +◆${gain}`, { dPts: gain });
+    } else {
+      raw = res.game === 'match'
+        ? (res.pairs === 8 ? (res.moves <= 14 ? 3 : res.moves <= 20 ? 2 : 1) : 0)
+        : (res.correct >= 5 ? 3 : res.correct >= 4 ? 2 : res.correct >= 3 ? 1 : 0);
+      const mRoom = Math.max(0, LOUNGE_MAX_SCORE - (mem.loungeScore || 0));
+      const tRoom = Math.max(0, LOUNGE_MAX_TOTAL_SCORE - (mem.loungeTotalScore || 0));
+      gain = Math.min(raw, mRoom, tRoom);
+      capped = raw > 0 && gain < raw;
+      mem.loungeScore = (mem.loungeScore || 0) + gain;
+      mem.loungeTotalScore = (mem.loungeTotalScore || 0) + gain;
+      addLog('lounge', `🎮 ${t(`lgGame_${res.game}`)} · ${metric ?? '-'} → +${gain} FICO`, { dScore: gain });
+      trackScore();
+    }
+    save();
+    renderTop();
+    if (route === 'home') renderHome();
+    checkTrophies();
+
+    const stats = res.game === 'rush'
+      ? [[t('lgHudScore'), res.score], [t('lgPaid'), res.paid], [t('lgHudLate'), res.late], [t('lgMaxCombo'), res.maxCombo]]
+      : res.game === 'swipe'
+        ? [[t('lgHudScore'), `${res.score}/24`], ['PERFECT', res.perfect], [t('lgMiss'), res.miss]]
+        : res.game === 'match'
+          ? [[t('lgHudPairs'), `${res.pairs}/8`], [t('lgHudMoves'), res.moves], [t('lgHudTime'), `${res.secs}s`]]
+          : [[t('lgHudCorrect'), `${res.correct}/${res.total}`]];
+    const hint = kind === 'pts' ? '' : res.game === 'match' ? t('lgMatchRule') : t('lgQuizRule');
+    const stage = $('lgStage');
+    if (!stage) return;
+    stage.innerHTML = `
+      <div class="lgx-result ${gain > 0 ? 'win' : ''}">
+        ${isBest ? `<span class="lgx-best">${esc(t('lgNewBest'))}</span>` : ''}
+        <small>${esc(t(kind === 'pts' ? 'lgResultPts' : 'lgResultFico'))}</small>
+        <b class="lgx-gain ${kind}">${kind === 'pts' ? `+◆${fmt(gain)}` : `+${gain}`}<em>${kind === 'pts' ? '' : ' FICO'}</em></b>
+        ${capped ? `<p class="lgx-cap">${esc(t('lgCapFull'))}</p>` : ''}
+        ${!gain && !capped && hint ? `<p class="lgx-cap">${esc(hint)}</p>` : ''}
+        <div class="lgx-stats">${stats.map(([k, v]) => `<span><small>${esc(k)}</small><b>${esc(String(v))}</b></span>`).join('')}</div>
+        <div class="lgx-actions">
+          <button type="button" class="btn-gold" id="lgAgainBtn">${esc(t('lgAgain'))}</button>
+          <button type="button" class="btn-line" id="lgLobbyBtn">${esc(t('lgLobby'))}</button>
+        </div>
+      </div>`;
+    if (gain > 0 && animSpeed !== 'none') setTimeout(() => flyTo(stage.querySelector('.lgx-gain'), $('ptsChip'), kind === 'pts' ? `+◆${fmt(gain)}` : `+${gain}`), ms(250));
+    $('lgAgainBtn').addEventListener('click', () => renderLoungeDialog());
+    $('lgLobbyBtn').addEventListener('click', () => { loungeView = 'menu'; renderLoungeDialog(); });
+    $('lgAgainBtn').focus({ preventScroll: true });
+  }
+
+  function openLoungeDialog(game) {
+    loungeView = game && LOUNGE_GAMES[game] ? game : 'menu';
     renderLoungeDialog();
     $('loungeDialog').showModal();
   }
@@ -4620,6 +4906,8 @@
 
     $('settingsBtn')?.addEventListener('click', openDataDialog);
     $('openCalBtn')?.addEventListener('click', openCalendarDialog);
+    document.querySelectorAll('[data-rptab]').forEach((b) => b.addEventListener('click', () => setReportTab(b.dataset.rptab)));
+    $('kpiCardsBtn')?.addEventListener('click', () => { mtab = 'sell'; go('market'); });
     $('kpi524Btn')?.addEventListener('click', openCalendarDialog);
     $('openLoungeBtn')?.addEventListener('click', () => openLoungeDialog());
     $('restLoungeBtn')?.addEventListener('click', () => openLoungeDialog());
@@ -4688,6 +4976,10 @@
       if (buy) { buyEnvelope(buy.dataset.buy, Number(buy.dataset.bqty || 1), buy); return; }
       const item = e.target.closest('[data-item]');
       if (item) { buyItem(item.dataset.item, item); return; }
+      const sw = e.target.closest('[data-swipe-card]');
+      if (sw) { swipeZeroAfCard(sw.dataset.swipeCard, sw); return; }
+      const pc = e.target.closest('[data-pc]');
+      if (pc) { openProductChangeDialog(pc.dataset.pc); return; }
       const sell = e.target.closest('[data-sell]');
       if (sell) { sellCard(sell.dataset.sell, sell); return; }
       const mt = e.target.closest('[data-mtab]');

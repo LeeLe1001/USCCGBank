@@ -2,15 +2,15 @@
 
 **Play live:** [https://usccgbank.skytrace.uk](https://usccgbank.skytrace.uk)
 
-A bilingual (中文 / English) US credit card gacha & credit-building simulator inspired by USCreditCardGuide / 美卡论坛, featuring **357 real US credit cards**, authentic issuer rules, 3D tearable pre-approval envelopes, Recon negotiations, 72 collectible trophies, and an arcade Bank Lounge.
+A bilingual (中文 / English) US credit card gacha & credit-building simulator inspired by USCreditCardGuide / 美卡论坛, featuring **357 real US credit cards**, authentic issuer rules, 3D tearable pre-approval envelopes, Recon negotiations, 73 collectible trophies, and a USCCG Lounge with four mini-games.
 
 ## Highlights
 
 - **357 Real US Credit Cards**: Tiered `N / R / SR / SSR / UR` pool with real annual fees, current & all-time-high offers, card art, and issuer pools (Chase, AmEx, Citi, BoA, Capital One, Wells Fargo, US Bank, Barclays, Cardless, Discover, etc.).
-- **Authentic US Credit Rules**: Chase 5/24 & 2/30, AmEx 2/90 & 5-card slot limit + Pop-Up Jail + NLL bypass, Citi 8/65 & 1/48, BoA 2/3/4, Capital One 1/6m, Wells Fargo 1/6m, Barclays 6/24, non-Capital One business card utilization exclusion, FICO-style credit scoring, and an interactive **Issuer Cooldown Calendar**.
+- **Authentic US Credit Rules**: Chase 5/24 & 2/30, AmEx 2/90 & 5-card slot limit + Pop-Up Jail + NLL bypass, Citi 8/65 & 1/48, BoA 2/3/4, Capital One 1/6m, Wells Fargo 1/6m, Barclays 6/24, non-Capital One business card utilization exclusion, FICO-style credit scoring, an interactive **Issuer Cooldown Calendar**, and hard-rule warnings (withdraw at 0 HP, or gamble on a 0.5% "broken bank IT" approval).
 - **Interactive Gameplay**:
   - Real-time 3D envelope tearing, floating bonus tiers, Recon Script roll modal, Retention offers & Gank events, AmEx Financial Review (4506-C), Chase Shutdown risk, Sock-Drawer keep-alive alerts, and USCCG Credit Builder Card recovery.
-  - **Arcade Bank Lounge** (`5/24 Dino Runner` & `Credit Snake`) on HTML5 Canvas while resting between credit cycles.
+  - **USCCG Lounge** with a live waiting board and four quick mini-games: `Statement Rush` & `Swipe Timing` (earn points), `Card Match` & `Forum Exam` (repair FICO), all under monthly caps.
 - **Anti-Clone Save Security & Online Referrals (Cloudflare Pages + D1)**:
   - Progress stays fast in each player's browser (`localStorage`), preserved seamlessly across every future deployment.
   - Device binding + rotating session tokens prevent raw save cloning.
