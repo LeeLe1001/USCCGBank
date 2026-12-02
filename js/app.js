@@ -789,10 +789,10 @@
     const chips = [];
     chips.push(sum.mailReady
       ? `<span class="mf-chip ok"><i></i><b>✉</b>${esc(t('mflipMailReady'))}</span>`
-      : `<span class="mf-chip muted"><i></i><b>✉</b>${esc(t('mflipCd', { t: mmss(sum.mailCdLeft || 0) }))}</span>`);
+      : `<span class="mf-chip muted"><i></i><b>✉</b>${esc((sum.mailCdLeft || 0) > 0 ? t('mflipCd', { t: mmss(sum.mailCdLeft) }) : t('claimedMonth'))}</span>`);
     chips.push(sum.postReady
       ? `<span class="mf-chip ok"><i></i><b>📮</b>${esc(t('mflipPostReady'))}</span>`
-      : `<span class="mf-chip warn"><i></i><b>📮</b>${esc(t('mflipCd', { t: mmss(sum.postCdLeft || 0) }))}</span>`);
+      : `<span class="mf-chip ${(sum.postCdLeft || 0) > 0 ? 'warn' : 'muted'}"><i></i><b>📮</b>${esc((sum.postCdLeft || 0) > 0 ? t('mflipCd', { t: mmss(sum.postCdLeft) }) : t('claimedMonth'))}</span>`);
     if (sum.c524Delta < 0) {
       chips.push(`<span class="mf-chip ok"><i></i><b>5/24</b>${sum.c524Now}/5 (${sum.c524Delta})</span>`);
     }
