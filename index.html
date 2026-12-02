@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=39">
+  <link rel="stylesheet" href="styles.css?v=40">
 </head>
 <body>
   <!-- Branded Initial Vault Loader -->
@@ -192,25 +192,23 @@
                       <img class="ef-logo" src="assets/usccg-bank-logo.png" alt="">
                       <div>
                         <b>USCCG Bank, N.A.</b>
-                        <span>P.O. Box 15298 · Wilmington, DE 19850</span>
+                        <span>Wilmington, DE</span>
                       </div>
                     </div>
                     <div class="ef-indicia">
-                      <span>PRESORTED</span>
-                      <span>FIRST-CLASS MAIL</span>
-                      <span>U.S. POSTAGE PAID</span>
+                      <span>FIRST-CLASS</span>
                       <b>USCCG</b>
                     </div>
                   </div>
                   <div class="ef-window">
                     <span class="ef-plastic-glare" aria-hidden="true"></span>
                     <svg class="ef-barcode" viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true"><g fill="currentColor"><rect x="0" width="2" height="10"/><rect x="5" y="3" width="2" height="7"/><rect x="10" width="2" height="7"/><rect x="15" y="3" width="2" height="4"/><rect x="20" width="2" height="10"/><rect x="25" width="2" height="7"/><rect x="30" y="3" width="2" height="7"/><rect x="35" width="2" height="10"/><rect x="40" y="3" width="2" height="4"/><rect x="45" width="2" height="7"/><rect x="50" y="3" width="2" height="7"/><rect x="55" width="2" height="10"/><rect x="60" y="3" width="2" height="7"/><rect x="65" width="2" height="7"/><rect x="70" y="3" width="2" height="4"/><rect x="75" width="2" height="10"/><rect x="80" y="3" width="2" height="7"/><rect x="85" width="2" height="7"/><rect x="90" width="2" height="10"/><rect x="95" y="3" width="2" height="4"/><rect x="100" width="2" height="10"/><rect x="105" y="3" width="2" height="7"/><rect x="110" width="2" height="7"/><rect x="115" width="2" height="10"/><rect x="120" y="3" width="2" height="4"/><rect x="125" width="2" height="7"/><rect x="130" y="3" width="2" height="7"/><rect x="135" width="2" height="10"/><rect x="140" y="3" width="2" height="7"/><rect x="145" width="2" height="10"/><rect x="150" y="3" width="2" height="7"/><rect x="155" y="3" width="2" height="4"/><rect x="160" width="2" height="10"/><rect x="165" y="3" width="2" height="7"/><rect x="170" width="2" height="7"/><rect x="175" width="2" height="10"/><rect x="180" y="3" width="2" height="7"/><rect x="185" y="3" width="2" height="4"/><rect x="190" width="2" height="10"/><rect x="195" y="3" width="2" height="7"/></g></svg>
-                    <span class="ef-kicker" id="efKicker">PRE-QUALIFIED · NO IMPACT TO YOUR CREDIT SCORE</span>
+                    <span class="ef-kicker" id="efKicker">预批邀请 · 不伤信用</span>
                     <b class="ef-title" id="efTitle">USCCG 预批邀请</b>
-                    <span class="ef-sub" id="efSub">PRE-QUALIFIED CARDMEMBER</span>
+                    <span class="ef-sub" id="efSub">专属预批卡函</span>
                   </div>
                   <div class="ef-band">
-                    <span id="efBand">IMPORTANT ACCOUNT INFORMATION ENCLOSED</span>
+                    <span id="efBand">USCCG 预批专函</span>
                     <b class="ef-count" id="efCount">×1</b>
                   </div>
                   <div class="postmark" id="postmark" aria-hidden="true">
@@ -225,10 +223,13 @@
                   </div>
                 </div>
 
+                <!-- Live Glowing Rip Seam -->
+                <div class="tear-seam" id="tearSeam" aria-hidden="true"></div>
+
                 <!-- Easy-open tear strip -->
                 <div class="tear" id="tear">
-                  <div class="tear-remain" id="tearRemain"><span class="tear-text" data-i18n="tearStrip">◀ PULL · 沿虚线撕开</span></div>
-                  <div class="tear-peel" id="tearPeel"><span class="tear-text" data-i18n="tearStrip">◀ PULL · 沿虚线撕开</span></div>
+                  <div class="tear-remain" id="tearRemain"><span class="tear-text" data-i18n="tearStrip">PULL ▸ 沿虚线撕开</span></div>
+                  <div class="tear-peel" id="tearPeel"><span class="tear-text" data-i18n="tearStrip">PULL ▸ 沿虚线撕开</span></div>
                 </div>
               </div>
             </div>
@@ -455,13 +456,13 @@
   <canvas id="confettiCanvas" class="confetti" aria-hidden="true"></canvas>
   <div id="toast" class="toast" role="status" aria-live="polite" popover="manual"></div>
 
-  <script src="data/cards.js?v=39"></script>
-  <script src="js/i18n.js?v=39"></script>
-  <script src="js/rules.js?v=39"></script>
-  <script src="js/online.js?v=39"></script>
-  <script src="js/transfer.js?v=39"></script>
-  <script src="js/lounge.js?v=39"></script>
-  <script src="js/fx.js?v=39"></script>
-  <script src="js/app.js?v=39"></script>
+  <script src="data/cards.js?v=40"></script>
+  <script src="js/i18n.js?v=40"></script>
+  <script src="js/rules.js?v=40"></script>
+  <script src="js/online.js?v=40"></script>
+  <script src="js/transfer.js?v=40"></script>
+  <script src="js/lounge.js?v=40"></script>
+  <script src="js/fx.js?v=40"></script>
+  <script src="js/app.js?v=40"></script>
 </body>
 </html>

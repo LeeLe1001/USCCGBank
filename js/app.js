@@ -1366,6 +1366,12 @@
     const dir = !initialRouteDone || prevIdx === nextIdx ? 'none' : (nextIdx > prevIdx ? 'fwd' : 'back');
     const activeDomView = document.querySelector('.view.active')?.dataset?.view;
     const changed = route !== name || activeDomView !== name || !initialRouteDone;
+    if (name !== 'draw' && phase === 'parade' && cur && cur.offers?.length) {
+      paradeToken++;
+      cur.offers.forEach((o) => { o.flipped = true; });
+      cur.paradeDone = true;
+      phase = 'preq';
+    }
     route = name;
 
     const applyRoute = () => {
@@ -1395,7 +1401,12 @@
     if (route === 'draw') {
       renderTypeBar();
       if (phase === 'idle') showEnvelope('preq');
-      else if (phase === 'preq' && cur) { const L = buildPreqLetter(); showLetterDirect(L.el); L.activate(); }
+      else if ((phase === 'preq' || phase === 'parade') && cur) {
+        paradeToken++;
+        cur.offers.forEach((o) => { o.flipped = true; });
+        cur.paradeDone = true;
+        const L = buildPreqLetter(); showLetterDirect(L.el); L.activate();
+      }
       else if (phase === 'result' && cur) { const L = buildResultLetter(false); showLetterDirect(L.el); L.activate(); }
     }
     if ($('postDialog')?.open) openPostOffice();
@@ -2531,9 +2542,15 @@
 
   function resetEnvelopeDom() {
     tearP = 0;
+    lastShredP = 0;
+    envLaunching = false;
     prepared = false;
     applyTear(0);
     $('tearPeel').getAnimations().forEach((a) => a.cancel());
+    $('envelope').classList.remove('torn', 'env-snap', 'rumble', 'rumble-ur');
+    $('envelope').style.removeProperty('--tear-vib');
+    const seam = $('tearSeam');
+    if (seam) { seam.style.width = '0%'; seam.style.opacity = '0'; }
     $('tear').style.display = '';
     $('envLetter').className = 'env-letter';
     $('envLetter').innerHTML = '';
@@ -2588,14 +2605,14 @@
       setFace({
         theme: T.theme,
         bundle: isTen,
-        kicker: selType === 'refer' ? t('envKickerRef') : isTen ? t('envKickerTen') : 'PRE-QUALIFIED · NO IMPACT TO CREDIT SCORE',
+        kicker: selType === 'refer' ? t('envKickerRef') : isTen ? t('envKickerTen') : t('envKickerStd'),
         title: isTen ? `${envTitle(selType)} · ×10` : envTitle(selType),
         sub: selType === 'refer' && refCard
-          ? `RECOMMENDED · ${refCard.issuer.toUpperCase()} EXCLUSIVE`
-          : isTen ? t('envSubTen', { n: totalCards }) : (T.count > 1 ? t('envSubMulti', { n: T.count }) : 'PRE-QUALIFIED CARDMEMBER'),
+          ? `${refCard.issuer} · ${refCard.name}`
+          : isTen ? t('envSubTen', { n: totalCards }) : (T.count > 1 ? t('envSubMulti', { n: T.count }) : t('envSubStd')),
         band: selType === 'refer'
-          ? 'FREE REFERRAL INVITATION · SUBJECT TO YOUR CREDIT PROFILE'
-          : isTen ? '10 ENVELOPES · GUARANTEED SR+ INSIDE' : 'IMPORTANT ACCOUNT INFORMATION ENCLOSED',
+          ? t('envBandRef')
+          : isTen ? t('envBandTen') : t('envBandStd'),
         count: isTen ? '×10' : `×${T.count}`,
       });
       $('envHint').textContent = isTen ? t('hintTen') : t('hintSingle');
@@ -2616,10 +2633,10 @@
       setFace({
         theme: ISSUER_THEME[o.card.issuer] || '',
         bundle: false,
-        kicker: 'RESPONSE TO YOUR APPLICATION',
+        kicker: t('envKickerDecision'),
         title: 'Application Decision',
-        sub: o.card.name.toUpperCase(),
-        band: 'TIME-SENSITIVE · SINGLE APPROVAL DECISION',
+        sub: o.card.name,
+        band: t('envBandDecision'),
         count: '',
       });
       $('pmDate').textContent = o.date;
@@ -2957,7 +2974,18 @@
       cur.isMixed = spec.isMixed;
       cur.moteColors = spec.moteColors;
       cur.hot = spec.bestTier === 'UR' || spec.bestTier === 'SSR';
-      pendingLetter = buildPreqLetter();
+      const wantParade = offers.length > 1 && (cur.isOpenAll || cur.qty > 1) && animSpeed !== 'none' && !prefersReducedMotion();
+      cur.useParade = wantParade;
+      cur.paradeDone = !wantParade;
+      if (wantParade) {
+        if (cur.qty > 1) $('envelope').classList.add('bundle');
+        pendingLetter = buildBatchParadeLetter();
+      } else {
+        if (offers.length > 1 && (cur.isOpenAll || cur.qty > 1)) {
+          offers.forEach((o) => { o.flipped = true; });
+        }
+        pendingLetter = buildPreqLetter();
+      }
     } else {
       const d = cur.decision;
       const spec = applyEnvelopeSpectrum(d.approved ? [d.tier] : [], !d.approved);
@@ -2982,19 +3010,52 @@
     el.style.transform = `scale(${k})`;
   }
 
-  /* ---- Real-Time Tear Strip ---- */
-  let tearP = 0, tearing = false, startX = 0, baseP = 0, moved = false, prepared = false;
+  /* ---- Real-Time High-Impact 3D Tear Strip Physics ---- */
+  let tearP = 0, lastShredP = 0, envLaunching = false, tearing = false, startX = 0, baseP = 0, moved = false, prepared = false;
+  let paradeToken = 0;
+
+  function envelopePaperColor() {
+    try {
+      const c = getComputedStyle($('envelope')).getPropertyValue('--paper').trim();
+      return c || '#F3EFE4';
+    } catch (_) {
+      return '#F3EFE4';
+    }
+  }
 
   function applyTear(p) {
     const remain = $('tearRemain');
     const peel = $('tearPeel');
+    const seam = $('tearSeam');
+    const env = $('envelope');
     remain.style.clipPath = `inset(0 0 0 ${p * 100}%)`;
     peel.style.clipPath = `inset(0 ${(1 - p) * 100}% 0 0)`;
     peel.style.transformOrigin = `${p * 100}% 100%`;
     peel.style.transform = p > 0
-      ? `translate3d(0, ${(-p * 13).toFixed(1)}px, ${(p * 14).toFixed(1)}px) rotateX(${(p * 26).toFixed(1)}deg) rotateY(${(-p * 15).toFixed(1)}deg) rotateZ(${(-(2 + p * 11)).toFixed(1)}deg)`
+      ? `translate3d(${(p * 15).toFixed(1)}px, ${(-p * 18).toFixed(1)}px, ${(p * 24).toFixed(1)}px) rotateX(${(p * 34).toFixed(1)}deg) rotateY(${(-p * 20).toFixed(1)}deg) rotateZ(${(-(3 + p * 15)).toFixed(1)}deg)`
       : '';
-    $('envGlow').style.opacity = String(Math.min(0.85, p * 0.9));
+    if (seam) {
+      seam.style.width = `${(p * 100).toFixed(2)}%`;
+      seam.style.opacity = p > 0.01 ? String(Math.min(1, 0.25 + p * 0.9)) : '0';
+    }
+    // Tactile perforation micro-shudder while ripping through paper teeth
+    if (p > 0.04 && p < 0.98 && animSpeed !== 'none' && !prefersReducedMotion()) {
+      const vib = Math.sin(p * 52) * (1 - p * 0.32) * 1.5;
+      env.style.setProperty('--tear-vib', `${vib.toFixed(2)}px`);
+      if (p - lastShredP >= 0.085 && FX.spawnTearShreds) {
+        lastShredP = p;
+        const r = env.getBoundingClientRect();
+        if (r.width > 0) {
+          const sx = r.left + r.width * clamp(p, 0.05, 0.96);
+          const sy = r.top + r.height * 0.135;
+          const accent = (cur?.moteColors && cur.moteColors[0]) || '#E8C35A';
+          FX.spawnTearShreds(sx, sy, envelopePaperColor(), accent, 3);
+        }
+      }
+    } else {
+      env.style.setProperty('--tear-vib', '0px');
+    }
+    $('envGlow').style.opacity = String(Math.min(0.95, p * 1.05));
   }
 
   function setTear(p) {
@@ -3002,6 +3063,7 @@
     if (!prepared) {
       if (!prepareOpen()) { nope(); tearing = false; return; }
       prepared = true;
+      try { navigator.vibrate?.(10); } catch (_) {}
     }
     tearP = p;
     applyTear(p);
@@ -3028,29 +3090,43 @@
       if (Math.abs(dx) > 6) moved = true;
       if (!moved) return;
       const w = env.getBoundingClientRect().width;
-      setTear(clamp(baseP + dx / (w * 0.78), 0, 1));
-      if (tearP >= 0.86) { tearing = false; finishTear(); }
+      setTear(clamp(baseP + dx / (w * 0.72), 0, 1));
+      if (tearP >= 0.78) { tearing = false; finishTear(); }
     });
     const up = () => {
       if (!tearing) return;
       tearing = false;
       if (!moved) autoTear();
-      else if (tearP > 0.5) finishTear();
+      else if (tearP > 0.42) finishTear();
     };
     env.addEventListener('pointerup', up);
     env.addEventListener('pointercancel', () => { tearing = false; });
     env.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); autoTear(); } });
   }
 
+  // Force-weighted rip curve: crisp grip bite -> tension pull -> explosive snap-through!
+  function ripEase(k) {
+    if (k < 0.20) {
+      const u = k / 0.20;
+      return 0.14 * (1 - Math.pow(1 - u, 2.2));
+    }
+    if (k < 0.72) {
+      const u = (k - 0.20) / 0.52;
+      return 0.14 + 0.48 * Math.pow(u, 1.35);
+    }
+    const u = (k - 0.72) / 0.28;
+    return 0.62 + 0.38 * (1 - Math.pow(1 - u, 2.6));
+  }
+
   function animateTearTo(target, dur) {
     const scaled = ms(dur);
-    if (scaled <= 0) { setTear(target); return Promise.resolve(); }
+    if (scaled <= 0 || prefersReducedMotion()) { setTear(target); return Promise.resolve(); }
     return new Promise((res) => {
       const from = tearP;
       const t0 = performance.now();
       const step = (now) => {
         const k = Math.min(1, (now - t0) / scaled);
-        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        const e = from < 0.15 ? ripEase(k) : (1 - Math.pow(1 - k, 2.8));
         setTear(from + (target - from) * e);
         if (!prepared) return res();
         if (k < 1) requestAnimationFrame(step); else res();
@@ -3063,7 +3139,7 @@
     if (busy) return;
     if (!(phase === 'idle' || phase === 'decision' || phase === 'opening')) return;
     busy = true;
-    await animateTearTo(1, 500);
+    await animateTearTo(1, 380);
     busy = false;
     if (prepared) finishTear();
   }
@@ -3072,58 +3148,85 @@
     if (busy && tearP < 1) return;
     busy = true;
     try {
-      if (tearP < 1) await animateTearTo(1, 150);
+      if (tearP < 1) await animateTearTo(1, 115);
       if (!prepared) return;
 
+      const env = $('envelope');
       const peel = $('tearPeel');
+      const seam = $('tearSeam');
       $('tearRemain').style.clipPath = 'inset(0 0 0 100%)';
+      env.style.setProperty('--tear-vib', '0px');
       const isNarrow = window.innerWidth <= 640;
       if (isNarrow && window.scrollY > 8) window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (animSpeed !== 'none') {
-        await peel.animate([
-          { transform: peel.style.transform || 'none', opacity: 1 },
-          { transform: isNarrow ? 'translate(26px, -72px) rotate(-18deg)' : 'translate(40px, -120px) rotate(-26deg)', opacity: 0 },
-        ], { duration: ms(460), easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'forwards' }).finished;
-      }
-      $('tear').style.display = 'none';
-      $('envelope').classList.add('torn');
 
-      const env = $('envelope');
       const isUR = cur.bestTier === 'UR';
       const isSSR = cur.bestTier === 'SSR';
-      if (animSpeed !== 'none') {
-        if (isUR || isSSR) {
-          env.classList.add(isUR ? 'rumble-ur' : 'rumble');
-          $('envGlow').classList.add('pulse');
-          $('rays').classList.add('on');
-          if (FX.launchEnvelopeMotes) FX.launchEnvelopeMotes(cur.moteColors, isUR ? 'UR' : 'SSR');
-          await wait(isUR ? 1050 : 800);
-          env.classList.remove('rumble', 'rumble-ur');
-        } else if (cur.isMixed || cur.bestTier === 'SR') {
-          $('envGlow').classList.add('pulse');
-          $('rays').classList.add('on');
-          if (FX.launchEnvelopeMotes) FX.launchEnvelopeMotes(cur.moteColors, 'SR');
-          await wait(380);
+      const useMotion = animSpeed !== 'none' && !prefersReducedMotion();
+
+      // 1) IMMEDIATE SNAP BREAKTHROUGH (zero dead pause — all forces fire simultaneously!)
+      env.classList.add('torn');
+      try { navigator.vibrate?.(isUR ? [18, 22, 34] : [14, 18, 22]); } catch (_) {}
+
+      if (useMotion) {
+        // Spring recoil kickback on envelope body!
+        env.classList.remove('env-snap');
+        void env.offsetWidth;
+        env.classList.add('env-snap');
+
+        // Whip torn paper strip violently up-and-away WITHOUT blocking the reveal!
+        const peelAnim = peel.animate([
+          { transform: peel.style.transform || 'none', opacity: 1 },
+          { transform: isNarrow
+            ? 'translate3d(72px, -110px, 44px) rotateX(40deg) rotateY(-30deg) rotateZ(-36deg) scale(0.84)'
+            : 'translate3d(124px, -165px, 60px) rotateX(48deg) rotateY(-38deg) rotateZ(-46deg) scale(0.82)',
+            opacity: 0 },
+        ], { duration: ms(280), easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)', fill: 'forwards' });
+        peelAnim.finished.then(() => { $('tear').style.display = 'none'; }).catch(() => {});
+
+        // Pressurized paper shreds + rarity energy burst right out of the ripped slit!
+        if (FX.launchTearBurst) {
+          FX.launchTearBurst(env.getBoundingClientRect(), cur.moteColors, cur.bestTier, envelopePaperColor());
         }
+
+        $('envGlow').style.opacity = isUR ? '1' : '0.96';
+        $('envGlow').classList.add('pulse');
+        if (isUR || isSSR || cur.isMixed || cur.bestTier === 'SR') $('rays').classList.add('on');
+
+        if (isUR || isSSR) {
+          // Charged seismic tremor right before launching a gold/rainbow pull!
+          env.classList.add(isUR ? 'rumble-ur' : 'rumble');
+          await wait(isUR ? 560 : 400);
+          env.classList.remove('rumble', 'rumble-ur');
+        } else {
+          // Crisp single-beat recoil snap into launch (zero sluggish pause!)
+          await wait(140);
+        }
+      } else {
+        $('tear').style.display = 'none';
       }
-      $('envGlow').style.opacity = isUR ? '1' : '0.95';
-      $('envTilt').style.transform = '';
+
+      if (seam) seam.style.opacity = '0';
+
+      // 2) CONTINUOUS VELOCITY LAUNCH -> SEAMLESS HANDOFF (no mid-air stop!)
+      envLaunching = true;
       $('envLetter').classList.add('out');
-      await wait(isUR ? 1150 : isSSR ? 1020 : 900);
+      if (useMotion) await wait(isUR ? 300 : 240);
 
       await flipOut(pendingLetter.el);
+      envLaunching = false;
       prepared = false;
       const pl = pendingLetter;
       pendingLetter = null;
       busy = false;
       pl.activate();
     } finally {
+      envLaunching = false;
       busy = false;
     }
   }
 
   async function flipOut(el) {
-    if (animSpeed === 'none') {
+    if (animSpeed === 'none' || prefersReducedMotion()) {
       const scene = $('letterScene');
       scene.innerHTML = '';
       scene.hidden = false;
@@ -3142,7 +3245,7 @@
     const frontTop = env.querySelector('.env-front').getBoundingClientRect().top;
     const W = parseFloat(el.style.width);
     const k = rectA.width / W;
-    const visH = Math.max(30, frontTop - safeStartTop);
+    const visH = Math.max(40, frontTop - safeStartTop);
 
     const scene = $('letterScene');
     scene.innerHTML = '';
@@ -3155,10 +3258,10 @@
     $('envScene').classList.add('leaving');
     el.style.transformOrigin = '0 0';
     await el.animate([
-      { transform: `translate(${rectA.left - rectB.left}px, ${safeStartTop - rectB.top}px) scale(${k})`, clipPath: `inset(0px 0px ${insetB}px 0px)` },
-      { transform: `translate(${(rectA.left - rectB.left) * 0.15}px, ${Math.max(0, safeStartTop - rectB.top) * 0.35}px) scale(${k + (1 - k) * 0.7})`, clipPath: `inset(0px 0px ${insetB * 0.55}px 0px)`, offset: 0.45 },
-      { transform: 'translate(0px, 0px) scale(1)', clipPath: 'inset(0px 0px 0px 0px)' },
-    ], { duration: ms(920), easing: 'cubic-bezier(.25,.8,.25,1)' }).finished;
+      { transform: `translate3d(${rectA.left - rectB.left}px, ${safeStartTop - rectB.top}px, 0) scale(${k})`, clipPath: `inset(0px 0px ${insetB}px 0px)` },
+      { transform: `translate3d(${(rectA.left - rectB.left) * 0.14}px, ${Math.max(-12, (safeStartTop - rectB.top) * 0.22 - 10)}px, 0) scale(${k + (1 - k) * 0.78})`, clipPath: `inset(0px 0px ${insetB * 0.28}px 0px)`, offset: 0.48 },
+      { transform: 'translate3d(0px, 0px, 0) scale(1)', clipPath: 'inset(0px 0px 0px 0px)' },
+    ], { duration: ms(560), easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }).finished;
     el.style.width = '';
     el.style.transformOrigin = '';
     $('envScene').hidden = true;
@@ -3176,6 +3279,165 @@
     if (window.scrollY > 12) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  /* ---------------- Sequential One-by-One Batch Reveal Parade -> Grand Final Summary ---------------- */
+  function buildBatchParadeLetter() {
+    const n = cur.offers.length;
+    const typeLabel = envName(cur.type);
+    const titleStr = cur.isOpenAll
+      ? t('openAllHeadName', { name: typeLabel, e: cur.qty })
+      : `${typeLabel} · ×${cur.qty}`;
+    const el = document.createElement('article');
+    el.className = 'letter parade-shell';
+    el.innerHTML = `
+      <header class="parade-head">
+        <div class="parade-title-wrap">
+          <span class="parade-kicker">${esc(titleStr)}</span>
+          <b class="parade-counter" data-parade-cnt>1 / ${n}</b>
+        </div>
+        <button type="button" class="parade-skip-btn" data-parade-skip>${esc(t('paradeSkip'))}</button>
+      </header>
+      <div class="parade-dots" data-parade-dots aria-hidden="true">
+        ${cur.offers.map((_, idx) => `<i class="p-dot" data-pdot="${idx}"></i>`).join('')}
+      </div>
+      <div class="parade-body">
+        <div class="parade-spotlight" data-parade-spot role="button" tabindex="0" aria-label="${esc(t('paradeTapNext'))}"></div>
+        <p class="parade-tap-hint" data-parade-hint>${esc(t('paradeTapNext'))}</p>
+      </div>
+      <footer class="parade-tray">
+        <div class="parade-tally" data-parade-tally></div>
+        <div class="parade-thumbs" data-parade-thumbs></div>
+      </footer>`;
+
+    const finishToSummary = () => {
+      paradeToken++;
+      if (!cur || !cur.offers) return;
+      cur.offers.forEach((o) => { o.flipped = true; });
+      cur.paradeDone = true;
+      checkTrophies();
+      const L = buildPreqLetter();
+      showLetterDirect(L.el);
+      L.activate();
+    };
+
+    const activate = () => {
+      phase = 'parade';
+      const myToken = ++paradeToken;
+      const spot = el.querySelector('[data-parade-spot]');
+      const cntEl = el.querySelector('[data-parade-cnt]');
+      const tallyEl = el.querySelector('[data-parade-tally]');
+      const thumbsEl = el.querySelector('[data-parade-thumbs]');
+      const skipBtn = el.querySelector('[data-parade-skip]');
+      let advanceNow = null;
+
+      skipBtn.addEventListener('click', () => finishToSummary());
+      const triggerAdvance = () => { if (advanceNow) advanceNow(); };
+      spot.addEventListener('click', triggerAdvance);
+      spot.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerAdvance(); }
+      });
+
+      const sleepOrTap = (baseMs) => new Promise((res) => {
+        let done = false;
+        const finish = () => { if (done) return; done = true; advanceNow = null; clearTimeout(tid); res(); };
+        advanceNow = finish;
+        const tid = setTimeout(finish, ms(baseMs));
+      });
+
+      const counts = { UR: 0, SSR: 0, SR: 0, R: 0, N: 0 };
+      const updateTally = () => {
+        const order = ['UR', 'SSR', 'SR', 'R', 'N'].filter((k) => counts[k] > 0);
+        tallyEl.innerHTML = order.map((k) => `<span class="tier tier-${k} sm">${k} ×${counts[k]}</span>`).join('');
+      };
+
+      (async () => {
+        for (let i = 0; i < cur.offers.length; i++) {
+          if (paradeToken !== myToken || !el.isConnected || route !== 'draw') return;
+          const o = cur.offers[i];
+          const c = o.card;
+          const rep = c.rep;
+          if (cntEl) cntEl.textContent = `${i + 1} / ${n}`;
+          const dot = el.querySelector(`[data-pdot="${i}"]`);
+          if (dot) dot.classList.add('active');
+
+          spot.innerHTML = `
+            <div class="parade-card-wrap parade-enter">
+              <div class="card-stage ${rep === 'UR' ? 'is-ur' : ''}" style="--tc:${TIER_GLOW[rep]}">
+                <div class="flip">
+                  <div class="face cardback"><img src="assets/usccg-bank-logo-white.png" alt=""><span>USCCG BANK</span></div>
+                  <div class="face front"><img src="${esc(c.img)}" alt="${esc(c.name)}"><div class="sheen"></div></div>
+                </div>
+                <div class="burst"></div>
+              </div>
+              <div class="parade-meta hidden">
+                <div class="tier-row">
+                  <span class="tier tier-${rep}">${rep}</span>
+                  ${statusTag(c)}
+                  ${o.isNew ? '<span class="tag-new">NEW</span>' : ''}
+                  <span class="parade-issuer">${esc(c.issuer)}</span>
+                </div>
+                <h2 class="parade-name">${esc(c.name)}</h2>
+                <div class="parade-stats">
+                  <span><small>${esc(t('figAf'))}</small><b>${c.af ? '$' + c.af : '$0'}</b></span>
+                  <span><small>${esc(t('figCur'))}</small><b>${esc(fmtOffer(c.currentOffer))}</b></span>
+                  <span><small>${esc(t('figAth'))}</small><b>${esc(fmtOffer(c.athOffer))}</b></span>
+                </div>
+              </div>
+            </div>`;
+
+          const flipEl = spot.querySelector('.flip');
+          const stageEl = spot.querySelector('.card-stage');
+          const metaEl = spot.querySelector('.parade-meta');
+
+          // Crisp fly-in then immediate 3D card flip
+          await sleepOrTap(170);
+          if (paradeToken !== myToken || !el.isConnected) return;
+          if (flipEl) flipEl.classList.add('flipped');
+          o.flipped = true;
+
+          await sleepOrTap(rep === 'UR' ? 300 : 230);
+          if (paradeToken !== myToken || !el.isConnected) return;
+          if (stageEl) stageEl.classList.add('revealed');
+          if (metaEl) metaEl.classList.remove('hidden');
+
+          counts[rep] = (counts[rep] || 0) + 1;
+          updateTally();
+          if (dot) {
+            dot.classList.remove('active');
+            dot.classList.add('done', `t-${rep}`);
+          }
+          if (thumbsEl) {
+            const th = document.createElement('span');
+            th.className = `p-thumb t-${rep}`;
+            th.title = c.name;
+            th.innerHTML = `<img src="${esc(c.img)}" alt="">`;
+            thumbsEl.appendChild(th);
+            thumbsEl.scrollLeft = thumbsEl.scrollWidth;
+          }
+
+          if (rep === 'UR' || rep === 'SSR') {
+            slam(rep);
+            FX.launchConfetti(rep);
+          }
+
+          // Spotlight hold tailored to rarity (tapping advances immediately!)
+          const holdMs = rep === 'UR' ? 1650 : rep === 'SSR' ? 1150 : rep === 'SR' ? 760 : 540;
+          await sleepOrTap(holdMs);
+          if (paradeToken !== myToken || !el.isConnected) return;
+
+          if (i < cur.offers.length - 1) {
+            const cardWrap = spot.querySelector('.parade-card-wrap');
+            if (cardWrap) cardWrap.classList.add('parade-exit');
+            await wait(140);
+          }
+        }
+        if (paradeToken === myToken && el.isConnected) {
+          finishToSummary();
+        }
+      })();
+    };
+    return { el, size: 'normal', activate };
+  }
+
   /* ---------------- Pre-Q Letter ---------------- */
   const statusTag = (c) => (c.status === 'discontinued' ? `<span class="tag-mute">${esc(t('tagDiscontinued'))}</span>` : c.status === 'pc_only' ? `<span class="tag-mute">${esc(t('tagPcOnly'))}</span>` : '');
   const head = (right) => `
@@ -3188,6 +3450,7 @@
     const n = cur.offers.length;
     const multi = n > 1;
     const isMany = n > 3;
+    const isBatch = Boolean(multi && (cur.isOpenAll || cur.qty > 1));
     const size = isMany ? 'xl' : multi ? 'wide' : 'normal';
     const el = document.createElement('article');
     el.className = `letter ${isMany ? 'xl' : multi ? 'wide' : ''}`.trim();
@@ -3211,14 +3474,37 @@
           ? t('preqKickerTen', { n })
           : multi ? t('preqKickerMulti', { n }) : t('preqKickerSingle');
 
+    // Tier tally banner for multi-envelope Grand Summary!
+    let batchSummaryHtml = '';
+    if (isBatch) {
+      const counts = { UR: 0, SSR: 0, SR: 0, R: 0, N: 0 };
+      for (const o of cur.offers) counts[o.card.rep] = (counts[o.card.rep] || 0) + 1;
+      const pills = ['UR', 'SSR', 'SR', 'R', 'N']
+        .filter((k) => counts[k] > 0)
+        .map((k) => `<span class="tier tier-${k}">${k} ×${counts[k]}</span>`)
+        .join('');
+      const newPill = cur.newCount
+        ? `<span class="bs-new">${esc(t('paradeNewBadge', { n: cur.newCount }))}${cur.newBonusPts ? ` · +◆${fmt(cur.newBonusPts)}` : ''}</span>`
+        : '';
+      batchSummaryHtml = `
+        <div class="batch-summary">
+          <div class="bs-top">
+            <b class="bs-title">${esc(t('paradeSummaryTitle'))} · ${esc(t('cardsQty', { n }))}</b>
+            ${newPill}
+          </div>
+          <div class="bs-pills">${pills}</div>
+        </div>`;
+    }
+
     el.innerHTML = `
       ${head(headRight)}
       <div class="preq">
-        <p class="lt-kicker">${esc(kicker)}</p>
+        ${(!isBatch || cur.pityBlocks > 0) ? `<p class="lt-kicker">${esc(kicker)}</p>` : ''}
         ${cur.boostedOffer ? `<span class="preq-boost-pill">${esc(t('preqBoostTag'))}</span>` : ''}
+        ${batchSummaryHtml}
         ${isMany ? `
           <div class="preq-bar">
-            <span class="preq-bar-note">${esc(t('preqBarNote'))}${cur.newBonusPts ? esc(t('preqNewBonus', { pts: fmt(cur.newBonusPts) })) : ''}${cur.isOpenAll && remEnvAfterBatch > 0 ? ` · <b>${esc(t('openAllRemNote', { name: typeLabel, rem: remEnvAfterBatch }))}</b>` : ''}</span>
+            <span class="preq-bar-note">${esc(t('preqBarNote'))}${!isBatch && cur.newBonusPts ? esc(t('preqNewBonus', { pts: fmt(cur.newBonusPts) })) : ''}${cur.isOpenAll && remEnvAfterBatch > 0 ? ` · <b>${esc(t('openAllRemNote', { name: typeLabel, rem: remEnvAfterBatch }))}</b>` : ''}</span>
             ${hasUnflipped ? `<button type="button" class="flip-all-btn" data-flipall>${esc(t('flipAll'))}</button>` : ''}
           </div>` : ''}
         <div class="offers ${gridCls}">
@@ -3252,8 +3538,8 @@
                 ${!multi && noteStr ? `<p class="forum-note">${esc(noteStr)}</p>` : ''}
                 <div class="figs">
                   <div><small>${esc(t('figAf'))}</small><b>${c.af ? '$' + c.af : '$0'}</b></div>
-                  <div><small>${esc(t('figCur'))}</small><b>${esc(fmtOffer(c.currentOffer))}</b></div>
-                  <div><small>${esc(t('figAth'))}</small><b>${esc(fmtOffer(c.athOffer))}</b></div>
+                  <div class="fig-cur"><small>${esc(t('figCur'))}</small><b>${esc(fmtOffer(c.currentOffer))}</b></div>
+                  <div class="fig-ath"><small>${esc(t('figAth'))}</small><b>${esc(fmtOffer(c.athOffer))}</b></div>
                 </div>
                 ${multi ? `<p class="offer-date"><b>${esc(o.date)}</b> · <a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(t('detailsLink'))}</a></p>` : ''}
                 ${action}
@@ -3281,6 +3567,7 @@
           if (phase === 'idle' && envCount(keepType) > 0) {
             selType = keepType;
             openAllRequested = true;
+            $('envelope').classList.add('bundle');
             autoTear();
           }
         }, ms(140));
@@ -3301,13 +3588,18 @@
         if (!isMany) toast(t('tNewDex', { n: cur.newCount, pts: fmt(cur.newBonusPts) }));
       }
 
-      const startDelay = ms(isMany ? 360 : 760);
-      if (animSpeed === 'none') {
+      if (!hasUnflipped) {
+        checkTrophies();
+        return;
+      }
+
+      const startDelay = ms(isMany ? 320 : 520);
+      if (animSpeed === 'none' || prefersReducedMotion()) {
         cur.offers.forEach((o, i) => { if (!o.flipped) flipOffer(el, i, isMany); });
       } else if (!isMany) {
         // Sequential pacing on 1-3 card packs so UR/SSR cards get an unhurried spotlight!
         (async () => {
-          await wait(isMany ? 360 : 760);
+          await wait(520);
           for (let i = 0; i < cur.offers.length; i++) {
             if (!el.isConnected) return;
             if (!cur.offers[i].flipped) {
@@ -4466,6 +4758,7 @@
   function again() {
     if (busy) return;
     burnToken++;
+    paradeToken++;
     FX.stopAsh();
     cur = null;
     if (!(envCount(selType) > 0)) selType = TYPE_ORDER.find((k) => envCount(k) > 0) || 'standard';
@@ -6724,15 +7017,22 @@
       let targetRz = Math.sin(tSec * 0.45) * 0.7;
       let targetTy = idleTy;
 
-      if (tearing || phase === 'opening') {
-        // Live 3D torque during tearing & letter extraction!
+      if (envLaunching) {
+        // Smooth glide to flat neutral during letter launch — zero snap jump or fighting flipOut!
+        targetRx = 0;
+        targetRy = 0;
+        targetRz = 0;
+        targetTy = 8;
+      } else if (tearing || phase === 'opening') {
+        // Forceful live 3D counter-torque while ripping across perforation!
         const p = clamp(tearP, 0, 1);
-        const pullTwist = envEl.classList.contains('torn') ? 0 : (-4 + p * 15);
-        const pitchBack = envEl.classList.contains('torn') ? 10.5 : (3.5 + p * 4.5);
+        const isTorn = envEl.classList.contains('torn');
+        const pullTwist = isTorn ? 0 : (-7 + p * 22);
+        const pitchBack = isTorn ? 9.5 : (4.5 + p * 6.5);
         targetRy = pullTwist + (ptrActive ? ptrX * 10 : 0);
         targetRx = pitchBack + (ptrActive ? -ptrY * 8 : 0);
-        targetRz = envEl.classList.contains('torn') ? 0 : (-p * 2.4);
-        targetTy = envEl.classList.contains('torn') ? 4 : (-p * 3);
+        targetRz = isTorn ? 0 : (-1.2 - p * 2.8);
+        targetTy = isTorn ? 5 : (-p * 4.5);
       } else if (ptrActive) {
         // Responsive mouse / touch 3D inspection blended smoothly over subtle float
         targetRy = ptrX * 26 + idleRy * 0.22;
@@ -6741,7 +7041,7 @@
         targetTy = idleTy * 0.45;
       }
 
-      const smooth = (tearing || ptrActive) ? 0.14 : 0.075;
+      const smooth = envLaunching ? 0.30 : (tearing || ptrActive) ? 0.17 : 0.075;
       curRx += (targetRx - curRx) * smooth;
       curRy += (targetRy - curRy) * smooth;
       curRz += (targetRz - curRz) * smooth;
@@ -6823,6 +7123,8 @@
       const oa = e.target.closest('[data-open-all]');
       if (oa) {
         if (busy || phase !== 'idle' || totalEnvelopes() <= 0) return;
+        const prev = previewOpenAllBatch(selType);
+        if (prev.envUsed > 1) $('envelope').classList.add('bundle');
         openAllRequested = true;
         autoTear();
         return;

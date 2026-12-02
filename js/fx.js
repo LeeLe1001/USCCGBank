@@ -81,6 +81,7 @@
     );
 
     if (confRaf) cancelAnimationFrame(confRaf);
+    if (tearRaf) { cancelAnimationFrame(tearRaf); tearRaf = null; tearParticles = []; tearWaves = []; }
     clearConfTimers();
     // Second celebratory starburst wave for UR so the spectacle feels lush and unhurried!
     if (isUR) {
@@ -166,6 +167,7 @@
     }));
 
     if (confRaf) cancelAnimationFrame(confRaf);
+    if (tearRaf) { cancelAnimationFrame(tearRaf); tearRaf = null; tearParticles = []; tearWaves = []; }
     clearConfTimers();
     let frame = 0;
     function tick() {
@@ -196,6 +198,231 @@
       else { ctx.clearRect(0, 0, W, H); confRaf = null; }
     }
     confRaf = requestAnimationFrame(tick);
+  }
+
+  /* Live torn-paper fibers & explosive snap burst along the ripped envelope perforation */
+  let tearParticles = [];
+  let tearWaves = [];
+  let tearRaf = null;
+
+  function ensureTearLoop() {
+    if (tearRaf) return;
+    const canvas = document.getElementById('confettiCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    function tick() {
+      ctx.clearRect(0, 0, W, H);
+      // Expanding subtle slit energy wave(s)
+      for (let i = tearWaves.length - 1; i >= 0; i--) {
+        const w = tearWaves[i];
+        w.t += 1;
+        const p = w.t / w.dur;
+        if (p >= 1) { tearWaves.splice(i, 1); continue; }
+        const ease = 1 - Math.pow(1 - p, 3);
+        ctx.save();
+        ctx.globalAlpha = (1 - ease) * w.alpha;
+        const rx = w.w * (0.46 + ease * 0.52);
+        const ry = 8 + ease * (w.isUR ? 56 : 36);
+        const grad = ctx.createRadialGradient(w.cx, w.cy, 2, w.cx, w.cy, rx);
+        grad.addColorStop(0, '#FFFFFF');
+        grad.addColorStop(0.45, w.color);
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(w.cx, w.cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      // Flying paper shreds + luminous sparks
+      for (let i = tearParticles.length - 1; i >= 0; i--) {
+        const p = tearParticles[i];
+        p.age++;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.g;
+        p.vx *= p.drag;
+        p.rot += p.vrot;
+        p.flip += p.vflip;
+        if (p.age > p.fadeAt) p.alpha -= p.fadeRate;
+        if (p.alpha <= 0.02 || p.y > H + 50 || p.y < -80) {
+          tearParticles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        if (p.kind === 'shred') {
+          const sx = Math.max(0.22, Math.abs(Math.cos(p.flip)));
+          ctx.scale(1, sx);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.moveTo(-p.w * 0.5, -p.h * 0.4);
+          ctx.lineTo(p.w * 0.5, -p.h * 0.5);
+          ctx.lineTo(p.w * 0.38, p.h * 0.5);
+          ctx.lineTo(-p.w * 0.44, p.h * 0.35);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = p.glow || 10;
+          if (p.star) drawStar(ctx, p.r);
+          else {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.r * 0.55, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+      if (tearParticles.length > 0 || tearWaves.length > 0) {
+        tearRaf = requestAnimationFrame(tick);
+      } else {
+        ctx.clearRect(0, 0, W, H);
+        tearRaf = null;
+      }
+    }
+    tearRaf = requestAnimationFrame(tick);
+  }
+
+  function spawnTearShreds(x, y, paperColor = '#F3EFE4', accentColor = '#E8C35A', count = 4) {
+    if (reducedMotion()) return;
+    if (confRaf) { cancelAnimationFrame(confRaf); confRaf = null; clearConfTimers(); }
+    for (let i = 0; i < count; i++) {
+      const isSpark = i === count - 1 && Math.random() < 0.72;
+      if (isSpark) {
+        tearParticles.push({
+          kind: 'spark',
+          x: x + (Math.random() - 0.5) * 10,
+          y: y + (Math.random() - 0.5) * 6,
+          vx: -1.5 + (Math.random() - 0.5) * 4.2,
+          vy: -2.2 - Math.random() * 3.8,
+          g: 0.08,
+          drag: 0.97,
+          r: 2.2 + Math.random() * 2.8,
+          star: Math.random() < 0.45,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          flip: 0, vflip: 0,
+          color: accentColor,
+          glow: 9,
+          alpha: 0.95,
+          age: 0,
+          fadeAt: 14,
+          fadeRate: 0.055,
+        });
+      } else {
+        tearParticles.push({
+          kind: 'shred',
+          x: x + (Math.random() - 0.5) * 12,
+          y: y + (Math.random() - 0.5) * 8,
+          vx: -1.8 + (Math.random() - 0.5) * 4.8,
+          vy: -2.0 - Math.random() * 4.4,
+          g: 0.22,
+          drag: 0.96,
+          w: 4 + Math.random() * 6,
+          h: 2 + Math.random() * 3.2,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.32,
+          flip: Math.random() * Math.PI,
+          vflip: 0.16 + Math.random() * 0.22,
+          color: Math.random() < 0.35 ? '#FFFFFF' : paperColor,
+          alpha: 0.94,
+          age: 0,
+          fadeAt: 22,
+          fadeRate: 0.04,
+        });
+      }
+    }
+    ensureTearLoop();
+  }
+
+  function launchTearBurst(rect, colors, tier = 'N', paperColor = '#F3EFE4') {
+    if (reducedMotion() || !rect || !rect.width) return;
+    if (confRaf) { cancelAnimationFrame(confRaf); confRaf = null; clearConfTimers(); }
+    const palette = Array.isArray(colors) && colors.length ? colors : ['#E8C35A', '#FFFFFF'];
+    const isUR = tier === 'UR';
+    const isSSR = tier === 'SSR';
+    const isSR = tier === 'SR';
+    const seamY = rect.top + rect.height * 0.14;
+    const cx = rect.left + rect.width * 0.5;
+
+    // Pressurized horizontal light wave erupting from the ripped opening
+    tearWaves.push({
+      cx,
+      cy: seamY,
+      w: rect.width,
+      color: isUR ? '#FF7AC6' : palette[0],
+      isUR,
+      alpha: isUR ? 0.78 : isSSR ? 0.68 : isSR ? 0.52 : 0.38,
+      t: 0,
+      dur: isUR ? 28 : isSSR ? 24 : 18,
+    });
+
+    // Crisp torn paper confetti flying off the snapped perforation
+    const shredN = isUR ? 34 : isSSR ? 26 : 18;
+    for (let i = 0; i < shredN; i++) {
+      const frac = 0.05 + Math.random() * 0.92;
+      const spreadVx = (frac - 0.5) * 9.5 + (Math.random() - 0.3) * 4.5;
+      tearParticles.push({
+        kind: 'shred',
+        x: rect.left + rect.width * frac,
+        y: seamY + (Math.random() - 0.5) * 10,
+        vx: spreadVx,
+        vy: -4.2 - Math.random() * 6.8,
+        g: 0.24,
+        drag: 0.965,
+        w: 5 + Math.random() * 8,
+        h: 2.4 + Math.random() * 4.2,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.38,
+        flip: Math.random() * Math.PI,
+        vflip: 0.2 + Math.random() * 0.25,
+        color: Math.random() < 0.3 ? '#FFFFFF' : paperColor,
+        alpha: 0.96,
+        age: 0,
+        fadeAt: 26,
+        fadeRate: 0.032,
+      });
+    }
+
+    // Pressurized upward fan of rarity sparks & starbursts!
+    const sparkN = isUR ? 88 : isSSR ? 56 : isSR ? 34 : 20;
+    for (let i = 0; i < sparkN; i++) {
+      const frac = 0.06 + Math.random() * 0.88;
+      const outBias = (frac - 0.5) * (isUR ? 11 : 7.5);
+      tearParticles.push({
+        kind: 'spark',
+        x: rect.left + rect.width * frac,
+        y: seamY + (Math.random() - 0.5) * 12,
+        vx: outBias + (Math.random() - 0.5) * 3.5,
+        vy: -(isUR ? 4.8 : isSSR ? 4.0 : 3.0) - Math.random() * (isUR ? 7.8 : 5.4),
+        g: isUR ? 0.06 : 0.085,
+        drag: 0.978,
+        r: (isUR ? 3.6 : 2.6) + Math.random() * (isUR ? 5.0 : 3.6),
+        star: isUR ? Math.random() < 0.58 : isSSR ? Math.random() < 0.38 : Math.random() < 0.2,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.24,
+        flip: 0, vflip: 0,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        glow: isUR ? 15 : 10,
+        alpha: 0.98,
+        age: 0,
+        fadeAt: isUR ? 44 : 30,
+        fadeRate: isUR ? 0.02 : 0.028,
+      });
+    }
+    ensureTearLoop();
   }
 
   /* -------------------- 2. REAL CARD BURN TO ASH FX -------------------- */
@@ -624,6 +851,8 @@
   window.USCCG_FX = {
     launchConfetti,
     launchEnvelopeMotes,
+    spawnTearShreds,
+    launchTearBurst,
     burnCardToAsh,
     stopAsh,
     renderApprovalPNG,
