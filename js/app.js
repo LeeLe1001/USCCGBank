@@ -1095,6 +1095,10 @@
 
   function go(name) {
     if (!['home', 'draw', 'dex', 'trophy', 'market'].includes(name)) name = 'home';
+    // Always keep URL hash in sync with active route so clicking Home/Market/etc. NEVER deadlocks!
+    if (location.hash !== `#${name}`) {
+      try { history.replaceState(null, '', `#${name}`); } catch (_) { location.hash = name; }
+    }
     const prevIdx = ROUTE_ORDER.indexOf(route);
     const nextIdx = ROUTE_ORDER.indexOf(name);
     const dir = !initialRouteDone || prevIdx === nextIdx ? 'none' : (nextIdx > prevIdx ? 'fwd' : 'back');
@@ -2154,7 +2158,9 @@
     $('envLetter').innerHTML = '';
     $('envGlow').className = 'env-glow';
     $('envGlow').style.opacity = '0';
-    $('rays').classList.remove('on');
+    $('envGlow').style.removeProperty('--mix-glow');
+    $('rays').className = 'rays';
+    $('rays').style.removeProperty('--mix-rays');
     $('postmark').className = 'postmark';
     $('envTilt').style.transform = '';
   }
@@ -2321,6 +2327,81 @@
     return Math.max(300, Math.min(max, stageW));
   }
 
+  // Compute rainbow / proportional mixed-tier envelope glow & sunbeams based on what's inside!
+  function applyEnvelopeSpectrum(tiers, isDecline = false) {
+    const glowEl = $('envGlow');
+    const raysEl = $('rays');
+    if (!glowEl || !raysEl) return { bestTier: 'N', isMixed: false, moteColors: ['#C4C9D4'] };
+    glowEl.className = 'env-glow';
+    glowEl.style.removeProperty('--mix-glow');
+    raysEl.className = 'rays';
+    raysEl.style.removeProperty('--mix-rays');
+
+    if (isDecline) {
+      setGlow('#E0563F');
+      return { bestTier: 'DENY', isMixed: false, moteColors: ['#E0563F', '#FCA5A5'] };
+    }
+    const list = Array.isArray(tiers) && tiers.length ? tiers : ['N'];
+    const bestTier = list.reduce((b, x) => ((TIER_RANK[x] || 0) > (TIER_RANK[b] || 0) ? x : b), 'N');
+    setGlow(TIER_GLOW[bestTier] || '#E8C35A');
+
+    if (bestTier === 'UR') {
+      glowEl.classList.add('ur-prism');
+      raysEl.classList.add('ur-prism');
+      return {
+        bestTier: 'UR',
+        isMixed: true,
+        moteColors: ['#FF4D8D', '#FFAE42', '#FFE45E', '#4ADE80', '#38BDF8', '#A78BFA', '#F472B6', '#FFFFFF'],
+      };
+    }
+
+    const counts = {};
+    for (const x of list) counts[x] = (counts[x] || 0) + 1;
+    const present = ['SSR', 'SR', 'R', 'N'].filter((k) => counts[k] > 0);
+    const total = list.length;
+
+    if (total > 1 && present.length >= 2) {
+      // Proportional mixed-light aurora + alternating multi-tier sunbeams!
+      const glowStops = [];
+      let acc = 0;
+      present.forEach((k) => {
+        const c = TIER_GLOW[k];
+        const p0 = Math.round((acc / total) * 100);
+        acc += counts[k];
+        const p1 = Math.round((acc / total) * 100);
+        glowStops.push(`${c} ${p0}%`, `${c} ${p1}%`);
+      });
+      glowEl.style.setProperty('--mix-glow', `linear-gradient(90deg, ${glowStops.join(', ')})`);
+      glowEl.classList.add('mixed-glow');
+
+      const rayStep = Math.max(8, Math.round(60 / present.length));
+      const rayStops = [];
+      present.forEach((k, idx) => {
+        const a0 = idx * rayStep;
+        const a1 = a0 + Math.round(rayStep * 0.48);
+        const a2 = (idx + 1) * rayStep;
+        rayStops.push(`color-mix(in srgb, ${TIER_GLOW[k]} 44%, transparent) ${a0}deg ${a1}deg`, `transparent ${a1}deg ${a2}deg`);
+      });
+      raysEl.style.setProperty('--mix-rays', `repeating-conic-gradient(from 0deg, ${rayStops.join(', ')})`);
+      raysEl.classList.add('mixed-glow');
+
+      const moteColors = [];
+      for (const k of present) {
+        const n = Math.max(1, Math.min(4, counts[k]));
+        for (let j = 0; j < n; j++) moteColors.push(TIER_GLOW[k]);
+      }
+      moteColors.push('#FFFFFF');
+      return { bestTier, isMixed: true, moteColors };
+    }
+
+    if (bestTier === 'SSR') {
+      glowEl.classList.add('ssr-gold');
+      raysEl.classList.add('ssr-gold');
+      return { bestTier: 'SSR', isMixed: false, moteColors: ['#F0C75E', '#FFF3C4', '#D9A84E', '#FFFFFF'] };
+    }
+    return { bestTier, isMixed: false, moteColors: [TIER_GLOW[bestTier] || '#C4C9D4', '#FFFFFF'] };
+  }
+
   function prepareOpen() {
     if (mode === 'preq') {
       if (isResting()) { toast(t('tWaitLocked', { t: mmss(mem.restUntil - Date.now()) })); return false; }
@@ -2386,13 +2467,18 @@
       renderTop();
       renderTypeBar();
 
-      const best = offers.reduce((b, o) => (TIER_RANK[o.card.rep] > TIER_RANK[b] ? o.card.rep : b), 'N');
-      setGlow(TIER_GLOW[best]);
-      cur.hot = best === 'UR' || best === 'SSR';
+      const spec = applyEnvelopeSpectrum(offers.map((o) => o.card.rep), false);
+      cur.bestTier = spec.bestTier;
+      cur.isMixed = spec.isMixed;
+      cur.moteColors = spec.moteColors;
+      cur.hot = spec.bestTier === 'UR' || spec.bestTier === 'SSR';
       pendingLetter = buildPreqLetter();
     } else {
       const d = cur.decision;
-      setGlow(d.approved ? TIER_GLOW[d.tier] : '#E0563F');
+      const spec = applyEnvelopeSpectrum(d.approved ? [d.tier] : [], !d.approved);
+      cur.bestTier = spec.bestTier;
+      cur.isMixed = spec.isMixed;
+      cur.moteColors = spec.moteColors;
       cur.hot = d.approved && (d.tier === 'UR' || d.tier === 'SSR');
       pendingLetter = buildResultLetter(false);
     }
@@ -2516,17 +2602,27 @@
       $('envelope').classList.add('torn');
 
       const env = $('envelope');
-      if (cur.hot && animSpeed !== 'none') {
-        env.classList.add('rumble');
-        $('envGlow').classList.add('pulse');
-        $('rays').classList.add('on');
-        await wait(650);
-        env.classList.remove('rumble');
+      const isUR = cur.bestTier === 'UR';
+      const isSSR = cur.bestTier === 'SSR';
+      if (animSpeed !== 'none') {
+        if (isUR || isSSR) {
+          env.classList.add(isUR ? 'rumble-ur' : 'rumble');
+          $('envGlow').classList.add('pulse');
+          $('rays').classList.add('on');
+          if (FX.launchEnvelopeMotes) FX.launchEnvelopeMotes(cur.moteColors, isUR ? 'UR' : 'SSR');
+          await wait(isUR ? 1050 : 800);
+          env.classList.remove('rumble', 'rumble-ur');
+        } else if (cur.isMixed || cur.bestTier === 'SR') {
+          $('envGlow').classList.add('pulse');
+          $('rays').classList.add('on');
+          if (FX.launchEnvelopeMotes) FX.launchEnvelopeMotes(cur.moteColors, 'SR');
+          await wait(380);
+        }
       }
-      $('envGlow').style.opacity = '0.95';
+      $('envGlow').style.opacity = isUR ? '1' : '0.95';
       $('envTilt').style.transform = '';
       $('envLetter').classList.add('out');
-      await wait(950);
+      await wait(isUR ? 1150 : isSSR ? 1020 : 900);
 
       await flipOut(pendingLetter.el);
       prepared = false;
@@ -2698,19 +2794,37 @@
         if (!isMany) toast(t('tNewDex', { n: cur.newCount, pts: fmt(cur.newBonusPts) }));
       }
 
-      const stepDelay = ms(isMany ? 180 : 620);
-      const startDelay = ms(isMany ? 450 : 850);
-      cur.offers.forEach((o, i) => {
-        if (!o.flipped) {
-          if (animSpeed === 'none') flipOffer(el, i, isMany);
-          else setTimeout(() => flipOffer(el, i, isMany), startDelay + i * stepDelay);
-        }
-      });
+      const startDelay = ms(isMany ? 420 : 760);
+      if (animSpeed === 'none') {
+        cur.offers.forEach((o, i) => { if (!o.flipped) flipOffer(el, i, isMany); });
+      } else if (!isMany) {
+        // Sequential pacing on 1-3 card packs so UR/SSR cards get an unhurried spotlight!
+        (async () => {
+          await wait(isMany ? 420 : 760);
+          for (let i = 0; i < cur.offers.length; i++) {
+            if (!el.isConnected) return;
+            if (!cur.offers[i].flipped) {
+              await flipOffer(el, i, false);
+              if (i < cur.offers.length - 1) {
+                const rep = cur.offers[i].card.rep;
+                await wait(rep === 'UR' ? 1100 : rep === 'SSR' ? 680 : 280);
+              }
+            }
+          }
+        })();
+      } else {
+        const stepDelay = ms(195);
+        cur.offers.forEach((o, i) => {
+          if (!o.flipped) {
+            setTimeout(() => flipOffer(el, i, true), startDelay + i * stepDelay);
+          }
+        });
+      }
     };
     return { el, size, activate };
   }
 
-  let slamFiredThisBatch = false;
+  let bestSlamTier = '';
   async function flipOffer(el, i, quiet) {
     const o = cur.offers[i];
     if (!o || o.flipped || !el.isConnected) return;
@@ -2718,17 +2832,21 @@
     const box = el.querySelector(`.offer[data-i="${i}"]`);
     if (!box) return;
     box.querySelector('.flip').classList.add('flipped');
-    await wait(360);
+    const rep = o.card.rep;
+    await wait(rep === 'UR' ? 440 : 360);
     box.querySelector('.card-stage').classList.add('revealed');
-    if ((o.card.rep === 'UR' || (o.card.rep === 'SSR' && (!quiet || !slamFiredThisBatch))) && animSpeed !== 'none') {
-      slamFiredThisBatch = true;
-      slam(o.card.rep);
-      FX.launchConfetti(o.card.rep);
+    if (animSpeed !== 'none' && (rep === 'UR' || rep === 'SSR')) {
+      const shouldSlam = rep === 'UR' || (!quiet || (TIER_RANK[rep] > (TIER_RANK[bestSlamTier] || 0)));
+      if (shouldSlam) {
+        bestSlamTier = rep;
+        slam(rep);
+        FX.launchConfetti(rep);
+      }
     }
-    await wait(180);
+    await wait(rep === 'UR' ? 540 : rep === 'SSR' ? 320 : 180);
     box.querySelector('.reveal-info').classList.remove('hidden');
     if (cur.offers.every((x) => x.flipped)) {
-      slamFiredThisBatch = false;
+      bestSlamTier = '';
       const h = el.querySelector('.flip-hint'); if (h) h.textContent = '';
       const fa = el.querySelector('[data-flipall]'); if (fa) fa.remove();
       checkTrophies();
@@ -3466,7 +3584,7 @@
 
       if (d.approved) {
         if (['SR', 'SSR', 'UR'].includes(d.tier) && animSpeed !== 'none') setTimeout(() => FX.launchConfetti(d.tier), ms(280));
-        if (d.tier === 'UR' && animSpeed !== 'none') setTimeout(() => slam('UR'), ms(180));
+        if ((d.tier === 'UR' || d.tier === 'SSR') && animSpeed !== 'none') setTimeout(() => slam(d.tier), ms(180));
         if (!d.awarded) {
           d.awarded = true;
           mem.points += d.earn;
@@ -5814,6 +5932,18 @@
     });
 
     document.addEventListener('click', (e) => {
+      const navA = e.target.closest('a[href^="#"]');
+      if (navA) {
+        const targetRoute = navA.getAttribute('href').slice(1);
+        if (['home', 'draw', 'dex', 'trophy', 'market'].includes(targetRoute)) {
+          // Ensure clicking Home/Market/etc. ALWAYS navigates even if location.hash was already synced
+          if (route !== targetRoute) {
+            e.preventDefault();
+            go(targetRoute);
+            return;
+          }
+        }
+      }
       const eq = e.target.closest('[data-elig-q]');
       if (eq) {
         e.stopPropagation();

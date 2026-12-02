@@ -10,8 +10,26 @@
   const reducedMotion = () =>
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* -------------------- 1. CONFETTI CELEBRATION -------------------- */
+  /* -------------------- 1. CONFETTI & PRISMATIC STARBURST FX -------------------- */
   let confRaf = null;
+  let confTimers = [];
+  function clearConfTimers() {
+    while (confTimers.length) clearTimeout(confTimers.pop());
+  }
+
+  function drawStar(ctx, r) {
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const rad = i % 2 === 0 ? r : r * 0.34;
+      const a = (i * Math.PI) / 4;
+      const x = Math.cos(a) * rad;
+      const y = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+
   function launchConfetti(tier) {
     if (reducedMotion()) return;
     const canvas = document.getElementById('confettiCanvas');
@@ -25,31 +43,54 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const palettes = {
-      UR:  ['#FF5E7E', '#FF9F43', '#FFE055', '#4ADE80', '#38BDF8', '#A78BFA', '#F472B6', '#FFFFFF'],
-      SSR: ['#B88625', '#F0C75E', '#FFF1B8', '#D9A84E', '#FFFFFF'],
+      UR:  ['#FF4D8D', '#FF9F43', '#FFE055', '#4ADE80', '#38BDF8', '#A78BFA', '#F472B6', '#FFFFFF'],
+      SSR: ['#B88625', '#F0C75E', '#FFF3C4', '#E5B44A', '#FFFFFF'],
       SR:  ['#6D4EE3', '#A78BFA', '#DDD6FE', '#C084FC', '#FFFFFF'],
       R:   ['#2B6DD6', '#5B9BFF', '#93C5FD', '#E0F2FE'],
     };
     const colors = palettes[tier] || palettes.SR;
     const isUR = tier === 'UR';
-    const count = isUR ? 160 : tier === 'SSR' ? 92 : tier === 'SR' ? 56 : 36;
-    const maxFrames = isUR ? 260 : tier === 'SSR' ? 195 : 165;
-    const fadeStart = isUR ? 135 : 80;
+    const isSSR = tier === 'SSR';
+    const count = isUR ? 210 : isSSR ? 120 : tier === 'SR' ? 60 : 36;
+    const maxFrames = isUR ? 340 : isSSR ? 245 : 170;
+    const fadeStart = isUR ? 195 : isSSR ? 130 : 85;
 
-    const pieces = Array.from({ length: count }, () => ({
-      x: W * (0.14 + Math.random() * 0.72),
-      y: H * (0.20 + Math.random() * 0.22),
-      vx: (Math.random() - 0.5) * (isUR ? 13 : 11),
-      vy: -(isUR ? 7.2 : 6) - Math.random() * (isUR ? 10 : 8.5),
-      w: (isUR ? 6 : 5) + Math.random() * 6,
-      h: 3.5 + Math.random() * 4,
-      rot: Math.random() * Math.PI * 2,
-      vrot: (Math.random() - 0.5) * 0.26,
-      color: colors[Math.floor(Math.random() * colors.length)],
-      alpha: 1,
-    }));
+    const makePiece = (cx, cy, spreadX, boostY) => {
+      const isStar = isUR ? Math.random() < 0.32 : isSSR ? Math.random() < 0.18 : false;
+      const angle = Math.random() * Math.PI * 2;
+      const spd = (isUR ? 4.5 : 3.5) + Math.random() * (isUR ? 10.5 : 8.5);
+      return {
+        x: cx + (Math.random() - 0.5) * spreadX,
+        y: cy + (Math.random() - 0.5) * 40,
+        vx: Math.cos(angle) * spd * (isStar ? 1.15 : 1),
+        vy: Math.sin(angle) * spd * 0.65 - boostY - Math.random() * (isUR ? 7.5 : 5.5),
+        w: (isUR ? 6.5 : 5) + Math.random() * 6.5,
+        h: 3.5 + Math.random() * 4.2,
+        r: (isUR ? 5.5 : 4.5) + Math.random() * 5.5,
+        isStar,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * (isUR ? 0.30 : 0.24),
+        twinkle: Math.random() * Math.PI * 2,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: 1,
+      };
+    };
+
+    const pieces = Array.from({ length: count }, () =>
+      makePiece(W * 0.5, H * 0.34, W * 0.56, isUR ? 5.5 : 4.5)
+    );
 
     if (confRaf) cancelAnimationFrame(confRaf);
+    clearConfTimers();
+    // Second celebratory starburst wave for UR so the spectacle feels lush and unhurried!
+    if (isUR) {
+      confTimers.push(setTimeout(() => {
+        for (let i = 0; i < 95; i++) {
+          pieces.push(makePiece(W * (0.28 + Math.random() * 0.44), H * 0.26, W * 0.32, 6.2));
+        }
+      }, 480));
+    }
+
     let frame = 0;
     function tick() {
       frame++;
@@ -58,18 +99,26 @@
       for (const p of pieces) {
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += isUR ? 0.21 : 0.25;
-        p.vx *= 0.992;
+        p.vy += isUR ? 0.17 : isSSR ? 0.21 : 0.24;
+        p.vx *= 0.991;
         p.rot += p.vrot;
-        if (frame > fadeStart) p.alpha -= isUR ? 0.011 : 0.016;
-        if (p.alpha > 0.02 && p.y < H + 50) {
+        p.twinkle += 0.22;
+        if (frame > fadeStart) p.alpha -= isUR ? 0.0085 : isSSR ? 0.012 : 0.016;
+        if (p.alpha > 0.02 && p.y < H + 60) {
           alive++;
           ctx.save();
-          ctx.globalAlpha = Math.max(0, p.alpha);
+          const flick = p.isStar ? 0.72 + 0.28 * Math.sin(p.twinkle) : 1;
+          ctx.globalAlpha = Math.max(0, p.alpha * flick);
           ctx.translate(p.x, p.y);
           ctx.rotate(p.rot);
           ctx.fillStyle = p.color;
-          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          if (p.isStar) {
+            ctx.shadowColor = p.color;
+            ctx.shadowBlur = 10;
+            drawStar(ctx, p.r);
+          } else {
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          }
           ctx.restore();
         }
       }
@@ -79,6 +128,72 @@
         ctx.clearRect(0, 0, W, H);
         confRaf = null;
       }
+    }
+    confRaf = requestAnimationFrame(tick);
+  }
+
+  /* Soft luminous motes rising out of the torn envelope seam (rainbow for UR, mixed palette for multi-pull!) */
+  function launchEnvelopeMotes(colors, intensity = 'normal') {
+    if (reducedMotion() || !Array.isArray(colors) || !colors.length) return;
+    const canvas = document.getElementById('confettiCanvas');
+    const env = document.getElementById('envelope');
+    if (!canvas || !env) return;
+    const rect = env.getBoundingClientRect();
+    if (!rect.width) return;
+    const ctx = canvas.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const isUR = intensity === 'UR';
+    const count = isUR ? 78 : intensity === 'SSR' ? 46 : 28;
+    const maxFrames = isUR ? 130 : 95;
+    const seamY = rect.top + rect.height * 0.14;
+    const motes = Array.from({ length: count }, () => ({
+      x: rect.left + rect.width * (0.08 + Math.random() * 0.84),
+      y: seamY + (Math.random() - 0.5) * 14,
+      vx: (Math.random() - 0.5) * (isUR ? 3.8 : 2.6),
+      vy: -(isUR ? 2.4 : 1.7) - Math.random() * (isUR ? 4.4 : 3.2),
+      r: (isUR ? 3.2 : 2.4) + Math.random() * (isUR ? 4.8 : 3.4),
+      star: isUR ? Math.random() < 0.55 : Math.random() < 0.3,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.18,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      alpha: 0.95,
+    }));
+
+    if (confRaf) cancelAnimationFrame(confRaf);
+    clearConfTimers();
+    let frame = 0;
+    function tick() {
+      frame++;
+      ctx.clearRect(0, 0, W, H);
+      let alive = 0;
+      for (const m of motes) {
+        m.x += m.vx;
+        m.y += m.vy;
+        m.vy *= 0.985;
+        m.rot += m.vrot;
+        if (frame > maxFrames * 0.45) m.alpha -= 0.022;
+        if (m.alpha > 0.02 && m.y > -30) {
+          alive++;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, m.alpha);
+          ctx.translate(m.x, m.y);
+          ctx.rotate(m.rot);
+          ctx.fillStyle = m.color;
+          ctx.shadowColor = m.color;
+          ctx.shadowBlur = isUR ? 14 : 9;
+          if (m.star) drawStar(ctx, m.r);
+          else { ctx.beginPath(); ctx.arc(0, 0, m.r * 0.55, 0, Math.PI * 2); ctx.fill(); }
+          ctx.restore();
+        }
+      }
+      if (alive > 0 && frame < maxFrames) confRaf = requestAnimationFrame(tick);
+      else { ctx.clearRect(0, 0, W, H); confRaf = null; }
     }
     confRaf = requestAnimationFrame(tick);
   }
@@ -460,6 +575,7 @@
 
   window.USCCG_FX = {
     launchConfetti,
+    launchEnvelopeMotes,
     burnCardToAsh,
     stopAsh,
     renderApprovalPNG,
