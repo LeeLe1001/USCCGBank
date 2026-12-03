@@ -1,0 +1,612 @@
+/* ==========================================================================
+   USCCG Bank · Shared Dialog Sheet, Card Detail, Post Office & Audit Log
+   ========================================================================== */
+
+@layer dialogs {
+  /* ---------------- Shared Dialog Sheet & Sticky Chrome ---------------- */
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .sheet {
+    width: min(560px, calc(100vw - 24px));
+    max-height: min(88dvh, 820px);
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: var(--letter);
+    color: var(--ink);
+    box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6);
+    overscroll-behavior: contain;
+    overflow-y: auto;
+  }
+
+  .sheet-dark {
+    width: min(680px, calc(100vw - 24px));
+    background: linear-gradient(165deg, #141822 0%, #0D1017 100%);
+    color: var(--tx);
+    border: 1px solid rgba(232, 199, 122, 0.22);
+  }
+
+  .sheet-wide {
+    width: min(820px, calc(100vw - 24px));
+  }
+
+  /* Unified Top-Layer Entry & Exit Transitions (Chrome/Edge native + [data-closing] fallback) */
+  dialog.sheet {
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 0.24s;
+    transition-timing-function: var(--ease-out);
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.sheet[open]:where(:not([data-closing])) {
+    opacity: 1;
+  }
+
+  @starting-style {
+    dialog.sheet[open]:where(:not([data-closing])) {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.sheet {
+      transform: translateY(12px) scale(0.96);
+    }
+
+    dialog.sheet[open]:where(:not([data-closing])) {
+      transform: translateY(0) scale(1);
+    }
+
+    @starting-style {
+      dialog.sheet[open]:where(:not([data-closing])) {
+        transform: translateY(12px) scale(0.96);
+      }
+    }
+  }
+
+  dialog.sheet.is-dragging {
+    transition: none !important;
+  }
+
+  dialog.sheet::backdrop {
+    background: rgba(5, 6, 9, 0);
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+    transition-property: background-color, backdrop-filter, display, overlay;
+    transition-duration: 0.24s;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.sheet[open]:where(:not([data-closing]))::backdrop {
+    background: rgba(5, 6, 9, 0.74);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  @starting-style {
+    dialog.sheet[open]:where(:not([data-closing]))::backdrop {
+      background: rgba(5, 6, 9, 0);
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+    }
+  }
+
+  .sheet-chrome {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    height: 0;
+    overflow: visible;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+
+  .sheet-grab {
+    display: none;
+  }
+
+  .sheet-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 2;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--ink-2);
+    background: rgba(255, 255, 255, 0.7);
+  }
+
+  .sheet-close.dark {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--tx-2);
+  }
+
+  .sheet-close.dark:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: var(--tx);
+  }
+
+  .sheet-chrome .sheet-close {
+    position: relative;
+    top: auto;
+    right: auto;
+    pointer-events: auto;
+    margin: 12px 12px 0 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    transition: transform 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .sheet-chrome .sheet-close::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+  }
+
+  .sheet-chrome .sheet-close:active {
+    transform: scale(0.92);
+  }
+
+  .sheet-chrome.light .sheet-close {
+    background: rgba(251, 248, 242, 0.9);
+    color: var(--ink);
+    border: 1px solid rgba(16, 34, 63, 0.14);
+  }
+
+  .sheet-chrome .sheet-close.dark {
+    background: rgba(20, 24, 34, 0.86);
+    color: var(--tx);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  /* ---------------- Card Detail, Held Card & Share Poster ---------------- */
+  .cd {
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .cd .card-img {
+    width: min(360px, 100%);
+    aspect-ratio: var(--card-ratio);
+    object-fit: cover;
+    border-radius: var(--r-md);
+    box-shadow: 0 22px 40px -16px rgba(0, 0, 0, 0.55);
+    margin-bottom: 20px;
+  }
+
+  .cd-refer-row {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .cd-act-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .cd-rec {
+    width: 100%;
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #F4F0E7;
+    border: 1.5px solid #E5DECF;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .cd-rec.b-UR {
+    background: linear-gradient(135deg, #FFF7FB, #FFFDF5 40%, #F3FBFF 75%, #FAF5FF) padding-box, var(--grad-ur) border-box;
+    border: 2px solid transparent;
+  }
+
+  .cd-rec.b-SSR { background: linear-gradient(135deg, #FBF3DE, #FFFBF1); border-color: #E2C77E; }
+  .cd-rec.b-SR { background: linear-gradient(135deg, #F3EEFF, #FBF9FF); border-color: #D4C4FA; }
+  .cd-rec.b-R { background: linear-gradient(135deg, #EDF4FE, #F9FBFF); border-color: #C3DAFA; }
+  .cd-rec.b-N { background: #F3F4F6; border-color: #DCDFE6; }
+
+  .cd-rec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .cd-rec-hero {
+    font-family: var(--serif);
+    font-size: 23px;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.15;
+  }
+
+  .cd-rec.b-UR .cd-rec-hero {
+    background: var(--grad-ur-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .cd-rec-perk { font-size: 12px; font-weight: 600; color: #7C2D68; }
+  .cd-rec.b-SSR .cd-rec-perk { color: #7C520C; }
+
+  .cd-rec-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+
+  .cd-rec-meta .ok { color: var(--green); font-weight: 600; }
+  .cd-rec-meta .muted { color: var(--ink-3); }
+
+  .cd-rec .cd-share-btn {
+    height: 38px;
+    padding: 0 18px;
+    font-size: 13px;
+    margin-top: 4px;
+    align-self: flex-start;
+  }
+
+  .held-cd .tier-row { justify-content: center; flex-wrap: wrap; gap: 8px; }
+
+  .held-clean-pill,
+  .held-yield-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: var(--r-pill);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #166534;
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(34, 197, 94, 0.32);
+  }
+
+  .held-yield-pill.paused {
+    color: #92400E;
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(245, 158, 11, 0.35);
+  }
+
+  .held-cd .sell-claw {
+    color: #9F1239;
+    background: rgba(190, 18, 60, 0.12);
+    border-color: rgba(190, 18, 60, 0.3);
+  }
+
+  .held-close-warn {
+    width: 100%;
+    margin: -6px 0 12px;
+    padding: 9px 12px;
+    border-radius: var(--r-sm);
+    text-align: left;
+    background: rgba(163, 40, 58, 0.06);
+    border: 1px solid rgba(163, 40, 58, 0.2);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: #7F1D1D;
+  }
+
+  .held-close-btn {
+    color: var(--red);
+    border-color: rgba(163, 40, 58, 0.35);
+  }
+
+  .held-close-btn:hover:not(:disabled) {
+    background: rgba(163, 40, 58, 0.08);
+    border-color: rgba(163, 40, 58, 0.6);
+  }
+
+  .held-close-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  @media (min-width: 641px) {
+    #eventDialog:has(.share-box) {
+      width: min(680px, 94vw);
+    }
+  }
+
+  .share-box { max-width: 100%; }
+
+  .share-poster-img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--r-sm);
+    box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(16, 34, 63, 0.12);
+  }
+
+  /* ---------------- Post Office Sorting Hub & Quarterly Crate ---------------- */
+  .post-box {
+    padding: 28px 26px 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .post-title {
+    font-family: var(--serif);
+    font-size: clamp(26px, 4vw, 34px);
+    font-weight: 500;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  .post-sub { font-size: 13.5px; color: var(--tx-2); margin-bottom: 18px; line-height: 1.5; }
+  .post-sub b { color: var(--gold-2); font-weight: 600; }
+
+  .post-odds {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px;
+    border-radius: var(--r-md);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--line);
+    margin-bottom: 20px;
+  }
+
+  .po-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--r-pill);
+    font-size: 11.5px;
+    color: var(--tx-2);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line);
+  }
+
+  .po-pill b { font-family: var(--mono); font-size: 11px; color: var(--tx); }
+  .po-pill.r-epic { border-color: rgba(168, 147, 255, 0.35); color: #CFC4FF; }
+  .po-pill.r-legend { border-color: rgba(240, 199, 94, 0.5); color: var(--gold-2); background: rgba(240, 199, 94, 0.08); }
+
+  .post-drop {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 11px;
+    margin-bottom: 22px;
+  }
+
+  .post-drop.q-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .post-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 10px 12px;
+    border-radius: var(--r-md);
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--line);
+    animation: post-pop 0.48s var(--ease-back) both;
+  }
+
+  .post-item .mini-env { width: 104px; max-width: 100%; box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.75); }
+  .post-item b { font-size: 12.5px; font-weight: 600; color: var(--tx); line-height: 1.25; }
+
+  .post-rarity {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: var(--r-pill);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--tx-3);
+  }
+
+  .post-item.r-rare { border-color: rgba(91, 155, 255, 0.35); }
+  .post-item.r-rare .post-rarity { background: rgba(91, 155, 255, 0.16); color: #8CBCFF; }
+  .post-item.r-epic { border-color: rgba(168, 147, 255, 0.5); background: linear-gradient(155deg, rgba(160, 139, 255, 0.12), rgba(255, 255, 255, 0.03)); }
+  .post-item.r-epic .post-rarity { background: rgba(168, 147, 255, 0.22); color: #D4C8FF; }
+
+  .post-item.r-legend {
+    border-color: rgba(240, 199, 94, 0.7);
+    background: linear-gradient(155deg, rgba(240, 199, 94, 0.18), rgba(160, 139, 255, 0.08));
+    box-shadow: 0 0 24px -8px rgba(240, 199, 94, 0.55);
+  }
+
+  .post-item.r-legend .post-rarity {
+    background: linear-gradient(135deg, #B8892E, #F0CF72);
+    color: #241905;
+    font-weight: 700;
+  }
+
+  .post-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+  .post-timer-line { margin-top: 12px; font-family: var(--mono); font-size: 12px; color: var(--tx-3); min-height: 16px; }
+
+  #postDialog.is-quarter {
+    border-color: rgba(240, 199, 94, 0.45);
+    box-shadow: 0 28px 90px rgba(0, 0, 0, 0.72), 0 0 60px -24px rgba(240, 199, 94, 0.35);
+  }
+
+  #postDialog.is-quarter .post-title {
+    background: linear-gradient(180deg, #FFF7DA, #E8C77A);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* ---------------- Activity & Audit Log Modal ---------------- */
+  .log-box { padding: 28px 26px 26px; display: flex; flex-direction: column; gap: 14px; }
+  .log-head { padding-right: 44px; }
+  .log-head h2 { font-family: var(--serif); font-size: clamp(24px, 4vw, 31px); font-weight: 500; margin-top: 2px; }
+  .log-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .log-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 46dvh;
+    overflow-y: auto;
+    padding: 10px;
+    border-radius: 13px;
+    background: rgba(0, 0, 0, 0.34);
+    border: 1px solid var(--line);
+  }
+
+  .log-row {
+    padding: 9px 11px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12.5px;
+  }
+
+  .log-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--mono); font-size: 10.5px; color: var(--tx-3); }
+  .log-cat { padding: 1px 7px; border-radius: var(--r-pill); font-weight: 600; background: rgba(255, 255, 255, 0.07); color: var(--tx-2); }
+  .log-cat.c-apply, .log-cat.c-recon { background: rgba(91, 155, 255, 0.16); color: #95C3FF; }
+  .log-cat.c-credit { background: rgba(63, 179, 127, 0.16); color: #7EE4B1; }
+  .log-cat.c-event { background: rgba(224, 90, 90, 0.18); color: #FF9E9E; }
+  .log-cat.c-market, .log-cat.c-mail { background: rgba(232, 199, 122, 0.16); color: var(--gold-2); }
+  .log-msg { color: var(--tx); line-height: 1.45; word-break: break-word; }
+  .log-deltas { display: flex; gap: 8px; font-family: var(--mono); font-size: 11px; }
+  .log-deltas .pos { color: #67D9A2; }
+  .log-deltas .neg { color: #FF9494; }
+
+  /* ---------------- Mobile Bottom Sheet & Responsive Dialogs ---------------- */
+  @media (max-width: 640px) {
+    dialog.sheet:not(.sheet-center) {
+      margin: auto 0 0 0;
+      width: 100%;
+      max-width: 100%;
+      max-height: calc(90dvh - env(safe-area-inset-top, 0px));
+      border-radius: 22px 22px 0 0;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      transition-duration: 0.28s;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      dialog.sheet:not(.sheet-center) { transform: translateY(100%); }
+      dialog.sheet:not(.sheet-center)[open]:where(:not([data-closing])) { transform: translateY(0); }
+
+      @starting-style {
+        dialog.sheet:not(.sheet-center)[open]:where(:not([data-closing])) { transform: translateY(100%); }
+      }
+    }
+
+    dialog.sheet:not(.sheet-center) .sheet-chrome {
+      height: 46px;
+      padding: 6px 12px 0;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, rgba(16, 20, 29, 0.96) 76%, rgba(16, 20, 29, 0));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      pointer-events: auto;
+    }
+
+    dialog.sheet:not(.sheet-center) .sheet-chrome.light {
+      background: linear-gradient(180deg, rgba(251, 248, 242, 0.97) 76%, rgba(251, 248, 242, 0));
+    }
+
+    dialog.sheet:not(.sheet-center) .sheet-grab {
+      display: block;
+      width: 42px;
+      height: 4.5px;
+      border-radius: var(--r-pill);
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    dialog.sheet:not(.sheet-center) .sheet-chrome.light .sheet-grab {
+      background: rgba(16, 34, 63, 0.22);
+    }
+
+    dialog.sheet:not(.sheet-center) .sheet-chrome .sheet-close {
+      position: absolute;
+      right: 10px;
+      top: 4px;
+      margin: 0;
+      width: 40px;
+      height: 40px;
+      font-size: 15px;
+    }
+
+    dialog.sheet:not(.sheet-center) :is(.cal-box, .lounge-box, .data-box, .post-box, .bld-box, .log-box) {
+      padding: 8px 18px 24px;
+      gap: 18px;
+    }
+
+    dialog.sheet:not(.sheet-center) :is(.cd, .ev-box) {
+      padding-top: 8px;
+    }
+
+    dialog.sheet:not(.sheet-center) :is(.cal-head, .lounge-head, .bld-head, .log-head, .data-head) {
+      padding-right: 0;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .post-drop,
+    .post-drop.q-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .post-item .mini-env { width: 88px; }
+  }
+
+  @media (pointer: coarse) {
+    .sheet-chrome .sheet-close {
+      min-width: 42px;
+      min-height: 42px;
+    }
+  }
+}

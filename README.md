@@ -19,7 +19,8 @@ A bilingual (中文 / English) US credit card gacha & credit-building simulator 
 
 ## Architecture
 
-- **Frontend**: Zero-build static HTML/CSS/Vanilla JS (`index.html`, `styles.css`, `js/`, `data/`, `assets/`).
+- **Frontend**: Zero-build static HTML/CSS/Vanilla JS (`index.html`, `css/`, `js/`, `data/`, `assets/`).
+  - Stylesheets are split into 17 domain modules under `css/` using native CSS Cascade Layers (`@layer reset, tokens, base, layout, components, views, dialogs, effects, utilities`) and loaded in parallel via `<link>` tags — zero bundler required. Validate architecture hygiene anytime with `python3 scripts/check_css.py`.
 - **Backend**: [Cloudflare Pages Functions](functions/api/) + [Cloudflare D1 SQLite](schema.sql).
 - **Auto-Deploy**: Connected directly to Cloudflare Pages — every `git push` to `main` deploys automatically without deleting players' local browser saves.
 

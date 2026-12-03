@@ -1,0 +1,123 @@
+/* ==========================================================================
+   USCCG Bank · Design Tokens & Cascade Layer Order
+   Single source of truth for colors, surfaces, typography, motion, and z-index.
+   ========================================================================== */
+
+@layer reset, tokens, base, layout, components, views, dialogs, effects, utilities;
+
+@layer tokens {
+  :root {
+    /* Dark vault surfaces & borders */
+    --bg: #0B0D12;
+    --panel: rgba(255, 255, 255, 0.035);
+    --panel-2: rgba(255, 255, 255, 0.06);
+    --line: rgba(255, 255, 255, 0.09);
+    --line-2: rgba(255, 255, 255, 0.16);
+
+    /* Dark surface typography */
+    --tx: #EDE7DC;
+    --tx-2: #B5B0A6;
+    --tx-3: #7E828C;
+
+    /* Paper letter surfaces & inks */
+    --letter: #FBF8F2;
+    --ink: #16181D;
+    --ink-2: #4A4F59;
+    --ink-3: #8A8E96;
+    --hair: #E6E0D4;
+
+    /* Brand & accent palette */
+    --navy: #10223F;
+    --navy-2: #1B355E;
+    --gold: #C9A55C;
+    --gold-2: #E8C77A;
+    --green: #1E7A55;
+    --red: #A3283A;
+    --glow: #E8C35A;
+
+    /* Semantic status palette */
+    --ok: #5FD3A0;
+    --warn: #E8C77A;
+    --bad: #F08A84;
+    --ok-a: rgba(95, 211, 160, 0.14);
+    --warn-a: rgba(232, 199, 122, 0.14);
+    --bad-a: rgba(240, 138, 132, 0.14);
+
+    /* Shared signature gradients & textures */
+    --grad-gold: linear-gradient(180deg, #F5E4BB 0%, #D7B163 100%);
+    --grad-gold-diag: linear-gradient(135deg, #F0CF72, #C49438);
+    --grad-ur: linear-gradient(
+      110deg,
+      #FF5E7E,
+      #FFAE42 22%,
+      #FFE45E 42%,
+      #4ADE80 60%,
+      #38BDF8 78%,
+      #A78BFA 92%,
+      #F472B6
+    );
+    --grad-ur-text: linear-gradient(100deg, #C81E68, #C96B16 28%, #1E7A55 56%, #2563EB 80%, #7C3AED);
+    --grad-ur-sheen: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 94, 126, 0.28) 20%,
+      rgba(255, 228, 94, 0.38) 38%,
+      rgba(255, 255, 255, 0.74) 50%,
+      rgba(56, 189, 248, 0.38) 64%,
+      rgba(167, 139, 250, 0.32) 80%,
+      transparent 100%
+    );
+    --grad-shimmer: linear-gradient(
+      105deg,
+      rgba(255, 255, 255, 0.03) 25%,
+      rgba(232, 199, 122, 0.09) 50%,
+      rgba(255, 255, 255, 0.03) 75%
+    );
+    --tex-paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='0.09'/%3E%3C/svg%3E");
+
+    /* Typography */
+    --serif: 'Newsreader', 'Iowan Old Style', Georgia, 'Songti SC', serif;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+    /* Motion & animation speed scaling */
+    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --anim-scale: 1;
+
+    /* Layout & shape constants */
+    --header-h: 68px;
+    --header-h-sm: 60px;
+    --wrap-max: 1120px;
+    --card-ratio: 1.586;
+    --r-sm: 10px;
+    --r-md: 14px;
+    --r-lg: 18px;
+    --r-pill: 999px;
+
+    /* Layering / z-index scale */
+    --z-bg: -1;
+    --z-veil: 45;
+    --z-header: 50;
+    --z-dock: 60;
+    --z-popover: 80;
+    --z-flash: 94;
+    --z-slam: 95;
+    --z-confetti: 96;
+    --z-trophy: 110;
+    --z-fly: 120;
+    --z-toast: 130;
+    --z-offline: 180;
+    --z-grain: 200;
+    --z-loader: 9999;
+  }
+
+  :root[data-speed="slow"] { --anim-scale: 1.5; }
+  :root[data-speed="fast"] { --anim-scale: 0.45; }
+  :root[data-speed="none"] { --anim-scale: 0.001; }
+
+  /* Semantic status helpers */
+  .st-ok { --sc: var(--ok); --sc-a: var(--ok-a); }
+  .st-warn { --sc: var(--warn); --sc-a: var(--warn-a); }
+  .st-danger { --sc: var(--bad); --sc-a: var(--bad-a); }
+}

@@ -1,0 +1,487 @@
+/* ==========================================================================
+   USCCG Bank · Draw Stage & Batch Reveal Parade Theater
+   Envelope Type Selector, Locked Stage Track, Pull Switch, Empty & Rest Veil,
+   and Sequential One-by-One Batch Reveal Parade.
+   ========================================================================== */
+
+@layer views {
+  /* ---------------- Draw Shell & Type Bar ---------------- */
+  .view-draw {
+    padding-bottom: 32px;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
+  .type-bar {
+    display: flex;
+    gap: 8px;
+    padding: 6px 16px 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: safe center;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .type-bar::-webkit-scrollbar { display: none; }
+
+  .type-pill {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 38px;
+    padding: 0 14px 0 6px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--line);
+    background: var(--panel);
+    font-size: 13px;
+    color: var(--tx-2);
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .type-pill .mini-env {
+    width: 34px;
+    border-radius: 3px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+  }
+
+  .type-pill b { font-family: var(--mono); font-size: 12px; color: var(--tx); }
+  .type-pill:hover { border-color: var(--line-2); color: var(--tx); }
+
+  .type-pill.active {
+    border-color: rgba(232, 199, 122, 0.6);
+    background: rgba(232, 199, 122, 0.1);
+    color: var(--tx);
+  }
+
+  .type-exp {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: var(--r-pill);
+    background: rgba(232, 174, 72, 0.2);
+    color: #F5CE75;
+    border: 1px solid rgba(232, 174, 72, 0.4);
+  }
+
+  .type-exp.urgent {
+    background: rgba(224, 90, 90, 0.22);
+    color: #FFA2A2;
+    border-color: rgba(224, 90, 90, 0.45);
+  }
+
+  /* ---------------- Main Draw Stage (Locked 1fr Track Prevents Drift) ---------------- */
+  .stage {
+    position: relative;
+    min-height: calc(100dvh - 180px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 16px;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
+  .stage > .env-scene,
+  .stage > .letter-scene,
+  .stage > .draw-empty {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  /* ---------------- Pull Quantity / One-Click Switch ---------------- */
+  .pull-switch {
+    margin-top: 16px;
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 22px;
+    max-width: min(100%, 94vw);
+    background: var(--panel);
+    border: 1px solid var(--line);
+  }
+
+  .pull-btn {
+    height: 36px;
+    padding: 0 18px;
+    border-radius: var(--r-pill);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--tx-2);
+    transition: background 0.18s, color 0.18s;
+    white-space: nowrap;
+  }
+
+  .pull-btn:hover { color: var(--tx); }
+  .pull-btn.active { background: var(--grad-gold); color: #1A150B; }
+  .pull-btn.short { opacity: 0.55; }
+
+  .pull-btn.open-all-btn {
+    background: linear-gradient(135deg, rgba(240, 199, 94, 0.2), rgba(217, 168, 78, 0.12));
+    border-color: rgba(240, 199, 94, 0.55);
+    color: #F7DFA0;
+    font-weight: 600;
+  }
+
+  .pull-btn.open-all-btn:hover {
+    background: linear-gradient(135deg, #F5E2B0, #D9B05B);
+    color: #161108;
+    border-color: transparent;
+  }
+
+  .pull-btn.open-every-btn {
+    background: linear-gradient(135deg, rgba(245, 224, 168, 0.94), rgba(215, 174, 92, 0.92));
+    border-color: rgba(255, 240, 198, 0.72);
+    color: #1A1308;
+    font-weight: 700;
+    box-shadow: 0 6px 18px -6px rgba(232, 199, 122, 0.65);
+  }
+
+  .pull-btn.open-every-btn:hover {
+    transform: translateY(-1px);
+    background: linear-gradient(135deg, #FFF0C4, #E3BC67);
+    color: #120D05;
+    box-shadow: 0 10px 22px -6px rgba(240, 199, 94, 0.85);
+  }
+
+  /* ---------------- Empty State & Full-Bleed Rest Veil ---------------- */
+  .draw-empty {
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+  }
+
+  .draw-empty h2 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 30px;
+    margin-top: 18px;
+  }
+
+  .draw-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .regen {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--tx-3);
+  }
+
+  .rest-veil {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 64px;
+    bottom: 0;
+    z-index: var(--z-veil);
+    display: grid;
+    place-items: center;
+    padding: 24px 18px;
+    background: radial-gradient(ellipse at 50% 45%, rgba(20, 25, 38, 0.82), rgba(8, 10, 15, 0.92));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .rest-card {
+    width: min(440px, 100%);
+    padding: 30px 26px;
+    border-radius: 22px;
+    text-align: center;
+    background: linear-gradient(165deg, rgba(24, 29, 41, 0.96), rgba(14, 17, 24, 0.98));
+    border: 1px solid rgba(232, 199, 122, 0.34);
+    box-shadow: 0 34px 70px rgba(0, 0, 0, 0.65);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .rest-card h2 { font-family: var(--serif); font-size: clamp(26px, 4.5vw, 32px); font-weight: 500; }
+  .rest-card .regen { font-size: 13.5px; color: var(--tx-2); line-height: 1.55; max-width: 34ch; margin-bottom: 4px; }
+
+  .rest-ring {
+    position: relative;
+    width: 136px;
+    height: 136px;
+    margin-bottom: 4px;
+  }
+
+  .rest-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+  .rest-ring circle { fill: none; stroke-width: 5; }
+  .rr-track { stroke: rgba(255, 255, 255, 0.07); }
+
+  .rr-fill {
+    stroke: var(--gold-2);
+    stroke-linecap: round;
+    stroke-dasharray: 326.73;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1s linear;
+    filter: drop-shadow(0 0 6px rgba(232, 199, 122, 0.55));
+  }
+
+  .rr-num {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .rr-num b { font-family: var(--mono); font-size: 25px; font-weight: 600; letter-spacing: 0.02em; }
+  .rr-num small { font-size: 10.5px; color: var(--tx-3); }
+
+  /* ---------------- Sequential One-by-One Batch Reveal Parade ---------------- */
+  .parade-shell {
+    width: min(580px, 100%);
+    min-width: 0;
+    max-width: 100%;
+    padding: 24px 24px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-x: clip;
+  }
+
+  .parade-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .parade-title-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .parade-kicker { font-family: var(--mono); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; color: var(--ink-3); }
+
+  .parade-counter {
+    font-family: var(--mono);
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--navy);
+    line-height: 1.2;
+  }
+
+  .parade-skip-btn {
+    min-block-size: 38px;
+    padding: 6px 15px;
+    border-radius: var(--r-pill);
+    flex-shrink: 0;
+    border: 1px solid #CFC6B4;
+    background: #F5F1E8;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--navy);
+    transition: background 0.16s, transform 0.14s;
+  }
+
+  .parade-skip-btn:hover { background: #EBE4D6; transform: translateY(-1px); }
+
+  .parade-dots {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .p-dot {
+    width: 18px;
+    height: 5px;
+    border-radius: var(--r-pill);
+    background: rgba(16, 34, 63, 0.13);
+    transition: background 0.25s, transform 0.25s, box-shadow 0.25s;
+  }
+
+  .p-dot.active { background: var(--navy); transform: scaleY(1.45); }
+  .p-dot.done.t-N { background: #9AA3B2; }
+  .p-dot.done.t-R { background: #3B82F6; }
+  .p-dot.done.t-SR { background: #8B5CF6; }
+  .p-dot.done.t-SSR { background: #E0A92E; box-shadow: 0 0 8px rgba(224, 169, 46, 0.6); }
+
+  .p-dot.done.t-UR {
+    background: linear-gradient(90deg, #FF5E7E, #FFE45E, #4ADE80, #38BDF8, #A78BFA);
+    box-shadow: 0 0 10px rgba(236, 72, 153, 0.65);
+  }
+
+  .parade-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-height: 360px;
+    justify-content: center;
+  }
+
+  .parade-spotlight {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .parade-card-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .parade-card-wrap .card-stage {
+    max-width: 340px;
+    width: 100%;
+    margin-bottom: 18px;
+  }
+
+  .parade-enter { animation: parade-in calc(0.32s * var(--anim-scale, 1)) cubic-bezier(0.18, 1.08, 0.32, 1) both; }
+  .parade-exit { animation: parade-out calc(0.16s * var(--anim-scale, 1)) ease-in forwards; }
+
+  .parade-meta {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    transition: opacity 0.24s ease, transform 0.28s var(--ease-out);
+  }
+
+  .parade-meta.hidden { opacity: 0; transform: translateY(10px); }
+  .parade-issuer { font-family: var(--mono); font-size: 0.8rem; font-weight: 600; color: var(--ink-3); letter-spacing: 0.04em; }
+
+  .parade-name {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(1.25rem, 1rem + 1.4vw, 1.65rem);
+    line-height: 1.22;
+    color: var(--navy);
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  .parade-stats {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--hair);
+    border-bottom: 1px solid var(--hair);
+    margin-top: 2px;
+  }
+
+  .parade-stats > span { padding: 10px 6px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .parade-stats > span + span { border-left: 1px solid var(--hair); }
+  .parade-stats small { font-size: 0.78rem; color: var(--ink-3); }
+  .parade-stats b { font-size: 0.92rem; font-weight: 700; color: var(--ink); line-height: 1.3; overflow-wrap: break-word; }
+
+  .parade-tap-hint {
+    margin-top: 14px;
+    font-size: 0.82rem;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+
+  .parade-tray {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding-top: 14px;
+    border-top: 1px solid var(--hair);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .parade-tally { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 22px; }
+
+  .parade-thumbs {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    contain: inline-size;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .parade-thumbs::-webkit-scrollbar { display: none; }
+
+  .p-thumb {
+    flex: 0 0 auto;
+    width: 52px;
+    aspect-ratio: var(--card-ratio);
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1.5px solid #D5CEC0;
+    background: #142238;
+    animation: pop 0.28s var(--ease-back) both;
+  }
+
+  .p-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .p-thumb.t-R { border-color: #3B82F6; }
+  .p-thumb.t-SR { border-color: #8B5CF6; }
+  .p-thumb.t-SSR { border-color: #E0A92E; box-shadow: 0 0 10px rgba(224, 169, 46, 0.45); }
+  .p-thumb.t-UR { border-color: #EC4899; box-shadow: 0 0 12px rgba(236, 72, 153, 0.6); }
+
+  /* ---------------- Responsive Breakpoints ---------------- */
+  @media (max-width: 900px) {
+    .rest-veil {
+      top: 60px;
+      bottom: 86px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .view-draw {
+      padding-top: calc(70px + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .view-draw .stage {
+      min-height: calc(100dvh - 196px);
+      padding: 12px 12px 24px;
+    }
+
+    .view-draw .env-scene {
+      padding-top: clamp(46px, 9.5dvh, 88px);
+      padding-bottom: 8px;
+    }
+
+    .view-draw .envelope { width: min(520px, 92vw); }
+    .view-draw .env-letter.out { transform: translateY(-40%); }
+    .view-draw .env-hint { font-size: 12.5px; letter-spacing: 0.1em; margin-top: 12px; }
+    .view-draw .letter-scene { padding-top: 6px; }
+    .pull-btn { height: 40px; padding: 0 16px; }
+  }
+
+  @media (max-width: 560px) {
+    .stage { min-height: calc(100dvh - 220px); }
+    .view-draw .envelope { width: min(520px, 94vw); aspect-ratio: 1.54; }
+    .view-draw .env-letter.out { transform: translate3d(0, -48%, 10px) rotateX(-4deg); }
+
+    .parade-shell { padding: 18px 14px 16px; gap: 12px; }
+    .parade-body { min-height: 310px; }
+    .parade-card-wrap .card-stage { max-width: 280px; margin-bottom: 14px; }
+    .parade-stats > span { padding: 8px 4px; }
+    .parade-stats b { font-size: 0.86rem; }
+  }
+}

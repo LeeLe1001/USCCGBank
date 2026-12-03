@@ -3207,22 +3207,21 @@
     }).join('');
   }
 
-  const OPEN_ALL_MAX_CARDS = 30;
+  const OPEN_ALL_MAX_ENVS = 30;
   const EVERY_ORDER = ['standard', 'hotel', 'airline', 'business', 'bank', 'archive', 'premium', 'jubilee', 'legend', 'refer'];
   let openAllRequested = false;
   let openEveryRequested = false;
 
-  // Single-type batch open preview: opens ONLY the currently selected envelope type (up to 30 cards/page)!
+  // Single-type batch open preview: opens ONLY the currently selected envelope type (up to 30 envelopes/batch)!
   function previewOpenAllBatch(type = selType) {
     const have = envCount(type);
     const cardPerEnv = ENV_TYPES[type]?.count || 1;
-    const maxEnvs = Math.max(1, Math.floor(OPEN_ALL_MAX_CARDS / cardPerEnv));
-    const envUsed = Math.min(have, maxEnvs);
+    const envUsed = Math.min(have, OPEN_ALL_MAX_ENVS);
     const cardsCount = envUsed * cardPerEnv;
     return { type, envUsed, cardsCount, remainingEnvs: Math.max(0, have - envUsed) };
   }
 
-  // All-types batch open preview: opens across ALL envelope types in rising prestige order (up to 30 cards/page)!
+  // All-types batch open preview: opens across ALL envelope types in rising prestige order (up to 30 envelopes/batch)!
   function previewOpenEverythingBatch() {
     let envUsed = 0;
     let cardsCount = 0;
@@ -3234,11 +3233,9 @@
       totalAll += have;
       typeCount++;
       const cardPerEnv = ENV_TYPES[k]?.count || 1;
-      for (let i = 0; i < have; i++) {
-        if (cardsCount > 0 && cardsCount + cardPerEnv > OPEN_ALL_MAX_CARDS) break;
-        envUsed++;
-        cardsCount += cardPerEnv;
-      }
+      const take = Math.min(have, Math.max(0, OPEN_ALL_MAX_ENVS - envUsed));
+      envUsed += take;
+      cardsCount += take * cardPerEnv;
     }
     return { envUsed, cardsCount, totalAll, typeCount, remainingEnvs: Math.max(0, totalAll - envUsed) };
   }
@@ -3656,11 +3653,9 @@
     return { bestTier, isMixed: false, moteColors: [TIER_GLOW[bestTier] || '#C4C9D4', '#FFFFFF'] };
   }
 
-  // Single-type batch open: consumes ONLY `type` envelopes (up to 30 cards per page).
+  // Single-type batch open: consumes ONLY `type` envelopes (up to 30 envelopes per batch).
   // For Standard mail: strict per-10 SR+ pity (Math.floor(envUsed / 10)); remainder <10 receives no pity!
   function buildOpenAllBatch(type = selType) {
-    const T = ENV_TYPES[type];
-    const cardPerEnv = T?.count || 1;
     const offers = [];
     let totalEnvs = 0;
     let nonStdEnvs = 0;
@@ -3672,8 +3667,7 @@
     const baseDay = Number(baseDate.slice(8, 10)) || 1;
     const nextDate = () => `${baseYM}-${String(Math.min(28, baseDay + Math.floor(offers.length / 2))).padStart(2, '0')}`;
 
-    while (envCount(type) > 0) {
-      if (offers.length > 0 && offers.length + cardPerEnv > OPEN_ALL_MAX_CARDS) break;
+    while (envCount(type) > 0 && totalEnvs < OPEN_ALL_MAX_ENVS) {
       if (type === 'refer') {
         const refItem = mem.referInbox.shift();
         const refCard = refItem && BY_ID[refItem.cardId];
@@ -3735,7 +3729,7 @@
     };
   }
 
-  // All-types batch open: consumes envelopes across ALL types in rising prestige order (up to 30 cards/page).
+  // All-types batch open: consumes envelopes across ALL types in rising prestige order (up to 30 envelopes/batch).
   // Preserves strict per-10 Standard SR+ pity ONLY on complete blocks of 10 standard envelopes!
   function buildOpenEverythingBatch() {
     const offers = [];
@@ -3752,10 +3746,8 @@
     const nextDate = () => `${baseYM}-${String(Math.min(28, baseDay + Math.floor(offers.length / 2))).padStart(2, '0')}`;
 
     for (const k of EVERY_ORDER) {
-      const T = ENV_TYPES[k];
-      const cardPerEnv = T?.count || 1;
-      while (envCount(k) > 0) {
-        if (offers.length > 0 && offers.length + cardPerEnv > OPEN_ALL_MAX_CARDS) break;
+      if (totalEnvs >= OPEN_ALL_MAX_ENVS) break;
+      while (envCount(k) > 0 && totalEnvs < OPEN_ALL_MAX_ENVS) {
         if (k === 'refer') {
           const refItem = mem.referInbox.shift();
           const refCard = refItem && BY_ID[refItem.cardId];
@@ -4496,6 +4488,13 @@
           : `${esc(t('appDateLbl'))} <b>${esc(cur.offers[0].date)}</b>`;
     const hasUnflipped = cur.offers.some((o) => !o.flipped);
     const remEnvAfterBatch = cur.isOpenEvery ? totalEnvelopes() : envCount(cur.type);
+    const canContinueBatch = Boolean(cur.isOpenAll && remEnvAfterBatch >= 1);
+    const nextBatchEnvs = Math.min(OPEN_ALL_MAX_ENVS, remEnvAfterBatch);
+    const nextBatchBtnHtml = canContinueBatch
+      ? (cur.isOpenEvery
+        ? `<button type="button" class="batch-next-btn" data-openevery-next>${esc(remEnvAfterBatch > nextBatchEnvs ? t('openEveryNextPage', { next: nextBatchEnvs, rem: remEnvAfterBatch }) : t('openEveryNextPageExact', { next: nextBatchEnvs }))}</button>`
+        : `<button type="button" class="batch-next-btn" data-openall-next>${esc(remEnvAfterBatch > nextBatchEnvs ? t('openAllNextPage', { next: nextBatchEnvs, rem: remEnvAfterBatch }) : t('openAllNextPageExact', { next: nextBatchEnvs }))}</button>`)
+      : '';
     const kicker = cur.isOpenEvery
       ? (cur.pityBlocks > 0 ? t('openEveryKickerPity', { n, p: cur.pityBlocks }) : t('openEveryKicker', { n }))
       : cur.isOpenAll
@@ -4534,10 +4533,13 @@
         ${(!isBatch || cur.pityBlocks > 0) ? `<p class="lt-kicker">${esc(kicker)}</p>` : ''}
         ${cur.boostedOffer ? `<span class="preq-boost-pill">${esc(t('preqBoostTag'))}</span>` : ''}
         ${batchSummaryHtml}
-        ${isMany ? `
+        ${(isMany || canContinueBatch) ? `
           <div class="preq-bar">
-            <span class="preq-bar-note">${esc(t('preqBarNote'))}${!isBatch && cur.newBonusPts ? esc(t('preqNewBonus', { pts: fmt(cur.newBonusPts) })) : ''}${cur.isOpenAll && remEnvAfterBatch > 0 ? ` · <b>${esc(cur.isOpenEvery ? t('openEveryRemNote', { rem: remEnvAfterBatch }) : t('openAllRemNote', { name: typeLabel, rem: remEnvAfterBatch }))}</b>` : ''}</span>
-            ${hasUnflipped ? `<button type="button" class="flip-all-btn" data-flipall>${esc(t('flipAll'))}</button>` : ''}
+            <span class="preq-bar-note">${esc(t('preqBarNote'))}${!isBatch && cur.newBonusPts ? esc(t('preqNewBonus', { pts: fmt(cur.newBonusPts) })) : ''}${canContinueBatch ? ` · <b>${esc(cur.isOpenEvery ? t('openEveryRemNote', { rem: remEnvAfterBatch }) : t('openAllRemNote', { name: typeLabel, rem: remEnvAfterBatch }))}</b>` : ''}</span>
+            <div class="preq-bar-actions">
+              ${hasUnflipped ? `<button type="button" class="flip-all-btn" data-flipall>${esc(t('flipAll'))}</button>` : ''}
+              ${nextBatchBtnHtml}
+            </div>
           </div>` : ''}
         <div class="offers ${gridCls}">
           ${cur.offers.map((o, i) => {
@@ -4582,8 +4584,7 @@
         ${!isMany ? `<p class="flip-hint">${hasUnflipped ? esc(t('flipHint')) : ''}</p>` : ''}
         <div class="links">
           ${!multi ? `<a href="${esc(cur.offers[0].card.url)}" target="_blank" rel="noopener noreferrer">${esc(t('cardDetailsLink'))}</a>` : ''}
-          ${cur.isOpenEvery && !pending && remEnvAfterBatch >= 1 ? `<button type="button" class="btn sm" data-openevery-next>${esc(t('openEveryNextPage', { rem: remEnvAfterBatch }))}</button>` : ''}
-          ${cur.isOpenAll && !cur.isOpenEvery && !pending && remEnvAfterBatch > 1 ? `<button type="button" class="btn sm" data-openall-next>${esc(t('openAllNextPage', { rem: remEnvAfterBatch }))}</button>` : ''}
+          ${nextBatchBtnHtml}
           <button type="button" data-skip>${esc(pending ? (multi ? t('skipBatch') : t('skipSingle')) : t('nextEnv'))}</button>
         </div>
       </div>`;
@@ -4592,31 +4593,39 @@
       phase = 'preq';
       el.querySelectorAll('[data-apply]').forEach((b) => b.addEventListener('click', () => apply(Number(b.dataset.apply))));
       el.querySelector('[data-skip]').addEventListener('click', () => { if (!busy) again(); });
-      el.querySelector('[data-openevery-next]')?.addEventListener('click', () => {
+      const launchNextBatch = (isEvery) => {
         if (busy) return;
+        const keepType = cur?.type || selType;
+        el.querySelectorAll('[data-openevery-next], [data-openall-next]').forEach((b) => { b.disabled = true; });
+        if (window.scrollY > 12) window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (isEvery) {
+          if (totalEnvelopes() <= 0) { again(); return; }
+          selType = EVERY_ORDER.find((k) => envCount(k) > 0) || TYPE_ORDER.find((k) => envCount(k) > 0) || 'standard';
+        } else {
+          if (envCount(keepType) <= 0) { again(); return; }
+          selType = keepType;
+        }
         again();
         setTimeout(() => {
-          if (phase === 'idle' && totalEnvelopes() > 0) {
-            selType = TYPE_ORDER.find((k) => envCount(k) > 0) || 'standard';
+          if (busy || phase !== 'idle') return;
+          if (isEvery) {
+            if (totalEnvelopes() <= 0) return;
+            const ep = previewOpenEverythingBatch();
+            if (ep.envUsed > 1) $('envelope').classList.add('bundle');
             openEveryRequested = true;
-            $('envelope').classList.add('bundle');
             autoTear();
-          }
-        }, ms(140));
-      });
-      el.querySelector('[data-openall-next]')?.addEventListener('click', () => {
-        if (busy) return;
-        const keepType = cur.type;
-        again();
-        setTimeout(() => {
-          if (phase === 'idle' && envCount(keepType) > 0) {
+          } else {
+            if (envCount(keepType) <= 0) return;
             selType = keepType;
+            const prev = previewOpenAllBatch(keepType);
+            if (prev.envUsed > 1) $('envelope').classList.add('bundle');
             openAllRequested = true;
-            $('envelope').classList.add('bundle');
             autoTear();
           }
         }, ms(140));
-      });
+      };
+      el.querySelectorAll('[data-openevery-next]').forEach((b) => b.addEventListener('click', () => launchNextBatch(true)));
+      el.querySelectorAll('[data-openall-next]').forEach((b) => b.addEventListener('click', () => launchNextBatch(false)));
       el.querySelectorAll('[data-flip]').forEach((f) => f.addEventListener('click', () => {
         const idx = Number(f.dataset.flip);
         const offer = cur?.offers?.[idx];

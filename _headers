@@ -24,7 +24,7 @@
 /data/*
   Cache-Control: public, max-age=86400
 
-/styles.css
+/css/*
   Cache-Control: public, max-age=86400
 
 /api/*
