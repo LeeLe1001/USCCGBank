@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=48">
+  <link rel="stylesheet" href="styles.css?v=49">
 </head>
 <body>
   <!-- Branded Initial Vault Loader -->
@@ -108,6 +108,10 @@
               <span class="stack-badge" id="stackBadge">×0</span>
             </a>
             <div class="claims">
+              <button type="button" class="claim-all-mail-btn" id="claimAllMailBtn" hidden>
+                <span class="cam-left">📬 <b data-i18n="claimAllMailTitle">一键领取信件</b></span>
+                <span class="cam-meta" id="claimAllMailMeta">可领 +6 封</span>
+              </button>
               <div class="claim" id="claimMail">
                 <div class="claim-body"><b data-i18n="claimMailTitle">本月信箱 · 6 封标准信</b><span id="mailTimer">本月可领</span></div>
                 <button type="button" class="claim-btn" id="mailBtn" data-i18n="btnClaim">领取</button>
@@ -250,11 +254,12 @@
           <p class="env-hint" id="envHint">向右滑动撕开 · 或轻点</p>
           <div class="env-exp-badge" id="envExpBadge" hidden></div>
 
-          <!-- Single / 10-Pull / One-Click Open All Switch -->
+          <!-- Single / 10-Pull / One-Click Open Type / Open Everything Switch -->
           <div class="pull-switch" id="pullSwitch">
             <button type="button" class="pull-btn active" data-qty="1" data-i18n="pull1">单拆 ×1</button>
             <button type="button" class="pull-btn" data-qty="10" id="pull10Btn">十连 ×10 · 保底 SR+</button>
-            <button type="button" class="pull-btn open-all-btn" id="openAllBtn" data-open-all hidden>⚡ 一键全拆</button>
+            <button type="button" class="pull-btn open-all-btn" id="openAllBtn" data-open-all hidden>⚡ 一起拆本类</button>
+            <button type="button" class="pull-btn open-every-btn" id="openEveryBtn" data-open-every hidden>✨ 全部一键拆开</button>
           </div>
         </div>
 
@@ -264,6 +269,7 @@
           <h2 data-i18n="emptyHead">信箱空了</h2>
           <p class="regen" id="emptyTimer"></p>
           <div class="draw-empty-actions">
+            <button type="button" class="btn-gold" id="emptyClaimAllBtn" hidden>📬 一键领信</button>
             <button type="button" class="btn-gold" id="emptyNextMonthBtn" data-i18n="emptyNextBtn">进入下个月 →</button>
             <button type="button" class="btn-line" id="emptyClaimBtn" data-i18n="emptyMailBtn">领本月 6 封</button>
             <button type="button" class="btn-line" id="emptyPostBtn" data-i18n="emptyPostBtn">邮局 6 封</button>
@@ -469,14 +475,14 @@
   <canvas id="confettiCanvas" class="confetti" aria-hidden="true"></canvas>
   <div id="toast" class="toast" role="status" aria-live="polite" popover="manual"></div>
 
-  <script src="data/cards.js?v=48"></script>
-  <script src="js/i18n.js?v=48"></script>
-  <script src="js/rules.js?v=48"></script>
-  <script src="js/online.js?v=48"></script>
-  <script src="js/transfer.js?v=48"></script>
-  <script src="js/lounge.js?v=48"></script>
-  <script src="js/fx.js?v=48"></script>
-  <script src="js/sfx.js?v=48"></script>
-  <script src="js/app.js?v=48"></script>
+  <script src="data/cards.js?v=49"></script>
+  <script src="js/i18n.js?v=49"></script>
+  <script src="js/rules.js?v=49"></script>
+  <script src="js/online.js?v=49"></script>
+  <script src="js/transfer.js?v=49"></script>
+  <script src="js/lounge.js?v=49"></script>
+  <script src="js/fx.js?v=49"></script>
+  <script src="js/sfx.js?v=49"></script>
+  <script src="js/app.js?v=49"></script>
 </body>
 </html>

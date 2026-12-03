@@ -2205,6 +2205,7 @@
 
   let mailClaimBusy = false;
   let postClaimBusy = false;
+  let claimAllMailBusy = false;
   let dailyClaimBusy = false;
   let restStartBusy = false;
   let restVerifyBusy = false;
@@ -2246,6 +2247,24 @@
 
     const dailyReady = noCd || (mem.dailyLast !== todayStr(now) && now >= (mem.dailyNextAt || 0));
     set('claimDaily', 'dailyBtn', 'dailyTimer', dailyReady, dailyReady ? t('readyNow') : t('comeTomorrow'), false);
+
+    // One-Click Claim All Mail banner button (Monthly + Post Office + Quarterly)
+    const readyMailSrcs = (mailReady ? 1 : 0) + (postReady ? 1 : 0) + (quarterReady ? 1 : 0);
+    const readyMailTotal = (mailReady ? MAIL_QTY : 0) + (postReady ? POST_QTY : 0) + (quarterReady ? QUARTER_QTY : 0);
+    const mailCapFull = !noCd && regularEnvelopeCount() >= MAILBOX_CAP;
+    const camBtn = $('claimAllMailBtn');
+    if (camBtn) {
+      camBtn.hidden = readyMailSrcs === 0;
+      if (readyMailSrcs > 0) {
+        camBtn.disabled = mailCapFull;
+        const metaEl = $('claimAllMailMeta');
+        if (metaEl) {
+          metaEl.textContent = mailCapFull
+            ? t('claimAllMailCapFull', { cap: MAILBOX_CAP })
+            : t('claimAllMailMeta', { n: readyMailTotal });
+        }
+      }
+    }
 
     // Automatic Monthly Countdown on Home Desk Calendar (starts immediately on entering each month!)
     const wb = $('waitMonthBtn');
@@ -2300,6 +2319,11 @@
             : waitingNextMonth
               ? t('calAutoStats', { o: mw.opened, d: mw.denom, a: mw.apps, t: mmss(mw.leftMs) })
               : t('emptyAllDone', { ym });
+      if ($('emptyClaimAllBtn')) {
+        $('emptyClaimAllBtn').hidden = readyMailSrcs < 2;
+        $('emptyClaimAllBtn').disabled = mailCapFull;
+        if (readyMailSrcs >= 2) $('emptyClaimAllBtn').textContent = t('emptyClaimAllBtn', { n: readyMailTotal });
+      }
       if ($('emptyClaimBtn')) {
         $('emptyClaimBtn').hidden = !mailReady;
         $('emptyClaimBtn').disabled = !mailReady;
@@ -2527,6 +2551,153 @@
       checkTrophies();
     } finally {
       postClaimBusy = false;
+    }
+  }
+
+  // One-Click Claim All Mail: claims all ready mail sources (Quarterly -> Post Office -> Monthly Standard)
+  // while protecting players from cap overflow (stops before burning another pack if remaining slots are too tight).
+  async function claimAllMail(btn) {
+    if (claimAllMailBusy || mailClaimBusy || postClaimBusy) return;
+    const noCd = isAdminOn('noCooldown');
+    const ym = curMonth();
+    const qKey = curQuarter(ym);
+    const mailReady = noCd || mem.mailClaimedMonth !== ym;
+    const postReady = noCd || mem.postClaimedMonth !== ym;
+    const quarterReady = noCd || mem.quarterClaimed !== qKey;
+    if (!mailReady && !postReady && !quarterReady) {
+      toast(t('tClaimAllNone'));
+      return;
+    }
+    if (!noCd && regularEnvelopeCount() >= MAILBOX_CAP) {
+      toast(t('tCapFull', { cap: MAILBOX_CAP }));
+      return;
+    }
+
+    claimAllMailBusy = true;
+    try {
+      const nextYm = R.addMonthsExact(mem.simDate || '2025-01-01', 1, 1).slice(0, 7);
+      let totalAdded = 0;
+      let totalDropped = 0;
+      let claimedSources = 0;
+      let deferredSources = 0;
+      let hasLegend = false;
+      let hasEpicOrQ = false;
+      const byType = {};
+      const roomLeft = () => (noCd ? 999 : Math.max(0, MAILBOX_CAP - regularEnvelopeCount()));
+
+      // 1. Quarterly Mega Crate (8 Mixed Specialty — highest value first!)
+      if (quarterReady) {
+        if (claimedSources === 0 || roomLeft() >= QUARTER_QTY) {
+          const drops = rollQuarterDrop();
+          const accepted = [];
+          for (const d of drops) {
+            const rollLimited = Math.random() < (d.type === 'standard' ? 0.20 : 0.40);
+            const exp = rollLimited ? ((d.type === 'legend' || d.type === 'premium') ? ym : nextYm) : null;
+            const { added, dropped } = addEnvelopesWithCap(d.type, 1, exp, rollLimited);
+            totalAdded += added;
+            totalDropped += dropped;
+            if (added > 0) {
+              accepted.push(d);
+              byType[d.type] = (byType[d.type] || 0) + added;
+              if (d.type === 'legend') hasLegend = true;
+            }
+          }
+          mem.quarterClaimed = qKey;
+          mem.lastQuarterDrop = accepted;
+          mem.lastQuarterDropQ = qKey;
+          mem.stats.mailClaims++;
+          claimedSources++;
+          hasEpicOrQ = true;
+        } else {
+          deferredSources++;
+        }
+      }
+
+      // 2. Monthly Post Office (6 Random)
+      if (postReady) {
+        if (claimedSources === 0 || roomLeft() >= POST_QTY) {
+          const drops = rollPostDrop();
+          const accepted = [];
+          for (const d of drops) {
+            const rollLimited = Math.random() < (d.type === 'standard' ? 0.20 : 0.40);
+            const exp = rollLimited ? ((d.type === 'legend' || d.type === 'premium') ? ym : nextYm) : null;
+            const { added, dropped } = addEnvelopesWithCap(d.type, 1, exp, rollLimited);
+            totalAdded += added;
+            totalDropped += dropped;
+            if (added > 0) {
+              accepted.push(d);
+              byType[d.type] = (byType[d.type] || 0) + added;
+              if (d.type === 'legend') hasLegend = true;
+              if (d.type === 'premium' || d.type === 'archive') hasEpicOrQ = true;
+            }
+          }
+          mem.postClaimedMonth = ym;
+          mem.postNext = 0;
+          mem.lastPostDrop = accepted;
+          mem.lastPostDropMonth = ym;
+          mem.stats.mailClaims++;
+          claimedSources++;
+        } else {
+          deferredSources++;
+        }
+      }
+
+      // 3. Monthly Mailbox (6 Standard)
+      if (mailReady) {
+        if (claimedSources === 0 || roomLeft() >= MAIL_QTY) {
+          for (let i = 0; i < MAIL_QTY; i++) {
+            const isBoosted = Math.random() < 0.25;
+            const { added, dropped } = addEnvelopesWithCap('standard', 1, isBoosted ? nextYm : null, isBoosted);
+            totalAdded += added;
+            totalDropped += dropped;
+            if (added > 0) byType.standard = (byType.standard || 0) + added;
+          }
+          mem.mailClaimedMonth = ym;
+          mem.mailNext = 0;
+          mem.stats.mailClaims++;
+          claimedSources++;
+        } else {
+          deferredSources++;
+        }
+      }
+
+      if (totalAdded <= 0) {
+        toast(t('tCapFull', { cap: MAILBOX_CAP }));
+        return;
+      }
+
+      const detail = TYPE_ORDER
+        .filter((k) => byType[k] > 0)
+        .map((k) => `${envName(k)} ×${byType[k]}`)
+        .join(' · ');
+
+      addLog('mail', `📬 ${t('claimAllMailTitle')} (+${totalAdded}): ${detail}${totalDropped ? ` [cap -${totalDropped}]` : ''}`);
+      save();
+
+      SFX.claim();
+      if (hasLegend && animSpeed !== 'none') FX.launchConfetti('UR');
+      else if (hasEpicOrQ && animSpeed !== 'none') FX.launchConfetti('SSR');
+      if (btn) flyTo(btn, $('envChip'), `📬 +${totalAdded}`);
+
+      renderTop();
+      if (route === 'home') renderHome();
+      if (route === 'draw' && phase === 'idle') {
+        if (!(envCount(selType) > 0)) selType = TYPE_ORDER.find((k) => envCount(k) > 0) || 'standard';
+        renderTypeBar();
+        showEnvelope('preq');
+      }
+      tickClaims();
+
+      if (deferredSources > 0) {
+        toast(t('tClaimAllPartialKeep', { n: totalAdded, detail, rem: deferredSources }), 6000);
+      } else if (totalDropped > 0) {
+        toast(t('tClaimAllCapPartial', { n: totalAdded, cap: MAILBOX_CAP, drop: totalDropped, detail }), 6000);
+      } else {
+        toast(t('tClaimAllOk', { n: totalAdded, detail }), 5500);
+      }
+      checkTrophies();
+    } finally {
+      claimAllMailBusy = false;
     }
   }
 
@@ -3031,7 +3202,9 @@
   }
 
   const OPEN_ALL_MAX_CARDS = 30;
+  const EVERY_ORDER = ['standard', 'hotel', 'airline', 'business', 'bank', 'archive', 'premium', 'jubilee', 'legend', 'refer'];
   let openAllRequested = false;
+  let openEveryRequested = false;
 
   // Single-type batch open preview: opens ONLY the currently selected envelope type (up to 30 cards/page)!
   function previewOpenAllBatch(type = selType) {
@@ -3043,13 +3216,36 @@
     return { type, envUsed, cardsCount, remainingEnvs: Math.max(0, have - envUsed) };
   }
 
+  // All-types batch open preview: opens across ALL envelope types in rising prestige order (up to 30 cards/page)!
+  function previewOpenEverythingBatch() {
+    let envUsed = 0;
+    let cardsCount = 0;
+    let totalAll = 0;
+    let typeCount = 0;
+    for (const k of EVERY_ORDER) {
+      const have = envCount(k);
+      if (have <= 0) continue;
+      totalAll += have;
+      typeCount++;
+      const cardPerEnv = ENV_TYPES[k]?.count || 1;
+      for (let i = 0; i < have; i++) {
+        if (cardsCount > 0 && cardsCount + cardPerEnv > OPEN_ALL_MAX_CARDS) break;
+        envUsed++;
+        cardsCount += cardPerEnv;
+      }
+    }
+    return { envUsed, cardsCount, totalAll, typeCount, remainingEnvs: Math.max(0, totalAll - envUsed) };
+  }
+
   function updatePullSwitch() {
     const sw = $('pullSwitch');
     if (mode !== 'preq') { sw.hidden = true; return; }
     const T = ENV_TYPES[selType];
     const have = envCount(selType);
+    const ep = previewOpenEverythingBatch();
     const showOpenAll = have >= 2;
-    if (!T.allowTen && !showOpenAll) {
+    const showOpenEvery = ep.totalAll >= 2 && ep.typeCount >= 2;
+    if (!T.allowTen && !showOpenAll && !showOpenEvery) {
       pullQty = 1;
       sw.hidden = true;
       return;
@@ -3075,6 +3271,15 @@
         oaBtn.textContent = prev.remainingEnvs > 0
           ? t('openAllCapBtn', { e: prev.envUsed, c: prev.cardsCount, rem: prev.remainingEnvs })
           : t('openAllBtn', { e: prev.envUsed, c: prev.cardsCount });
+      }
+    }
+    const oeBtn = $('openEveryBtn');
+    if (oeBtn) {
+      oeBtn.hidden = !showOpenEvery;
+      if (showOpenEvery) {
+        oeBtn.textContent = ep.remainingEnvs > 0
+          ? t('openEveryCapBtn', { e: ep.envUsed, c: ep.cardsCount, rem: ep.remainingEnvs })
+          : t('openEveryBtn', { e: ep.envUsed, c: ep.cardsCount });
       }
     }
   }
@@ -3492,12 +3697,102 @@
     };
   }
 
+  // All-types batch open: consumes envelopes across ALL types in rising prestige order (up to 30 cards/page).
+  // Preserves strict per-10 Standard SR+ pity ONLY on complete blocks of 10 standard envelopes!
+  function buildOpenEverythingBatch() {
+    const offers = [];
+    let totalEnvs = 0;
+    let stdEnvs = 0;
+    let nonStdEnvs = 0;
+    let legendEnvs = 0;
+    let anyBoosted = false;
+    const stdIndices = [];
+
+    const baseDate = mem.simDate || '2025-01-01';
+    const baseYM = baseDate.slice(0, 7);
+    const baseDay = Number(baseDate.slice(8, 10)) || 1;
+    const nextDate = () => `${baseYM}-${String(Math.min(28, baseDay + Math.floor(offers.length / 2))).padStart(2, '0')}`;
+
+    for (const k of EVERY_ORDER) {
+      const T = ENV_TYPES[k];
+      const cardPerEnv = T?.count || 1;
+      while (envCount(k) > 0) {
+        if (offers.length > 0 && offers.length + cardPerEnv > OPEN_ALL_MAX_CARDS) break;
+        if (k === 'refer') {
+          const refItem = mem.referInbox.shift();
+          const refCard = refItem && BY_ID[refItem.cardId];
+          if (!refCard) break;
+          offers.push({
+            card: refCard,
+            date: nextDate(),
+            isNew: !mem.seen.includes(refCard.id),
+            status: 'pending',
+            flipped: false,
+            referMeta: refItem,
+            envType: k,
+          });
+          totalEnvs++;
+          continue;
+        }
+        mem.envelopes[k] -= 1;
+        const boosted = consumeTimedOffers(k, 1) > 0;
+        if (boosted) anyBoosted = true;
+        totalEnvs++;
+        if (k === 'standard') stdEnvs++;
+        else nonStdEnvs++;
+        if (k === 'legend') legendEnvs++;
+
+        const drawn = drawPackCards(k, 1, boosted);
+        for (const o of drawn.offers) {
+          o.date = nextDate();
+          o.envType = k;
+          if (k === 'standard') stdIndices.push(offers.length);
+          offers.push(o);
+        }
+      }
+    }
+
+    const pityBlocks = Math.floor(stdEnvs / 10);
+    let pityTriggered = false;
+    if (pityBlocks > 0) {
+      const srPlusPool = CARDS.filter((c) => TIER_RANK[c.rep] >= TIER_RANK.SR);
+      for (let b = 0; b < pityBlocks; b++) {
+        const blockIdx = stdIndices.slice(b * 10, (b + 1) * 10);
+        if (blockIdx.length < 10) break;
+        const hasSrPlus = blockIdx.some((idx) => TIER_RANK[offers[idx].card.rep] >= TIER_RANK.SR);
+        if (!hasSrPlus && srPlusPool.length) {
+          const newCard = pickWeighted(srPlusPool, PITY_W, null);
+          if (newCard) {
+            const lastIdx = blockIdx[blockIdx.length - 1];
+            offers[lastIdx].card = newCard;
+            offers[lastIdx].isNew = !mem.seen.includes(newCard.id);
+            pityTriggered = true;
+          }
+        }
+      }
+    }
+
+    return {
+      offers,
+      totalEnvs,
+      nonStdEnvs,
+      legendEnvs,
+      pityBlocks,
+      pityTriggered,
+      anyBoosted,
+    };
+  }
+
   function prepareOpen() {
     if (mode === 'preq') {
-      const doOpenAll = openAllRequested;
+      const doOpenEvery = openEveryRequested;
+      const doOpenAll = !doOpenEvery && openAllRequested;
+      openEveryRequested = false;
       openAllRequested = false;
 
-      if (doOpenAll) {
+      if (doOpenEvery) {
+        if (totalEnvelopes() <= 0) return false;
+      } else if (doOpenAll) {
         if (envCount(selType) <= 0) return false;
       } else {
         const T = ENV_TYPES[selType];
@@ -3516,8 +3811,8 @@
       ensureMonthCycleAnchor(nowMs());
 
       let offers, bankLabel = null, pityTriggered = false, boostedOffer = false, qty = 1, pityBlocks = 0;
-      if (doOpenAll) {
-        const batch = buildOpenAllBatch(selType);
+      if (doOpenEvery || doOpenAll) {
+        const batch = doOpenEvery ? buildOpenEverythingBatch() : buildOpenAllBatch(selType);
         if (!batch.offers.length) return false;
         offers = batch.offers;
         qty = batch.totalEnvs;
@@ -3529,7 +3824,7 @@
         mem.stats.tenPulls += batch.pityBlocks;
         mem.stats.legendOpened += batch.legendEnvs;
         mem.stats.packsOpened += batch.nonStdEnvs;
-        cur = { type: selType, isOpenAll: true, qty, pityBlocks, offers, bankLabel: null, pityTriggered, boostedOffer, active: 0, decision: null };
+        cur = { type: selType, isOpenAll: true, isOpenEvery: doOpenEvery, qty, pityBlocks, offers, bankLabel: null, pityTriggered, boostedOffer, active: 0, decision: null };
       } else {
         const T = ENV_TYPES[selType];
         qty = (T.allowTen && pullQty === 10 && envCount(selType) >= 10) ? 10 : 1;
@@ -3573,7 +3868,11 @@
         cur.newBonusPts = bonusPts;
         cur.newCount = newCount;
       }
-      const logLabel = cur.isOpenAll ? t('openAllHeadName', { name: envName(cur.type), e: qty }) : `${envName(selType)} ×${qty}${bankLabel ? ` (${bankLabel})` : ''}`;
+      const logLabel = cur.isOpenEvery
+        ? t('openEveryHeadName', { e: qty })
+        : cur.isOpenAll
+          ? t('openAllHeadName', { name: envName(cur.type), e: qty })
+          : `${envName(selType)} ×${qty}${bankLabel ? ` (${bankLabel})` : ''}`;
       addLog('draw', `${logLabel}: ${offers.slice(0, 3).map((x) => x.card.name).join(', ')}${offers.length > 3 ? ` +${offers.length - 3}` : ''}`, { dPts: cur.newBonusPts || 0 });
 
       trackScore();
@@ -3900,9 +4199,11 @@
   function buildBatchParadeLetter() {
     const n = cur.offers.length;
     const typeLabel = envName(cur.type);
-    const titleStr = cur.isOpenAll
-      ? t('openAllHeadName', { name: typeLabel, e: cur.qty })
-      : `${typeLabel} · ×${cur.qty}`;
+    const titleStr = cur.isOpenEvery
+      ? t('openEveryHeadName', { e: cur.qty })
+      : cur.isOpenAll
+        ? t('openAllHeadName', { name: typeLabel, e: cur.qty })
+        : `${typeLabel} · ×${cur.qty}`;
     const el = document.createElement('article');
     el.className = 'letter parade-shell';
     el.innerHTML = `
@@ -4077,20 +4378,24 @@
     const gridCls = isMany ? 'many' : `n${n}`;
     const bankPrefix = cur.bankLabel ? `${cur.bankLabel} · ` : '';
     const typeLabel = envName(cur.type);
-    const headRight = cur.isOpenAll
-      ? `${esc(t('openAllHeadName', { name: typeLabel, e: cur.qty }))} · <b>${esc(t('cardsQty', { n }))}</b>`
-      : multi
-        ? `${esc(bankPrefix)}${esc(typeLabel)} · <b>${esc(t('cardsQty', { n }))}</b>`
-        : `${esc(t('appDateLbl'))} <b>${esc(cur.offers[0].date)}</b>`;
+    const headRight = cur.isOpenEvery
+      ? `${esc(t('openEveryHeadName', { e: cur.qty }))} · <b>${esc(t('cardsQty', { n }))}</b>`
+      : cur.isOpenAll
+        ? `${esc(t('openAllHeadName', { name: typeLabel, e: cur.qty }))} · <b>${esc(t('cardsQty', { n }))}</b>`
+        : multi
+          ? `${esc(bankPrefix)}${esc(typeLabel)} · <b>${esc(t('cardsQty', { n }))}</b>`
+          : `${esc(t('appDateLbl'))} <b>${esc(cur.offers[0].date)}</b>`;
     const hasUnflipped = cur.offers.some((o) => !o.flipped);
-    const remEnvAfterBatch = envCount(cur.type);
-    const kicker = cur.isOpenAll
-      ? (cur.pityBlocks > 0 ? t('openAllKickerPity', { name: typeLabel, n, p: cur.pityBlocks }) : t('openAllKicker', { name: typeLabel, n }))
-      : cur.type === 'refer'
-        ? t('preqKickerRef')
-        : cur.qty === 10
-          ? t('preqKickerTen', { n })
-          : multi ? t('preqKickerMulti', { n }) : t('preqKickerSingle');
+    const remEnvAfterBatch = cur.isOpenEvery ? totalEnvelopes() : envCount(cur.type);
+    const kicker = cur.isOpenEvery
+      ? (cur.pityBlocks > 0 ? t('openEveryKickerPity', { n, p: cur.pityBlocks }) : t('openEveryKicker', { n }))
+      : cur.isOpenAll
+        ? (cur.pityBlocks > 0 ? t('openAllKickerPity', { name: typeLabel, n, p: cur.pityBlocks }) : t('openAllKicker', { name: typeLabel, n }))
+        : cur.type === 'refer'
+          ? t('preqKickerRef')
+          : cur.qty === 10
+            ? t('preqKickerTen', { n })
+            : multi ? t('preqKickerMulti', { n }) : t('preqKickerSingle');
 
     // Tier tally banner for multi-envelope Grand Summary!
     let batchSummaryHtml = '';
@@ -4122,7 +4427,7 @@
         ${batchSummaryHtml}
         ${isMany ? `
           <div class="preq-bar">
-            <span class="preq-bar-note">${esc(t('preqBarNote'))}${!isBatch && cur.newBonusPts ? esc(t('preqNewBonus', { pts: fmt(cur.newBonusPts) })) : ''}${cur.isOpenAll && remEnvAfterBatch > 0 ? ` · <b>${esc(t('openAllRemNote', { name: typeLabel, rem: remEnvAfterBatch }))}</b>` : ''}</span>
+            <span class="preq-bar-note">${esc(t('preqBarNote'))}${!isBatch && cur.newBonusPts ? esc(t('preqNewBonus', { pts: fmt(cur.newBonusPts) })) : ''}${cur.isOpenAll && remEnvAfterBatch > 0 ? ` · <b>${esc(cur.isOpenEvery ? t('openEveryRemNote', { rem: remEnvAfterBatch }) : t('openAllRemNote', { name: typeLabel, rem: remEnvAfterBatch }))}</b>` : ''}</span>
             ${hasUnflipped ? `<button type="button" class="flip-all-btn" data-flipall>${esc(t('flipAll'))}</button>` : ''}
           </div>` : ''}
         <div class="offers ${gridCls}">
@@ -4168,7 +4473,8 @@
         ${!isMany ? `<p class="flip-hint">${hasUnflipped ? esc(t('flipHint')) : ''}</p>` : ''}
         <div class="links">
           ${!multi ? `<a href="${esc(cur.offers[0].card.url)}" target="_blank" rel="noopener noreferrer">${esc(t('cardDetailsLink'))}</a>` : ''}
-          ${cur.isOpenAll && !pending && remEnvAfterBatch > 1 ? `<button type="button" class="btn sm" data-openall-next>${esc(t('openAllNextPage', { rem: remEnvAfterBatch }))}</button>` : ''}
+          ${cur.isOpenEvery && !pending && remEnvAfterBatch >= 1 ? `<button type="button" class="btn sm" data-openevery-next>${esc(t('openEveryNextPage', { rem: remEnvAfterBatch }))}</button>` : ''}
+          ${cur.isOpenAll && !cur.isOpenEvery && !pending && remEnvAfterBatch > 1 ? `<button type="button" class="btn sm" data-openall-next>${esc(t('openAllNextPage', { rem: remEnvAfterBatch }))}</button>` : ''}
           <button type="button" data-skip>${esc(pending ? (multi ? t('skipBatch') : t('skipSingle')) : t('nextEnv'))}</button>
         </div>
       </div>`;
@@ -4177,6 +4483,18 @@
       phase = 'preq';
       el.querySelectorAll('[data-apply]').forEach((b) => b.addEventListener('click', () => apply(Number(b.dataset.apply))));
       el.querySelector('[data-skip]').addEventListener('click', () => { if (!busy) again(); });
+      el.querySelector('[data-openevery-next]')?.addEventListener('click', () => {
+        if (busy) return;
+        again();
+        setTimeout(() => {
+          if (phase === 'idle' && totalEnvelopes() > 0) {
+            selType = TYPE_ORDER.find((k) => envCount(k) > 0) || 'standard';
+            openEveryRequested = true;
+            $('envelope').classList.add('bundle');
+            autoTear();
+          }
+        }, ms(140));
+      });
       el.querySelector('[data-openall-next]')?.addEventListener('click', () => {
         if (busy) return;
         const keepType = cur.type;
@@ -8244,6 +8562,8 @@
     $('restLoungeBtn')?.addEventListener('click', () => openLoungeDialog());
     $('loungeDialog')?.addEventListener('close', stopArcade);
     $('restMarketBtn')?.addEventListener('click', () => { mtab = 'svc'; });
+    $('claimAllMailBtn')?.addEventListener('click', (e) => claimAllMail(e.currentTarget));
+    $('emptyClaimAllBtn')?.addEventListener('click', (e) => claimAllMail(e.currentTarget));
     $('mailBtn').addEventListener('click', (e) => claimMail(e.currentTarget));
     $('emptyClaimBtn').addEventListener('click', (e) => claimMail(e.currentTarget));
     $('postBtn').addEventListener('click', openPostOffice);
@@ -8286,6 +8606,15 @@
     });
 
     $('pullSwitch').addEventListener('click', (e) => {
+      const oe = e.target.closest('[data-open-every]');
+      if (oe) {
+        if (busy || phase !== 'idle' || totalEnvelopes() <= 0) return;
+        const ep = previewOpenEverythingBatch();
+        if (ep.envUsed > 1) $('envelope').classList.add('bundle');
+        openEveryRequested = true;
+        autoTear();
+        return;
+      }
       const oa = e.target.closest('[data-open-all]');
       if (oa) {
         if (busy || phase !== 'idle' || totalEnvelopes() <= 0) return;
