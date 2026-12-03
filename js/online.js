@@ -558,6 +558,23 @@
     });
   }
 
+  let cachedSiteStats = null;
+  let cachedSiteStatsAt = 0;
+
+  async function fetchSiteStats(force = false) {
+    const now = Date.now();
+    if (!force && cachedSiteStats && (now - cachedSiteStatsAt) < 120_000) {
+      return cachedSiteStats;
+    }
+    const res = await apiFetch('/api/stats', { method: 'GET' });
+    if (res && !res.offline && res.ok) {
+      cachedSiteStats = res;
+      cachedSiteStatsAt = now;
+      return res;
+    }
+    return cachedSiteStats || null;
+  }
+
   window.USCCG_ONLINE = {
     newSaveId,
     getDeviceId,
@@ -568,6 +585,7 @@
     isOnline,
     getNow,
     fetchServerNow,
+    fetchSiteStats,
     verifyCooldownGate,
     detectLocalTimerTamper,
     verifySession,

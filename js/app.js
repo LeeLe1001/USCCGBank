@@ -124,14 +124,14 @@
 
   const ENV_TYPES = {
     refer:    { count: 1, price: 0,    allowTen: false, shopHidden: true, theme: 't-refer',    icon: '🎁', weights: BASE_W, pool: () => true },
-    standard: { count: 1, price: 500,  allowTen: true,  theme: '',           icon: '✉️', weights: BASE_W, pool: () => true },
-    bank:     { count: 3, price: 2100, allowTen: false, theme: 't-bank',     icon: '🏦', weights: BASE_W, randomBank: true, pool: () => true },
-    hotel:    { count: 1, price: 850,  allowTen: false, theme: 't-hotel',    icon: '🏨', weights: BASE_W, pool: (c) => c.cats.includes('hotel') },
-    airline:  { count: 1, price: 850,  allowTen: false, theme: 't-airline',  icon: '✈️', weights: BASE_W, pool: (c) => c.cats.includes('airline') },
-    business: { count: 2, price: 1600, allowTen: false, theme: 't-business', icon: '💼', weights: BASE_W, pool: (c) => c.segment === 'business' },
-    archive:  { count: 1, price: 1800, allowTen: false, theme: 't-archive',  icon: '📜', weights: { N: 32, R: 39, SR: 19, SSR: 8.5, UR: 1.5 }, pool: (c) => c.status !== 'active' },
-    premium:  { count: 1, price: 3200, allowTen: false, theme: 't-premium',  icon: '🖤', weights: { SR: 79, SSR: 18.5, UR: 2.5 }, pool: () => true },
-    legend:   { count: 1, price: 8500, allowTen: false, theme: 't-legend',   icon: '🌈', weights: { SSR: 92, UR: 8 }, pool: () => true },
+    standard: { count: 1, price: 680,  allowTen: true,  theme: '',           icon: '✉️', weights: BASE_W, pool: () => true },
+    bank:     { count: 3, price: 2500, allowTen: false, theme: 't-bank',     icon: '🏦', weights: BASE_W, randomBank: true, pool: () => true },
+    hotel:    { count: 1, price: 1150, allowTen: false, theme: 't-hotel',    icon: '🏨', weights: BASE_W, pool: (c) => c.cats.includes('hotel') },
+    airline:  { count: 1, price: 1150, allowTen: false, theme: 't-airline',  icon: '✈️', weights: BASE_W, pool: (c) => c.cats.includes('airline') },
+    business: { count: 2, price: 1980, allowTen: false, theme: 't-business', icon: '💼', weights: BASE_W, pool: (c) => c.segment === 'business' },
+    archive:  { count: 1, price: 2180, allowTen: false, theme: 't-archive',  icon: '📜', weights: { N: 32, R: 39, SR: 19, SSR: 8.5, UR: 1.5 }, pool: (c) => c.status !== 'active' },
+    premium:  { count: 1, price: 3600, allowTen: false, theme: 't-premium',  icon: '🖤', weights: { SR: 79, SSR: 18.5, UR: 2.5 }, pool: () => true },
+    legend:   { count: 1, price: 9200, allowTen: false, theme: 't-legend',   icon: '🌈', weights: { SSR: 92, UR: 8 }, pool: () => true },
   };
   const TYPE_ORDER = ['refer', 'standard', 'bank', 'hotel', 'airline', 'business', 'archive', 'premium', 'legend'];
   const SHOP_ORDER = TYPE_ORDER.filter((k) => !ENV_TYPES[k].shopHidden);
@@ -147,10 +147,10 @@
   };
 
   const ITEMS = {
-    payoff:      { icon: '🧾', price: 1500, svg: 'M7 3.5h10v17l-2.5-1.5L12 20.5l-2.5-1.5L7 20.5zM9.5 10l2 2 3.5-3.5M9.5 15.5h5' },
-    cli:         { icon: '📈', price: 2800, svg: 'M4 18l5-5 3.5 3.5L20 8.5M14.5 8.5H20V14' },
-    timeMachine: { icon: '⏳', price: 4500, svg: 'M7 3.5h10M7 20.5h10M8 3.5c0 4 8 5 8 8.5s-8 4.5-8 8.5M16 3.5c0 4-8 5-8 8.5s8 4.5 8 8.5' },
-    reconBoost:  { icon: '📞', price: 2200, svg: 'M6.5 4h3l1.5 4-2 1.5a10 10 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 6a2 2 0 0 1 2-2Z' },
+    payoff:      { icon: '🧾', price: 1950, svg: 'M7 3.5h10v17l-2.5-1.5L12 20.5l-2.5-1.5L7 20.5zM9.5 10l2 2 3.5-3.5M9.5 15.5h5' },
+    cli:         { icon: '📈', price: 3250, svg: 'M4 18l5-5 3.5 3.5L20 8.5M14.5 8.5H20V14' },
+    timeMachine: { icon: '⏳', price: 5000, svg: 'M7 3.5h10M7 20.5h10M8 3.5c0 4 8 5 8 8.5s-8 4.5-8 8.5M16 3.5c0 4-8 5-8 8.5s8 4.5 8 8.5' },
+    reconBoost:  { icon: '📞', price: 2650, svg: 'M6.5 4h3l1.5 4-2 1.5a10 10 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 6a2 2 0 0 1 2-2Z' },
   };
 
   const BY_TIER = {};
@@ -859,6 +859,45 @@
     if (icOff) icOff.hidden = on;
   }
 
+  let siteStats = null;
+  function renderSiteStats() {
+    const el = $('siteStatsStrip');
+    if (!el) return;
+    if (!siteStats || !siteStats.ok) { el.hidden = true; return; }
+    const plays = Number(siteStats.totalPlays || 0);
+    const uniq = Number(siteStats.uniquePlayers || 0);
+    const act = Number(siteStats.active24h || 0);
+    const nextM = Number(siteStats.nextMilestone || 1000);
+    const doneAll = plays >= 1000;
+    const pct = doneAll ? 100 : clamp(Math.round((plays / Math.max(1, nextM)) * 100), 2, 100);
+    const unit = t('statsPlaysUnit');
+    el.hidden = false;
+    el.innerHTML = `
+      <div class="ss-nums">
+        <span class="ss-item">👥 ${esc(t('statsPlays'))} <b>${fmt(plays)}</b>${unit ? ` ${esc(unit)}` : ''}</span>
+        <span class="ss-dot" aria-hidden="true">·</span>
+        <span class="ss-item">${esc(t('statsUniq'))} <b>${fmt(uniq)}</b></span>
+        <span class="ss-dot" aria-hidden="true">·</span>
+        <span class="ss-item">${esc(t('statsActive24h'))} <b>${fmt(act)}</b></span>
+      </div>
+      <div class="ss-mile">
+        <span>${doneAll ? esc(t('statsMilestoneDone')) : `${esc(t('statsMilestone'))} <b>${fmt(plays)} / ${fmt(nextM)}</b>`}</span>
+        <span class="ss-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>
+      </div>`;
+  }
+
+  async function loadSiteStats(force = false) {
+    if (!ONLINE || typeof ONLINE.fetchSiteStats !== 'function') return;
+    try {
+      const s = await ONLINE.fetchSiteStats(force);
+      if (s && s.ok) {
+        siteStats = s;
+        renderSiteStats();
+        if ($('dataDialog')?.open) renderDataDialog();
+      }
+    } catch (_) {}
+  }
+
   function applyStaticI18n() {
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       el.textContent = t(el.dataset.i18n);
@@ -867,6 +906,7 @@
     if ($('envChip')) $('envChip').title = t('chipEnvTitle');
     if ($('settingsBtn')) $('settingsBtn').title = t('settingsBtnTitle');
     syncSfxButton();
+    renderSiteStats();
     if ($('postSub')) $('postSub').innerHTML = t('postSub');
     if ($('postDialog')?.open) updatePostDialogState();
     if ($('refRedeemDesc')) $('refRedeemDesc').innerHTML = t('refRedeemDesc');
@@ -6733,6 +6773,16 @@
         </div>
       </section>
 
+      ${siteStats && siteStats.ok ? `
+      <section class="data-sec inline">
+        <h3>${esc(t('statsSecTitle'))}</h3>
+        <div class="ss-inline">
+          <span>${esc(t('statsPlays'))} <b>${fmt(siteStats.totalPlays)}</b></span>
+          <span>${esc(t('statsUniq'))} <b>${fmt(siteStats.uniquePlayers)}</b></span>
+          <span>${esc(t('statsActive24h'))} <b>${fmt(siteStats.active24h)}</b></span>
+        </div>
+      </section>` : ''}
+
       <section class="data-sec" id="xferExportSec">
         <h3>${esc(t('xferExportTitle'))}</h3>
         <p>${t('xferExportDesc')}</p>
@@ -8199,6 +8249,7 @@
     checkOnlineSession(true).then(() => {
       tickClaims();
       pollReferRewards(true);
+      loadSiteStats();
     });
 
     const urlParams = new URLSearchParams(location.search);

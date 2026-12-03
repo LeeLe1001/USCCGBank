@@ -752,6 +752,10 @@
       sfxBtnMutedTitle: '音效：已静音（点击开启）',
       sfxSecTitle: '音效 · Sound Effects',
       sfxOff: '静音', sfxLow: '低', sfxMed: '中', sfxHigh: '高',
+      statsPlays: '累计游玩', statsPlaysUnit: '人次',
+      statsUniq: '独立玩家', statsActive24h: '24h 活跃',
+      statsMilestone: '下一福利里程碑', statsMilestoneDone: '已达成 1,000 人次里程碑！',
+      statsSecTitle: '全站累计游玩数据',
     },
 
     en: {
@@ -1492,6 +1496,10 @@
       sfxBtnMutedTitle: 'Sound Effects: Muted (Click to unmute)',
       sfxSecTitle: 'Sound Effects · 音效',
       sfxOff: 'Off', sfxLow: 'Low', sfxMed: 'Med', sfxHigh: 'High',
+      statsPlays: 'Total Plays', statsPlaysUnit: '',
+      statsUniq: 'Players', statsActive24h: '24h Active',
+      statsMilestone: 'Next Milestone', statsMilestoneDone: '1,000 Plays Milestone Reached!',
+      statsSecTitle: 'Community Play Stats',
     },
   };
 
