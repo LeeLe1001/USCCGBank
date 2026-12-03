@@ -64,6 +64,10 @@
       env_archive_name: '绝版典藏信', env_archive_title: '典藏档案', env_archive_desc: '珍藏已停发或仅限转卡的传奇老卡。',
       env_premium_name: '高端黑金信', env_premium_title: 'Private Client', env_premium_desc: '私人银行邀请，保底 SR 及以上卡片。',
       env_legend_name: '传奇镭射信', env_legend_title: 'Legendary Offer', env_legend_desc: '限量镭射封缄，保底 SSR，更高概率出 UR。',
+      env_jubilee_name: '百人火漆信', env_jubilee_title: '百人火漆纪念信', env_jubilee_desc: '全站每满 100 有效人次自动赠予的酒红火漆封缄：内含 2 张保底 SR+ 预批卡，SSR/UR 概率大幅跃升！',
+      envKickerJubilee: '全站百人庆典 · 尊享双卡火漆封',
+      envSubJubilee: '每 +100 人自动赠 · 含 2 张保底 SR+',
+      envBandJubilee: 'USCCG 百人纪念火漆封',
 
       tearStrip: 'PULL ▸ 沿虚线撕开',
       hintSingle: '向右滑动撕开 · 或轻点',
@@ -771,8 +775,14 @@
       msErrDup: '本设备/存档已经领取过里程碑代码 {code} 了',
       msErrOffline: '当前处于离线状态，无法核验服务端里程碑福利',
       msEnv_bank: '银行信', msEnv_premium: '黑金信', msEnv_archive: '典藏信', msEnv_legend: '镭射信',
-      msEnv_standard: '标准信', msEnv_hotel: '酒店信', msEnv_airline: '航空信', msEnv_business: '商业信',
+      msEnv_standard: '标准信', msEnv_hotel: '酒店信', msEnv_airline: '航空信', msEnv_business: '商业信', msEnv_jubilee: '百人火漆信',
       msItemRecon: '话术本',
+      msAuto50: '每 +50 人自动送 <b>标准信 ×1</b>',
+      msAuto100: '每 +100 人自动送 <b>百人火漆纪念信 ×1</b>',
+      msAutoNext: '还差 {left} 人（下一档 {at}）',
+      msAutoGot: '已自动获赠 ×{n}',
+      msAutoJubileeTip: '双卡保底 SR+ · 30% SSR / 4% UR',
+      msAutoToast: '🎉 全站有效人次达 {count}！已自动赠送至信箱：{reward}',
     },
 
     en: {
@@ -825,6 +835,10 @@
       env_archive_name: 'Vault Archive', env_archive_title: 'Vault Archive', env_archive_desc: 'Discontinued & product-change-only legend cards.',
       env_premium_name: 'Black Gold', env_premium_title: 'Private Client', env_premium_desc: 'Private Client invite. Guaranteed SR or higher.',
       env_legend_name: 'Holo Legend', env_legend_title: 'Legendary Offer', env_legend_desc: 'Holographic seal. Guaranteed SSR+ with elevated UR odds.',
+      env_jubilee_name: 'Century Seal', env_jubilee_title: 'Century Wax-Seal Offer', env_jubilee_desc: 'Exclusive burgundy wax-seal mailer auto-gifted every +100 qualified players: 2 guaranteed SR+ cards with boosted SSR/UR odds!',
+      envKickerJubilee: 'CENTURY MILESTONE · DUAL WAX SEAL',
+      envSubJubilee: 'Auto-gifted every +100 · 2× Guaranteed SR+',
+      envBandJubilee: 'USCCG CENTURY WAX-SEAL',
 
       tearStrip: 'PULL ▸ TEAR OPEN',
       hintSingle: 'Swipe right to tear · or tap',
@@ -1532,8 +1546,14 @@
       msErrDup: 'Milestone code {code} has already been claimed on this save/device',
       msErrOffline: 'Offline — cannot verify server milestone rewards right now',
       msEnv_bank: 'Bank', msEnv_premium: 'Black Gold', msEnv_archive: 'Archive', msEnv_legend: 'Legend',
-      msEnv_standard: 'Standard', msEnv_hotel: 'Hotel', msEnv_airline: 'Airline', msEnv_business: 'Business',
+      msEnv_standard: 'Standard', msEnv_hotel: 'Hotel', msEnv_airline: 'Airline', msEnv_business: 'Business', msEnv_jubilee: 'Century Seal',
       msItemRecon: 'Recon Script',
+      msAuto50: 'Every +50 players: Auto-gift <b>Standard ×1</b>',
+      msAuto100: 'Every +100 players: Auto-gift <b>Century Wax-Seal ×1</b>',
+      msAutoNext: '{left} to go (at {at})',
+      msAutoGot: 'Received ×{n}',
+      msAutoJubileeTip: '2× Guaranteed SR+ · 30% SSR / 4% UR',
+      msAutoToast: '🎉 Community reached {count} qualified players! Auto-gifted to your mailbox: {reward}',
     },
   };
 

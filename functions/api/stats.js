@@ -2,6 +2,7 @@ import { json, requireDb } from './_util.js';
 import {
   ensureMilestoneSchema,
   serializeMilestonesForCount,
+  serializeAutoGiftsForCount,
   pickNextMilestoneTarget,
 } from './_milestones.js';
 
@@ -56,6 +57,7 @@ export async function onRequestGet({ env }) {
       active24h,
       nextMilestone: pickNextMilestoneTarget(qualifiedPlayers),
       milestones: serializeMilestonesForCount(qualifiedPlayers),
+      autoGifts: serializeAutoGiftsForCount(qualifiedPlayers),
       asOf: now,
     };
     cachedAt = now;

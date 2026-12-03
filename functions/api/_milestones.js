@@ -39,6 +39,12 @@ export const MILESTONES = [
   },
 ];
 
+// Recurring automatic community gifts (unlimited scaling beyond 1,000!)
+// - Every +50 qualified players  -> +1 Standard Envelope (standard)
+// - Every +100 qualified players -> +1 Century Wax-Seal Envelope (jubilee)
+export const AUTO_GIFT_STANDARD_EVERY = 50;
+export const AUTO_GIFT_JUBILEE_EVERY = 100;
+
 let schemaReady = false;
 
 export async function ensureMilestoneSchema(db) {
@@ -64,6 +70,15 @@ export async function ensureMilestoneSchema(db) {
       CREATE UNIQUE INDEX IF NOT EXISTS idx_milestone_claims_dev_code
       ON milestone_claims(device_id, code)
     `),
+    db.prepare(`
+      CREATE TABLE IF NOT EXISTS milestone_auto_grants (
+        device_id TEXT PRIMARY KEY,
+        last_save_id TEXT NOT NULL,
+        last_step50 INTEGER NOT NULL DEFAULT 0,
+        last_step100 INTEGER NOT NULL DEFAULT 0,
+        updated_at INTEGER NOT NULL
+      )
+    `),
   ]);
   schemaReady = true;
 }
@@ -87,6 +102,20 @@ export function serializeMilestonesForCount(qualifiedPlayers) {
       items: m.items,
     };
   });
+}
+
+export function serializeAutoGiftsForCount(qualifiedPlayers) {
+  const count = Math.max(0, Math.floor(Number(qualifiedPlayers || 0)));
+  const step50 = Math.floor(count / AUTO_GIFT_STANDARD_EVERY);
+  const step100 = Math.floor(count / AUTO_GIFT_JUBILEE_EVERY);
+  return {
+    standardEvery: AUTO_GIFT_STANDARD_EVERY,
+    jubileeEvery: AUTO_GIFT_JUBILEE_EVERY,
+    step50,
+    step100,
+    next50At: (step50 + 1) * AUTO_GIFT_STANDARD_EVERY,
+    next100At: (step100 + 1) * AUTO_GIFT_JUBILEE_EVERY,
+  };
 }
 
 export function pickNextMilestoneTarget(qualifiedPlayers) {

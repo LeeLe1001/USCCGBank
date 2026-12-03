@@ -131,9 +131,11 @@
     business: { count: 2, price: 1980, allowTen: false, theme: 't-business', icon: '💼', weights: BASE_W, pool: (c) => c.segment === 'business' },
     archive:  { count: 1, price: 2180, allowTen: false, theme: 't-archive',  icon: '📜', weights: { N: 32, R: 39, SR: 19, SSR: 8.5, UR: 1.5 }, pool: (c) => c.status !== 'active' },
     premium:  { count: 1, price: 3600, allowTen: false, theme: 't-premium',  icon: '🖤', weights: { SR: 79, SSR: 18.5, UR: 2.5 }, pool: () => true },
+    jubilee:  { count: 2, price: 0,    allowTen: false, shopHidden: true, theme: 't-jubilee', icon: '🔖', weights: { SR: 66, SSR: 30, UR: 4 }, pool: () => true },
     legend:   { count: 1, price: 9200, allowTen: false, theme: 't-legend',   icon: '🌈', weights: { SSR: 92, UR: 8 }, pool: () => true },
   };
-  const TYPE_ORDER = ['refer', 'standard', 'bank', 'hotel', 'airline', 'business', 'archive', 'premium', 'legend'];
+  const LEGACY_ENV_ORDER = ['refer', 'standard', 'bank', 'hotel', 'airline', 'business', 'archive', 'premium', 'legend'];
+  const TYPE_ORDER = ['refer', 'jubilee', 'standard', 'bank', 'hotel', 'airline', 'business', 'archive', 'premium', 'legend'];
   const SHOP_ORDER = TYPE_ORDER.filter((k) => !ENV_TYPES[k].shopHidden);
   const envName = (k) => t(`env_${k}_name`);
   const envTitle = (k) => t(`env_${k}_title`);
@@ -196,7 +198,7 @@
     loungeMonth: null, loungePts: 0, loungeScore: 0, loungeTotalScore: 0, loungeBest: {},
     issuerGreed: {}, issuerFreeze: {},
     creditBuilder: null, builderScoreBonus: 0, builderCoolUntil: null, builderHpForgiven: 0,
-    redeemedPromos: [], cheatLuckLeft: 0, cheatDebtLeft: 0,
+    redeemedPromos: [], autoGiftStep50: 0, autoGiftStep100: 0, cheatLuckLeft: 0, cheatDebtLeft: 0,
     adminMode: false, adminCfg: null,
     logs: [],
     seen: [], everOwned: [], recent: [], trophies: [],
@@ -206,15 +208,16 @@
   });
 
   // Synchronous tamper-evident integrity seal over economic, cooldown, promo & sandbox fields.
-  // Backward-compatible: v2 saves verify cleanly and auto-upgrade to v3 on next save.
-  function computeSaveSig(st, ver = 'v3') {
+  // Backward-compatible: v2 & v3 saves verify cleanly and auto-upgrade to v4 on next save.
+  function computeSaveSig(st, ver = 'v4') {
     if (!st || typeof st !== 'object') return '';
-    const envPart = TYPE_ORDER.map((k) => `${k}:${Number(st.envelopes?.[k] || 0)}`).join(',');
+    const envKeys = (ver === 'v2' || ver === 'v3') ? LEGACY_ENV_ORDER : TYPE_ORDER;
+    const envPart = envKeys.map((k) => `${k}:${Number(st.envelopes?.[k] || 0)}`).join(',');
     const acctPart = Array.isArray(st.accounts)
       ? st.accounts.map((a) => `${a.cardId || ''}:${a.bonusTier || ''}:${Number(a.bonusVal || 0)}:${a.closedDate ? 1 : 0}`).join('|')
       : '';
     const fields = [
-      ver === 'v2' ? 'USCCG_SEAL_V2' : 'USCCG_SEAL_V3',
+      ver === 'v2' ? 'USCCG_SEAL_V2' : ver === 'v3' ? 'USCCG_SEAL_V3' : 'USCCG_SEAL_V4',
       String(st.saveId || ''),
       Math.round(Number(st.points || 0)),
       String(st.simDate || ''),
@@ -246,6 +249,12 @@
         st.adminMode ? '1' : '0'
       );
     }
+    if (ver === 'v4') {
+      fields.push(
+        Math.round(Number(st.autoGiftStep50 || 0)),
+        Math.round(Number(st.autoGiftStep100 || 0))
+      );
+    }
     const payload = fields.join('#');
     let h1 = 0x811c9dc5 >>> 0;
     let h2 = 0x9e3779b9 >>> 0;
@@ -258,7 +267,8 @@
     }
     h1 = (h1 ^ (h2 >>> 7)) >>> 0;
     h2 = (h2 ^ (h1 >>> 11)) >>> 0;
-    return `${ver === 'v2' ? 'v2' : 'v3'}:` + h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+    const prefix = ver === 'v2' ? 'v2' : ver === 'v3' ? 'v3' : 'v4';
+    return `${prefix}:` + h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
   }
 
   function encodeGuard(obj) {
@@ -306,6 +316,8 @@
       loungeTotalScore: Number(st.loungeTotalScore || 0),
       items: { ...st.items },
       redeemedPromos: Array.isArray(st.redeemedPromos) ? [...st.redeemedPromos] : [],
+      autoGiftStep50: Number(st.autoGiftStep50 || 0),
+      autoGiftStep100: Number(st.autoGiftStep100 || 0),
       cheatLuckLeft: Number(st.cheatLuckLeft || 0),
       cheatDebtLeft: Number(st.cheatDebtLeft || 0),
       adminMode: Boolean(st.adminMode),
@@ -407,6 +419,8 @@
         lastQuarterDropQ: raw.lastQuarterDropQ || null,
         dailyNextAt: Number(raw.dailyNextAt || 0),
         redeemedPromos: Array.isArray(raw.redeemedPromos) ? raw.redeemedPromos.map((x) => String(x || '').toUpperCase()).filter(Boolean) : [],
+        autoGiftStep50: Math.max(0, Math.floor(Number(raw.autoGiftStep50 || 0))),
+        autoGiftStep100: Math.max(0, Math.floor(Number(raw.autoGiftStep100 || 0))),
         cheatLuckLeft: Math.max(0, Math.round(Number(raw.cheatLuckLeft || 0))),
         cheatDebtLeft: Math.max(0, Math.round(Number(raw.cheatDebtLeft || 0))),
         adminMode: Boolean(raw.adminMode),
@@ -436,10 +450,10 @@
         }
       }
 
-      // Verify integrity seal for v2 & v3 signed saves (v2 upgrades cleanly to v3 on next save).
+      // Verify integrity seal for v2, v3 & v4 signed saves (v2/v3 upgrade cleanly to v4 on next save).
       // Also blocks the "edit points + delete guard shadow" bypass!
-      if (typeof raw._sig === 'string' && (raw._sig.startsWith('v2:') || raw._sig.startsWith('v3:')) && raw._sig.length === 19) {
-        const sigVer = raw._sig.startsWith('v2:') ? 'v2' : 'v3';
+      if (typeof raw._sig === 'string' && (raw._sig.startsWith('v2:') || raw._sig.startsWith('v3:') || raw._sig.startsWith('v4:')) && raw._sig.length === 19) {
+        const sigVer = raw._sig.slice(0, 2);
         const expected = computeSaveSig(loaded, sigVer);
         if (raw._sig !== expected) {
           pendingTamperAlert = true;
@@ -462,6 +476,8 @@
             loaded.loungeTotalScore = guard.loungeTotalScore;
             loaded.items = { ...b.items, ...guard.items };
             if (Array.isArray(guard.redeemedPromos)) loaded.redeemedPromos = guard.redeemedPromos;
+            if (guard.autoGiftStep50 !== undefined) loaded.autoGiftStep50 = Number(guard.autoGiftStep50 || 0);
+            if (guard.autoGiftStep100 !== undefined) loaded.autoGiftStep100 = Number(guard.autoGiftStep100 || 0);
             if (guard.cheatLuckLeft !== undefined) loaded.cheatLuckLeft = guard.cheatLuckLeft;
             if (guard.cheatDebtLeft !== undefined) loaded.cheatDebtLeft = guard.cheatDebtLeft;
             if (guard.adminMode !== undefined) loaded.adminMode = Boolean(guard.adminMode);
@@ -480,7 +496,7 @@
   }
   function save() {
     try {
-      const sig = computeSaveSig(mem, 'v3');
+      const sig = computeSaveSig(mem, 'v4');
       mem._sig = sig;
       localStorage.setItem(KEY, JSON.stringify(mem));
       writeGuardShadow(mem, sig);
@@ -952,13 +968,91 @@
               </div>
             </div>`;
         }).join('')}
-      </div>`;
+      </div>
+      ${(() => {
+        const ag = siteStats.autoGifts || {
+          step50: Math.floor(count / 50),
+          step100: Math.floor(count / 100),
+          next50At: (Math.floor(count / 50) + 1) * 50,
+          next100At: (Math.floor(count / 100) + 1) * 100,
+        };
+        const left50 = Math.max(1, ag.next50At - count);
+        const left100 = Math.max(1, ag.next100At - count);
+        const got50 = Math.max(0, Number(mem.autoGiftStep50 || 0));
+        const got100 = Math.max(0, Number(mem.autoGiftStep100 || 0));
+        return `
+          <div class="ms-auto-bar">
+            <div class="ms-auto-pill">
+              <span>✉️ ${t('msAuto50')}</span>
+              <span class="ms-auto-sub">${esc(t('msAutoNext', { left: fmt(left50), at: fmt(ag.next50At) }))}</span>
+              ${got50 > 0 ? `<span class="ms-auto-got">${esc(t('msAutoGot', { n: fmt(got50) }))}</span>` : ''}
+            </div>
+            <div class="ms-auto-pill jubilee" title="${esc(t('env_jubilee_desc'))}">
+              <span>🔖 ${t('msAuto100')}</span>
+              <span class="ms-auto-sub">${esc(t('msAutoJubileeTip'))} · ${esc(t('msAutoNext', { left: fmt(left100), at: fmt(ag.next100At) }))}</span>
+              ${got100 > 0 ? `<span class="ms-auto-got">${esc(t('msAutoGot', { n: fmt(got100) }))}</span>` : ''}
+            </div>
+          </div>`;
+      })()}`;
 
     el.querySelectorAll('[data-ms-claim]').forEach((btn) => {
       btn.addEventListener('click', () => {
         claimMilestoneCode(btn.dataset.msClaim, null, btn);
       });
     });
+  }
+
+  let autoGiftSyncBusy = false;
+  async function maybeSyncAutoGifts(statsObj) {
+    if (autoGiftSyncBusy || sessionLocked || getOfflineSeal()) return;
+    if (!ONLINE || typeof ONLINE.claimAutoGifts !== 'function') return;
+    const count = Number(statsObj?.qualifiedPlayers || 0);
+    const ag = statsObj?.autoGifts || {
+      step50: Math.floor(count / 50),
+      step100: Math.floor(count / 100),
+    };
+    const have50 = Math.max(0, Number(mem.autoGiftStep50 || 0));
+    const have100 = Math.max(0, Number(mem.autoGiftStep100 || 0));
+    if (ag.step50 <= have50 && ag.step100 <= have100) return;
+
+    autoGiftSyncBusy = true;
+    try {
+      const res = await ONLINE.claimAutoGifts(mem.saveId, have50, have100);
+      if (!res || res.offline || !res.ok) {
+        if (res && (res.status === 'cloned' || res.status === 'desynced' || res.status === 'transferred')) {
+          lockSession(res.status);
+        }
+        return;
+      }
+      const addStd = Math.max(0, Math.round(Number(res.granted?.standard || 0)));
+      const addJub = Math.max(0, Math.round(Number(res.granted?.jubilee || 0)));
+      mem.autoGiftStep50 = Math.max(have50, Number(res.step50 || 0));
+      mem.autoGiftStep100 = Math.max(have100, Number(res.step100 || 0));
+
+      if (addStd > 0 || addJub > 0) {
+        if (addStd > 0) mem.envelopes.standard = (mem.envelopes.standard || 0) + addStd;
+        if (addJub > 0) mem.envelopes.jubilee = (mem.envelopes.jubilee || 0) + addJub;
+        const parts = [];
+        if (addStd > 0) parts.push(`✉️ ${t('msEnv_standard')} ×${addStd}`);
+        if (addJub > 0) parts.push(`🔖 ${t('msEnv_jubilee')} ×${addJub}`);
+        const rewStr = parts.join(' + ');
+        addLog('mail', `🎁 Community Auto-Gift (${fmt(res.qualifiedPlayers || count)}): ${rewStr}`);
+        save();
+        SFX.claim();
+        if (addJub > 0 && animSpeed !== 'none') FX.launchConfetti('SSR');
+        renderTop();
+        renderSiteStats();
+        if (route === 'home') renderHome();
+        if (route === 'draw' && phase === 'idle') { renderTypeBar(); showEnvelope('preq'); }
+        toast(t('msAutoToast', { count: fmt(res.qualifiedPlayers || count), reward: rewStr }), 6500);
+      } else {
+        save();
+        renderSiteStats();
+      }
+    } catch (_) {
+    } finally {
+      autoGiftSyncBusy = false;
+    }
   }
 
   async function loadSiteStats(force = false) {
@@ -969,6 +1063,7 @@
         siteStats = s;
         renderSiteStats();
         if ($('dataDialog')?.open) renderDataDialog();
+        maybeSyncAutoGifts(s);
       }
     } catch (_) {}
   }
@@ -3075,14 +3170,18 @@
       setFace({
         theme: T.theme,
         bundle: isTen,
-        kicker: selType === 'refer' ? t('envKickerRef') : isTen ? t('envKickerTen') : t('envKickerStd'),
+        kicker: selType === 'refer' ? t('envKickerRef') : selType === 'jubilee' ? t('envKickerJubilee') : isTen ? t('envKickerTen') : t('envKickerStd'),
         title: isTen ? `${envTitle(selType)} · ×10` : envTitle(selType),
         sub: selType === 'refer' && refCard
           ? `${refCard.issuer} · ${refCard.name}`
-          : isTen ? t('envSubTen', { n: totalCards }) : (T.count > 1 ? t('envSubMulti', { n: T.count }) : t('envSubStd')),
+          : selType === 'jubilee'
+            ? t('envSubJubilee')
+            : isTen ? t('envSubTen', { n: totalCards }) : (T.count > 1 ? t('envSubMulti', { n: T.count }) : t('envSubStd')),
         band: selType === 'refer'
           ? t('envBandRef')
-          : isTen ? t('envBandTen') : t('envBandStd'),
+          : selType === 'jubilee'
+            ? t('envBandJubilee')
+            : isTen ? t('envBandTen') : t('envBandStd'),
         count: isTen ? '×10' : `×${T.count}`,
       });
       $('envHint').textContent = isTen ? t('hintTen') : t('hintSingle');

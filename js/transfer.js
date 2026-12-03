@@ -276,6 +276,7 @@
       mrc: mem.myReferCodes || {},
       qc: mem.quarterClaimed || '',
       rp: Array.isArray(mem.redeemedPromos) ? mem.redeemedPromos.slice(0, 40) : [],
+      ag: [Number(mem.autoGiftStep50 || 0), Number(mem.autoGiftStep100 || 0)],
       ck: [Number(mem.cheatLuckLeft || 0), Number(mem.cheatDebtLeft || 0)],
       adm: mem.adminMode ? 1 : 0,
       acfg: mem.adminMode && mem.adminCfg ? mem.adminCfg : null,
@@ -341,7 +342,7 @@
     const cleanSid = typeof wire.sid === 'string' && /^[A-Za-z0-9_\-:]{8,80}$/.test(wire.sid.trim())
       ? wire.sid.trim()
       : '';
-    const validEnvTypes = new Set(['standard', 'bank', 'hotel', 'airline', 'business', 'archive', 'premium', 'legend']);
+    const validEnvTypes = new Set(['standard', 'bank', 'hotel', 'airline', 'business', 'archive', 'premium', 'legend', 'jubilee']);
     const validItemKeys = new Set(Object.keys(b.items || {}));
     const validStatKeys = new Set(Object.keys(b.stats || {}));
 
@@ -396,6 +397,8 @@
       myReferCodes: safeStrMap(wire.mrc, 32, 400),
       quarterClaimed: typeof wire.qc === 'string' && /^\d{4}-Q[1-4]$/.test(wire.qc.trim()) ? wire.qc.trim() : null,
       redeemedPromos: Array.isArray(wire.rp) ? wire.rp.slice(0, 40).map((x) => safeStr(x, 32).toUpperCase()).filter(Boolean) : [],
+      autoGiftStep50: Array.isArray(wire.ag) ? safeInt(wire.ag[0], 0, 0, 10000) : 0,
+      autoGiftStep100: Array.isArray(wire.ag) ? safeInt(wire.ag[1], 0, 0, 10000) : 0,
       cheatLuckLeft: Array.isArray(wire.ck) ? safeInt(wire.ck[0], 0, 0, 500) : 0,
       cheatDebtLeft: Array.isArray(wire.ck) ? safeInt(wire.ck[1], 0, 0, 2000) : 0,
       adminMode: Boolean(wire.adm),

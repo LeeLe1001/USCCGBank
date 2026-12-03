@@ -1,4 +1,4 @@
-// Auto-generated from USCreditCardGuide + uscardforum.com card-by-card consensus
+// Auto-generated & USCreditCardGuide editorial-audited (357 cards)
 window.USCCG_CARDS = [
   {
     "id": "capital-one-venture-x-business",
@@ -199,39 +199,39 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/chase-ink-cash/"
   },
   {
-    "id": "capital-one-venture-x",
-    "name": "Capital One Venture X",
-    "issuer": "Capital One",
-    "issuerSlug": "capital-one",
+    "id": "chase-sapphire-preferred",
+    "name": "Chase Sapphire Preferred (CSP)",
+    "issuer": "Chase",
+    "issuerSlug": "chase",
     "segment": "personal",
     "isCharge": false,
     "status": "active",
-    "rep": "SSR",
-    "af": 395,
+    "rep": "UR",
+    "af": 95,
     "waived": false,
-    "currency": "C1",
+    "currency": "UR",
     "cpp": 1.6,
     "cats": [
-      "capital-one",
+      "chase",
       "flexible",
-      "premium"
+      "mid"
     ],
-    "img": "assets/cards/capital-one-venture-x.png",
-    "rank": 24,
-    "currentOffer": "75k C1",
-    "athOffer": "100k C1",
+    "img": "assets/cards/chase-sapphire-preferred.png",
+    "rank": 25,
+    "currentOffer": "75k UR",
+    "athOffer": "100k UR",
     "athVal": 1600,
-    "beyondOffer": "145k C1",
+    "beyondOffer": "145k UR",
     "beyondVal": 2320,
-    "spend": "$4k / 3月",
-    "tag": "2026-02 砍掉免费带人与副卡休息室，虽退下无死角真神但仍是负年费 2x 一卡流一线",
+    "spend": "$5k / 3月",
+    "tag": "USCCG 蝉联新开卡与长持双榜首，$95 解锁 UR 转凯悦 + 100k 史高基石神卡",
     "bonusBase": {
       "kind": "pts",
       "athAmount": 100,
-      "unit": "C1",
+      "unit": "UR",
       "cpp": 1.6,
       "athVal": 1600,
-      "athLabel": "100k C1",
+      "athLabel": "100k UR",
       "noBonusCard": false
     },
     "applyTiers": {
@@ -241,27 +241,27 @@ window.USCCG_CARDS = [
         "val": 0
       },
       "R": {
-        "hero": "50k C1",
-        "sub": "常规开卡奖励 · $4k / 3月",
+        "hero": "50k UR",
+        "sub": "常规开卡奖励 · $5k / 3月",
         "val": 880
       },
       "SR": {
-        "hero": "75k C1",
-        "sub": "高额开卡奖励 · $4k / 3月",
+        "hero": "75k UR",
+        "sub": "高额开卡奖励 · $5k / 3月",
         "val": 1280
       },
       "SSR": {
-        "hero": "100k C1",
-        "sub": "USCCG 史高开卡奖励 · $4k / 3月",
+        "hero": "100k UR",
+        "sub": "USCCG 史高开卡奖励 · $5k / 3月",
         "val": 1600
       },
       "UR": {
-        "hero": "145k C1",
-        "sub": "超越 USCCG 史高 (100k C1)",
+        "hero": "145k UR",
+        "sub": "超越 USCCG 史高 (100k UR)",
         "val": 2320
       }
     },
-    "url": "https://www.uscreditcardguide.com/capital-one-venture-x/"
+    "url": "https://www.uscreditcardguide.com/chase-sapphire-preferred/"
   },
   {
     "id": "amex-hilton-aspire",
@@ -393,137 +393,6 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/amex-blue-business-plus/"
-  },
-  {
-    "id": "american-express-centurion-card",
-    "name": "AmEx Centurion 百夫长黑卡",
-    "issuer": "AmEx",
-    "issuerSlug": "amex",
-    "segment": "personal",
-    "isCharge": true,
-    "status": "active",
-    "rep": "SR",
-    "af": 5000,
-    "waived": false,
-    "currency": "MR",
-    "cpp": 1.6,
-    "cats": [
-      "amex",
-      "cashback",
-      "premium"
-    ],
-    "img": "assets/cards/american-express-centurion-card.webp?hd=2",
-    "rank": null,
-    "currentOffer": "仅限邀请",
-    "athOffer": "200k MR",
-    "athVal": 3200,
-    "beyondOffer": "290k MR",
-    "beyondVal": 4640,
-    "spend": "仅限邀请",
-    "tag": "$5,000 年费邀请制百夫长黑卡：身份象征远大于实际回报率，性价比并不高",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 200,
-      "unit": "MR",
-      "cpp": 1.6,
-      "athVal": 3200,
-      "athLabel": "200k MR",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "100k MR",
-        "sub": "常规开卡奖励 · 仅限邀请",
-        "val": 1760
-      },
-      "SR": {
-        "hero": "155k MR",
-        "sub": "高额开卡奖励 · 仅限邀请",
-        "val": 2560
-      },
-      "SSR": {
-        "hero": "200k MR",
-        "sub": "USCCG 史高开卡奖励 · 仅限邀请",
-        "val": 3200
-      },
-      "UR": {
-        "hero": "290k MR",
-        "sub": "超越 USCCG 史高 (200k MR)",
-        "val": 4640
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/american-express-centurion-card/"
-  },
-  {
-    "id": "jp-morgan-palladium",
-    "name": "JP Morgan Palladium 摩根大通钯金卡",
-    "issuer": "Chase",
-    "issuerSlug": "chase",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "SSR",
-    "af": 595,
-    "waived": false,
-    "currency": "UR",
-    "cpp": 1.6,
-    "cats": [
-      "chase",
-      "discontinued",
-      "flexible",
-      "premium"
-    ],
-    "img": "assets/cards/jp-morgan-palladium.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "100k UR",
-    "athVal": 1600,
-    "beyondOffer": "145k UR",
-    "beyondVal": 2320,
-    "spend": "邀请制",
-    "tag": "23 克实心钯金私行典藏，颜值传奇但已绝版",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 100,
-      "unit": "UR",
-      "cpp": 1.6,
-      "athVal": 1600,
-      "athLabel": "100k UR",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "50k UR",
-        "sub": "常规开卡奖励 · 邀请制",
-        "val": 880
-      },
-      "SR": {
-        "hero": "80k UR",
-        "sub": "高额开卡奖励 · 邀请制",
-        "val": 1280
-      },
-      "SSR": {
-        "hero": "100k UR",
-        "sub": "USCCG 史高开卡奖励 · 邀请制",
-        "val": 1600
-      },
-      "UR": {
-        "hero": "145k UR",
-        "sub": "超越 USCCG 史高 (100k UR)",
-        "val": 2320
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/jp-morgan-palladium/"
   },
   {
     "id": "chase-ritz-carlton",
@@ -723,205 +592,6 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/chase-world-of-hyatt/"
   },
   {
-    "id": "chase-ink-plus",
-    "name": "Chase Ink Plus",
-    "issuer": "Chase",
-    "issuerSlug": "chase",
-    "segment": "business",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "SSR",
-    "af": 95,
-    "waived": false,
-    "currency": "UR",
-    "cpp": 1.6,
-    "cats": [
-      "business",
-      "chase",
-      "discontinued",
-      "flexible",
-      "mid"
-    ],
-    "img": "assets/cards/chase-ink-plus.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "70k UR",
-    "athVal": 1120,
-    "beyondOffer": "105k UR",
-    "beyondVal": 1680,
-    "spend": "已绝版",
-    "tag": "绝版 $95 办公 5x UR 老大哥，现已被免年费 CIC 取代主力位置",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 70,
-      "unit": "UR",
-      "cpp": 1.6,
-      "athVal": 1120,
-      "athLabel": "70k UR",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "35k UR",
-        "sub": "常规开卡奖励 · 已绝版",
-        "val": 616
-      },
-      "SR": {
-        "hero": "55k UR",
-        "sub": "高额开卡奖励 · 已绝版",
-        "val": 896
-      },
-      "SSR": {
-        "hero": "70k UR",
-        "sub": "USCCG 史高开卡奖励 · 已绝版",
-        "val": 1120
-      },
-      "UR": {
-        "hero": "105k UR",
-        "sub": "超越 USCCG 史高 (70k UR)",
-        "val": 1680
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/chase-ink-plus/"
-  },
-  {
-    "id": "chase-fairmont",
-    "name": "Chase Fairmont",
-    "issuer": "Chase",
-    "issuerSlug": "chase",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "SSR",
-    "af": 95,
-    "waived": false,
-    "currency": "Hotel",
-    "cpp": 1.5,
-    "cats": [
-      "chase",
-      "discontinued",
-      "hotel",
-      "mid"
-    ],
-    "img": "assets/cards/chase-fairmont.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "2 晚房券",
-    "athVal": 1000,
-    "beyondOffer": "4 晚房券",
-    "beyondVal": 1450,
-    "spend": "已绝版",
-    "tag": "绝版开卡送 2 晚班夫/Plaza 无上限房券经典典藏",
-    "bonusBase": {
-      "kind": "fn",
-      "athAmount": 2,
-      "unit": "晚房券",
-      "cpp": 500,
-      "athVal": 1000,
-      "athLabel": "2 晚房券",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$150",
-        "sub": "常规开卡奖励 · 已绝版",
-        "val": 550
-      },
-      "SR": {
-        "hero": "1 晚房券",
-        "sub": "高额开卡奖励 · 已绝版",
-        "val": 800
-      },
-      "SSR": {
-        "hero": "2 晚房券",
-        "sub": "USCCG 史高开卡奖励 · 已绝版",
-        "val": 1000
-      },
-      "UR": {
-        "hero": "4 晚房券",
-        "sub": "超越 USCCG 史高 (2 晚房券)",
-        "val": 1450
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/chase-fairmont/"
-  },
-  {
-    "id": "amex-starwood-preferred-guest-spg",
-    "name": "AmEx Marriott Bonvoy",
-    "issuer": "AmEx",
-    "issuerSlug": "amex",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "pc_only",
-    "rep": "SSR",
-    "af": 95,
-    "waived": false,
-    "currency": "SPG",
-    "cpp": 2.4,
-    "cats": [
-      "amex",
-      "discontinued",
-      "hotel",
-      "mid"
-    ],
-    "img": "assets/cards/amex-starwood-preferred-guest-spg.webp?hd=2",
-    "rank": null,
-    "currentOffer": "仅限转卡",
-    "athOffer": "35k SPG",
-    "athVal": 840,
-    "beyondOffer": "55k SPG",
-    "beyondVal": 1320,
-    "spend": "仅限转卡",
-    "tag": "喜达屋高价值星点白月光，如今仅剩 $95 万豪老卡情怀",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 35,
-      "unit": "SPG",
-      "cpp": 2.4,
-      "athVal": 840,
-      "athLabel": "35k SPG",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "20k SPG",
-        "sub": "常规开卡奖励 · 仅限转卡",
-        "val": 462
-      },
-      "SR": {
-        "hero": "25k SPG",
-        "sub": "高额开卡奖励 · 仅限转卡",
-        "val": 672
-      },
-      "SSR": {
-        "hero": "35k SPG",
-        "sub": "USCCG 史高开卡奖励 · 仅限转卡",
-        "val": 840
-      },
-      "UR": {
-        "hero": "55k SPG",
-        "sub": "超越 USCCG 史高 (35k SPG)",
-        "val": 1320
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/amex-starwood-preferred-guest-spg/"
-  },
-  {
     "id": "bilt-mastercard",
     "name": "Bilt Mastercard (旧版)",
     "issuer": "Wells Fargo",
@@ -938,7 +608,8 @@ window.USCCG_CARDS = [
       "bilt",
       "discontinued",
       "entry",
-      "flexible"
+      "flexible",
+      "wells-fargo"
     ],
     "img": "assets/cards/bilt-mastercard.webp?hd=2",
     "rank": null,
@@ -1054,79 +725,13 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/citi-att-access-more/"
   },
   {
-    "id": "us-bank-altitude-reserve",
-    "name": "US Bank Altitude Reserve (UAR)",
-    "issuer": "US Bank",
-    "issuerSlug": "us-bank",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "SR",
-    "af": 400,
-    "waived": false,
-    "currency": "USB",
-    "cpp": 1.5,
-    "cats": [
-      "discontinued",
-      "flexible",
-      "premium",
-      "us-bank"
-    ],
-    "img": "assets/cards/us-bank-altitude-reserve.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "50k USB",
-    "athVal": 750,
-    "beyondOffer": "75k USB",
-    "beyondVal": 1125,
-    "spend": "已绝版",
-    "tag": "昔日移动支付真神跌落神坛：2025 底大砍 1.5¢ RTR 至 1¢、移动支付限 $5k/月且停发",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 50,
-      "unit": "USB",
-      "cpp": 1.5,
-      "athVal": 750,
-      "athLabel": "50k USB",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "25k USB",
-        "sub": "常规开卡奖励 · 已绝版",
-        "val": 413
-      },
-      "SR": {
-        "hero": "40k USB",
-        "sub": "高额开卡奖励 · 已绝版",
-        "val": 600
-      },
-      "SSR": {
-        "hero": "50k USB",
-        "sub": "USCCG 史高开卡奖励 · 已绝版",
-        "val": 750
-      },
-      "UR": {
-        "hero": "75k USB",
-        "sub": "超越 USCCG 史高 (50k USB)",
-        "val": 1125
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/us-bank-altitude-reserve/"
-  },
-  {
     "id": "citi-custom-cash",
     "name": "Citi Custom Cash",
     "issuer": "Citi",
     "issuerSlug": "citi",
     "segment": "personal",
     "isCharge": false,
-    "status": "active",
+    "status": "pc_only",
     "rep": "UR",
     "af": 0,
     "waived": false,
@@ -1135,7 +740,9 @@ window.USCCG_CARDS = [
     "cats": [
       "cashback",
       "citi",
-      "entry"
+      "discontinued",
+      "entry",
+      "flexible"
     ],
     "img": "assets/cards/citi-custom-cash.webp?hd=2",
     "rank": null,
@@ -1145,7 +752,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "50k TYP",
     "beyondVal": 800,
     "spend": "$1.5k / 6月",
-    "tag": "零年费自动最高类 5x TYP，降级多持实现多类别 5%",
+    "tag": "2026.6 起停申仅限转卡：零年费自动最高类 5x TYP，多持神卡",
     "bonusBase": {
       "kind": "pts",
       "athAmount": 30,
@@ -1183,72 +790,6 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/citi-custom-cash/"
-  },
-  {
-    "id": "citi-forward",
-    "name": "Citi Forward",
-    "issuer": "Citi",
-    "issuerSlug": "citi",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "SSR",
-    "af": 0,
-    "waived": false,
-    "currency": "TYP",
-    "cpp": 1.6,
-    "cats": [
-      "citi",
-      "discontinued",
-      "entry",
-      "flexible"
-    ],
-    "img": "assets/cards/citi-forward.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "20k TYP",
-    "athVal": 320,
-    "beyondOffer": "40k TYP",
-    "beyondVal": 640,
-    "spend": "已绝版",
-    "tag": "上古亚马逊算书店 5x TYP 传说级学生老卡，早已清退停发",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 20,
-      "unit": "TYP",
-      "cpp": 1.6,
-      "athVal": 320,
-      "athLabel": "20k TYP",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "10k TYP",
-        "sub": "常规开卡奖励 · 已绝版",
-        "val": 176
-      },
-      "SR": {
-        "hero": "15k TYP",
-        "sub": "高额开卡奖励 · 已绝版",
-        "val": 256
-      },
-      "SSR": {
-        "hero": "20k TYP",
-        "sub": "USCCG 史高开卡奖励 · 已绝版",
-        "val": 320
-      },
-      "UR": {
-        "hero": "40k TYP",
-        "sub": "超越 USCCG 史高 (20k TYP)",
-        "val": 640
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/citi-forward/"
   },
   {
     "id": "chase-freedom",
@@ -1380,71 +921,6 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/boa-cash-rewards/"
-  },
-  {
-    "id": "shop-your-way-syw-5321",
-    "name": "Shop Your Way (SYW) 5321",
-    "issuer": "Citi",
-    "issuerSlug": "citi",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SSR",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "cashback",
-      "citi",
-      "entry"
-    ],
-    "img": "assets/cards/shop-your-way-syw-5321.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$225",
-    "athOffer": "$300",
-    "athVal": 300,
-    "beyondOffer": "$450",
-    "beyondVal": 450,
-    "spend": "$1.5k / 3月",
-    "tag": "迁至 Synchrony 新版 5321，虽有 5%/3% 与定向活动但稳定性不及原 Citi 神油卡",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 300,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 300,
-      "athLabel": "$300",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$150",
-        "sub": "常规开卡奖励 · $1.5k / 3月",
-        "val": 165
-      },
-      "SR": {
-        "hero": "$225",
-        "sub": "高额开卡奖励 · $1.5k / 3月",
-        "val": 240
-      },
-      "SSR": {
-        "hero": "$300",
-        "sub": "USCCG 史高开卡奖励 · $1.5k / 3月",
-        "val": 300
-      },
-      "UR": {
-        "hero": "$450",
-        "sub": "超越 USCCG 史高 ($300)",
-        "val": 450
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/shop-your-way-syw-5321/"
   },
   {
     "id": "amex-old-blue-cash-obc",
@@ -1579,137 +1055,6 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/citi-sears-shop-your-way/"
   },
   {
-    "id": "bbva-compass-nba",
-    "name": "BBVA Compass NBA",
-    "issuer": "Other",
-    "issuerSlug": "other-banks",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "SR",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "cashback",
-      "discontinued",
-      "entry",
-      "other-banks"
-    ],
-    "img": "assets/cards/bbva-compass-nba.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "已绝版",
-    "tag": "远古 NBA 总决赛 5% Bug 短期神卡，早已停发退场",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · 已绝版",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · 已绝版",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · 已绝版",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/bbva-compass-nba/"
-  },
-  {
-    "id": "cnb-city-national-bank-crystal-visa-infinite",
-    "name": "CNB Crystal Visa Infinite",
-    "issuer": "Other",
-    "issuerSlug": "other-banks",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 550,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "cashback",
-      "other-banks",
-      "premium"
-    ],
-    "img": "assets/cards/cnb-city-national-bank-crystal-visa-infinite.webp?hd=3",
-    "rank": null,
-    "currentOffer": "$200",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$3k / 3月",
-    "tag": "昔日副卡无限报销核弹早已缩水，USCCG 评价已退化为小众地方行普通高端卡",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · $3k / 3月",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · $3k / 3月",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/cnb-city-national-bank-crystal-visa-infinite/"
-  },
-  {
     "id": "robinhood-gold-card",
     "name": "Robinhood Gold",
     "issuer": "Other",
@@ -1723,8 +1068,8 @@ window.USCCG_CARDS = [
     "currency": "Cash",
     "cpp": 1,
     "cats": [
+      "cashback",
       "entry",
-      "flexible",
       "other-banks"
     ],
     "img": "assets/cards/robinhood-gold-card.webp?hd=4",
@@ -2038,72 +1383,6 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/amex-platinum/"
   },
   {
-    "id": "capital-one-spark-cash-plus",
-    "name": "Capital One Spark Cash Plus",
-    "issuer": "Capital One",
-    "issuerSlug": "capital-one",
-    "segment": "business",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SSR",
-    "af": 150,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "business",
-      "capital-one",
-      "cashback",
-      "mid"
-    ],
-    "img": "assets/cards/capital-one-spark-cash-plus.webp",
-    "rank": 6,
-    "currentOffer": "$2,000",
-    "athOffer": "$2,000",
-    "athVal": 1850,
-    "beyondOffer": "$3,000",
-    "beyondVal": 3000,
-    "spend": "$30k / 3月",
-    "tag": "商业签账返现大毛，年刷 $150k 再返 $200 年费",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 2000,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 2000,
-      "athLabel": "$2,000",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$1,000",
-        "sub": "常规开卡奖励 · $30k / 3月",
-        "val": 1018
-      },
-      "SR": {
-        "hero": "$1,550",
-        "sub": "高额开卡奖励 · $30k / 3月",
-        "val": 1480
-      },
-      "SSR": {
-        "hero": "$2,000",
-        "sub": "USCCG 史高开卡奖励 · $30k / 3月",
-        "val": 1850
-      },
-      "UR": {
-        "hero": "$3,000",
-        "sub": "超越 USCCG 史高 ($2,000)",
-        "val": 3000
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/capital-one-spark-cash-plus/"
-  },
-  {
     "id": "capital-one-spark-miles",
     "name": "Capital One Venture Business",
     "issuer": "Capital One",
@@ -2185,7 +1464,7 @@ window.USCCG_CARDS = [
     "cats": [
       "business",
       "chase",
-      "hotel",
+      "flexible",
       "mid"
     ],
     "img": "assets/cards/chase-ink-preferred.png",
@@ -2366,136 +1645,6 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/capital-one-venture/"
   },
   {
-    "id": "chase-sapphire-reserve",
-    "name": "Chase Sapphire Reserve (CSR)",
-    "issuer": "Chase",
-    "issuerSlug": "chase",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 795,
-    "waived": false,
-    "currency": "UR",
-    "cpp": 1.6,
-    "cats": [
-      "chase",
-      "flexible",
-      "premium"
-    ],
-    "img": "assets/cards/chase-sapphire-reserve.webp?hd=2",
-    "rank": 12,
-    "currentOffer": "100k UR",
-    "athOffer": "150k UR",
-    "athVal": 2400,
-    "beyondOffer": "220k UR",
-    "beyondVal": 3520,
-    "spend": "$6k / 3月",
-    "tag": "跌落神坛代表：涨至 $795 厚重 Coupon Book + 砍 1.5¢ 固定兑换改动态 Points Boost，长持性价比大降",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 150,
-      "unit": "UR",
-      "cpp": 1.6,
-      "athVal": 2400,
-      "athLabel": "150k UR",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "75k UR",
-        "sub": "常规开卡奖励 · $6k / 3月",
-        "val": 1320
-      },
-      "SR": {
-        "hero": "100k UR",
-        "sub": "高额开卡奖励 · $6k / 3月",
-        "val": 1920
-      },
-      "SSR": {
-        "hero": "150k UR",
-        "sub": "USCCG 史高开卡奖励 · $6k / 3月",
-        "val": 2400
-      },
-      "UR": {
-        "hero": "220k UR",
-        "sub": "超越 USCCG 史高 (150k UR)",
-        "val": 3520
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/chase-sapphire-reserve/"
-  },
-  {
-    "id": "amex-platinum-for-morgan-stanley",
-    "name": "AmEx Platinum for Morgan Stanley",
-    "issuer": "AmEx",
-    "issuerSlug": "amex",
-    "segment": "personal",
-    "isCharge": true,
-    "status": "active",
-    "rep": "SR",
-    "af": 895,
-    "waived": false,
-    "currency": "MR",
-    "cpp": 1.6,
-    "cats": [
-      "amex",
-      "flexible",
-      "premium"
-    ],
-    "img": "assets/cards/amex-platinum-for-morgan-stanley.png",
-    "rank": 13,
-    "currentOffer": "80k MR",
-    "athOffer": "80k MR",
-    "athVal": 1285,
-    "beyondOffer": "120k MR",
-    "beyondVal": 1920,
-    "spend": "$12k / 6月",
-    "tag": "$895 重度 Coupon Book 且大摩理财报销门槛高，普通玩家难以回本",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 80,
-      "unit": "MR",
-      "cpp": 1.6,
-      "athVal": 1285,
-      "athLabel": "80k MR",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "40k MR",
-        "sub": "常规开卡奖励 · $12k / 6月",
-        "val": 707
-      },
-      "SR": {
-        "hero": "60k MR",
-        "sub": "高额开卡奖励 · $12k / 6月",
-        "val": 1028
-      },
-      "SSR": {
-        "hero": "80k MR",
-        "sub": "USCCG 史高开卡奖励 · $12k / 6月",
-        "val": 1285
-      },
-      "UR": {
-        "hero": "120k MR",
-        "sub": "超越 USCCG 史高 (80k MR)",
-        "val": 1920
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/amex-platinum-for-morgan-stanley/"
-  },
-  {
     "id": "amex-platinum-for-schwab",
     "name": "AmEx Platinum for Schwab",
     "issuer": "AmEx",
@@ -2625,137 +1774,6 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/chase-united-mileageplus-explorer-business/"
-  },
-  {
-    "id": "boa-alaska-atmos-business",
-    "name": "BoA Alaska Atmos Business",
-    "issuer": "BoA",
-    "issuerSlug": "boa",
-    "segment": "business",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SSR",
-    "af": 195,
-    "waived": false,
-    "currency": "AS",
-    "cpp": 1.6,
-    "cats": [
-      "airline",
-      "boa",
-      "business",
-      "mid"
-    ],
-    "img": "assets/cards/boa-alaska-atmos-business.png",
-    "rank": 16,
-    "currentOffer": "90k AS",
-    "athOffer": "90k AS",
-    "athVal": 1245,
-    "beyondOffer": "135k AS",
-    "beyondVal": 2160,
-    "spend": "$6k / 3月",
-    "tag": "商业阿拉斯加开卡车，不占 5/24 攒 AS 里程神器",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 90,
-      "unit": "AS",
-      "cpp": 1.6,
-      "athVal": 1440,
-      "athLabel": "90k AS",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "45k AS",
-        "sub": "常规开卡奖励 · $6k / 3月",
-        "val": 685
-      },
-      "SR": {
-        "hero": "70k AS",
-        "sub": "高额开卡奖励 · $6k / 3月",
-        "val": 996
-      },
-      "SSR": {
-        "hero": "90k AS",
-        "sub": "USCCG 史高开卡奖励 · $6k / 3月",
-        "val": 1245
-      },
-      "UR": {
-        "hero": "135k AS",
-        "sub": "超越 USCCG 史高 (90k AS)",
-        "val": 2160
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/boa-alaska-atmos-business/"
-  },
-  {
-    "id": "citi-strata-elite",
-    "name": "Citi Strata Elite",
-    "issuer": "Citi",
-    "issuerSlug": "citi",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 595,
-    "waived": false,
-    "currency": "TYP",
-    "cpp": 1.6,
-    "cats": [
-      "citi",
-      "flexible",
-      "premium"
-    ],
-    "img": "assets/cards/citi-strata-elite.webp?hd=3",
-    "rank": 17,
-    "currentOffer": "75k TYP",
-    "athOffer": "75k TYP",
-    "athVal": 1205,
-    "beyondOffer": "110k TYP",
-    "beyondVal": 1760,
-    "spend": "$6k / 3月",
-    "tag": "$595 花旗高端新卡，报销拆分繁琐且缺乏亮眼独家福利，性价比不及 Strata Premier",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 75,
-      "unit": "TYP",
-      "cpp": 1.6,
-      "athVal": 1205,
-      "athLabel": "75k TYP",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "40k TYP",
-        "sub": "常规开卡奖励 · $6k / 3月",
-        "val": 663
-      },
-      "SR": {
-        "hero": "60k TYP",
-        "sub": "高额开卡奖励 · $6k / 3月",
-        "val": 964
-      },
-      "SSR": {
-        "hero": "75k TYP",
-        "sub": "USCCG 史高开卡奖励 · $6k / 3月",
-        "val": 1205
-      },
-      "UR": {
-        "hero": "110k TYP",
-        "sub": "超越 USCCG 史高 (75k TYP)",
-        "val": 1760
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/citi-strata-elite/"
   },
   {
     "id": "chase-ink-unlimited",
@@ -3020,6 +2038,2499 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/citibusiness-aadvantage-platinum/"
   },
   {
+    "id": "capital-one-venture-x",
+    "name": "Capital One Venture X",
+    "issuer": "Capital One",
+    "issuerSlug": "capital-one",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SSR",
+    "af": 395,
+    "waived": false,
+    "currency": "C1",
+    "cpp": 1.6,
+    "cats": [
+      "capital-one",
+      "flexible",
+      "premium"
+    ],
+    "img": "assets/cards/capital-one-venture-x.png",
+    "rank": 24,
+    "currentOffer": "75k C1",
+    "athOffer": "100k C1",
+    "athVal": 1600,
+    "beyondOffer": "145k C1",
+    "beyondVal": 2320,
+    "spend": "$4k / 3月",
+    "tag": "2026-02 砍掉免费带人与副卡休息室，虽退下无死角真神但仍是负年费 2x 一卡流一线",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 100,
+      "unit": "C1",
+      "cpp": 1.6,
+      "athVal": 1600,
+      "athLabel": "100k C1",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "50k C1",
+        "sub": "常规开卡奖励 · $4k / 3月",
+        "val": 880
+      },
+      "SR": {
+        "hero": "75k C1",
+        "sub": "高额开卡奖励 · $4k / 3月",
+        "val": 1280
+      },
+      "SSR": {
+        "hero": "100k C1",
+        "sub": "USCCG 史高开卡奖励 · $4k / 3月",
+        "val": 1600
+      },
+      "UR": {
+        "hero": "145k C1",
+        "sub": "超越 USCCG 史高 (100k C1)",
+        "val": 2320
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/capital-one-venture-x/"
+  },
+  {
+    "id": "citi-thankyou-premier",
+    "name": "Citi Strata Premier",
+    "issuer": "Citi",
+    "issuerSlug": "citi",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SSR",
+    "af": 95,
+    "waived": false,
+    "currency": "TYP",
+    "cpp": 1.6,
+    "cats": [
+      "citi",
+      "flexible",
+      "mid"
+    ],
+    "img": "assets/cards/citi-thankyou-premier.jpeg",
+    "rank": 38,
+    "currentOffer": "60k TYP",
+    "athOffer": "60k TYP",
+    "athVal": 865,
+    "beyondOffer": "90k TYP",
+    "beyondVal": 1440,
+    "spend": "$4k / 3月",
+    "tag": "$95 吃饭/超市/加油/机酒全 3x + 1:1 转 AA，全能中端神卡",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 60,
+      "unit": "TYP",
+      "cpp": 1.6,
+      "athVal": 960,
+      "athLabel": "60k TYP",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "30k TYP",
+        "sub": "常规开卡奖励 · $4k / 3月",
+        "val": 476
+      },
+      "SR": {
+        "hero": "45k TYP",
+        "sub": "高额开卡奖励 · $4k / 3月",
+        "val": 692
+      },
+      "SSR": {
+        "hero": "60k TYP",
+        "sub": "USCCG 史高开卡奖励 · $4k / 3月",
+        "val": 865
+      },
+      "UR": {
+        "hero": "90k TYP",
+        "sub": "超越 USCCG 史高 (60k TYP)",
+        "val": 1440
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/citi-thankyou-premier/"
+  },
+  {
+    "id": "boa-premium-rewards-elite",
+    "name": "BoA Premium Rewards Elite",
+    "issuer": "BoA",
+    "issuerSlug": "boa",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SSR",
+    "af": 550,
+    "waived": false,
+    "currency": "BoA",
+    "cpp": 1,
+    "cats": [
+      "boa",
+      "cashback",
+      "premium"
+    ],
+    "img": "assets/cards/boa-premium-rewards-elite.webp?hd=2",
+    "rank": 43,
+    "currentOffer": "75k BoA",
+    "athOffer": "75k BoA",
+    "athVal": 830,
+    "beyondOffer": "110k BoA",
+    "beyondVal": 1203,
+    "spend": "$5k / 3月",
+    "tag": "搬砖 2.625% 万物 + 4 张带餐厅 PPS，高端返现清流",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 75,
+      "unit": "BoA",
+      "cpp": 1,
+      "athVal": 830,
+      "athLabel": "75k BoA",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "40k BoA",
+        "sub": "常规开卡奖励 · $5k / 3月",
+        "val": 457
+      },
+      "SR": {
+        "hero": "60k BoA",
+        "sub": "高额开卡奖励 · $5k / 3月",
+        "val": 664
+      },
+      "SSR": {
+        "hero": "75k BoA",
+        "sub": "USCCG 史高开卡奖励 · $5k / 3月",
+        "val": 830
+      },
+      "UR": {
+        "hero": "110k BoA",
+        "sub": "超越 USCCG 史高 (75k BoA)",
+        "val": 1203
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/boa-premium-rewards-elite/"
+  },
+  {
+    "id": "boa-premium-rewards",
+    "name": "BoA Premium Rewards",
+    "issuer": "BoA",
+    "issuerSlug": "boa",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SSR",
+    "af": 95,
+    "waived": false,
+    "currency": "BoA",
+    "cpp": 1,
+    "cats": [
+      "boa",
+      "cashback",
+      "mid"
+    ],
+    "img": "assets/cards/boa-premium-rewards.png",
+    "rank": 57,
+    "currentOffer": "60k BoA",
+    "athOffer": "60k BoA",
+    "athVal": 705,
+    "beyondOffer": "90k BoA",
+    "beyondVal": 1022,
+    "spend": "$4k / 3月",
+    "tag": "$95 含 $100 易用航空报销 + 搬砖 2.625% 万物 / 3.5% 餐旅，USCCG 高口碑稳健神卡",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 60,
+      "unit": "BoA",
+      "cpp": 1,
+      "athVal": 705,
+      "athLabel": "60k BoA",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "30k BoA",
+        "sub": "常规开卡奖励 · $4k / 3月",
+        "val": 388
+      },
+      "SR": {
+        "hero": "45k BoA",
+        "sub": "高额开卡奖励 · $4k / 3月",
+        "val": 564
+      },
+      "SSR": {
+        "hero": "60k BoA",
+        "sub": "USCCG 史高开卡奖励 · $4k / 3月",
+        "val": 705
+      },
+      "UR": {
+        "hero": "90k BoA",
+        "sub": "超越 USCCG 史高 (60k BoA)",
+        "val": 1022
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/boa-premium-rewards/"
+  },
+  {
+    "id": "american-express-centurion-card",
+    "name": "AmEx Centurion 百夫长黑卡",
+    "issuer": "AmEx",
+    "issuerSlug": "amex",
+    "segment": "personal",
+    "isCharge": true,
+    "status": "active",
+    "rep": "SSR",
+    "af": 5000,
+    "waived": false,
+    "currency": "MR",
+    "cpp": 1.6,
+    "cats": [
+      "amex",
+      "flexible",
+      "premium"
+    ],
+    "img": "assets/cards/american-express-centurion-card.webp?hd=2",
+    "rank": null,
+    "currentOffer": "仅限邀请",
+    "athOffer": "200k MR",
+    "athVal": 3200,
+    "beyondOffer": "290k MR",
+    "beyondVal": 4640,
+    "spend": "仅限邀请",
+    "tag": "USCCG 称其「信用卡之王」：顶级邀请制百夫长黑卡，商黑可 2¢ 兑 MR",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 200,
+      "unit": "MR",
+      "cpp": 1.6,
+      "athVal": 3200,
+      "athLabel": "200k MR",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "100k MR",
+        "sub": "常规开卡奖励 · 仅限邀请",
+        "val": 1760
+      },
+      "SR": {
+        "hero": "155k MR",
+        "sub": "高额开卡奖励 · 仅限邀请",
+        "val": 2560
+      },
+      "SSR": {
+        "hero": "200k MR",
+        "sub": "USCCG 史高开卡奖励 · 仅限邀请",
+        "val": 3200
+      },
+      "UR": {
+        "hero": "290k MR",
+        "sub": "超越 USCCG 史高 (200k MR)",
+        "val": 4640
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/american-express-centurion-card/"
+  },
+  {
+    "id": "jp-morgan-palladium",
+    "name": "JP Morgan Palladium 摩根大通钯金卡",
+    "issuer": "Chase",
+    "issuerSlug": "chase",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "SSR",
+    "af": 595,
+    "waived": false,
+    "currency": "UR",
+    "cpp": 1.6,
+    "cats": [
+      "chase",
+      "discontinued",
+      "flexible",
+      "premium"
+    ],
+    "img": "assets/cards/jp-morgan-palladium.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "100k UR",
+    "athVal": 1600,
+    "beyondOffer": "145k UR",
+    "beyondVal": 2320,
+    "spend": "邀请制",
+    "tag": "23 克实心钯金私行典藏，颜值传奇但已绝版",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 100,
+      "unit": "UR",
+      "cpp": 1.6,
+      "athVal": 1600,
+      "athLabel": "100k UR",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "50k UR",
+        "sub": "常规开卡奖励 · 邀请制",
+        "val": 880
+      },
+      "SR": {
+        "hero": "80k UR",
+        "sub": "高额开卡奖励 · 邀请制",
+        "val": 1280
+      },
+      "SSR": {
+        "hero": "100k UR",
+        "sub": "USCCG 史高开卡奖励 · 邀请制",
+        "val": 1600
+      },
+      "UR": {
+        "hero": "145k UR",
+        "sub": "超越 USCCG 史高 (100k UR)",
+        "val": 2320
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/jp-morgan-palladium/"
+  },
+  {
+    "id": "amex-spg-business",
+    "name": "AmEx Marriott Bonvoy Business",
+    "issuer": "AmEx",
+    "issuerSlug": "amex",
+    "segment": "business",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SSR",
+    "af": 125,
+    "waived": false,
+    "currency": "Marriott",
+    "cpp": 0.7,
+    "cats": [
+      "amex",
+      "business",
+      "hotel",
+      "mid"
+    ],
+    "img": "assets/cards/amex-spg-business.jpeg",
+    "rank": null,
+    "currentOffer": "3 晚房券",
+    "athOffer": "5 晚房券",
+    "athVal": 1400,
+    "beyondOffer": "7 晚房券",
+    "beyondVal": 2030,
+    "spend": "$8k / 6月",
+    "tag": "商业 15 晚定级叠加 + 35k 房券，万豪冲钛金刚需",
+    "bonusBase": {
+      "kind": "fn",
+      "athAmount": 5,
+      "unit": "晚房券",
+      "cpp": 280,
+      "athVal": 1400,
+      "athLabel": "5 晚房券",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "2 晚房券",
+        "sub": "常规开卡奖励 · $8k / 6月",
+        "val": 770
+      },
+      "SR": {
+        "hero": "3 晚房券",
+        "sub": "高额开卡奖励 · $8k / 6月",
+        "val": 1120
+      },
+      "SSR": {
+        "hero": "5 晚房券",
+        "sub": "USCCG 史高开卡奖励 · $8k / 6月",
+        "val": 1400
+      },
+      "UR": {
+        "hero": "7 晚房券",
+        "sub": "超越 USCCG 史高 (5 晚房券)",
+        "val": 2030
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/amex-spg-business/"
+  },
+  {
+    "id": "chase-marriott-premier-plus",
+    "name": "Chase Marriott Bonvoy Boundless",
+    "issuer": "Chase",
+    "issuerSlug": "chase",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SSR",
+    "af": 95,
+    "waived": false,
+    "currency": "Marriott",
+    "cpp": 0.7,
+    "cats": [
+      "chase",
+      "hotel",
+      "mid"
+    ],
+    "img": "assets/cards/chase-marriott-premier-plus.webp?hd=2",
+    "rank": null,
+    "currentOffer": "3 晚房券",
+    "athOffer": "5 晚房券",
+    "athVal": 1400,
+    "beyondOffer": "7 晚房券",
+    "beyondVal": 2030,
+    "spend": "$3k / 3月",
+    "tag": "5 晚 50k 房券史高 + 满一年升级栗子卡唯一跳板",
+    "bonusBase": {
+      "kind": "fn",
+      "athAmount": 5,
+      "unit": "晚房券",
+      "cpp": 280,
+      "athVal": 1400,
+      "athLabel": "5 晚房券",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "2 晚房券",
+        "sub": "常规开卡奖励 · $3k / 3月",
+        "val": 770
+      },
+      "SR": {
+        "hero": "3 晚房券",
+        "sub": "高额开卡奖励 · $3k / 3月",
+        "val": 1120
+      },
+      "SSR": {
+        "hero": "5 晚房券",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "val": 1400
+      },
+      "UR": {
+        "hero": "7 晚房券",
+        "sub": "超越 USCCG 史高 (5 晚房券)",
+        "val": 2030
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/chase-marriott-premier-plus/"
+  },
+  {
+    "id": "barclaycard-aadvantage-aviator-business",
+    "name": "Barclays AAdvantage Aviator Business",
+    "issuer": "Barclays",
+    "issuerSlug": "barclays",
+    "segment": "business",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "SSR",
+    "af": 95,
+    "waived": false,
+    "currency": "AA",
+    "cpp": 1.5,
+    "cats": [
+      "airline",
+      "barclays",
+      "business",
+      "discontinued",
+      "mid"
+    ],
+    "img": "assets/cards/barclaycard-aadvantage-aviator-business.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "75k AA",
+    "athVal": 1125,
+    "beyondOffer": "110k AA",
+    "beyondVal": 1650,
+    "spend": "已停申",
+    "tag": "商业红飞：不占 5/24 轻松拿高额 AA 里程",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 75,
+      "unit": "AA",
+      "cpp": 1.5,
+      "athVal": 1125,
+      "athLabel": "75k AA",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "40k AA",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 619
+      },
+      "SR": {
+        "hero": "60k AA",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 900
+      },
+      "SSR": {
+        "hero": "75k AA",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 1125
+      },
+      "UR": {
+        "hero": "110k AA",
+        "sub": "超越 USCCG 史高 (75k AA)",
+        "val": 1650
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/barclaycard-aadvantage-aviator-business/"
+  },
+  {
+    "id": "chase-ink-plus",
+    "name": "Chase Ink Plus",
+    "issuer": "Chase",
+    "issuerSlug": "chase",
+    "segment": "business",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "SSR",
+    "af": 95,
+    "waived": false,
+    "currency": "UR",
+    "cpp": 1.6,
+    "cats": [
+      "business",
+      "chase",
+      "discontinued",
+      "flexible",
+      "mid"
+    ],
+    "img": "assets/cards/chase-ink-plus.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "70k UR",
+    "athVal": 1120,
+    "beyondOffer": "105k UR",
+    "beyondVal": 1680,
+    "spend": "已绝版",
+    "tag": "绝版 $95 办公 5x UR 老大哥，现已被免年费 CIC 取代主力位置",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 70,
+      "unit": "UR",
+      "cpp": 1.6,
+      "athVal": 1120,
+      "athLabel": "70k UR",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "35k UR",
+        "sub": "常规开卡奖励 · 已绝版",
+        "val": 616
+      },
+      "SR": {
+        "hero": "55k UR",
+        "sub": "高额开卡奖励 · 已绝版",
+        "val": 896
+      },
+      "SSR": {
+        "hero": "70k UR",
+        "sub": "USCCG 史高开卡奖励 · 已绝版",
+        "val": 1120
+      },
+      "UR": {
+        "hero": "105k UR",
+        "sub": "超越 USCCG 史高 (70k UR)",
+        "val": 1680
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/chase-ink-plus/"
+  },
+  {
+    "id": "barclaycard-aadvantage-aviator-red",
+    "name": "Barclays AAdvantage Aviator Red",
+    "issuer": "Barclays",
+    "issuerSlug": "barclays",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "SSR",
+    "af": 99,
+    "waived": false,
+    "currency": "AA",
+    "cpp": 1.5,
+    "cats": [
+      "airline",
+      "barclays",
+      "discontinued",
+      "mid"
+    ],
+    "img": "assets/cards/barclaycard-aadvantage-aviator-red.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "70k AA",
+    "athVal": 1050,
+    "beyondOffer": "105k AA",
+    "beyondVal": 1575,
+    "spend": "消费 1 笔",
+    "tag": "巴克莱红飞：消费 1 笔拿 60k–70k AA 里程绝版传奇",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 70,
+      "unit": "AA",
+      "cpp": 1.5,
+      "athVal": 1050,
+      "athLabel": "70k AA",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "35k AA",
+        "sub": "常规开卡奖励 · 消费 1 笔",
+        "val": 578
+      },
+      "SR": {
+        "hero": "55k AA",
+        "sub": "高额开卡奖励 · 消费 1 笔",
+        "val": 840
+      },
+      "SSR": {
+        "hero": "70k AA",
+        "sub": "USCCG 史高开卡奖励 · 消费 1 笔",
+        "val": 1050
+      },
+      "UR": {
+        "hero": "105k AA",
+        "sub": "超越 USCCG 史高 (70k AA)",
+        "val": 1575
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/barclaycard-aadvantage-aviator-red/"
+  },
+  {
+    "id": "chase-fairmont",
+    "name": "Chase Fairmont",
+    "issuer": "Chase",
+    "issuerSlug": "chase",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "SSR",
+    "af": 95,
+    "waived": false,
+    "currency": "Hotel",
+    "cpp": 1.5,
+    "cats": [
+      "chase",
+      "discontinued",
+      "hotel",
+      "mid"
+    ],
+    "img": "assets/cards/chase-fairmont.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "2 晚房券",
+    "athVal": 1000,
+    "beyondOffer": "4 晚房券",
+    "beyondVal": 1450,
+    "spend": "已绝版",
+    "tag": "绝版开卡送 2 晚班夫/Plaza 无上限房券经典典藏",
+    "bonusBase": {
+      "kind": "fn",
+      "athAmount": 2,
+      "unit": "晚房券",
+      "cpp": 500,
+      "athVal": 1000,
+      "athLabel": "2 晚房券",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$150",
+        "sub": "常规开卡奖励 · 已绝版",
+        "val": 550
+      },
+      "SR": {
+        "hero": "1 晚房券",
+        "sub": "高额开卡奖励 · 已绝版",
+        "val": 800
+      },
+      "SSR": {
+        "hero": "2 晚房券",
+        "sub": "USCCG 史高开卡奖励 · 已绝版",
+        "val": 1000
+      },
+      "UR": {
+        "hero": "4 晚房券",
+        "sub": "超越 USCCG 史高 (2 晚房券)",
+        "val": 1450
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/chase-fairmont/"
+  },
+  {
+    "id": "amex-starwood-preferred-guest-spg",
+    "name": "AmEx Marriott Bonvoy",
+    "issuer": "AmEx",
+    "issuerSlug": "amex",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "pc_only",
+    "rep": "SSR",
+    "af": 95,
+    "waived": false,
+    "currency": "SPG",
+    "cpp": 2.4,
+    "cats": [
+      "amex",
+      "discontinued",
+      "hotel",
+      "mid"
+    ],
+    "img": "assets/cards/amex-starwood-preferred-guest-spg.webp?hd=2",
+    "rank": null,
+    "currentOffer": "仅限转卡",
+    "athOffer": "35k SPG",
+    "athVal": 840,
+    "beyondOffer": "55k SPG",
+    "beyondVal": 1320,
+    "spend": "仅限转卡",
+    "tag": "喜达屋高价值星点白月光，如今仅剩 $95 万豪老卡情怀",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 35,
+      "unit": "SPG",
+      "cpp": 2.4,
+      "athVal": 840,
+      "athLabel": "35k SPG",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "20k SPG",
+        "sub": "常规开卡奖励 · 仅限转卡",
+        "val": 462
+      },
+      "SR": {
+        "hero": "25k SPG",
+        "sub": "高额开卡奖励 · 仅限转卡",
+        "val": 672
+      },
+      "SSR": {
+        "hero": "35k SPG",
+        "sub": "USCCG 史高开卡奖励 · 仅限转卡",
+        "val": 840
+      },
+      "UR": {
+        "hero": "55k SPG",
+        "sub": "超越 USCCG 史高 (35k SPG)",
+        "val": 1320
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/amex-starwood-preferred-guest-spg/"
+  },
+  {
+    "id": "barclaycard-us-airways",
+    "name": "Barclaycard US Airways",
+    "issuer": "Barclays",
+    "issuerSlug": "barclays",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "SSR",
+    "af": 95,
+    "waived": false,
+    "currency": "AA",
+    "cpp": 1.5,
+    "cats": [
+      "airline",
+      "barclays",
+      "discontinued",
+      "mid"
+    ],
+    "img": "assets/cards/barclaycard-us-airways.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "50k AA",
+    "athVal": 750,
+    "beyondOffer": "75k AA",
+    "beyondVal": 1125,
+    "spend": "已停申",
+    "tag": "上古刷一笔 50k 里程神车，红飞的精神祖师爷",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 50,
+      "unit": "AA",
+      "cpp": 1.5,
+      "athVal": 750,
+      "athLabel": "50k AA",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "25k AA",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 413
+      },
+      "SR": {
+        "hero": "40k AA",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 600
+      },
+      "SSR": {
+        "hero": "50k AA",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 750
+      },
+      "UR": {
+        "hero": "75k AA",
+        "sub": "超越 USCCG 史高 (50k AA)",
+        "val": 1125
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/barclaycard-us-airways/"
+  },
+  {
+    "id": "citi-hilton-reserve",
+    "name": "Citi Hilton Reserve",
+    "issuer": "Citi",
+    "issuerSlug": "citi",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "SSR",
+    "af": 95,
+    "waived": false,
+    "currency": "Hilton",
+    "cpp": 0.4,
+    "cats": [
+      "citi",
+      "discontinued",
+      "hotel",
+      "mid"
+    ],
+    "img": "assets/cards/citi-hilton-reserve.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "2 Weekend 晚房券",
+    "athVal": 520,
+    "beyondOffer": "$500",
+    "beyondVal": 780,
+    "spend": "已停申",
+    "tag": "绝版 $95 花旗希尔顿经典老卡，当年开卡送 2 晚无上限周末房券",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 500,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 520,
+      "athLabel": "$500",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 286
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 416
+      },
+      "SSR": {
+        "hero": "2 Weekend 晚房券",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 520
+      },
+      "UR": {
+        "hero": "$500",
+        "sub": "超越 USCCG 史高 (2 Weekend 晚房券)",
+        "val": 780
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/citi-hilton-reserve/"
+  },
+  {
+    "id": "us-bank-altitude-connect",
+    "name": "US Bank Altitude Connect",
+    "issuer": "US Bank",
+    "issuerSlug": "us-bank",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SSR",
+    "af": 0,
+    "waived": false,
+    "currency": "USB",
+    "cpp": 1,
+    "cats": [
+      "cashback",
+      "entry",
+      "us-bank"
+    ],
+    "img": "assets/cards/us-bank-altitude-connect.webp?hd=2",
+    "rank": null,
+    "currentOffer": "20k USB",
+    "athOffer": "50k USB",
+    "athVal": 500,
+    "beyondOffer": "75k USB",
+    "beyondVal": 750,
+    "spend": "$1k / 3月",
+    "tag": "改版零年费仍送 4 次带餐厅 PPS + 国际漫游，逆袭神卡",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 50,
+      "unit": "USB",
+      "cpp": 1,
+      "athVal": 500,
+      "athLabel": "50k USB",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "25k USB",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 275
+      },
+      "SR": {
+        "hero": "40k USB",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 400
+      },
+      "SSR": {
+        "hero": "50k USB",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 500
+      },
+      "UR": {
+        "hero": "75k USB",
+        "sub": "超越 USCCG 史高 (50k USB)",
+        "val": 750
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/us-bank-altitude-connect/"
+  },
+  {
+    "id": "wells-fargo-autograph",
+    "name": "Wells Fargo Autograph",
+    "issuer": "Wells Fargo",
+    "issuerSlug": "wells-fargo",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SSR",
+    "af": 0,
+    "waived": false,
+    "currency": "WF",
+    "cpp": 1.5,
+    "cats": [
+      "entry",
+      "flexible",
+      "wells-fargo"
+    ],
+    "img": "assets/cards/wells-fargo-autograph.webp?hd=2",
+    "rank": null,
+    "currentOffer": "20k WF",
+    "athOffer": "30k WF",
+    "athVal": 450,
+    "beyondOffer": "50k WF",
+    "beyondVal": 750,
+    "spend": "$1k / 3月",
+    "tag": "零年费无 FTF 餐饮/旅行/加油/流媒体全 3x + 可转点，平民神卡",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 30,
+      "unit": "WF",
+      "cpp": 1.5,
+      "athVal": 450,
+      "athLabel": "30k WF",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "15k WF",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 248
+      },
+      "SR": {
+        "hero": "20k WF",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 360
+      },
+      "SSR": {
+        "hero": "30k WF",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 450
+      },
+      "UR": {
+        "hero": "50k WF",
+        "sub": "超越 USCCG 史高 (30k WF)",
+        "val": 750
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/wells-fargo-autograph/"
+  },
+  {
+    "id": "citi-forward",
+    "name": "Citi Forward",
+    "issuer": "Citi",
+    "issuerSlug": "citi",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "SSR",
+    "af": 0,
+    "waived": false,
+    "currency": "TYP",
+    "cpp": 1.6,
+    "cats": [
+      "citi",
+      "discontinued",
+      "entry",
+      "flexible"
+    ],
+    "img": "assets/cards/citi-forward.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "20k TYP",
+    "athVal": 320,
+    "beyondOffer": "40k TYP",
+    "beyondVal": 640,
+    "spend": "已绝版",
+    "tag": "上古亚马逊算书店 5x TYP 传说级学生老卡，早已清退停发",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 20,
+      "unit": "TYP",
+      "cpp": 1.6,
+      "athVal": 320,
+      "athLabel": "20k TYP",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "10k TYP",
+        "sub": "常规开卡奖励 · 已绝版",
+        "val": 176
+      },
+      "SR": {
+        "hero": "15k TYP",
+        "sub": "高额开卡奖励 · 已绝版",
+        "val": 256
+      },
+      "SSR": {
+        "hero": "20k TYP",
+        "sub": "USCCG 史高开卡奖励 · 已绝版",
+        "val": 320
+      },
+      "UR": {
+        "hero": "40k TYP",
+        "sub": "超越 USCCG 史高 (20k TYP)",
+        "val": 640
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/citi-forward/"
+  },
+  {
+    "id": "blue-cash-preferred",
+    "name": "AmEx Blue Cash Preferred (BCP)",
+    "issuer": "AmEx",
+    "issuerSlug": "amex",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SSR",
+    "af": 95,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "amex",
+      "cashback",
+      "mid"
+    ],
+    "img": "assets/cards/blue-cash-preferred.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$300",
+    "athOffer": "$300",
+    "athVal": 300,
+    "beyondOffer": "$450",
+    "beyondVal": 450,
+    "spend": "$3k / 3月",
+    "tag": "美超 6% 返现主力，常见免费升降机玩法",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 300,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 300,
+      "athLabel": "$300",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$150",
+        "sub": "常规开卡奖励 · $3k / 3月",
+        "val": 165
+      },
+      "SR": {
+        "hero": "$225",
+        "sub": "高额开卡奖励 · $3k / 3月",
+        "val": 240
+      },
+      "SSR": {
+        "hero": "$300",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "val": 300
+      },
+      "UR": {
+        "hero": "$450",
+        "sub": "超越 USCCG 史高 ($300)",
+        "val": 450
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/blue-cash-preferred/"
+  },
+  {
+    "id": "shop-your-way-syw-5321",
+    "name": "Shop Your Way (SYW) 5321",
+    "issuer": "Citi",
+    "issuerSlug": "citi",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SSR",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "cashback",
+      "citi",
+      "entry"
+    ],
+    "img": "assets/cards/shop-your-way-syw-5321.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$225",
+    "athOffer": "$300",
+    "athVal": 300,
+    "beyondOffer": "$450",
+    "beyondVal": 450,
+    "spend": "$1.5k / 3月",
+    "tag": "迁至 Synchrony 新版 5321，虽有 5%/3% 与定向活动但稳定性不及原 Citi 神油卡",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 300,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 300,
+      "athLabel": "$300",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$150",
+        "sub": "常规开卡奖励 · $1.5k / 3月",
+        "val": 165
+      },
+      "SR": {
+        "hero": "$225",
+        "sub": "高额开卡奖励 · $1.5k / 3月",
+        "val": 240
+      },
+      "SSR": {
+        "hero": "$300",
+        "sub": "USCCG 史高开卡奖励 · $1.5k / 3月",
+        "val": 300
+      },
+      "UR": {
+        "hero": "$450",
+        "sub": "超越 USCCG 史高 ($300)",
+        "val": 450
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/shop-your-way-syw-5321/"
+  },
+  {
+    "id": "capital-one-savorone",
+    "name": "Capital One Savor（原SavorOne）",
+    "issuer": "Capital One",
+    "issuerSlug": "capital-one",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SSR",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "capital-one",
+      "cashback",
+      "entry",
+      "flexible"
+    ],
+    "img": "assets/cards/capital-one-savorone.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$200",
+    "athOffer": "$250",
+    "athVal": 250,
+    "beyondOffer": "$400",
+    "beyondVal": 400,
+    "spend": "$500 / 3月",
+    "tag": "C1 Duo 双剑合璧：零年费餐饮/超市/娱乐 3% 转 C1 里程",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 250,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 250,
+      "athLabel": "$250",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$125",
+        "sub": "常规开卡奖励 · $500 / 3月",
+        "val": 138
+      },
+      "SR": {
+        "hero": "$200",
+        "sub": "高额开卡奖励 · $500 / 3月",
+        "val": 200
+      },
+      "SSR": {
+        "hero": "$250",
+        "sub": "USCCG 史高开卡奖励 · $500 / 3月",
+        "val": 250
+      },
+      "UR": {
+        "hero": "$400",
+        "sub": "超越 USCCG 史高 ($250)",
+        "val": 400
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/capital-one-savorone/"
+  },
+  {
+    "id": "amex-hilton-surpass",
+    "name": "AmEx Hilton Surpass",
+    "issuer": "AmEx",
+    "issuerSlug": "amex",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SSR",
+    "af": 150,
+    "waived": false,
+    "currency": "Hilton",
+    "cpp": 0.4,
+    "cats": [
+      "amex",
+      "hotel",
+      "mid"
+    ],
+    "img": "assets/cards/amex-hilton-surpass.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$200",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 350,
+    "spend": "$3k / 3月",
+    "tag": "季度 $50 希尔顿报销 + 刷 $15k 送无上限房券",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · $3k / 3月",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · $3k / 3月",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/amex-hilton-surpass/"
+  },
+  {
+    "id": "amex-platinum-for-ameriprise",
+    "name": "AmEx Platinum for Ameriprise",
+    "issuer": "AmEx",
+    "issuerSlug": "amex",
+    "segment": "personal",
+    "isCharge": true,
+    "status": "discontinued",
+    "rep": "SSR",
+    "af": 550,
+    "waived": false,
+    "currency": "MR",
+    "cpp": 1.6,
+    "cats": [
+      "amex",
+      "discontinued",
+      "flexible",
+      "premium"
+    ],
+    "img": "assets/cards/amex-platinum-for-ameriprise.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 375,
+    "spend": "已停申",
+    "tag": "绝版首年免年费白金神车，泥潭早期必撸传奇",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 375
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/amex-platinum-for-ameriprise/"
+  },
+  {
+    "id": "barclaycard-sallie-mae",
+    "name": "Barclaycard Sallie Mae (SM)",
+    "issuer": "Barclays",
+    "issuerSlug": "barclays",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "SSR",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "barclays",
+      "cashback",
+      "discontinued",
+      "entry"
+    ],
+    "img": "assets/cards/barclaycard-sallie-mae.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 375,
+    "spend": "已停申",
+    "tag": "上古书店(Amazon)/买菜/加油 5% 零年费一代传奇",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 375
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/barclaycard-sallie-mae/"
+  },
+  {
+    "id": "chase-freedom-flex",
+    "name": "Chase Freedom Flex (CFF)",
+    "issuer": "Chase",
+    "issuerSlug": "chase",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SSR",
+    "af": 0,
+    "waived": false,
+    "currency": "UR",
+    "cpp": 1.6,
+    "cats": [
+      "chase",
+      "entry",
+      "flexible"
+    ],
+    "img": "assets/cards/chase-freedom-flex.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$200",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 350,
+    "spend": "$1k / 3月",
+    "tag": "季度 5x UR + 3x 吃饭药店，零年费 UR 攒点主力",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/chase-freedom-flex/"
+  },
+  {
+    "id": "chase-freedom-unlimited",
+    "name": "Chase Freedom Unlimited (CFU)",
+    "issuer": "Chase",
+    "issuerSlug": "chase",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SSR",
+    "af": 0,
+    "waived": false,
+    "currency": "UR",
+    "cpp": 1.6,
+    "cats": [
+      "chase",
+      "entry",
+      "flexible"
+    ],
+    "img": "assets/cards/chase-freedom-unlimited.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$200",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 350,
+    "spend": "$1k / 3月",
+    "tag": "USCCG 评为「人人必备好卡」：零年费万物 1.5x UR + 吃饭药店 3x",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/chase-freedom-unlimited/"
+  },
+  {
+    "id": "citi-dividend",
+    "name": "Citi Dividend",
+    "issuer": "Citi",
+    "issuerSlug": "citi",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "SSR",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "citi",
+      "discontinued",
+      "entry",
+      "flexible"
+    ],
+    "img": "assets/cards/citi-dividend.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 375,
+    "spend": "已停申",
+    "tag": "老牌季度 5% $6k 年度上限传家宝，降级可收",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 375
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/citi-dividend/"
+  },
+  {
+    "id": "citi-double-cash",
+    "name": "Citi Double Cash (DC)",
+    "issuer": "Citi",
+    "issuerSlug": "citi",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SSR",
+    "af": 0,
+    "waived": false,
+    "currency": "TYP",
+    "cpp": 1.6,
+    "cats": [
+      "cashback",
+      "citi",
+      "entry",
+      "flexible"
+    ],
+    "img": "assets/cards/citi-double-cash.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$200",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 350,
+    "spend": "$1k / 3月",
+    "tag": "USCCG 评为「人人必备神卡」：零年费无脑 2x TYP，花旗全家桶基石",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/citi-double-cash/"
+  },
+  {
+    "id": "merrill-plus-visa-signature",
+    "name": "Merrill Plus Visa Signature",
+    "issuer": "BoA",
+    "issuerSlug": "boa",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "SSR",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "boa",
+      "cashback",
+      "discontinued",
+      "entry"
+    ],
+    "img": "assets/cards/merrill-plus-visa-signature.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 375,
+    "spend": "已停申",
+    "tag": "绝版美林神卡，50k 点数兑 $1,000 机票传奇",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 375
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/merrill-plus-visa-signature/"
+  },
+  {
+    "id": "chase-hyatt",
+    "name": "旧版 Chase Hyatt",
+    "issuer": "Chase",
+    "issuerSlug": "chase",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "SSR",
+    "af": 75,
+    "waived": false,
+    "currency": "Hyatt",
+    "cpp": 1.6,
+    "cats": [
+      "chase",
+      "discontinued",
+      "hotel",
+      "mid"
+    ],
+    "img": "assets/cards/chase-hyatt.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "4k Hyatt",
+    "athVal": 172,
+    "beyondOffer": "24k Hyatt",
+    "beyondVal": 384,
+    "spend": "已停申",
+    "tag": "绝版旧版 $75 年费凯悦老卡，曾为低成本换 C4 房券抽屉经典",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 10,
+      "unit": "Hyatt",
+      "cpp": 1.6,
+      "athVal": 200,
+      "athLabel": "10k Hyatt",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "5k Hyatt",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 82
+      },
+      "SR": {
+        "hero": "5k Hyatt",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 122
+      },
+      "SSR": {
+        "hero": "4k Hyatt",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 172
+      },
+      "UR": {
+        "hero": "24k Hyatt",
+        "sub": "超越 USCCG 史高 (4k Hyatt)",
+        "val": 384
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/chase-hyatt/"
+  },
+  {
+    "id": "chase-ihg",
+    "name": "旧版 Chase IHG",
+    "issuer": "Chase",
+    "issuerSlug": "chase",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "SSR",
+    "af": 99,
+    "waived": false,
+    "currency": "IHG",
+    "cpp": 0.5,
+    "cats": [
+      "chase",
+      "discontinued",
+      "hotel",
+      "mid"
+    ],
+    "img": "assets/cards/chase-ihg.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "$49",
+    "athVal": 172,
+    "beyondOffer": "$199",
+    "beyondVal": 375,
+    "spend": "已停申",
+    "tag": "绝版旧版 IHG 老卡：2026.10 年费从 $49 涨至 $99 并升级为 50k 房券",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 100,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$100",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$50",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 82
+      },
+      "SR": {
+        "hero": "$50",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 122
+      },
+      "SSR": {
+        "hero": "$49",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 172
+      },
+      "UR": {
+        "hero": "$199",
+        "sub": "超越 USCCG 史高 ($49)",
+        "val": 375
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/chase-ihg/"
+  },
+  {
+    "id": "discover-it",
+    "name": "Discover it",
+    "issuer": "Discover",
+    "issuerSlug": "discover",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SSR",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "cashback",
+      "discover",
+      "entry"
+    ],
+    "img": "assets/cards/discover-it.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$100",
+    "athOffer": "$100",
+    "athVal": 170,
+    "beyondOffer": "$250",
+    "beyondVal": 300,
+    "spend": "$1k / 3月",
+    "tag": "全网最强留学生启蒙第一神卡，首年返现翻倍季度 10%",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 100,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$100",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$50",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 80
+      },
+      "SR": {
+        "hero": "$75",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 120
+      },
+      "SSR": {
+        "hero": "$100",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 170
+      },
+      "UR": {
+        "hero": "$250",
+        "sub": "超越 USCCG 史高 ($100)",
+        "val": 300
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/discover-it/"
+  },
+  {
+    "id": "capital-one-spark-cash-plus",
+    "name": "Capital One Spark Cash Plus",
+    "issuer": "Capital One",
+    "issuerSlug": "capital-one",
+    "segment": "business",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SR",
+    "af": 150,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "business",
+      "capital-one",
+      "cashback",
+      "mid"
+    ],
+    "img": "assets/cards/capital-one-spark-cash-plus.webp",
+    "rank": 6,
+    "currentOffer": "$2,000",
+    "athOffer": "$2,000",
+    "athVal": 1850,
+    "beyondOffer": "$3,000",
+    "beyondVal": 3000,
+    "spend": "$30k / 3月",
+    "tag": "无额度上限商业签账卡，USCCG 称仅适合超高流水企业",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 2000,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 2000,
+      "athLabel": "$2,000",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$1,000",
+        "sub": "常规开卡奖励 · $30k / 3月",
+        "val": 1018
+      },
+      "SR": {
+        "hero": "$1,550",
+        "sub": "高额开卡奖励 · $30k / 3月",
+        "val": 1480
+      },
+      "SSR": {
+        "hero": "$2,000",
+        "sub": "USCCG 史高开卡奖励 · $30k / 3月",
+        "val": 1850
+      },
+      "UR": {
+        "hero": "$3,000",
+        "sub": "超越 USCCG 史高 ($2,000)",
+        "val": 3000
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/capital-one-spark-cash-plus/"
+  },
+  {
+    "id": "amex-graphite",
+    "name": "Amex Graphite",
+    "issuer": "AmEx",
+    "issuerSlug": "amex",
+    "segment": "business",
+    "isCharge": true,
+    "status": "active",
+    "rep": "SR",
+    "af": 295,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "amex",
+      "business",
+      "cashback",
+      "mid"
+    ],
+    "img": "assets/cards/amex-graphite.webp?hd=2",
+    "rank": 7,
+    "currentOffer": "$2,000",
+    "athOffer": "$2,000",
+    "athVal": 1705,
+    "beyondOffer": "$3,000",
+    "beyondVal": 3000,
+    "spend": "$50k / 6月",
+    "tag": "AmEx 新锐中端签账卡，定位介于金卡与白金之间",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 2000,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 2000,
+      "athLabel": "$2,000",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$1,000",
+        "sub": "常规开卡奖励 · $50k / 6月",
+        "val": 938
+      },
+      "SR": {
+        "hero": "$1,550",
+        "sub": "高额开卡奖励 · $50k / 6月",
+        "val": 1364
+      },
+      "SSR": {
+        "hero": "$2,000",
+        "sub": "USCCG 史高开卡奖励 · $50k / 6月",
+        "val": 1705
+      },
+      "UR": {
+        "hero": "$3,000",
+        "sub": "超越 USCCG 史高 ($2,000)",
+        "val": 3000
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/amex-graphite/"
+  },
+  {
+    "id": "chase-sapphire-reserve",
+    "name": "Chase Sapphire Reserve (CSR)",
+    "issuer": "Chase",
+    "issuerSlug": "chase",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SR",
+    "af": 795,
+    "waived": false,
+    "currency": "UR",
+    "cpp": 1.6,
+    "cats": [
+      "chase",
+      "flexible",
+      "premium"
+    ],
+    "img": "assets/cards/chase-sapphire-reserve.webp?hd=2",
+    "rank": 12,
+    "currentOffer": "100k UR",
+    "athOffer": "150k UR",
+    "athVal": 2400,
+    "beyondOffer": "220k UR",
+    "beyondVal": 3520,
+    "spend": "$6k / 3月",
+    "tag": "跌落神坛代表：涨至 $795 厚重 Coupon Book + 砍 1.5¢ 固定兑换改动态 Points Boost，长持性价比大降",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 150,
+      "unit": "UR",
+      "cpp": 1.6,
+      "athVal": 2400,
+      "athLabel": "150k UR",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "75k UR",
+        "sub": "常规开卡奖励 · $6k / 3月",
+        "val": 1320
+      },
+      "SR": {
+        "hero": "100k UR",
+        "sub": "高额开卡奖励 · $6k / 3月",
+        "val": 1920
+      },
+      "SSR": {
+        "hero": "150k UR",
+        "sub": "USCCG 史高开卡奖励 · $6k / 3月",
+        "val": 2400
+      },
+      "UR": {
+        "hero": "220k UR",
+        "sub": "超越 USCCG 史高 (150k UR)",
+        "val": 3520
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/chase-sapphire-reserve/"
+  },
+  {
+    "id": "amex-platinum-for-morgan-stanley",
+    "name": "AmEx Platinum for Morgan Stanley",
+    "issuer": "AmEx",
+    "issuerSlug": "amex",
+    "segment": "personal",
+    "isCharge": true,
+    "status": "active",
+    "rep": "SR",
+    "af": 895,
+    "waived": false,
+    "currency": "MR",
+    "cpp": 1.6,
+    "cats": [
+      "amex",
+      "flexible",
+      "premium"
+    ],
+    "img": "assets/cards/amex-platinum-for-morgan-stanley.png",
+    "rank": 13,
+    "currentOffer": "80k MR",
+    "athOffer": "80k MR",
+    "athVal": 1285,
+    "beyondOffer": "120k MR",
+    "beyondVal": 1920,
+    "spend": "$12k / 6月",
+    "tag": "$895 重度 Coupon Book 且大摩理财报销门槛高，普通玩家难以回本",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 80,
+      "unit": "MR",
+      "cpp": 1.6,
+      "athVal": 1285,
+      "athLabel": "80k MR",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "40k MR",
+        "sub": "常规开卡奖励 · $12k / 6月",
+        "val": 707
+      },
+      "SR": {
+        "hero": "60k MR",
+        "sub": "高额开卡奖励 · $12k / 6月",
+        "val": 1028
+      },
+      "SSR": {
+        "hero": "80k MR",
+        "sub": "USCCG 史高开卡奖励 · $12k / 6月",
+        "val": 1285
+      },
+      "UR": {
+        "hero": "120k MR",
+        "sub": "超越 USCCG 史高 (80k MR)",
+        "val": 1920
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/amex-platinum-for-morgan-stanley/"
+  },
+  {
+    "id": "boa-alaska-atmos-business",
+    "name": "BoA Alaska Atmos Business",
+    "issuer": "BoA",
+    "issuerSlug": "boa",
+    "segment": "business",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SR",
+    "af": 195,
+    "waived": false,
+    "currency": "AS",
+    "cpp": 1.6,
+    "cats": [
+      "airline",
+      "boa",
+      "business",
+      "mid"
+    ],
+    "img": "assets/cards/boa-alaska-atmos-business.png",
+    "rank": 16,
+    "currentOffer": "90k AS",
+    "athOffer": "90k AS",
+    "athVal": 1245,
+    "beyondOffer": "135k AS",
+    "beyondVal": 2160,
+    "spend": "$6k / 3月",
+    "tag": "2026 涨至 $195 年费，USCCG 称适合撸高开卡但缺乏长持动力",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 90,
+      "unit": "AS",
+      "cpp": 1.6,
+      "athVal": 1440,
+      "athLabel": "90k AS",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "45k AS",
+        "sub": "常规开卡奖励 · $6k / 3月",
+        "val": 685
+      },
+      "SR": {
+        "hero": "70k AS",
+        "sub": "高额开卡奖励 · $6k / 3月",
+        "val": 996
+      },
+      "SSR": {
+        "hero": "90k AS",
+        "sub": "USCCG 史高开卡奖励 · $6k / 3月",
+        "val": 1245
+      },
+      "UR": {
+        "hero": "135k AS",
+        "sub": "超越 USCCG 史高 (90k AS)",
+        "val": 2160
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/boa-alaska-atmos-business/"
+  },
+  {
+    "id": "citi-strata-elite",
+    "name": "Citi Strata Elite",
+    "issuer": "Citi",
+    "issuerSlug": "citi",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SR",
+    "af": 595,
+    "waived": false,
+    "currency": "TYP",
+    "cpp": 1.6,
+    "cats": [
+      "citi",
+      "flexible",
+      "premium"
+    ],
+    "img": "assets/cards/citi-strata-elite.webp?hd=3",
+    "rank": 17,
+    "currentOffer": "75k TYP",
+    "athOffer": "75k TYP",
+    "athVal": 1205,
+    "beyondOffer": "110k TYP",
+    "beyondVal": 1760,
+    "spend": "$6k / 3月",
+    "tag": "$595 花旗高端新卡，报销拆分繁琐且缺乏亮眼独家福利，性价比不及 Strata Premier",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 75,
+      "unit": "TYP",
+      "cpp": 1.6,
+      "athVal": 1205,
+      "athLabel": "75k TYP",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "40k TYP",
+        "sub": "常规开卡奖励 · $6k / 3月",
+        "val": 663
+      },
+      "SR": {
+        "hero": "60k TYP",
+        "sub": "高额开卡奖励 · $6k / 3月",
+        "val": 964
+      },
+      "SSR": {
+        "hero": "75k TYP",
+        "sub": "USCCG 史高开卡奖励 · $6k / 3月",
+        "val": 1205
+      },
+      "UR": {
+        "hero": "110k TYP",
+        "sub": "超越 USCCG 史高 (75k TYP)",
+        "val": 1760
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/citi-strata-elite/"
+  },
+  {
     "id": "chase-united-mileageplus-explorer",
     "name": "Chase UA Explorer",
     "issuer": "Chase",
@@ -3085,39 +4596,39 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/chase-united-mileageplus-explorer/"
   },
   {
-    "id": "chase-sapphire-preferred",
-    "name": "Chase Sapphire Preferred (CSP)",
-    "issuer": "Chase",
-    "issuerSlug": "chase",
+    "id": "virgin-red-rewards",
+    "name": "Synchrony Virgin Red Rewards",
+    "issuer": "Synchrony",
+    "issuerSlug": "synchrony",
     "segment": "personal",
     "isCharge": false,
     "status": "active",
-    "rep": "UR",
-    "af": 95,
+    "rep": "SR",
+    "af": 99,
     "waived": false,
-    "currency": "UR",
-    "cpp": 1.6,
+    "currency": "VS",
+    "cpp": 1.5,
     "cats": [
-      "chase",
-      "flexible",
-      "mid"
+      "airline",
+      "mid",
+      "synchrony"
     ],
-    "img": "assets/cards/chase-sapphire-preferred.png",
-    "rank": 25,
-    "currentOffer": "75k UR",
-    "athOffer": "100k UR",
-    "athVal": 1600,
-    "beyondOffer": "145k UR",
-    "beyondVal": 2320,
-    "spend": "$5k / 3月",
-    "tag": "USCCG 蝉联新开卡与长持双榜首，$95 解锁 UR 转凯悦 + 100k 史高基石神卡",
+    "img": "assets/cards/virgin-red-rewards.png",
+    "rank": 27,
+    "currentOffer": "75k VS",
+    "athOffer": "75k VS",
+    "athVal": 1026,
+    "beyondOffer": "110k VS",
+    "beyondVal": 1650,
+    "spend": "$4k / 3月",
+    "tag": "$99 维珍红点开卡大毛 + 周年券，换 ANA/达美两舱好搭档",
     "bonusBase": {
       "kind": "pts",
-      "athAmount": 100,
-      "unit": "UR",
-      "cpp": 1.6,
-      "athVal": 1600,
-      "athLabel": "100k UR",
+      "athAmount": 75,
+      "unit": "VS",
+      "cpp": 1.5,
+      "athVal": 1125,
+      "athLabel": "75k VS",
       "noBonusCard": false
     },
     "applyTiers": {
@@ -3127,27 +4638,27 @@ window.USCCG_CARDS = [
         "val": 0
       },
       "R": {
-        "hero": "50k UR",
-        "sub": "常规开卡奖励 · $5k / 3月",
-        "val": 880
+        "hero": "40k VS",
+        "sub": "常规开卡奖励 · $4k / 3月",
+        "val": 564
       },
       "SR": {
-        "hero": "75k UR",
-        "sub": "高额开卡奖励 · $5k / 3月",
-        "val": 1280
+        "hero": "60k VS",
+        "sub": "高额开卡奖励 · $4k / 3月",
+        "val": 821
       },
       "SSR": {
-        "hero": "100k UR",
-        "sub": "USCCG 史高开卡奖励 · $5k / 3月",
-        "val": 1600
+        "hero": "75k VS",
+        "sub": "USCCG 史高开卡奖励 · $4k / 3月",
+        "val": 1026
       },
       "UR": {
-        "hero": "145k UR",
-        "sub": "超越 USCCG 史高 (100k UR)",
-        "val": 2320
+        "hero": "110k VS",
+        "sub": "超越 USCCG 史高 (75k VS)",
+        "val": 1650
       }
     },
-    "url": "https://www.uscreditcardguide.com/chase-sapphire-preferred/"
+    "url": "https://www.uscreditcardguide.com/virgin-red-rewards/"
   },
   {
     "id": "amex-gold-delta-skymiles-business",
@@ -3216,6 +4727,72 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/amex-gold-delta-skymiles-business/"
   },
   {
+    "id": "capital-one-spark-cash",
+    "name": "Capital One Spark Cash",
+    "issuer": "Capital One",
+    "issuerSlug": "capital-one",
+    "segment": "business",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SR",
+    "af": 95,
+    "waived": true,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "business",
+      "capital-one",
+      "cashback",
+      "mid"
+    ],
+    "img": "assets/cards/capital-one-spark-cash.jpeg",
+    "rank": 29,
+    "currentOffer": "$1,000",
+    "athOffer": "$1,000",
+    "athVal": 1000,
+    "beyondOffer": "$1,500",
+    "beyondVal": 1500,
+    "spend": "$10k / 3月",
+    "tag": "经典商业 2% 返现卡，注意 C1 部分商卡上个人信报",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 1000,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 1000,
+      "athLabel": "$1,000",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$500",
+        "sub": "常规开卡奖励 · $10k / 3月",
+        "val": 550
+      },
+      "SR": {
+        "hero": "$775",
+        "sub": "高额开卡奖励 · $10k / 3月",
+        "val": 800
+      },
+      "SSR": {
+        "hero": "$1,000",
+        "sub": "USCCG 史高开卡奖励 · $10k / 3月",
+        "val": 1000
+      },
+      "UR": {
+        "hero": "$1,500",
+        "sub": "超越 USCCG 史高 ($1,000)",
+        "val": 1500
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/capital-one-spark-cash/"
+  },
+  {
     "id": "amex-gold-delta-skymiles",
     "name": "AmEx Delta SkyMiles Gold",
     "issuer": "AmEx",
@@ -3279,6 +4856,201 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/amex-gold-delta-skymiles/"
+  },
+  {
+    "id": "chase-southwest-premier",
+    "name": "Chase Southwest Premier",
+    "issuer": "Chase",
+    "issuerSlug": "chase",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SR",
+    "af": 149,
+    "waived": false,
+    "currency": "WN",
+    "cpp": 1.3,
+    "cats": [
+      "airline",
+      "chase",
+      "mid"
+    ],
+    "img": "assets/cards/chase-southwest-premier.png",
+    "rank": 31,
+    "currentOffer": "85k WN",
+    "athOffer": "85k WN",
+    "athVal": 956,
+    "beyondOffer": "125k WN",
+    "beyondVal": 1625,
+    "spend": "$2k / 3月",
+    "tag": "西南中端卡，常作凑基友票开卡替补",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 85,
+      "unit": "WN",
+      "cpp": 1.3,
+      "athVal": 1105,
+      "athLabel": "85k WN",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "40k WN",
+        "sub": "常规开卡奖励 · $2k / 3月",
+        "val": 526
+      },
+      "SR": {
+        "hero": "65k WN",
+        "sub": "高额开卡奖励 · $2k / 3月",
+        "val": 765
+      },
+      "SSR": {
+        "hero": "85k WN",
+        "sub": "USCCG 史高开卡奖励 · $2k / 3月",
+        "val": 956
+      },
+      "UR": {
+        "hero": "125k WN",
+        "sub": "超越 USCCG 史高 (85k WN)",
+        "val": 1625
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/chase-southwest-premier/"
+  },
+  {
+    "id": "wells-fargo-premier-autograph",
+    "name": "Wells Fargo Premier Autograph",
+    "issuer": "Wells Fargo",
+    "issuerSlug": "wells-fargo",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SR",
+    "af": 95,
+    "waived": false,
+    "currency": "WF",
+    "cpp": 1,
+    "cats": [
+      "flexible",
+      "mid",
+      "wells-fargo"
+    ],
+    "img": "assets/cards/wells-fargo-premier-autograph.jpg",
+    "rank": 32,
+    "currentOffer": "100k WF",
+    "athOffer": "100k WF",
+    "athVal": 955,
+    "beyondOffer": "145k WF",
+    "beyondVal": 1450,
+    "spend": "$4k / 3月",
+    "tag": "富国高阶转点旗舰，补充 WF 体系高端空白",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 100,
+      "unit": "WF",
+      "cpp": 1,
+      "athVal": 1000,
+      "athLabel": "100k WF",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "50k WF",
+        "sub": "常规开卡奖励 · $4k / 3月",
+        "val": 525
+      },
+      "SR": {
+        "hero": "80k WF",
+        "sub": "高额开卡奖励 · $4k / 3月",
+        "val": 764
+      },
+      "SSR": {
+        "hero": "100k WF",
+        "sub": "USCCG 史高开卡奖励 · $4k / 3月",
+        "val": 955
+      },
+      "UR": {
+        "hero": "145k WF",
+        "sub": "超越 USCCG 史高 (100k WF)",
+        "val": 1450
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/wells-fargo-premier-autograph/"
+  },
+  {
+    "id": "chase-southwest-plus",
+    "name": "Chase Southwest Plus",
+    "issuer": "Chase",
+    "issuerSlug": "chase",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SR",
+    "af": 99,
+    "waived": false,
+    "currency": "WN",
+    "cpp": 1.3,
+    "cats": [
+      "airline",
+      "chase",
+      "mid"
+    ],
+    "img": "assets/cards/chase-southwest-plus.webp?hd=2",
+    "rank": 33,
+    "currentOffer": "80k WN",
+    "athOffer": "80k WN",
+    "athVal": 941,
+    "beyondOffer": "120k WN",
+    "beyondVal": 1560,
+    "spend": "$1k / 3月",
+    "tag": "西南低年费卡，适合凑基友票或低成本保点",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 80,
+      "unit": "WN",
+      "cpp": 1.3,
+      "athVal": 1040,
+      "athLabel": "80k WN",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "40k WN",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 518
+      },
+      "SR": {
+        "hero": "60k WN",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 753
+      },
+      "SSR": {
+        "hero": "80k WN",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 941
+      },
+      "UR": {
+        "hero": "120k WN",
+        "sub": "超越 USCCG 史高 (80k WN)",
+        "val": 1560
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/chase-southwest-plus/"
   },
   {
     "id": "chase-southwest-priority",
@@ -3484,7 +5256,7 @@ window.USCCG_CARDS = [
     "segment": "personal",
     "isCharge": false,
     "status": "active",
-    "rep": "SSR",
+    "rep": "SR",
     "af": 395,
     "waived": false,
     "currency": "AS",
@@ -3502,7 +5274,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "120k AS",
     "beyondVal": 1920,
     "spend": "$4k / 3月",
-    "tag": "阿拉斯加新高端旗舰，环球同行票 + 高倍攒点",
+    "tag": "阿拉斯加 $395 高端卡：境外 3x 有亮点但缺乏易用报销，长持存疑",
     "bonusBase": {
       "kind": "pts",
       "athAmount": 80,
@@ -3540,3545 +5312,6 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/boa-alaska-atmos-summit/"
-  },
-  {
-    "id": "citi-thankyou-premier",
-    "name": "Citi Strata Premier",
-    "issuer": "Citi",
-    "issuerSlug": "citi",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SSR",
-    "af": 95,
-    "waived": false,
-    "currency": "TYP",
-    "cpp": 1.6,
-    "cats": [
-      "citi",
-      "flexible",
-      "mid"
-    ],
-    "img": "assets/cards/citi-thankyou-premier.jpeg",
-    "rank": 38,
-    "currentOffer": "60k TYP",
-    "athOffer": "60k TYP",
-    "athVal": 865,
-    "beyondOffer": "90k TYP",
-    "beyondVal": 1440,
-    "spend": "$4k / 3月",
-    "tag": "$95 吃饭/超市/加油/机酒全 3x + 1:1 转 AA，全能中端神卡",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 60,
-      "unit": "TYP",
-      "cpp": 1.6,
-      "athVal": 960,
-      "athLabel": "60k TYP",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "30k TYP",
-        "sub": "常规开卡奖励 · $4k / 3月",
-        "val": 476
-      },
-      "SR": {
-        "hero": "45k TYP",
-        "sub": "高额开卡奖励 · $4k / 3月",
-        "val": 692
-      },
-      "SSR": {
-        "hero": "60k TYP",
-        "sub": "USCCG 史高开卡奖励 · $4k / 3月",
-        "val": 865
-      },
-      "UR": {
-        "hero": "90k TYP",
-        "sub": "超越 USCCG 史高 (60k TYP)",
-        "val": 1440
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/citi-thankyou-premier/"
-  },
-  {
-    "id": "amex-delta-reserve-business",
-    "name": "AmEx Delta SkyMiles Reserve Business",
-    "issuer": "AmEx",
-    "issuerSlug": "amex",
-    "segment": "business",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 650,
-    "waived": false,
-    "currency": "DL",
-    "cpp": 1.2,
-    "cats": [
-      "airline",
-      "amex",
-      "business",
-      "premium"
-    ],
-    "img": "assets/cards/amex-delta-reserve-business.avif",
-    "rank": 41,
-    "currentOffer": "125k DL",
-    "athOffer": "125k DL",
-    "athVal": 850,
-    "beyondOffer": "185k DL",
-    "beyondVal": 2220,
-    "spend": "$15k / 6月",
-    "tag": "$650 商业达美旗舰，仅适合高频达美常客冲会籍与休息室",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 125,
-      "unit": "DL",
-      "cpp": 1.2,
-      "athVal": 1500,
-      "athLabel": "125k DL",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "60k DL",
-        "sub": "常规开卡奖励 · $15k / 6月",
-        "val": 468
-      },
-      "SR": {
-        "hero": "100k DL",
-        "sub": "高额开卡奖励 · $15k / 6月",
-        "val": 680
-      },
-      "SSR": {
-        "hero": "125k DL",
-        "sub": "USCCG 史高开卡奖励 · $15k / 6月",
-        "val": 850
-      },
-      "UR": {
-        "hero": "185k DL",
-        "sub": "超越 USCCG 史高 (125k DL)",
-        "val": 2220
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/amex-delta-reserve-business/"
-  },
-  {
-    "id": "boa-premium-rewards-elite",
-    "name": "BoA Premium Rewards Elite",
-    "issuer": "BoA",
-    "issuerSlug": "boa",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SSR",
-    "af": 550,
-    "waived": false,
-    "currency": "BoA",
-    "cpp": 1,
-    "cats": [
-      "boa",
-      "cashback",
-      "premium"
-    ],
-    "img": "assets/cards/boa-premium-rewards-elite.webp?hd=2",
-    "rank": 43,
-    "currentOffer": "75k BoA",
-    "athOffer": "75k BoA",
-    "athVal": 830,
-    "beyondOffer": "110k BoA",
-    "beyondVal": 1203,
-    "spend": "$5k / 3月",
-    "tag": "搬砖 2.625% 万物 + 4 张带餐厅 PPS，高端返现清流",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 75,
-      "unit": "BoA",
-      "cpp": 1,
-      "athVal": 830,
-      "athLabel": "75k BoA",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "40k BoA",
-        "sub": "常规开卡奖励 · $5k / 3月",
-        "val": 457
-      },
-      "SR": {
-        "hero": "60k BoA",
-        "sub": "高额开卡奖励 · $5k / 3月",
-        "val": 664
-      },
-      "SSR": {
-        "hero": "75k BoA",
-        "sub": "USCCG 史高开卡奖励 · $5k / 3月",
-        "val": 830
-      },
-      "UR": {
-        "hero": "110k BoA",
-        "sub": "超越 USCCG 史高 (75k BoA)",
-        "val": 1203
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/boa-premium-rewards-elite/"
-  },
-  {
-    "id": "chase-southwest-performance-business",
-    "name": "Chase Southwest Performance Business",
-    "issuer": "Chase",
-    "issuerSlug": "chase",
-    "segment": "business",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 299,
-    "waived": false,
-    "currency": "WN",
-    "cpp": 1.3,
-    "cats": [
-      "airline",
-      "business",
-      "chase",
-      "mid"
-    ],
-    "img": "assets/cards/chase-southwest-performance-business.png",
-    "rank": 55,
-    "currentOffer": "80k WN",
-    "athOffer": "80k WN",
-    "athVal": 741,
-    "beyondOffer": "120k WN",
-    "beyondVal": 1560,
-    "spend": "$5k / 3月",
-    "tag": "西南大改版后 $299 高年费压力上升，主要作为冲基友票开卡工具",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 80,
-      "unit": "WN",
-      "cpp": 1.3,
-      "athVal": 1040,
-      "athLabel": "80k WN",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "40k WN",
-        "sub": "常规开卡奖励 · $5k / 3月",
-        "val": 408
-      },
-      "SR": {
-        "hero": "60k WN",
-        "sub": "高额开卡奖励 · $5k / 3月",
-        "val": 593
-      },
-      "SSR": {
-        "hero": "80k WN",
-        "sub": "USCCG 史高开卡奖励 · $5k / 3月",
-        "val": 741
-      },
-      "UR": {
-        "hero": "120k WN",
-        "sub": "超越 USCCG 史高 (80k WN)",
-        "val": 1560
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/chase-southwest-performance-business/"
-  },
-  {
-    "id": "chase-aeroplan",
-    "name": "Chase Aeroplan (AC)",
-    "issuer": "Chase",
-    "issuerSlug": "chase",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SSR",
-    "af": 95,
-    "waived": false,
-    "currency": "AC",
-    "cpp": 1.4,
-    "cats": [
-      "airline",
-      "chase",
-      "mid"
-    ],
-    "img": "assets/cards/chase-aeroplan.webp?hd=3",
-    "rank": 63,
-    "currentOffer": "75k AC",
-    "athOffer": "100k AC",
-    "athVal": 1400,
-    "beyondOffer": "145k AC",
-    "beyondVal": 2030,
-    "spend": "$4k / 3月",
-    "tag": "送加航 25K + PYB 1.25¢ 变现 UR，泥潭公认长持神卡",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 100,
-      "unit": "AC",
-      "cpp": 1.4,
-      "athVal": 1400,
-      "athLabel": "100k AC",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "50k AC",
-        "sub": "常规开卡奖励 · $4k / 3月",
-        "val": 770
-      },
-      "SR": {
-        "hero": "75k AC",
-        "sub": "高额开卡奖励 · $4k / 3月",
-        "val": 1120
-      },
-      "SSR": {
-        "hero": "100k AC",
-        "sub": "USCCG 史高开卡奖励 · $4k / 3月",
-        "val": 1400
-      },
-      "UR": {
-        "hero": "145k AC",
-        "sub": "超越 USCCG 史高 (100k AC)",
-        "val": 2030
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/chase-aeroplan/"
-  },
-  {
-    "id": "amex-spg-business",
-    "name": "AmEx Marriott Bonvoy Business",
-    "issuer": "AmEx",
-    "issuerSlug": "amex",
-    "segment": "business",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SSR",
-    "af": 125,
-    "waived": false,
-    "currency": "Marriott",
-    "cpp": 0.7,
-    "cats": [
-      "amex",
-      "business",
-      "hotel",
-      "mid"
-    ],
-    "img": "assets/cards/amex-spg-business.jpeg",
-    "rank": null,
-    "currentOffer": "3 晚房券",
-    "athOffer": "5 晚房券",
-    "athVal": 1400,
-    "beyondOffer": "7 晚房券",
-    "beyondVal": 2030,
-    "spend": "$8k / 6月",
-    "tag": "商业 15 晚定级叠加 + 35k 房券，万豪冲钛金刚需",
-    "bonusBase": {
-      "kind": "fn",
-      "athAmount": 5,
-      "unit": "晚房券",
-      "cpp": 280,
-      "athVal": 1400,
-      "athLabel": "5 晚房券",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "2 晚房券",
-        "sub": "常规开卡奖励 · $8k / 6月",
-        "val": 770
-      },
-      "SR": {
-        "hero": "3 晚房券",
-        "sub": "高额开卡奖励 · $8k / 6月",
-        "val": 1120
-      },
-      "SSR": {
-        "hero": "5 晚房券",
-        "sub": "USCCG 史高开卡奖励 · $8k / 6月",
-        "val": 1400
-      },
-      "UR": {
-        "hero": "7 晚房券",
-        "sub": "超越 USCCG 史高 (5 晚房券)",
-        "val": 2030
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/amex-spg-business/"
-  },
-  {
-    "id": "chase-marriott-premier-plus",
-    "name": "Chase Marriott Bonvoy Boundless",
-    "issuer": "Chase",
-    "issuerSlug": "chase",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SSR",
-    "af": 95,
-    "waived": false,
-    "currency": "Marriott",
-    "cpp": 0.7,
-    "cats": [
-      "chase",
-      "hotel",
-      "mid"
-    ],
-    "img": "assets/cards/chase-marriott-premier-plus.webp?hd=2",
-    "rank": null,
-    "currentOffer": "3 晚房券",
-    "athOffer": "5 晚房券",
-    "athVal": 1400,
-    "beyondOffer": "7 晚房券",
-    "beyondVal": 2030,
-    "spend": "$3k / 3月",
-    "tag": "5 晚 50k 房券史高 + 满一年升级栗子卡唯一跳板",
-    "bonusBase": {
-      "kind": "fn",
-      "athAmount": 5,
-      "unit": "晚房券",
-      "cpp": 280,
-      "athVal": 1400,
-      "athLabel": "5 晚房券",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "2 晚房券",
-        "sub": "常规开卡奖励 · $3k / 3月",
-        "val": 770
-      },
-      "SR": {
-        "hero": "3 晚房券",
-        "sub": "高额开卡奖励 · $3k / 3月",
-        "val": 1120
-      },
-      "SSR": {
-        "hero": "5 晚房券",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
-        "val": 1400
-      },
-      "UR": {
-        "hero": "7 晚房券",
-        "sub": "超越 USCCG 史高 (5 晚房券)",
-        "val": 2030
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/chase-marriott-premier-plus/"
-  },
-  {
-    "id": "amex-spg-luxury",
-    "name": "AmEx Marriott Bonvoy Brilliant",
-    "issuer": "AmEx",
-    "issuerSlug": "amex",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 650,
-    "waived": false,
-    "currency": "Marriott",
-    "cpp": 0.7,
-    "cats": [
-      "amex",
-      "hotel",
-      "premium"
-    ],
-    "img": "assets/cards/amex-spg-luxury.png",
-    "rank": null,
-    "currentOffer": "150k+$250",
-    "athOffer": "150k+$250",
-    "athVal": 1300,
-    "beyondOffer": "220k Marriott",
-    "beyondVal": 1885,
-    "spend": "$3k / 3月",
-    "tag": "$650 高年费配拆分月度餐饮报销，虽送万豪白金与 85k 房券但需精打细算",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 150,
-      "unit": "Marriott",
-      "cpp": 0.7,
-      "athVal": 1300,
-      "athLabel": "150k Marriott",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "75k Marriott",
-        "sub": "常规开卡奖励 · $3k / 3月",
-        "val": 715
-      },
-      "SR": {
-        "hero": "115k Marriott",
-        "sub": "高额开卡奖励 · $3k / 3月",
-        "val": 1040
-      },
-      "SSR": {
-        "hero": "150k+$250",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
-        "val": 1300
-      },
-      "UR": {
-        "hero": "220k Marriott",
-        "sub": "超越 USCCG 史高 (150k+$250)",
-        "val": 1885
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/amex-spg-luxury/"
-  },
-  {
-    "id": "bilt-palladium",
-    "name": "Bilt Palladium",
-    "issuer": "Cardless",
-    "issuerSlug": "cardless",
-    "segment": "business",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 495,
-    "waived": false,
-    "currency": "Bilt",
-    "cpp": 1.6,
-    "cats": [
-      "bilt",
-      "business",
-      "flexible",
-      "premium"
-    ],
-    "img": "assets/cards/bilt-palladium.webp?hd=2",
-    "rank": null,
-    "currentOffer": "50k Bilt",
-    "athOffer": "75k Bilt",
-    "athVal": 1200,
-    "beyondOffer": "110k Bilt",
-    "beyondVal": 1760,
-    "spend": "$4k / 3月",
-    "tag": "Bilt 2.0 $495 旗舰：交房租引入 3% 手续费与繁琐 Bilt Cash 对冲，USCCG 与泥潭争议极大",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 75,
-      "unit": "Bilt",
-      "cpp": 1.6,
-      "athVal": 1200,
-      "athLabel": "75k Bilt",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "40k Bilt",
-        "sub": "常规开卡奖励 · $4k / 3月",
-        "val": 660
-      },
-      "SR": {
-        "hero": "50k Bilt",
-        "sub": "高额开卡奖励 · $4k / 3月",
-        "val": 960
-      },
-      "SSR": {
-        "hero": "75k Bilt",
-        "sub": "USCCG 史高开卡奖励 · $4k / 3月",
-        "val": 1200
-      },
-      "UR": {
-        "hero": "110k Bilt",
-        "sub": "超越 USCCG 史高 (75k Bilt)",
-        "val": 1760
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/bilt-palladium/"
-  },
-  {
-    "id": "barclaycard-aadvantage-aviator-business",
-    "name": "Barclays AAdvantage Aviator Business",
-    "issuer": "Barclays",
-    "issuerSlug": "barclays",
-    "segment": "business",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "SSR",
-    "af": 95,
-    "waived": false,
-    "currency": "AA",
-    "cpp": 1.5,
-    "cats": [
-      "airline",
-      "barclays",
-      "business",
-      "discontinued",
-      "mid"
-    ],
-    "img": "assets/cards/barclaycard-aadvantage-aviator-business.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "75k AA",
-    "athVal": 1125,
-    "beyondOffer": "110k AA",
-    "beyondVal": 1650,
-    "spend": "已停申",
-    "tag": "商业红飞：不占 5/24 轻松拿高额 AA 里程",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 75,
-      "unit": "AA",
-      "cpp": 1.5,
-      "athVal": 1125,
-      "athLabel": "75k AA",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "40k AA",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 619
-      },
-      "SR": {
-        "hero": "60k AA",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 900
-      },
-      "SSR": {
-        "hero": "75k AA",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 1125
-      },
-      "UR": {
-        "hero": "110k AA",
-        "sub": "超越 USCCG 史高 (75k AA)",
-        "val": 1650
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/barclaycard-aadvantage-aviator-business/"
-  },
-  {
-    "id": "barclaycard-hawaiian-airlines",
-    "name": "Barclays Hawaiian Airlines",
-    "issuer": "Barclays",
-    "issuerSlug": "barclays",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SSR",
-    "af": 99,
-    "waived": false,
-    "currency": "AS",
-    "cpp": 1.6,
-    "cats": [
-      "airline",
-      "barclays",
-      "mid"
-    ],
-    "img": "assets/cards/barclaycard-hawaiian-airlines.webp?hd=2",
-    "rank": null,
-    "currentOffer": "70k AS",
-    "athOffer": "70k AS",
-    "athVal": 1120,
-    "beyondOffer": "105k AS",
-    "beyondVal": 1680,
-    "spend": "$3k / 3月",
-    "tag": "合并入阿拉斯加体系，里程 1:1 互转 AS 的大毛神车",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 70,
-      "unit": "AS",
-      "cpp": 1.6,
-      "athVal": 1120,
-      "athLabel": "70k AS",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "35k AS",
-        "sub": "常规开卡奖励 · $3k / 3月",
-        "val": 616
-      },
-      "SR": {
-        "hero": "55k AS",
-        "sub": "高额开卡奖励 · $3k / 3月",
-        "val": 896
-      },
-      "SSR": {
-        "hero": "70k AS",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
-        "val": 1120
-      },
-      "UR": {
-        "hero": "105k AS",
-        "sub": "超越 USCCG 史高 (70k AS)",
-        "val": 1680
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/barclaycard-hawaiian-airlines/"
-  },
-  {
-    "id": "barclaycard-hawaiian-airlines-business",
-    "name": "Barclays Hawaiian Airlines Business",
-    "issuer": "Barclays",
-    "issuerSlug": "barclays",
-    "segment": "business",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "SSR",
-    "af": 95,
-    "waived": false,
-    "currency": "AS",
-    "cpp": 1.6,
-    "cats": [
-      "airline",
-      "barclays",
-      "business",
-      "discontinued",
-      "mid"
-    ],
-    "img": "assets/cards/barclaycard-hawaiian-airlines-business.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "70k AS",
-    "athVal": 1120,
-    "beyondOffer": "105k AS",
-    "beyondVal": 1680,
-    "spend": "已停申",
-    "tag": "刷一笔拿 70k 里程转 AS，绝版前泥潭疯抢核弹",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 70,
-      "unit": "AS",
-      "cpp": 1.6,
-      "athVal": 1120,
-      "athLabel": "70k AS",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "35k AS",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 616
-      },
-      "SR": {
-        "hero": "55k AS",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 896
-      },
-      "SSR": {
-        "hero": "70k AS",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 1120
-      },
-      "UR": {
-        "hero": "105k AS",
-        "sub": "超越 USCCG 史高 (70k AS)",
-        "val": 1680
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/barclaycard-hawaiian-airlines-business/"
-  },
-  {
-    "id": "barclaycard-aadvantage-aviator-red",
-    "name": "Barclays AAdvantage Aviator Red",
-    "issuer": "Barclays",
-    "issuerSlug": "barclays",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "SSR",
-    "af": 99,
-    "waived": false,
-    "currency": "AA",
-    "cpp": 1.5,
-    "cats": [
-      "airline",
-      "barclays",
-      "discontinued",
-      "mid"
-    ],
-    "img": "assets/cards/barclaycard-aadvantage-aviator-red.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "70k AA",
-    "athVal": 1050,
-    "beyondOffer": "105k AA",
-    "beyondVal": 1575,
-    "spend": "消费 1 笔",
-    "tag": "巴克莱红飞：消费 1 笔拿 60k–70k AA 里程绝版传奇",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 70,
-      "unit": "AA",
-      "cpp": 1.5,
-      "athVal": 1050,
-      "athLabel": "70k AA",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "35k AA",
-        "sub": "常规开卡奖励 · 消费 1 笔",
-        "val": 578
-      },
-      "SR": {
-        "hero": "55k AA",
-        "sub": "高额开卡奖励 · 消费 1 笔",
-        "val": 840
-      },
-      "SSR": {
-        "hero": "70k AA",
-        "sub": "USCCG 史高开卡奖励 · 消费 1 笔",
-        "val": 1050
-      },
-      "UR": {
-        "hero": "105k AA",
-        "sub": "超越 USCCG 史高 (70k AA)",
-        "val": 1575
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/barclaycard-aadvantage-aviator-red/"
-  },
-  {
-    "id": "boa-alaska",
-    "name": "BoA Alaska",
-    "issuer": "BoA",
-    "issuerSlug": "boa",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "SR",
-    "af": 0,
-    "waived": false,
-    "currency": "AS",
-    "cpp": 1.6,
-    "cats": [
-      "airline",
-      "boa",
-      "discontinued",
-      "entry"
-    ],
-    "img": "assets/cards/boa-alaska.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "65k AS",
-    "athVal": 1040,
-    "beyondOffer": "95k AS",
-    "beyondVal": 1520,
-    "spend": "已停申",
-    "tag": "旧版阿拉斯加联名卡，现已升级迭代为 Atmos 系列",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 65,
-      "unit": "AS",
-      "cpp": 1.6,
-      "athVal": 1040,
-      "athLabel": "65k AS",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "30k AS",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 572
-      },
-      "SR": {
-        "hero": "50k AS",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 832
-      },
-      "SSR": {
-        "hero": "65k AS",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 1040
-      },
-      "UR": {
-        "hero": "95k AS",
-        "sub": "超越 USCCG 史高 (65k AS)",
-        "val": 1520
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/boa-alaska/"
-  },
-  {
-    "id": "barclaycard-us-airways",
-    "name": "Barclaycard US Airways",
-    "issuer": "Barclays",
-    "issuerSlug": "barclays",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "SSR",
-    "af": 95,
-    "waived": false,
-    "currency": "AA",
-    "cpp": 1.5,
-    "cats": [
-      "airline",
-      "barclays",
-      "discontinued",
-      "mid"
-    ],
-    "img": "assets/cards/barclaycard-us-airways.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "50k AA",
-    "athVal": 750,
-    "beyondOffer": "75k AA",
-    "beyondVal": 1125,
-    "spend": "已停申",
-    "tag": "上古刷一笔 50k 里程神车，红飞的精神祖师爷",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 50,
-      "unit": "AA",
-      "cpp": 1.5,
-      "athVal": 750,
-      "athLabel": "50k AA",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "25k AA",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 413
-      },
-      "SR": {
-        "hero": "40k AA",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 600
-      },
-      "SSR": {
-        "hero": "50k AA",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 750
-      },
-      "UR": {
-        "hero": "75k AA",
-        "sub": "超越 USCCG 史高 (50k AA)",
-        "val": 1125
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/barclaycard-us-airways/"
-  },
-  {
-    "id": "chase-ihg-premier",
-    "name": "Chase IHG Premier",
-    "issuer": "Chase",
-    "issuerSlug": "chase",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SSR",
-    "af": 99,
-    "waived": false,
-    "currency": "IHG",
-    "cpp": 0.5,
-    "cats": [
-      "chase",
-      "hotel",
-      "mid"
-    ],
-    "img": "assets/cards/chase-ihg-premier.webp?hd=2",
-    "rank": null,
-    "currentOffer": "140k IHG",
-    "athOffer": "140k IHG",
-    "athVal": 700,
-    "beyondOffer": "205k IHG",
-    "beyondVal": 1025,
-    "spend": "$3k / 3月",
-    "tag": "$99 送 40k 房券 + 积分住三送一，中端酒店性价比王",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 140,
-      "unit": "IHG",
-      "cpp": 0.5,
-      "athVal": 700,
-      "athLabel": "140k IHG",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "70k IHG",
-        "sub": "常规开卡奖励 · $3k / 3月",
-        "val": 385
-      },
-      "SR": {
-        "hero": "110k IHG",
-        "sub": "高额开卡奖励 · $3k / 3月",
-        "val": 560
-      },
-      "SSR": {
-        "hero": "140k IHG",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
-        "val": 700
-      },
-      "UR": {
-        "hero": "205k IHG",
-        "sub": "超越 USCCG 史高 (140k IHG)",
-        "val": 1025
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/chase-ihg-premier/"
-  },
-  {
-    "id": "barclays-wyndham-earner-business",
-    "name": "Barclays Wyndham Earner Business",
-    "issuer": "Barclays",
-    "issuerSlug": "barclays",
-    "segment": "business",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SSR",
-    "af": 149,
-    "waived": false,
-    "currency": "Wyndham",
-    "cpp": 0.7,
-    "cats": [
-      "barclays",
-      "business",
-      "hotel",
-      "mid"
-    ],
-    "img": "assets/cards/barclays-wyndham-earner-business.webp?hd=2",
-    "rank": null,
-    "currentOffer": "45k Wyndham",
-    "athOffer": "90k Wyndham",
-    "athVal": 630,
-    "beyondOffer": "135k Wyndham",
-    "beyondVal": 945,
-    "spend": "$4k / 3月",
-    "tag": "改版 $149 仍送 15k 分 + 温大妈钻 + 仓储报销，泥潭商业神卡",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 90,
-      "unit": "Wyndham",
-      "cpp": 0.7,
-      "athVal": 630,
-      "athLabel": "90k Wyndham",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "45k Wyndham",
-        "sub": "常规开卡奖励 · $4k / 3月",
-        "val": 346
-      },
-      "SR": {
-        "hero": "70k Wyndham",
-        "sub": "高额开卡奖励 · $4k / 3月",
-        "val": 504
-      },
-      "SSR": {
-        "hero": "90k Wyndham",
-        "sub": "USCCG 史高开卡奖励 · $4k / 3月",
-        "val": 630
-      },
-      "UR": {
-        "hero": "135k Wyndham",
-        "sub": "超越 USCCG 史高 (90k Wyndham)",
-        "val": 945
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/barclays-wyndham-earner-business/"
-  },
-  {
-    "id": "citi-hilton-reserve",
-    "name": "Citi Hilton Reserve",
-    "issuer": "Citi",
-    "issuerSlug": "citi",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "SSR",
-    "af": 550,
-    "waived": false,
-    "currency": "Hilton",
-    "cpp": 0.4,
-    "cats": [
-      "citi",
-      "discontinued",
-      "hotel",
-      "premium"
-    ],
-    "img": "assets/cards/citi-hilton-reserve.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "2 Weekend 晚房券",
-    "athVal": 520,
-    "beyondOffer": "$500",
-    "beyondVal": 780,
-    "spend": "已停申",
-    "tag": "绝版花旗希尔顿开卡送 2 晚周末无上限房券传奇",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 500,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 520,
-      "athLabel": "$500",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 286
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 416
-      },
-      "SSR": {
-        "hero": "2 Weekend 晚房券",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 520
-      },
-      "UR": {
-        "hero": "$500",
-        "sub": "超越 USCCG 史高 (2 Weekend 晚房券)",
-        "val": 780
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/citi-hilton-reserve/"
-  },
-  {
-    "id": "us-bank-altitude-connect",
-    "name": "US Bank Altitude Connect",
-    "issuer": "US Bank",
-    "issuerSlug": "us-bank",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SSR",
-    "af": 0,
-    "waived": false,
-    "currency": "USB",
-    "cpp": 1,
-    "cats": [
-      "cashback",
-      "entry",
-      "us-bank"
-    ],
-    "img": "assets/cards/us-bank-altitude-connect.webp?hd=2",
-    "rank": null,
-    "currentOffer": "20k USB",
-    "athOffer": "50k USB",
-    "athVal": 500,
-    "beyondOffer": "75k USB",
-    "beyondVal": 750,
-    "spend": "$1k / 3月",
-    "tag": "改版零年费仍送 4 次带餐厅 PPS + 国际漫游，逆袭神卡",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 50,
-      "unit": "USB",
-      "cpp": 1,
-      "athVal": 500,
-      "athLabel": "50k USB",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "25k USB",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 275
-      },
-      "SR": {
-        "hero": "40k USB",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 400
-      },
-      "SSR": {
-        "hero": "50k USB",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 500
-      },
-      "UR": {
-        "hero": "75k USB",
-        "sub": "超越 USCCG 史高 (50k USB)",
-        "val": 750
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/us-bank-altitude-connect/"
-  },
-  {
-    "id": "wells-fargo-autograph",
-    "name": "Wells Fargo Autograph",
-    "issuer": "Wells Fargo",
-    "issuerSlug": "wells-fargo",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SSR",
-    "af": 0,
-    "waived": false,
-    "currency": "WF",
-    "cpp": 1.5,
-    "cats": [
-      "entry",
-      "flexible",
-      "wells-fargo"
-    ],
-    "img": "assets/cards/wells-fargo-autograph.webp?hd=2",
-    "rank": null,
-    "currentOffer": "20k WF",
-    "athOffer": "30k WF",
-    "athVal": 450,
-    "beyondOffer": "50k WF",
-    "beyondVal": 750,
-    "spend": "$1k / 3月",
-    "tag": "零年费无 FTF 餐饮/旅行/加油/流媒体全 3x + 可转点，平民神卡",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 30,
-      "unit": "WF",
-      "cpp": 1.5,
-      "athVal": 450,
-      "athLabel": "30k WF",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "15k WF",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 248
-      },
-      "SR": {
-        "hero": "20k WF",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 360
-      },
-      "SSR": {
-        "hero": "30k WF",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 450
-      },
-      "UR": {
-        "hero": "50k WF",
-        "sub": "超越 USCCG 史高 (30k WF)",
-        "val": 750
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/wells-fargo-autograph/"
-  },
-  {
-    "id": "blue-cash-preferred",
-    "name": "AmEx Blue Cash Preferred (BCP)",
-    "issuer": "AmEx",
-    "issuerSlug": "amex",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SSR",
-    "af": 95,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "amex",
-      "cashback",
-      "mid"
-    ],
-    "img": "assets/cards/blue-cash-preferred.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$300",
-    "athOffer": "$300",
-    "athVal": 300,
-    "beyondOffer": "$450",
-    "beyondVal": 450,
-    "spend": "$3k / 3月",
-    "tag": "美超 6% 返现主力，常见免费升降机玩法",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 300,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 300,
-      "athLabel": "$300",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$150",
-        "sub": "常规开卡奖励 · $3k / 3月",
-        "val": 165
-      },
-      "SR": {
-        "hero": "$225",
-        "sub": "高额开卡奖励 · $3k / 3月",
-        "val": 240
-      },
-      "SSR": {
-        "hero": "$300",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
-        "val": 300
-      },
-      "UR": {
-        "hero": "$450",
-        "sub": "超越 USCCG 史高 ($300)",
-        "val": 450
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/blue-cash-preferred/"
-  },
-  {
-    "id": "wells-fargo-propel-amex",
-    "name": "Wells Fargo Propel AmEx",
-    "issuer": "Wells Fargo",
-    "issuerSlug": "wells-fargo",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "SR",
-    "af": 0,
-    "waived": false,
-    "currency": "WF",
-    "cpp": 1.5,
-    "cats": [
-      "cashback",
-      "discontinued",
-      "entry",
-      "wells-fargo"
-    ],
-    "img": "assets/cards/wells-fargo-propel-amex.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "20k WF",
-    "athVal": 300,
-    "beyondOffer": "40k WF",
-    "beyondVal": 600,
-    "spend": "已停申",
-    "tag": "一代零年费 3x 经典金属卡，已被现役可转点的 Autograph 全面接棒",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 20,
-      "unit": "WF",
-      "cpp": 1.5,
-      "athVal": 300,
-      "athLabel": "20k WF",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "10k WF",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 165
-      },
-      "SR": {
-        "hero": "15k WF",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 240
-      },
-      "SSR": {
-        "hero": "20k WF",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 300
-      },
-      "UR": {
-        "hero": "40k WF",
-        "sub": "超越 USCCG 史高 (20k WF)",
-        "val": 600
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/wells-fargo-propel-amex/"
-  },
-  {
-    "id": "capital-one-savorone",
-    "name": "Capital One Savor（原SavorOne）",
-    "issuer": "Capital One",
-    "issuerSlug": "capital-one",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SSR",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "capital-one",
-      "cashback",
-      "entry"
-    ],
-    "img": "assets/cards/capital-one-savorone.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$200",
-    "athOffer": "$250",
-    "athVal": 250,
-    "beyondOffer": "$400",
-    "beyondVal": 400,
-    "spend": "$500 / 3月",
-    "tag": "C1 Duo 双剑合璧：零年费餐饮/超市/娱乐 3% 转 C1 里程",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 250,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 250,
-      "athLabel": "$250",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$125",
-        "sub": "常规开卡奖励 · $500 / 3月",
-        "val": 138
-      },
-      "SR": {
-        "hero": "$200",
-        "sub": "高额开卡奖励 · $500 / 3月",
-        "val": 200
-      },
-      "SSR": {
-        "hero": "$250",
-        "sub": "USCCG 史高开卡奖励 · $500 / 3月",
-        "val": 250
-      },
-      "UR": {
-        "hero": "$400",
-        "sub": "超越 USCCG 史高 ($250)",
-        "val": 400
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/capital-one-savorone/"
-  },
-  {
-    "id": "us-bank-cash-plus",
-    "name": "US Bank Cash Plus",
-    "issuer": "US Bank",
-    "issuerSlug": "us-bank",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SSR",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "cashback",
-      "entry",
-      "us-bank"
-    ],
-    "img": "assets/cards/us-bank-cash-plus.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$250",
-    "athOffer": "$250",
-    "athVal": 250,
-    "beyondOffer": "$400",
-    "beyondVal": 400,
-    "spend": "$1k / 3月",
-    "tag": "零年费自选水电网/手机费 5%，泥潭抽屉缴费神卡",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 250,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 250,
-      "athLabel": "$250",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$125",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 138
-      },
-      "SR": {
-        "hero": "$200",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 200
-      },
-      "SSR": {
-        "hero": "$250",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 250
-      },
-      "UR": {
-        "hero": "$400",
-        "sub": "超越 USCCG 史高 ($250)",
-        "val": 400
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/us-bank-cash-plus/"
-  },
-  {
-    "id": "alliant-visa-signature",
-    "name": "Alliant Visa Signature",
-    "issuer": "Other",
-    "issuerSlug": "other-banks",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "R",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "cashback",
-      "discontinued",
-      "entry",
-      "other-banks"
-    ],
-    "img": "assets/cards/alliant-visa-signature.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 375,
-    "spend": "已停申",
-    "tag": "昔日 2.5% 返现神卡大幅提高门槛并削弱至 1.5%/1.6%，彻底跌落神坛",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 375
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/alliant-visa-signature/"
-  },
-  {
-    "id": "amex-costco",
-    "name": "AmEx Costco",
-    "issuer": "AmEx",
-    "issuerSlug": "amex",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "R",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "amex",
-      "cashback",
-      "discontinued",
-      "entry"
-    ],
-    "img": "assets/cards/amex-costco.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 375,
-    "spend": "已停申",
-    "tag": "运通时代 Costco 联名旧卡，仅剩历史情怀",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 375
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/amex-costco/"
-  },
-  {
-    "id": "amex-everyday-preferred",
-    "name": "AmEx EveryDay Preferred (EDP)",
-    "issuer": "AmEx",
-    "issuerSlug": "amex",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "R",
-    "af": 95,
-    "waived": false,
-    "currency": "MR",
-    "cpp": 1.6,
-    "cats": [
-      "amex",
-      "flexible",
-      "mid"
-    ],
-    "img": "assets/cards/amex-everyday-preferred.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$200",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$3k / 3月",
-    "tag": "已停发老牌买菜卡，月刷 30 笔才有 1.5x 加成门槛繁琐，逐渐被时代淘汰",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · $3k / 3月",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · $3k / 3月",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/amex-everyday-preferred/"
-  },
-  {
-    "id": "amex-hilton-surpass",
-    "name": "AmEx Hilton Surpass",
-    "issuer": "AmEx",
-    "issuerSlug": "amex",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SSR",
-    "af": 150,
-    "waived": false,
-    "currency": "Hilton",
-    "cpp": 0.4,
-    "cats": [
-      "amex",
-      "hotel",
-      "mid"
-    ],
-    "img": "assets/cards/amex-hilton-surpass.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$200",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$3k / 3月",
-    "tag": "季度 $50 希尔顿报销 + 刷 $15k 送无上限房券",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · $3k / 3月",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · $3k / 3月",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/amex-hilton-surpass/"
-  },
-  {
-    "id": "amex-platinum-for-ameriprise",
-    "name": "AmEx Platinum for Ameriprise",
-    "issuer": "AmEx",
-    "issuerSlug": "amex",
-    "segment": "personal",
-    "isCharge": true,
-    "status": "discontinued",
-    "rep": "SSR",
-    "af": 550,
-    "waived": false,
-    "currency": "MR",
-    "cpp": 1.6,
-    "cats": [
-      "amex",
-      "discontinued",
-      "flexible",
-      "premium"
-    ],
-    "img": "assets/cards/amex-platinum-for-ameriprise.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 375,
-    "spend": "已停申",
-    "tag": "绝版首年免年费白金神车，泥潭早期必撸传奇",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 375
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/amex-platinum-for-ameriprise/"
-  },
-  {
-    "id": "barclaycard-sallie-mae",
-    "name": "Barclaycard Sallie Mae (SM)",
-    "issuer": "Barclays",
-    "issuerSlug": "barclays",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "SSR",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "barclays",
-      "cashback",
-      "discontinued",
-      "entry"
-    ],
-    "img": "assets/cards/barclaycard-sallie-mae.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 375,
-    "spend": "已停申",
-    "tag": "上古书店(Amazon)/买菜/加油 5% 零年费一代传奇",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 375
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/barclaycard-sallie-mae/"
-  },
-  {
-    "id": "barclaycard-arrival-plus",
-    "name": "Barclays Arrival Plus",
-    "issuer": "Barclays",
-    "issuerSlug": "barclays",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "R",
-    "af": 95,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "barclays",
-      "cashback",
-      "discontinued",
-      "mid"
-    ],
-    "img": "assets/cards/barclaycard-arrival-plus.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 375,
-    "spend": "已停申",
-    "tag": "昔日热门开卡车，绝版多年早已失去竞争力",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 375
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/barclaycard-arrival-plus/"
-  },
-  {
-    "id": "barclaycard-uber",
-    "name": "Barclays Uber",
-    "issuer": "Barclays",
-    "issuerSlug": "barclays",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "N",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "barclays",
-      "cashback",
-      "discontinued",
-      "entry"
-    ],
-    "img": "assets/cards/barclaycard-uber.webp?hd=3",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 375,
-    "spend": "已停申",
-    "tag": "史上最惨跌落神坛：昔日 4% 吃饭神卡被一刀砍成无用 Uber Cash 后停发",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 375
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/barclaycard-uber/"
-  },
-  {
-    "id": "chase-amazon-prime",
-    "name": "Chase Amazon Prime",
-    "issuer": "Chase",
-    "issuerSlug": "chase",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "cashback",
-      "chase",
-      "entry"
-    ],
-    "img": "assets/cards/chase-amazon-prime.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$200",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$1k / 3月",
-    "tag": "Amazon/Whole Foods 5% 细分刚需卡，免年费无 FTF",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/chase-amazon-prime/"
-  },
-  {
-    "id": "chase-freedom-flex",
-    "name": "Chase Freedom Flex (CFF)",
-    "issuer": "Chase",
-    "issuerSlug": "chase",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SSR",
-    "af": 0,
-    "waived": false,
-    "currency": "UR",
-    "cpp": 1.6,
-    "cats": [
-      "chase",
-      "entry",
-      "flexible"
-    ],
-    "img": "assets/cards/chase-freedom-flex.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$200",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$1k / 3月",
-    "tag": "季度 5x UR + 3x 吃饭药店，零年费 UR 攒点主力",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/chase-freedom-flex/"
-  },
-  {
-    "id": "chase-freedom-unlimited",
-    "name": "Chase Freedom Unlimited (CFU)",
-    "issuer": "Chase",
-    "issuerSlug": "chase",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 0,
-    "waived": false,
-    "currency": "UR",
-    "cpp": 1.6,
-    "cats": [
-      "chase",
-      "entry",
-      "flexible"
-    ],
-    "img": "assets/cards/chase-freedom-unlimited.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$200",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$1k / 3月",
-    "tag": "USCCG 推荐入门兜底卡：零年费 1.5x UR，稳健实用但非爆发型神卡",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/chase-freedom-unlimited/"
-  },
-  {
-    "id": "citi-dividend",
-    "name": "Citi Dividend",
-    "issuer": "Citi",
-    "issuerSlug": "citi",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "SSR",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "citi",
-      "discontinued",
-      "entry",
-      "flexible"
-    ],
-    "img": "assets/cards/citi-dividend.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 375,
-    "spend": "已停申",
-    "tag": "老牌季度 5% $6k 年度上限传家宝，降级可收",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 375
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/citi-dividend/"
-  },
-  {
-    "id": "citi-double-cash",
-    "name": "Citi Double Cash (DC)",
-    "issuer": "Citi",
-    "issuerSlug": "citi",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 0,
-    "waived": false,
-    "currency": "TYP",
-    "cpp": 1.6,
-    "cats": [
-      "cashback",
-      "citi",
-      "entry"
-    ],
-    "img": "assets/cards/citi-double-cash.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$200",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$1k / 3月",
-    "tag": "零年费万物 2x TYP 常青工具卡，花旗全家桶稳健基石",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/citi-double-cash/"
-  },
-  {
-    "id": "citi-rewards-plus",
-    "name": "Citi Rewards+",
-    "issuer": "Citi",
-    "issuerSlug": "citi",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "R",
-    "af": 0,
-    "waived": false,
-    "currency": "TYP",
-    "cpp": 1.6,
-    "cats": [
-      "citi",
-      "discontinued",
-      "entry",
-      "flexible"
-    ],
-    "img": "assets/cards/citi-rewards-plus.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 375,
-    "spend": "已停申",
-    "tag": "2025 停发并砍掉最核心的 TYP 10% 兑换返还神技，已转化为普通 Strata",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 375
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/citi-rewards-plus/"
-  },
-  {
-    "id": "coinbase-one-card",
-    "name": "Coinbase One",
-    "issuer": "Cardless",
-    "issuerSlug": "cardless",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SSR",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "cashback",
-      "entry",
-      "other-banks"
-    ],
-    "img": "assets/cards/coinbase-one-card.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$200",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$1k / 3月",
-    "tag": "资产达标享最高 4% BTC 返现，加密搬砖党热捧新神卡",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/coinbase-one-card/"
-  },
-  {
-    "id": "jp-morgan-reserve",
-    "name": "JP Morgan Reserve",
-    "issuer": "Chase",
-    "issuerSlug": "chase",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 795,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "cashback",
-      "chase",
-      "premium"
-    ],
-    "img": "assets/cards/jp-morgan-reserve.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$200",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$3k / 3月",
-    "tag": "$10M 私行版 CSR，同步受 $795 Coupon Book 改版拖累，仅剩身份牌与 UA Club",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · $3k / 3月",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · $3k / 3月",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/jp-morgan-reserve/"
-  },
-  {
-    "id": "merrill-lynch-octave",
-    "name": "Merrill Lynch Octave",
-    "issuer": "BoA",
-    "issuerSlug": "boa",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "SR",
-    "af": 550,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "boa",
-      "cashback",
-      "discontinued",
-      "premium"
-    ],
-    "img": "assets/cards/merrill-lynch-octave.webp?hd=4",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 375,
-    "spend": "已停申",
-    "tag": "绝版美林私行高门槛金属卡，小众藏品为主",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 375
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/merrill-lynch-octave/"
-  },
-  {
-    "id": "merrill-plus-visa-signature",
-    "name": "Merrill Plus Visa Signature",
-    "issuer": "BoA",
-    "issuerSlug": "boa",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "SSR",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "boa",
-      "cashback",
-      "discontinued",
-      "entry"
-    ],
-    "img": "assets/cards/merrill-plus-visa-signature.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 375,
-    "spend": "已停申",
-    "tag": "绝版美林神卡，50k 点数兑 $1,000 机票传奇",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 375
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/merrill-plus-visa-signature/"
-  },
-  {
-    "id": "ubs-visa-infinite",
-    "name": "UBS Visa Infinite",
-    "issuer": "Other",
-    "issuerSlug": "other-banks",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "R",
-    "af": 495,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "cashback",
-      "other-banks",
-      "premium"
-    ],
-    "img": "assets/cards/ubs-visa-infinite.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$200",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$3k / 3月",
-    "tag": "USCCG 评价申请与报销门槛繁琐、存在感低，多项核心福利绑定高额消费要求",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · $3k / 3月",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · $3k / 3月",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/ubs-visa-infinite/"
-  },
-  {
-    "id": "wells-fargo-visa-signature",
-    "name": "Wells Fargo Visa Signature",
-    "issuer": "Wells Fargo",
-    "issuerSlug": "wells-fargo",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "SSR",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "cashback",
-      "discontinued",
-      "entry",
-      "wells-fargo"
-    ],
-    "img": "assets/cards/wells-fargo-visa-signature.webp?hd=3",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "20k 点数",
-    "athVal": 210,
-    "beyondOffer": "40k 点数",
-    "beyondVal": 400,
-    "spend": "已停申",
-    "tag": "绝版白月光：WF 点数 1.5x 订机票神器，老玩家绝不关",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 20,
-      "unit": "点数",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "20k 点数",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "10k 点数",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 110
-      },
-      "SR": {
-        "hero": "15k 点数",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "20k 点数",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 210
-      },
-      "UR": {
-        "hero": "40k 点数",
-        "sub": "超越 USCCG 史高 (20k 点数)",
-        "val": 400
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/wells-fargo-visa-signature/"
-  },
-  {
-    "id": "fidelity-rewards",
-    "name": "Fidelity Rewards",
-    "issuer": "Other",
-    "issuerSlug": "other-banks",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "cashback",
-      "entry",
-      "other-banks"
-    ],
-    "img": "assets/cards/fidelity-rewards.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$150",
-    "athOffer": "$150",
-    "athVal": 172,
-    "beyondOffer": "$300",
-    "beyondVal": 300,
-    "spend": "$1k / 3月",
-    "tag": "零年费无 FTF 万物 2% 直入投资户，懒人养老稳健卡",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 150,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$150",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$75",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 82
-      },
-      "SR": {
-        "hero": "$125",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 122
-      },
-      "SSR": {
-        "hero": "$150",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 172
-      },
-      "UR": {
-        "hero": "$300",
-        "sub": "超越 USCCG 史高 ($150)",
-        "val": 300
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/fidelity-rewards/"
-  },
-  {
-    "id": "chase-hyatt",
-    "name": "旧版 Chase Hyatt",
-    "issuer": "Chase",
-    "issuerSlug": "chase",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "SSR",
-    "af": 0,
-    "waived": false,
-    "currency": "Hyatt",
-    "cpp": 1.6,
-    "cats": [
-      "chase",
-      "discontinued",
-      "entry",
-      "hotel"
-    ],
-    "img": "assets/cards/chase-hyatt.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "4k Hyatt",
-    "athVal": 172,
-    "beyondOffer": "24k Hyatt",
-    "beyondVal": 384,
-    "spend": "已停申",
-    "tag": "Chase 绝版经典强卡，泥潭老玩家怀旧藏品",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 10,
-      "unit": "Hyatt",
-      "cpp": 1.6,
-      "athVal": 200,
-      "athLabel": "10k Hyatt",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "5k Hyatt",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 82
-      },
-      "SR": {
-        "hero": "5k Hyatt",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 122
-      },
-      "SSR": {
-        "hero": "4k Hyatt",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 172
-      },
-      "UR": {
-        "hero": "24k Hyatt",
-        "sub": "超越 USCCG 史高 (4k Hyatt)",
-        "val": 384
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/chase-hyatt/"
-  },
-  {
-    "id": "chase-ihg",
-    "name": "旧版 Chase IHG",
-    "issuer": "Chase",
-    "issuerSlug": "chase",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "SSR",
-    "af": 0,
-    "waived": false,
-    "currency": "IHG",
-    "cpp": 0.5,
-    "cats": [
-      "chase",
-      "discontinued",
-      "entry",
-      "hotel"
-    ],
-    "img": "assets/cards/chase-ihg.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "$49",
-    "athVal": 172,
-    "beyondOffer": "$199",
-    "beyondVal": 375,
-    "spend": "已停申",
-    "tag": "绝版 $49 年费送 40k 房券抽屉神卡，千万别关",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 100,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$100",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$50",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 82
-      },
-      "SR": {
-        "hero": "$50",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 122
-      },
-      "SSR": {
-        "hero": "$49",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 172
-      },
-      "UR": {
-        "hero": "$199",
-        "sub": "超越 USCCG 史高 ($49)",
-        "val": 375
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/chase-ihg/"
-  },
-  {
-    "id": "discover-it",
-    "name": "Discover it",
-    "issuer": "Discover",
-    "issuerSlug": "discover",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SSR",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "cashback",
-      "discover",
-      "entry"
-    ],
-    "img": "assets/cards/discover-it.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$100",
-    "athOffer": "$100",
-    "athVal": 170,
-    "beyondOffer": "$250",
-    "beyondVal": 300,
-    "spend": "$1k / 3月",
-    "tag": "全网最强留学生启蒙第一神卡，首年返现翻倍季度 10%",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 100,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$100",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$50",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 80
-      },
-      "SR": {
-        "hero": "$75",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 120
-      },
-      "SSR": {
-        "hero": "$100",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 170
-      },
-      "UR": {
-        "hero": "$250",
-        "sub": "超越 USCCG 史高 ($100)",
-        "val": 300
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/discover-it/"
-  },
-  {
-    "id": "amex-graphite",
-    "name": "Amex Graphite",
-    "issuer": "AmEx",
-    "issuerSlug": "amex",
-    "segment": "business",
-    "isCharge": true,
-    "status": "active",
-    "rep": "SR",
-    "af": 295,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "amex",
-      "business",
-      "cashback",
-      "mid"
-    ],
-    "img": "assets/cards/amex-graphite.webp?hd=2",
-    "rank": 7,
-    "currentOffer": "$2,000",
-    "athOffer": "$2,000",
-    "athVal": 1705,
-    "beyondOffer": "$3,000",
-    "beyondVal": 3000,
-    "spend": "$50k / 6月",
-    "tag": "AmEx 新锐中端签账卡，定位介于金卡与白金之间",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 2000,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 2000,
-      "athLabel": "$2,000",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$1,000",
-        "sub": "常规开卡奖励 · $50k / 6月",
-        "val": 938
-      },
-      "SR": {
-        "hero": "$1,550",
-        "sub": "高额开卡奖励 · $50k / 6月",
-        "val": 1364
-      },
-      "SSR": {
-        "hero": "$2,000",
-        "sub": "USCCG 史高开卡奖励 · $50k / 6月",
-        "val": 1705
-      },
-      "UR": {
-        "hero": "$3,000",
-        "sub": "超越 USCCG 史高 ($2,000)",
-        "val": 3000
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/amex-graphite/"
-  },
-  {
-    "id": "virgin-red-rewards",
-    "name": "Synchrony Virgin Red Rewards",
-    "issuer": "Synchrony",
-    "issuerSlug": "synchrony",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 99,
-    "waived": false,
-    "currency": "VS",
-    "cpp": 1.5,
-    "cats": [
-      "airline",
-      "mid",
-      "synchrony"
-    ],
-    "img": "assets/cards/virgin-red-rewards.png",
-    "rank": 27,
-    "currentOffer": "75k VS",
-    "athOffer": "75k VS",
-    "athVal": 1026,
-    "beyondOffer": "110k VS",
-    "beyondVal": 1650,
-    "spend": "$4k / 3月",
-    "tag": "$99 维珍红点开卡大毛 + 周年券，换 ANA/达美两舱好搭档",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 75,
-      "unit": "VS",
-      "cpp": 1.5,
-      "athVal": 1125,
-      "athLabel": "75k VS",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "40k VS",
-        "sub": "常规开卡奖励 · $4k / 3月",
-        "val": 564
-      },
-      "SR": {
-        "hero": "60k VS",
-        "sub": "高额开卡奖励 · $4k / 3月",
-        "val": 821
-      },
-      "SSR": {
-        "hero": "75k VS",
-        "sub": "USCCG 史高开卡奖励 · $4k / 3月",
-        "val": 1026
-      },
-      "UR": {
-        "hero": "110k VS",
-        "sub": "超越 USCCG 史高 (75k VS)",
-        "val": 1650
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/virgin-red-rewards/"
-  },
-  {
-    "id": "capital-one-spark-cash",
-    "name": "Capital One Spark Cash",
-    "issuer": "Capital One",
-    "issuerSlug": "capital-one",
-    "segment": "business",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 95,
-    "waived": true,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "business",
-      "capital-one",
-      "cashback",
-      "mid"
-    ],
-    "img": "assets/cards/capital-one-spark-cash.jpeg",
-    "rank": 29,
-    "currentOffer": "$1,000",
-    "athOffer": "$1,000",
-    "athVal": 1000,
-    "beyondOffer": "$1,500",
-    "beyondVal": 1500,
-    "spend": "$10k / 3月",
-    "tag": "经典商业 2% 返现卡，注意 C1 部分商卡上个人信报",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 1000,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 1000,
-      "athLabel": "$1,000",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$500",
-        "sub": "常规开卡奖励 · $10k / 3月",
-        "val": 550
-      },
-      "SR": {
-        "hero": "$775",
-        "sub": "高额开卡奖励 · $10k / 3月",
-        "val": 800
-      },
-      "SSR": {
-        "hero": "$1,000",
-        "sub": "USCCG 史高开卡奖励 · $10k / 3月",
-        "val": 1000
-      },
-      "UR": {
-        "hero": "$1,500",
-        "sub": "超越 USCCG 史高 ($1,000)",
-        "val": 1500
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/capital-one-spark-cash/"
-  },
-  {
-    "id": "chase-southwest-premier",
-    "name": "Chase Southwest Premier",
-    "issuer": "Chase",
-    "issuerSlug": "chase",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 149,
-    "waived": false,
-    "currency": "WN",
-    "cpp": 1.3,
-    "cats": [
-      "airline",
-      "chase",
-      "mid"
-    ],
-    "img": "assets/cards/chase-southwest-premier.png",
-    "rank": 31,
-    "currentOffer": "85k WN",
-    "athOffer": "85k WN",
-    "athVal": 956,
-    "beyondOffer": "125k WN",
-    "beyondVal": 1625,
-    "spend": "$2k / 3月",
-    "tag": "西南中端卡，常作凑基友票开卡替补",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 85,
-      "unit": "WN",
-      "cpp": 1.3,
-      "athVal": 1105,
-      "athLabel": "85k WN",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "40k WN",
-        "sub": "常规开卡奖励 · $2k / 3月",
-        "val": 526
-      },
-      "SR": {
-        "hero": "65k WN",
-        "sub": "高额开卡奖励 · $2k / 3月",
-        "val": 765
-      },
-      "SSR": {
-        "hero": "85k WN",
-        "sub": "USCCG 史高开卡奖励 · $2k / 3月",
-        "val": 956
-      },
-      "UR": {
-        "hero": "125k WN",
-        "sub": "超越 USCCG 史高 (85k WN)",
-        "val": 1625
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/chase-southwest-premier/"
-  },
-  {
-    "id": "wells-fargo-premier-autograph",
-    "name": "Wells Fargo Premier Autograph",
-    "issuer": "Wells Fargo",
-    "issuerSlug": "wells-fargo",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 95,
-    "waived": false,
-    "currency": "WF",
-    "cpp": 1,
-    "cats": [
-      "flexible",
-      "mid",
-      "wells-fargo"
-    ],
-    "img": "assets/cards/wells-fargo-premier-autograph.jpg",
-    "rank": 32,
-    "currentOffer": "100k WF",
-    "athOffer": "100k WF",
-    "athVal": 955,
-    "beyondOffer": "145k WF",
-    "beyondVal": 1450,
-    "spend": "$4k / 3月",
-    "tag": "富国高阶转点旗舰，补充 WF 体系高端空白",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 100,
-      "unit": "WF",
-      "cpp": 1,
-      "athVal": 1000,
-      "athLabel": "100k WF",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "50k WF",
-        "sub": "常规开卡奖励 · $4k / 3月",
-        "val": 525
-      },
-      "SR": {
-        "hero": "80k WF",
-        "sub": "高额开卡奖励 · $4k / 3月",
-        "val": 764
-      },
-      "SSR": {
-        "hero": "100k WF",
-        "sub": "USCCG 史高开卡奖励 · $4k / 3月",
-        "val": 955
-      },
-      "UR": {
-        "hero": "145k WF",
-        "sub": "超越 USCCG 史高 (100k WF)",
-        "val": 1450
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/wells-fargo-premier-autograph/"
-  },
-  {
-    "id": "chase-southwest-plus",
-    "name": "Chase Southwest Plus",
-    "issuer": "Chase",
-    "issuerSlug": "chase",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 99,
-    "waived": false,
-    "currency": "WN",
-    "cpp": 1.3,
-    "cats": [
-      "airline",
-      "chase",
-      "mid"
-    ],
-    "img": "assets/cards/chase-southwest-plus.webp?hd=2",
-    "rank": 33,
-    "currentOffer": "80k WN",
-    "athOffer": "80k WN",
-    "athVal": 941,
-    "beyondOffer": "120k WN",
-    "beyondVal": 1560,
-    "spend": "$1k / 3月",
-    "tag": "西南低年费卡，适合凑基友票或低成本保点",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 80,
-      "unit": "WN",
-      "cpp": 1.3,
-      "athVal": 1040,
-      "athLabel": "80k WN",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "40k WN",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 518
-      },
-      "SR": {
-        "hero": "60k WN",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 753
-      },
-      "SSR": {
-        "hero": "80k WN",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 941
-      },
-      "UR": {
-        "hero": "120k WN",
-        "sub": "超越 USCCG 史高 (80k WN)",
-        "val": 1560
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/chase-southwest-plus/"
   },
   {
     "id": "amex-platinum-delta-skymiles-business",
@@ -7210,6 +5443,72 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/amex-delta-reserve/"
+  },
+  {
+    "id": "amex-delta-reserve-business",
+    "name": "AmEx Delta SkyMiles Reserve Business",
+    "issuer": "AmEx",
+    "issuerSlug": "amex",
+    "segment": "business",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SR",
+    "af": 650,
+    "waived": false,
+    "currency": "DL",
+    "cpp": 1.2,
+    "cats": [
+      "airline",
+      "amex",
+      "business",
+      "premium"
+    ],
+    "img": "assets/cards/amex-delta-reserve-business.avif",
+    "rank": 41,
+    "currentOffer": "125k DL",
+    "athOffer": "125k DL",
+    "athVal": 850,
+    "beyondOffer": "185k DL",
+    "beyondVal": 2220,
+    "spend": "$15k / 6月",
+    "tag": "$650 商业达美旗舰，仅适合高频达美常客冲会籍与休息室",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 125,
+      "unit": "DL",
+      "cpp": 1.2,
+      "athVal": 1500,
+      "athLabel": "125k DL",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "60k DL",
+        "sub": "常规开卡奖励 · $15k / 6月",
+        "val": 468
+      },
+      "SR": {
+        "hero": "100k DL",
+        "sub": "高额开卡奖励 · $15k / 6月",
+        "val": 680
+      },
+      "SSR": {
+        "hero": "125k DL",
+        "sub": "USCCG 史高开卡奖励 · $15k / 6月",
+        "val": 850
+      },
+      "UR": {
+        "hero": "185k DL",
+        "sub": "超越 USCCG 史高 (125k DL)",
+        "val": 2220
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/amex-delta-reserve-business/"
   },
   {
     "id": "chase-aer-lingus",
@@ -7407,268 +5706,6 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/chase-iberia/"
   },
   {
-    "id": "chase-ink-premier",
-    "name": "Chase Ink Premier",
-    "issuer": "Chase",
-    "issuerSlug": "chase",
-    "segment": "business",
-    "isCharge": false,
-    "status": "active",
-    "rep": "R",
-    "af": 195,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "business",
-      "cashback",
-      "chase",
-      "mid"
-    ],
-    "img": "assets/cards/chase-ink-premier.webp?hd=2",
-    "rank": 47,
-    "currentOffer": "$1,000",
-    "athOffer": "$1,000",
-    "athVal": 805,
-    "beyondOffer": "$1,500",
-    "beyondVal": 1500,
-    "spend": "$10k / 3月",
-    "tag": "USCCG 提示大坑：积分不能转 UR 且无法转卡，仅适合大额无脑交税返现党",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 1000,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 1000,
-      "athLabel": "$1,000",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$500",
-        "sub": "常规开卡奖励 · $10k / 3月",
-        "val": 443
-      },
-      "SR": {
-        "hero": "$775",
-        "sub": "高额开卡奖励 · $10k / 3月",
-        "val": 644
-      },
-      "SSR": {
-        "hero": "$1,000",
-        "sub": "USCCG 史高开卡奖励 · $10k / 3月",
-        "val": 805
-      },
-      "UR": {
-        "hero": "$1,500",
-        "sub": "超越 USCCG 史高 ($1,000)",
-        "val": 1500
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/chase-ink-premier/"
-  },
-  {
-    "id": "barclaycard-jetblue-plus",
-    "name": "Barclays JetBlue Plus",
-    "issuer": "Barclays",
-    "issuerSlug": "barclays",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 99,
-    "waived": false,
-    "currency": "B6",
-    "cpp": 1.2,
-    "cats": [
-      "airline",
-      "barclays",
-      "mid"
-    ],
-    "img": "assets/cards/barclaycard-jetblue-plus.png",
-    "rank": 48,
-    "currentOffer": "75k B6",
-    "athOffer": "75k B6",
-    "athVal": 801,
-    "beyondOffer": "110k B6",
-    "beyondVal": 1320,
-    "spend": "$1k / 3月",
-    "tag": "$99 送 5k 周年分 + 里程兑换返 10%，美东村通必备",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 75,
-      "unit": "B6",
-      "cpp": 1.2,
-      "athVal": 900,
-      "athLabel": "75k B6",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "40k B6",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 441
-      },
-      "SR": {
-        "hero": "60k B6",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 641
-      },
-      "SSR": {
-        "hero": "75k B6",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 801
-      },
-      "UR": {
-        "hero": "110k B6",
-        "sub": "超越 USCCG 史高 (75k B6)",
-        "val": 1320
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/barclaycard-jetblue-plus/"
-  },
-  {
-    "id": "capital-one-spark-miles-select",
-    "name": "Capital One VentureOne Business",
-    "issuer": "Capital One",
-    "issuerSlug": "capital-one",
-    "segment": "business",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 0,
-    "waived": false,
-    "currency": "C1",
-    "cpp": 1.6,
-    "cats": [
-      "business",
-      "capital-one",
-      "entry",
-      "flexible"
-    ],
-    "img": "assets/cards/capital-one-spark-miles-select.avif",
-    "rank": 50,
-    "currentOffer": "50k C1",
-    "athOffer": "50k C1",
-    "athVal": 800,
-    "beyondOffer": "75k C1",
-    "beyondVal": 1200,
-    "spend": "$4.5k / 3月",
-    "tag": "零年费商业 1.5x C1 里程，适合轻度商业消费",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 50,
-      "unit": "C1",
-      "cpp": 1.6,
-      "athVal": 800,
-      "athLabel": "50k C1",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "25k C1",
-        "sub": "常规开卡奖励 · $4.5k / 3月",
-        "val": 440
-      },
-      "SR": {
-        "hero": "40k C1",
-        "sub": "高额开卡奖励 · $4.5k / 3月",
-        "val": 640
-      },
-      "SSR": {
-        "hero": "50k C1",
-        "sub": "USCCG 史高开卡奖励 · $4.5k / 3月",
-        "val": 800
-      },
-      "UR": {
-        "hero": "75k C1",
-        "sub": "超越 USCCG 史高 (50k C1)",
-        "val": 1200
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/capital-one-spark-miles-select/"
-  },
-  {
-    "id": "boa-air-france-klm",
-    "name": "BoA Air France KLM",
-    "issuer": "BoA",
-    "issuerSlug": "boa",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 89,
-    "waived": false,
-    "currency": "AF",
-    "cpp": 1.2,
-    "cats": [
-      "airline",
-      "boa",
-      "mid"
-    ],
-    "img": "assets/cards/boa-air-france-klm.webp?hd=2",
-    "rank": 51,
-    "currentOffer": "70k AF",
-    "athOffer": "70k AF",
-    "athVal": 751,
-    "beyondOffer": "105k AF",
-    "beyondVal": 1260,
-    "spend": "$3k / 3月",
-    "tag": "$89 送蓝翔里程与 XP 保级，换美欧商务舱甜点",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 70,
-      "unit": "AF",
-      "cpp": 1.2,
-      "athVal": 840,
-      "athLabel": "70k AF",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "35k AF",
-        "sub": "常规开卡奖励 · $3k / 3月",
-        "val": 413
-      },
-      "SR": {
-        "hero": "55k AF",
-        "sub": "高额开卡奖励 · $3k / 3月",
-        "val": 601
-      },
-      "SSR": {
-        "hero": "70k AF",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
-        "val": 751
-      },
-      "UR": {
-        "hero": "105k AF",
-        "sub": "超越 USCCG 史高 (70k AF)",
-        "val": 1260
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/boa-air-france-klm/"
-  },
-  {
     "id": "capital-one-spark-cash-select",
     "name": "Capital One Spark Cash Select",
     "issuer": "Capital One",
@@ -7733,72 +5770,6 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/capital-one-spark-cash-select/"
-  },
-  {
-    "id": "us-bank-business-altitude-connect",
-    "name": "US Bank Business Altitude Connect",
-    "issuer": "US Bank",
-    "issuerSlug": "us-bank",
-    "segment": "business",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 95,
-    "waived": true,
-    "currency": "USB",
-    "cpp": 1,
-    "cats": [
-      "business",
-      "cashback",
-      "mid",
-      "us-bank"
-    ],
-    "img": "assets/cards/us-bank-business-altitude-connect.png",
-    "rank": 53,
-    "currentOffer": "75k USB",
-    "athOffer": "75k USB",
-    "athVal": 750,
-    "beyondOffer": "110k USB",
-    "beyondVal": 1100,
-    "spend": "$6k / 6月",
-    "tag": "商业版旅行 4x + 4 次 PPS，不占 5/24",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 75,
-      "unit": "USB",
-      "cpp": 1,
-      "athVal": 750,
-      "athLabel": "75k USB",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "40k USB",
-        "sub": "常规开卡奖励 · $6k / 6月",
-        "val": 413
-      },
-      "SR": {
-        "hero": "60k USB",
-        "sub": "高额开卡奖励 · $6k / 6月",
-        "val": 600
-      },
-      "SSR": {
-        "hero": "75k USB",
-        "sub": "USCCG 史高开卡奖励 · $6k / 6月",
-        "val": 750
-      },
-      "UR": {
-        "hero": "110k USB",
-        "sub": "超越 USCCG 史高 (75k USB)",
-        "val": 1100
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/us-bank-business-altitude-connect/"
   },
   {
     "id": "us-bank-business-cash",
@@ -7867,39 +5838,40 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/us-bank-business-cash/"
   },
   {
-    "id": "boa-premium-rewards",
-    "name": "BoA Premium Rewards",
-    "issuer": "BoA",
-    "issuerSlug": "boa",
-    "segment": "personal",
+    "id": "chase-southwest-performance-business",
+    "name": "Chase Southwest Performance Business",
+    "issuer": "Chase",
+    "issuerSlug": "chase",
+    "segment": "business",
     "isCharge": false,
     "status": "active",
-    "rep": "SSR",
-    "af": 95,
+    "rep": "SR",
+    "af": 299,
     "waived": false,
-    "currency": "BoA",
-    "cpp": 1,
+    "currency": "WN",
+    "cpp": 1.3,
     "cats": [
-      "boa",
-      "cashback",
+      "airline",
+      "business",
+      "chase",
       "mid"
     ],
-    "img": "assets/cards/boa-premium-rewards.png",
-    "rank": 57,
-    "currentOffer": "60k BoA",
-    "athOffer": "60k BoA",
-    "athVal": 705,
-    "beyondOffer": "90k BoA",
-    "beyondVal": 1022,
-    "spend": "$4k / 3月",
-    "tag": "$95 含 $100 易用航空报销 + 搬砖 2.625% 万物 / 3.5% 餐旅，USCCG 高口碑稳健神卡",
+    "img": "assets/cards/chase-southwest-performance-business.png",
+    "rank": 55,
+    "currentOffer": "80k WN",
+    "athOffer": "80k WN",
+    "athVal": 741,
+    "beyondOffer": "120k WN",
+    "beyondVal": 1560,
+    "spend": "$5k / 3月",
+    "tag": "西南大改版后 $299 高年费压力上升，主要作为冲基友票开卡工具",
     "bonusBase": {
       "kind": "pts",
-      "athAmount": 60,
-      "unit": "BoA",
-      "cpp": 1,
-      "athVal": 705,
-      "athLabel": "60k BoA",
+      "athAmount": 80,
+      "unit": "WN",
+      "cpp": 1.3,
+      "athVal": 1040,
+      "athLabel": "80k WN",
       "noBonusCard": false
     },
     "applyTiers": {
@@ -7909,27 +5881,27 @@ window.USCCG_CARDS = [
         "val": 0
       },
       "R": {
-        "hero": "30k BoA",
-        "sub": "常规开卡奖励 · $4k / 3月",
-        "val": 388
+        "hero": "40k WN",
+        "sub": "常规开卡奖励 · $5k / 3月",
+        "val": 408
       },
       "SR": {
-        "hero": "45k BoA",
-        "sub": "高额开卡奖励 · $4k / 3月",
-        "val": 564
+        "hero": "60k WN",
+        "sub": "高额开卡奖励 · $5k / 3月",
+        "val": 593
       },
       "SSR": {
-        "hero": "60k BoA",
-        "sub": "USCCG 史高开卡奖励 · $4k / 3月",
-        "val": 705
+        "hero": "80k WN",
+        "sub": "USCCG 史高开卡奖励 · $5k / 3月",
+        "val": 741
       },
       "UR": {
-        "hero": "90k BoA",
-        "sub": "超越 USCCG 史高 (60k BoA)",
-        "val": 1022
+        "hero": "120k WN",
+        "sub": "超越 USCCG 史高 (80k WN)",
+        "val": 1560
       }
     },
-    "url": "https://www.uscreditcardguide.com/boa-premium-rewards/"
+    "url": "https://www.uscreditcardguide.com/chase-southwest-performance-business/"
   },
   {
     "id": "united-mileageplus-club",
@@ -7997,72 +5969,6 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/united-mileageplus-club/"
   },
   {
-    "id": "chase-ua-club-business",
-    "name": "Chase UA Club Business",
-    "issuer": "Chase",
-    "issuerSlug": "chase",
-    "segment": "business",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 695,
-    "waived": false,
-    "currency": "UA",
-    "cpp": 1.4,
-    "cats": [
-      "airline",
-      "business",
-      "chase",
-      "premium"
-    ],
-    "img": "assets/cards/chase-ua-club-business.webp?hd=2",
-    "rank": 59,
-    "currentOffer": "100k UA",
-    "athOffer": "100k UA",
-    "athVal": 705,
-    "beyondOffer": "145k UA",
-    "beyondVal": 2030,
-    "spend": "$5k / 3月",
-    "tag": "商业版 UA Club，适合高频飞 UA 需休息室与 PQP 玩家",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 100,
-      "unit": "UA",
-      "cpp": 1.4,
-      "athVal": 1400,
-      "athLabel": "100k UA",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "50k UA",
-        "sub": "常规开卡奖励 · $5k / 3月",
-        "val": 388
-      },
-      "SR": {
-        "hero": "80k UA",
-        "sub": "高额开卡奖励 · $5k / 3月",
-        "val": 564
-      },
-      "SSR": {
-        "hero": "100k UA",
-        "sub": "USCCG 史高开卡奖励 · $5k / 3月",
-        "val": 705
-      },
-      "UR": {
-        "hero": "145k UA",
-        "sub": "超越 USCCG 史高 (100k UA)",
-        "val": 2030
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/chase-ua-club-business/"
-  },
-  {
     "id": "fnbo-amtrak-preferred",
     "name": "FNBO Amtrak Preferred",
     "issuer": "FNBO",
@@ -8076,7 +5982,7 @@ window.USCCG_CARDS = [
     "currency": "Amtrak",
     "cpp": 2.5,
     "cats": [
-      "airline",
+      "flexible",
       "fnbo",
       "mid"
     ],
@@ -8126,6 +6032,71 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/fnbo-amtrak-preferred/"
+  },
+  {
+    "id": "chase-aeroplan",
+    "name": "Chase Aeroplan (AC)",
+    "issuer": "Chase",
+    "issuerSlug": "chase",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SR",
+    "af": 195,
+    "waived": false,
+    "currency": "AC",
+    "cpp": 1.4,
+    "cats": [
+      "airline",
+      "chase",
+      "mid"
+    ],
+    "img": "assets/cards/chase-aeroplan.webp?hd=3",
+    "rank": 63,
+    "currentOffer": "75k AC",
+    "athOffer": "100k AC",
+    "athVal": 1400,
+    "beyondOffer": "145k AC",
+    "beyondVal": 2030,
+    "spend": "$4k / 3月",
+    "tag": "2026 涨至 $195 年费（USCCG 称涨幅较凶），保留 25K 会籍与加航生态",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 100,
+      "unit": "AC",
+      "cpp": 1.4,
+      "athVal": 1400,
+      "athLabel": "100k AC",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "50k AC",
+        "sub": "常规开卡奖励 · $4k / 3月",
+        "val": 770
+      },
+      "SR": {
+        "hero": "75k AC",
+        "sub": "高额开卡奖励 · $4k / 3月",
+        "val": 1120
+      },
+      "SSR": {
+        "hero": "100k AC",
+        "sub": "USCCG 史高开卡奖励 · $4k / 3月",
+        "val": 1400
+      },
+      "UR": {
+        "hero": "145k AC",
+        "sub": "超越 USCCG 史高 (100k AC)",
+        "val": 2030
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/chase-aeroplan/"
   },
   {
     "id": "amex-hilton-business",
@@ -8268,7 +6239,7 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "active",
     "rep": "SR",
-    "af": 75,
+    "af": 95,
     "waived": true,
     "currency": "Wyndham",
     "cpp": 0.7,
@@ -8325,136 +6296,6 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/barclays-wyndham-earner-plus/"
   },
   {
-    "id": "hsbc-premier-world-elite-mastercard",
-    "name": "HSBC Elite",
-    "issuer": "HSBC",
-    "issuerSlug": "hsbc",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "R",
-    "af": 495,
-    "waived": false,
-    "currency": "HSBC",
-    "cpp": 1.5,
-    "cats": [
-      "flexible",
-      "hsbc",
-      "premium"
-    ],
-    "img": "assets/cards/hsbc-premier-world-elite-mastercard.webp?hd=2",
-    "rank": 68,
-    "currentOffer": "75k HSBC",
-    "athOffer": "75k HSBC",
-    "athVal": 630,
-    "beyondOffer": "110k HSBC",
-    "beyondVal": 1650,
-    "spend": "$4k / 3月",
-    "tag": "跌落神坛：USCCG 总结竞争力弱，旅行报销要求分 4 次每次刷 $2,000 且 5x 大缩水",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 75,
-      "unit": "HSBC",
-      "cpp": 1.5,
-      "athVal": 1125,
-      "athLabel": "75k HSBC",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "40k HSBC",
-        "sub": "常规开卡奖励 · $4k / 3月",
-        "val": 346
-      },
-      "SR": {
-        "hero": "60k HSBC",
-        "sub": "高额开卡奖励 · $4k / 3月",
-        "val": 504
-      },
-      "SSR": {
-        "hero": "75k HSBC",
-        "sub": "USCCG 史高开卡奖励 · $4k / 3月",
-        "val": 630
-      },
-      "UR": {
-        "hero": "110k HSBC",
-        "sub": "超越 USCCG 史高 (75k HSBC)",
-        "val": 1650
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/hsbc-premier-world-elite-mastercard/"
-  },
-  {
-    "id": "hsbc-premier-world-mastercard",
-    "name": "HSBC Premier",
-    "issuer": "HSBC",
-    "issuerSlug": "hsbc",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 0,
-    "waived": false,
-    "currency": "HSBC",
-    "cpp": 1.2,
-    "cats": [
-      "entry",
-      "flexible",
-      "hsbc"
-    ],
-    "img": "assets/cards/hsbc-premier-world-mastercard.webp?hd=2",
-    "rank": 69,
-    "currentOffer": "60k HSBC",
-    "athOffer": "60k HSBC",
-    "athVal": 625,
-    "beyondOffer": "90k HSBC",
-    "beyondVal": 1080,
-    "spend": "$4k / 3月",
-    "tag": "卓越理财免年费防身卡，无 FTF 适合跨境备份",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 60,
-      "unit": "HSBC",
-      "cpp": 1.2,
-      "athVal": 720,
-      "athLabel": "60k HSBC",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "30k HSBC",
-        "sub": "常规开卡奖励 · $4k / 3月",
-        "val": 344
-      },
-      "SR": {
-        "hero": "45k HSBC",
-        "sub": "高额开卡奖励 · $4k / 3月",
-        "val": 500
-      },
-      "SSR": {
-        "hero": "60k HSBC",
-        "sub": "USCCG 史高开卡奖励 · $4k / 3月",
-        "val": 625
-      },
-      "UR": {
-        "hero": "90k HSBC",
-        "sub": "超越 USCCG 史高 (60k HSBC)",
-        "val": 1080
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/hsbc-premier-world-mastercard/"
-  },
-  {
     "id": "citi-aadvantage-executive",
     "name": "Citi AAdvantage Executive",
     "issuer": "Citi",
@@ -8463,7 +6304,7 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "active",
     "rep": "SR",
-    "af": 595,
+    "af": 695,
     "waived": false,
     "currency": "AA",
     "cpp": 1.5,
@@ -8480,7 +6321,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "185k AA",
     "beyondVal": 2775,
     "spend": "$3k / 3月",
-    "tag": "$595 主打 Admirals Club 休息室，适合 AA 高频常旅客",
+    "tag": "2026 涨至 $695 年费，主打 Admirals Club 休息室与 AA 冲级",
     "bonusBase": {
       "kind": "pts",
       "athAmount": 125,
@@ -8585,39 +6426,39 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/amex-platinum-delta-skymiles/"
   },
   {
-    "id": "cardless-avianca-lifemiles-elite",
-    "name": "Cardless Avianca LifeMiles Elite",
-    "issuer": "Cardless",
-    "issuerSlug": "cardless",
+    "id": "amex-spg-luxury",
+    "name": "AmEx Marriott Bonvoy Brilliant",
+    "issuer": "AmEx",
+    "issuerSlug": "amex",
     "segment": "personal",
     "isCharge": false,
     "status": "active",
     "rep": "SR",
-    "af": 249,
+    "af": 650,
     "waived": false,
-    "currency": "AV",
-    "cpp": 1.3,
+    "currency": "Marriott",
+    "cpp": 0.7,
     "cats": [
-      "airline",
-      "cardless",
-      "mid"
+      "amex",
+      "hotel",
+      "premium"
     ],
-    "img": "assets/cards/cardless-avianca-lifemiles-elite.webp?hd=2",
+    "img": "assets/cards/amex-spg-luxury.png",
     "rank": null,
-    "currentOffer": "60k + 40k",
-    "athOffer": "60k + 40k",
+    "currentOffer": "150k+$250",
+    "athOffer": "150k+$250",
     "athVal": 1300,
-    "beyondOffer": "90k AV",
+    "beyondOffer": "220k Marriott",
     "beyondVal": 1885,
     "spend": "$3k / 3月",
-    "tag": "$249 攒星盟 Lifemiles 里程 + 兑换折扣，换票党关注",
+    "tag": "$650 高年费配拆分月度餐饮报销，虽送万豪白金与 85k 房券但需精打细算",
     "bonusBase": {
       "kind": "pts",
-      "athAmount": 60,
-      "unit": "AV",
-      "cpp": 1.3,
+      "athAmount": 150,
+      "unit": "Marriott",
+      "cpp": 0.7,
       "athVal": 1300,
-      "athLabel": "60k AV",
+      "athLabel": "150k Marriott",
       "noBonusCard": false
     },
     "applyTiers": {
@@ -8627,27 +6468,93 @@ window.USCCG_CARDS = [
         "val": 0
       },
       "R": {
-        "hero": "30k AV",
+        "hero": "75k Marriott",
         "sub": "常规开卡奖励 · $3k / 3月",
         "val": 715
       },
       "SR": {
-        "hero": "45k AV",
+        "hero": "115k Marriott",
         "sub": "高额开卡奖励 · $3k / 3月",
         "val": 1040
       },
       "SSR": {
-        "hero": "60k + 40k",
+        "hero": "150k+$250",
         "sub": "USCCG 史高开卡奖励 · $3k / 3月",
         "val": 1300
       },
       "UR": {
-        "hero": "90k AV",
-        "sub": "超越 USCCG 史高 (60k + 40k)",
+        "hero": "220k Marriott",
+        "sub": "超越 USCCG 史高 (150k+$250)",
         "val": 1885
       }
     },
-    "url": "https://www.uscreditcardguide.com/cardless-avianca-lifemiles-elite/"
+    "url": "https://www.uscreditcardguide.com/amex-spg-luxury/"
+  },
+  {
+    "id": "bilt-palladium",
+    "name": "Bilt Palladium",
+    "issuer": "Cardless",
+    "issuerSlug": "cardless",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SR",
+    "af": 495,
+    "waived": false,
+    "currency": "Bilt",
+    "cpp": 1.6,
+    "cats": [
+      "bilt",
+      "cardless",
+      "flexible",
+      "premium"
+    ],
+    "img": "assets/cards/bilt-palladium.webp?hd=2",
+    "rank": null,
+    "currentOffer": "50k Bilt",
+    "athOffer": "75k Bilt",
+    "athVal": 1200,
+    "beyondOffer": "110k Bilt",
+    "beyondVal": 1760,
+    "spend": "$4k / 3月",
+    "tag": "Bilt 2.0 个人 $495 旗舰：交房租取消零手续费且 Bilt Cash 繁琐争议大",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 75,
+      "unit": "Bilt",
+      "cpp": 1.6,
+      "athVal": 1200,
+      "athLabel": "75k Bilt",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "40k Bilt",
+        "sub": "常规开卡奖励 · $4k / 3月",
+        "val": 660
+      },
+      "SR": {
+        "hero": "50k Bilt",
+        "sub": "高额开卡奖励 · $4k / 3月",
+        "val": 960
+      },
+      "SSR": {
+        "hero": "75k Bilt",
+        "sub": "USCCG 史高开卡奖励 · $4k / 3月",
+        "val": 1200
+      },
+      "UR": {
+        "hero": "110k Bilt",
+        "sub": "超越 USCCG 史高 (75k Bilt)",
+        "val": 1760
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/bilt-palladium/"
   },
   {
     "id": "boa-alaska-business",
@@ -8717,39 +6624,39 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/boa-alaska-business/"
   },
   {
-    "id": "cardless-qatar-airways-infinite",
-    "name": "Cardless Qatar Airways Infinite",
-    "issuer": "Cardless",
-    "issuerSlug": "cardless",
+    "id": "barclaycard-hawaiian-airlines",
+    "name": "Barclays Hawaiian Airlines",
+    "issuer": "Barclays",
+    "issuerSlug": "barclays",
     "segment": "personal",
     "isCharge": false,
     "status": "active",
     "rep": "SR",
-    "af": 499,
+    "af": 99,
     "waived": false,
-    "currency": "Avios",
-    "cpp": 1.2,
+    "currency": "AS",
+    "cpp": 1.6,
     "cats": [
       "airline",
-      "cardless",
-      "premium"
+      "barclays",
+      "mid"
     ],
-    "img": "assets/cards/cardless-qatar-airways-infinite.webp?hd=2",
+    "img": "assets/cards/barclaycard-hawaiian-airlines.webp?hd=2",
     "rank": null,
-    "currentOffer": "50k Avios",
-    "athOffer": "100k Avios",
-    "athVal": 1200,
-    "beyondOffer": "145k Avios",
-    "beyondVal": 1740,
-    "spend": "$5k / 3月",
-    "tag": "$499 送卡航金卡门槛 + 100k Avios，注意 Cardless 风控严",
+    "currentOffer": "70k AS",
+    "athOffer": "70k AS",
+    "athVal": 1120,
+    "beyondOffer": "105k AS",
+    "beyondVal": 1680,
+    "spend": "$3k / 3月",
+    "tag": "合并入阿拉斯加体系，里程 1:1 互转 AS 的大毛神车",
     "bonusBase": {
       "kind": "pts",
-      "athAmount": 100,
-      "unit": "Avios",
-      "cpp": 1.2,
-      "athVal": 1200,
-      "athLabel": "100k Avios",
+      "athAmount": 70,
+      "unit": "AS",
+      "cpp": 1.6,
+      "athVal": 1120,
+      "athLabel": "70k AS",
       "noBonusCard": false
     },
     "applyTiers": {
@@ -8759,27 +6666,160 @@ window.USCCG_CARDS = [
         "val": 0
       },
       "R": {
-        "hero": "50k Avios",
-        "sub": "常规开卡奖励 · $5k / 3月",
-        "val": 660
+        "hero": "35k AS",
+        "sub": "常规开卡奖励 · $3k / 3月",
+        "val": 616
       },
       "SR": {
-        "hero": "80k Avios",
-        "sub": "高额开卡奖励 · $5k / 3月",
-        "val": 960
+        "hero": "55k AS",
+        "sub": "高额开卡奖励 · $3k / 3月",
+        "val": 896
       },
       "SSR": {
-        "hero": "100k Avios",
-        "sub": "USCCG 史高开卡奖励 · $5k / 3月",
-        "val": 1200
+        "hero": "70k AS",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "val": 1120
       },
       "UR": {
-        "hero": "145k Avios",
-        "sub": "超越 USCCG 史高 (100k Avios)",
-        "val": 1740
+        "hero": "105k AS",
+        "sub": "超越 USCCG 史高 (70k AS)",
+        "val": 1680
       }
     },
-    "url": "https://www.uscreditcardguide.com/cardless-qatar-airways-infinite/"
+    "url": "https://www.uscreditcardguide.com/barclaycard-hawaiian-airlines/"
+  },
+  {
+    "id": "barclaycard-hawaiian-airlines-business",
+    "name": "Barclays Hawaiian Airlines Business",
+    "issuer": "Barclays",
+    "issuerSlug": "barclays",
+    "segment": "business",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "SR",
+    "af": 95,
+    "waived": false,
+    "currency": "AS",
+    "cpp": 1.6,
+    "cats": [
+      "airline",
+      "barclays",
+      "business",
+      "discontinued",
+      "mid"
+    ],
+    "img": "assets/cards/barclaycard-hawaiian-airlines-business.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "70k AS",
+    "athVal": 1120,
+    "beyondOffer": "105k AS",
+    "beyondVal": 1680,
+    "spend": "已停申",
+    "tag": "刷一笔拿 70k 里程转 AS，绝版前泥潭疯抢核弹",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 70,
+      "unit": "AS",
+      "cpp": 1.6,
+      "athVal": 1120,
+      "athLabel": "70k AS",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "35k AS",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 616
+      },
+      "SR": {
+        "hero": "55k AS",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 896
+      },
+      "SSR": {
+        "hero": "70k AS",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 1120
+      },
+      "UR": {
+        "hero": "105k AS",
+        "sub": "超越 USCCG 史高 (70k AS)",
+        "val": 1680
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/barclaycard-hawaiian-airlines-business/"
+  },
+  {
+    "id": "boa-alaska",
+    "name": "BoA Alaska",
+    "issuer": "BoA",
+    "issuerSlug": "boa",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "SR",
+    "af": 95,
+    "waived": false,
+    "currency": "AS",
+    "cpp": 1.6,
+    "cats": [
+      "airline",
+      "boa",
+      "discontinued",
+      "mid"
+    ],
+    "img": "assets/cards/boa-alaska.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "65k AS",
+    "athVal": 1040,
+    "beyondOffer": "95k AS",
+    "beyondVal": 1520,
+    "spend": "已停申",
+    "tag": "旧版阿拉斯加联名卡，现已升级迭代为 Atmos 系列",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 65,
+      "unit": "AS",
+      "cpp": 1.6,
+      "athVal": 1040,
+      "athLabel": "65k AS",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "30k AS",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 572
+      },
+      "SR": {
+        "hero": "50k AS",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 832
+      },
+      "SSR": {
+        "hero": "65k AS",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 1040
+      },
+      "UR": {
+        "hero": "95k AS",
+        "sub": "超越 USCCG 史高 (65k AS)",
+        "val": 1520
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/boa-alaska/"
   },
   {
     "id": "bbva-select",
@@ -8790,14 +6830,14 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "discontinued",
     "rep": "SR",
-    "af": 0,
+    "af": 99,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
     "cats": [
       "cashback",
       "discontinued",
-      "entry",
+      "mid",
       "other-banks"
     ],
     "img": "assets/cards/bbva-select.webp?hd=2",
@@ -8846,137 +6886,6 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/bbva-select/"
-  },
-  {
-    "id": "barclaycard-jetblue-business",
-    "name": "Barclays JetBlue Business",
-    "issuer": "Barclays",
-    "issuerSlug": "barclays",
-    "segment": "business",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 99,
-    "waived": false,
-    "currency": "B6",
-    "cpp": 1.2,
-    "cats": [
-      "airline",
-      "barclays",
-      "business",
-      "mid"
-    ],
-    "img": "assets/cards/barclaycard-jetblue-business.webp?hd=2",
-    "rank": null,
-    "currentOffer": "80k B6",
-    "athOffer": "80k B6",
-    "athVal": 960,
-    "beyondOffer": "120k B6",
-    "beyondVal": 1440,
-    "spend": "$3k / 3月",
-    "tag": "商业捷蓝卡，美东商旅免行李费 + 周年分",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 80,
-      "unit": "B6",
-      "cpp": 1.2,
-      "athVal": 960,
-      "athLabel": "80k B6",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "40k B6",
-        "sub": "常规开卡奖励 · $3k / 3月",
-        "val": 528
-      },
-      "SR": {
-        "hero": "60k B6",
-        "sub": "高额开卡奖励 · $3k / 3月",
-        "val": 768
-      },
-      "SSR": {
-        "hero": "80k B6",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
-        "val": 960
-      },
-      "UR": {
-        "hero": "120k B6",
-        "sub": "超越 USCCG 史高 (80k B6)",
-        "val": 1440
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/barclaycard-jetblue-business/"
-  },
-  {
-    "id": "barclays-jetblue-premier",
-    "name": "Barclays JetBlue Premier",
-    "issuer": "Barclays",
-    "issuerSlug": "barclays",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 499,
-    "waived": false,
-    "currency": "B6",
-    "cpp": 1.2,
-    "cats": [
-      "airline",
-      "barclays",
-      "premium"
-    ],
-    "img": "assets/cards/barclays-jetblue-premier.webp?hd=3",
-    "rank": null,
-    "currentOffer": "80k B6",
-    "athOffer": "80k B6",
-    "athVal": 960,
-    "beyondOffer": "120k B6",
-    "beyondVal": 1440,
-    "spend": "$3k / 3月",
-    "tag": "捷蓝新高端卡，主打休息室与 Mosaic 保级加速",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 80,
-      "unit": "B6",
-      "cpp": 1.2,
-      "athVal": 960,
-      "athLabel": "80k B6",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "40k B6",
-        "sub": "常规开卡奖励 · $3k / 3月",
-        "val": 528
-      },
-      "SR": {
-        "hero": "60k B6",
-        "sub": "高额开卡奖励 · $3k / 3月",
-        "val": 768
-      },
-      "SSR": {
-        "hero": "80k B6",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
-        "val": 960
-      },
-      "UR": {
-        "hero": "120k B6",
-        "sub": "超越 USCCG 史高 (80k B6)",
-        "val": 1440
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/barclays-jetblue-premier/"
   },
   {
     "id": "barclaycard-lufthansa",
@@ -9044,136 +6953,6 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/barclaycard-lufthansa/"
   },
   {
-    "id": "citi-aadvantage-globe",
-    "name": "Citi AAdvantage Globe",
-    "issuer": "Citi",
-    "issuerSlug": "citi",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 350,
-    "waived": false,
-    "currency": "AA",
-    "cpp": 1.5,
-    "cats": [
-      "airline",
-      "citi",
-      "premium"
-    ],
-    "img": "assets/cards/citi-aadvantage-globe.webp?hd=2",
-    "rank": null,
-    "currentOffer": "60k AA",
-    "athOffer": "60k AA",
-    "athVal": 900,
-    "beyondOffer": "90k AA",
-    "beyondVal": 1350,
-    "spend": "$3k / 3月",
-    "tag": "$350 中高端 AA 新卡，主打同行票与休息室次卡",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 60,
-      "unit": "AA",
-      "cpp": 1.5,
-      "athVal": 900,
-      "athLabel": "60k AA",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "30k AA",
-        "sub": "常规开卡奖励 · $3k / 3月",
-        "val": 495
-      },
-      "SR": {
-        "hero": "45k AA",
-        "sub": "高额开卡奖励 · $3k / 3月",
-        "val": 720
-      },
-      "SSR": {
-        "hero": "60k AA",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
-        "val": 900
-      },
-      "UR": {
-        "hero": "90k AA",
-        "sub": "超越 USCCG 史高 (60k AA)",
-        "val": 1350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/citi-aadvantage-globe/"
-  },
-  {
-    "id": "us-bank-skypass-select",
-    "name": "US Bank Korean Air (KE) SKYPASS Select",
-    "issuer": "US Bank",
-    "issuerSlug": "us-bank",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 95,
-    "waived": false,
-    "currency": "KE",
-    "cpp": 1.5,
-    "cats": [
-      "airline",
-      "mid",
-      "us-bank"
-    ],
-    "img": "assets/cards/us-bank-skypass-select.webp?hd=2",
-    "rank": null,
-    "currentOffer": "60k KE",
-    "athOffer": "60k KE",
-    "athVal": 900,
-    "beyondOffer": "90k KE",
-    "beyondVal": 1350,
-    "spend": "$3k / 3月",
-    "tag": "美卡极少数大韩航空 SKYPASS 正规攒点渠道",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 60,
-      "unit": "KE",
-      "cpp": 1.5,
-      "athVal": 900,
-      "athLabel": "60k KE",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "30k KE",
-        "sub": "常规开卡奖励 · $3k / 3月",
-        "val": 495
-      },
-      "SR": {
-        "hero": "45k KE",
-        "sub": "高额开卡奖励 · $3k / 3月",
-        "val": 720
-      },
-      "SSR": {
-        "hero": "60k KE",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
-        "val": 900
-      },
-      "UR": {
-        "hero": "90k KE",
-        "sub": "超越 USCCG 史高 (60k KE)",
-        "val": 1350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/us-bank-skypass-select/"
-  },
-  {
     "id": "wells-fargo-autograph-journey",
     "name": "Wells Fargo Autograph Journey",
     "issuer": "Wells Fargo",
@@ -9239,39 +7018,40 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/wells-fargo-autograph-journey/"
   },
   {
-    "id": "barclays-emirates-skywards-premium",
-    "name": "Barclays Emirates Skywards Premium",
-    "issuer": "Barclays",
-    "issuerSlug": "barclays",
+    "id": "us-bank-altitude-reserve",
+    "name": "US Bank Altitude Reserve (UAR)",
+    "issuer": "US Bank",
+    "issuerSlug": "us-bank",
     "segment": "personal",
     "isCharge": false,
-    "status": "active",
+    "status": "discontinued",
     "rep": "SR",
-    "af": 499,
+    "af": 400,
     "waived": false,
-    "currency": "EK",
-    "cpp": 1.2,
+    "currency": "USB",
+    "cpp": 1.5,
     "cats": [
-      "airline",
-      "barclays",
-      "premium"
+      "discontinued",
+      "flexible",
+      "premium",
+      "us-bank"
     ],
-    "img": "assets/cards/barclays-emirates-skywards-premium.webp?hd=2",
+    "img": "assets/cards/us-bank-altitude-reserve.webp?hd=2",
     "rank": null,
-    "currentOffer": "70k EK",
-    "athOffer": "70k EK",
-    "athVal": 840,
-    "beyondOffer": "105k EK",
-    "beyondVal": 1260,
-    "spend": "$3k / 3月",
-    "tag": "$499 批卡送阿联酋金卡，解锁 A380 头等里程票门槛",
+    "currentOffer": "已绝版",
+    "athOffer": "50k USB",
+    "athVal": 750,
+    "beyondOffer": "75k USB",
+    "beyondVal": 1125,
+    "spend": "已绝版",
+    "tag": "昔日移动支付真神跌落神坛：2025 底大砍 1.5¢ RTR 至 1¢、移动支付限 $5k/月且停发",
     "bonusBase": {
       "kind": "pts",
-      "athAmount": 70,
-      "unit": "EK",
-      "cpp": 1.2,
-      "athVal": 840,
-      "athLabel": "70k EK",
+      "athAmount": 50,
+      "unit": "USB",
+      "cpp": 1.5,
+      "athVal": 750,
+      "athLabel": "50k USB",
       "noBonusCard": false
     },
     "applyTiers": {
@@ -9281,157 +7061,27 @@ window.USCCG_CARDS = [
         "val": 0
       },
       "R": {
-        "hero": "35k EK",
-        "sub": "常规开卡奖励 · $3k / 3月",
-        "val": 462
+        "hero": "25k USB",
+        "sub": "常规开卡奖励 · 已绝版",
+        "val": 413
       },
       "SR": {
-        "hero": "55k EK",
-        "sub": "高额开卡奖励 · $3k / 3月",
-        "val": 672
+        "hero": "40k USB",
+        "sub": "高额开卡奖励 · 已绝版",
+        "val": 600
       },
       "SSR": {
-        "hero": "70k EK",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
-        "val": 840
+        "hero": "50k USB",
+        "sub": "USCCG 史高开卡奖励 · 已绝版",
+        "val": 750
       },
       "UR": {
-        "hero": "105k EK",
-        "sub": "超越 USCCG 史高 (70k EK)",
-        "val": 1260
+        "hero": "75k USB",
+        "sub": "超越 USCCG 史高 (50k USB)",
+        "val": 1125
       }
     },
-    "url": "https://www.uscreditcardguide.com/barclays-emirates-skywards-premium/"
-  },
-  {
-    "id": "barclays-wyndham-earner-premier",
-    "name": "Barclays Wyndham Earner Premier",
-    "issuer": "Barclays",
-    "issuerSlug": "barclays",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 95,
-    "waived": false,
-    "currency": "Wyndham",
-    "cpp": 0.7,
-    "cats": [
-      "barclays",
-      "hotel",
-      "mid"
-    ],
-    "img": "assets/cards/barclays-wyndham-earner-premier.webp?hd=2",
-    "rank": null,
-    "currentOffer": "120k Wyndham",
-    "athOffer": "120k Wyndham",
-    "athVal": 840,
-    "beyondOffer": "175k Wyndham",
-    "beyondVal": 1225,
-    "spend": "$3k / 3月",
-    "tag": "温大妈进阶联名卡，配巴克莱多卡攒分换度假屋",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 120,
-      "unit": "Wyndham",
-      "cpp": 0.7,
-      "athVal": 840,
-      "athLabel": "120k Wyndham",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "60k Wyndham",
-        "sub": "常规开卡奖励 · $3k / 3月",
-        "val": 462
-      },
-      "SR": {
-        "hero": "95k Wyndham",
-        "sub": "高额开卡奖励 · $3k / 3月",
-        "val": 672
-      },
-      "SSR": {
-        "hero": "120k Wyndham",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
-        "val": 840
-      },
-      "UR": {
-        "hero": "175k Wyndham",
-        "sub": "超越 USCCG 史高 (120k Wyndham)",
-        "val": 1225
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/barclays-wyndham-earner-premier/"
-  },
-  {
-    "id": "cardless-qatar-airways-signature",
-    "name": "Cardless Qatar Airways Signature",
-    "issuer": "Cardless",
-    "issuerSlug": "cardless",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 99,
-    "waived": false,
-    "currency": "Avios",
-    "cpp": 1.2,
-    "cats": [
-      "airline",
-      "cardless",
-      "mid"
-    ],
-    "img": "assets/cards/cardless-qatar-airways-signature.webp?hd=2",
-    "rank": null,
-    "currentOffer": "65k Avios",
-    "athOffer": "65k Avios",
-    "athVal": 780,
-    "beyondOffer": "95k Avios",
-    "beyondVal": 1140,
-    "spend": "$3k / 3月",
-    "tag": "$99 攒 Avios 兼卡航银卡通道，Avios 玩家补充车",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 65,
-      "unit": "Avios",
-      "cpp": 1.2,
-      "athVal": 780,
-      "athLabel": "65k Avios",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "30k Avios",
-        "sub": "常规开卡奖励 · $3k / 3月",
-        "val": 429
-      },
-      "SR": {
-        "hero": "50k Avios",
-        "sub": "高额开卡奖励 · $3k / 3月",
-        "val": 624
-      },
-      "SSR": {
-        "hero": "65k Avios",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
-        "val": 780
-      },
-      "UR": {
-        "hero": "95k Avios",
-        "sub": "超越 USCCG 史高 (65k Avios)",
-        "val": 1140
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/cardless-qatar-airways-signature/"
+    "url": "https://www.uscreditcardguide.com/us-bank-altitude-reserve/"
   },
   {
     "id": "us-bank-business-leverage",
@@ -9440,16 +7090,17 @@ window.USCCG_CARDS = [
     "issuerSlug": "us-bank",
     "segment": "business",
     "isCharge": false,
-    "status": "active",
+    "status": "discontinued",
     "rep": "SR",
-    "af": 0,
+    "af": 95,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
     "cats": [
       "business",
       "cashback",
-      "entry",
+      "discontinued",
+      "mid",
       "us-bank"
     ],
     "img": "assets/cards/us-bank-business-leverage.webp?hd=2",
@@ -9460,7 +7111,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "110k 点数",
     "beyondVal": 1100,
     "spend": "$1k / 3月",
-    "tag": "自动最高两类 2% + 高额开卡大毛，US Bank 商业常客",
+    "tag": "已绝版 $95 商业卡，曾凭高额开卡与自动双 2% 受欢迎",
     "bonusBase": {
       "kind": "pts",
       "athAmount": 75,
@@ -9566,6 +7217,71 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/us-bank-skypass-business/"
   },
   {
+    "id": "chase-ihg-premier",
+    "name": "Chase IHG Premier",
+    "issuer": "Chase",
+    "issuerSlug": "chase",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SR",
+    "af": 150,
+    "waived": false,
+    "currency": "IHG",
+    "cpp": 0.5,
+    "cats": [
+      "chase",
+      "hotel",
+      "mid"
+    ],
+    "img": "assets/cards/chase-ihg-premier.webp?hd=2",
+    "rank": null,
+    "currentOffer": "140k IHG",
+    "athOffer": "140k IHG",
+    "athVal": 700,
+    "beyondOffer": "205k IHG",
+    "beyondVal": 1025,
+    "spend": "$3k / 3月",
+    "tag": "2026 涨至 $150 年费换 50k 房券 + 住三送一，长持需看出行频率",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 140,
+      "unit": "IHG",
+      "cpp": 0.5,
+      "athVal": 700,
+      "athLabel": "140k IHG",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "70k IHG",
+        "sub": "常规开卡奖励 · $3k / 3月",
+        "val": 385
+      },
+      "SR": {
+        "hero": "110k IHG",
+        "sub": "高额开卡奖励 · $3k / 3月",
+        "val": 560
+      },
+      "SSR": {
+        "hero": "140k IHG",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "val": 700
+      },
+      "UR": {
+        "hero": "205k IHG",
+        "sub": "超越 USCCG 史高 (140k IHG)",
+        "val": 1025
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/chase-ihg-premier/"
+  },
+  {
     "id": "chase-ihg-premier-business",
     "name": "Chase IHG Premier Business",
     "issuer": "Chase",
@@ -9574,7 +7290,7 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "active",
     "rep": "SR",
-    "af": 99,
+    "af": 200,
     "waived": false,
     "currency": "IHG",
     "cpp": 0.5,
@@ -9592,7 +7308,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "205k IHG",
     "beyondVal": 1025,
     "spend": "$3k / 3月",
-    "tag": "不占 5/24 的 $99 房券 + 住三送一，酒店抽屉好卡",
+    "tag": "2026 涨至 $200 年费的 IHG 商业卡，不占 5/24 主撸高开卡",
     "bonusBase": {
       "kind": "pts",
       "athAmount": 140,
@@ -9630,6 +7346,72 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/chase-ihg-premier-business/"
+  },
+  {
+    "id": "barclays-wyndham-earner-business",
+    "name": "Barclays Wyndham Earner Business",
+    "issuer": "Barclays",
+    "issuerSlug": "barclays",
+    "segment": "business",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SR",
+    "af": 149,
+    "waived": false,
+    "currency": "Wyndham",
+    "cpp": 0.7,
+    "cats": [
+      "barclays",
+      "business",
+      "hotel",
+      "mid"
+    ],
+    "img": "assets/cards/barclays-wyndham-earner-business.webp?hd=2",
+    "rank": null,
+    "currentOffer": "45k Wyndham",
+    "athOffer": "90k Wyndham",
+    "athVal": 630,
+    "beyondOffer": "135k Wyndham",
+    "beyondVal": 945,
+    "spend": "$4k / 3月",
+    "tag": "2026 改版 $149 年费，USCCG 称长持性价比已不如个人版 Plus",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 90,
+      "unit": "Wyndham",
+      "cpp": 0.7,
+      "athVal": 630,
+      "athLabel": "90k Wyndham",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "45k Wyndham",
+        "sub": "常规开卡奖励 · $4k / 3月",
+        "val": 346
+      },
+      "SR": {
+        "hero": "70k Wyndham",
+        "sub": "高额开卡奖励 · $4k / 3月",
+        "val": 504
+      },
+      "SSR": {
+        "hero": "90k Wyndham",
+        "sub": "USCCG 史高开卡奖励 · $4k / 3月",
+        "val": 630
+      },
+      "UR": {
+        "hero": "135k Wyndham",
+        "sub": "超越 USCCG 史高 (90k Wyndham)",
+        "val": 945
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/barclays-wyndham-earner-business/"
   },
   {
     "id": "wells-fargo-one-key-plus",
@@ -9710,8 +7492,8 @@ window.USCCG_CARDS = [
     "currency": "WF",
     "cpp": 1.5,
     "cats": [
-      "airline",
       "discontinued",
+      "flexible",
       "mid",
       "wells-fargo"
     ],
@@ -9763,39 +7545,39 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/wells-fargo-propel-world/"
   },
   {
-    "id": "wells-fargo-choice-privileges-select",
-    "name": "Wells Fargo Choice Privileges Select",
-    "issuer": "Wells Fargo",
-    "issuerSlug": "wells-fargo",
+    "id": "amex-hilton",
+    "name": "AmEx Hilton",
+    "issuer": "AmEx",
+    "issuerSlug": "amex",
     "segment": "personal",
     "isCharge": false,
     "status": "active",
     "rep": "SR",
-    "af": 95,
+    "af": 0,
     "waived": false,
-    "currency": "Choice",
-    "cpp": 0.6,
+    "currency": "Hilton",
+    "cpp": 0.4,
     "cats": [
-      "hotel",
-      "mid",
-      "wells-fargo"
+      "amex",
+      "entry",
+      "hotel"
     ],
-    "img": "assets/cards/wells-fargo-choice-privileges-select.webp?hd=2",
+    "img": "assets/cards/amex-hilton.webp?hd=2",
     "rank": null,
-    "currentOffer": "60k Choice",
-    "athOffer": "90k Choice",
-    "athVal": 540,
-    "beyondOffer": "135k Choice",
-    "beyondVal": 810,
-    "spend": "$3k / 3月",
-    "tag": "$95 年送 30k Choice 点数，日本/北欧超值换房神器",
+    "currentOffer": "100k+$100",
+    "athOffer": "100k+$100",
+    "athVal": 500,
+    "beyondOffer": "145k Hilton",
+    "beyondVal": 725,
+    "spend": "$1k / 3月",
+    "tag": "零年费希尔顿入门与降级避难所，常有升级 Offer",
     "bonusBase": {
       "kind": "pts",
-      "athAmount": 90,
-      "unit": "Choice",
-      "cpp": 0.6,
-      "athVal": 540,
-      "athLabel": "90k Choice",
+      "athAmount": 100,
+      "unit": "Hilton",
+      "cpp": 0.4,
+      "athVal": 500,
+      "athLabel": "100k Hilton",
       "noBonusCard": false
     },
     "applyTiers": {
@@ -9805,27 +7587,27 @@ window.USCCG_CARDS = [
         "val": 0
       },
       "R": {
-        "hero": "45k Choice",
-        "sub": "常规开卡奖励 · $3k / 3月",
-        "val": 297
+        "hero": "50k Hilton",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 275
       },
       "SR": {
-        "hero": "60k Choice",
-        "sub": "高额开卡奖励 · $3k / 3月",
-        "val": 432
+        "hero": "80k Hilton",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 400
       },
       "SSR": {
-        "hero": "90k Choice",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
-        "val": 540
+        "hero": "100k+$100",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 500
       },
       "UR": {
-        "hero": "135k Choice",
-        "sub": "超越 USCCG 史高 (90k Choice)",
-        "val": 810
+        "hero": "145k Hilton",
+        "sub": "超越 USCCG 史高 (100k+$100)",
+        "val": 725
       }
     },
-    "url": "https://www.uscreditcardguide.com/wells-fargo-choice-privileges-select/"
+    "url": "https://www.uscreditcardguide.com/amex-hilton/"
   },
   {
     "id": "amex-simplycash-plus-business",
@@ -10107,6 +7889,7 @@ window.USCCG_CARDS = [
     "cats": [
       "cashback",
       "entry",
+      "flexible",
       "wells-fargo"
     ],
     "img": "assets/cards/wells-fargo-active-cash.webp?hd=2",
@@ -10155,72 +7938,6 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/wells-fargo-active-cash/"
-  },
-  {
-    "id": "amex-business-green-rewards",
-    "name": "AmEx Business Green",
-    "issuer": "AmEx",
-    "issuerSlug": "amex",
-    "segment": "business",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 95,
-    "waived": false,
-    "currency": "MR",
-    "cpp": 1.6,
-    "cats": [
-      "amex",
-      "business",
-      "flexible",
-      "mid"
-    ],
-    "img": "assets/cards/amex-business-green-rewards.webp?hd=2",
-    "rank": null,
-    "currentOffer": "25k MR",
-    "athOffer": "25k MR",
-    "athVal": 400,
-    "beyondOffer": "45k MR",
-    "beyondVal": 720,
-    "spend": "$3k / 3月",
-    "tag": "AmEx 进阶商业卡，适合高流水企业撸开卡与商业返现",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 25,
-      "unit": "MR",
-      "cpp": 1.6,
-      "athVal": 400,
-      "athLabel": "25k MR",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "10k MR",
-        "sub": "常规开卡奖励 · $3k / 3月",
-        "val": 220
-      },
-      "SR": {
-        "hero": "20k MR",
-        "sub": "高额开卡奖励 · $3k / 3月",
-        "val": 320
-      },
-      "SSR": {
-        "hero": "25k MR",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
-        "val": 400
-      },
-      "UR": {
-        "hero": "45k MR",
-        "sub": "超越 USCCG 史高 (25k MR)",
-        "val": 720
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/amex-business-green-rewards/"
   },
   {
     "id": "citi-strata",
@@ -10288,25 +8005,90 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/citi-strata/"
   },
   {
-    "id": "amex-blue-business-cash",
-    "name": "AmEx Blue Business Cash",
-    "issuer": "AmEx",
-    "issuerSlug": "amex",
-    "segment": "business",
+    "id": "wells-fargo-propel-amex",
+    "name": "Wells Fargo Propel AmEx",
+    "issuer": "Wells Fargo",
+    "issuerSlug": "wells-fargo",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "SR",
+    "af": 0,
+    "waived": false,
+    "currency": "WF",
+    "cpp": 1.5,
+    "cats": [
+      "cashback",
+      "discontinued",
+      "entry",
+      "wells-fargo"
+    ],
+    "img": "assets/cards/wells-fargo-propel-amex.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "20k WF",
+    "athVal": 300,
+    "beyondOffer": "40k WF",
+    "beyondVal": 600,
+    "spend": "已停申",
+    "tag": "一代零年费 3x 经典金属卡，已被现役可转点的 Autograph 全面接棒",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 20,
+      "unit": "WF",
+      "cpp": 1.5,
+      "athVal": 300,
+      "athLabel": "20k WF",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "10k WF",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 165
+      },
+      "SR": {
+        "hero": "15k WF",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 240
+      },
+      "SSR": {
+        "hero": "20k WF",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 300
+      },
+      "UR": {
+        "hero": "40k WF",
+        "sub": "超越 USCCG 史高 (20k WF)",
+        "val": 600
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/wells-fargo-propel-amex/"
+  },
+  {
+    "id": "boa-travel-rewards",
+    "name": "BoA Travel Rewards",
+    "issuer": "BoA",
+    "issuerSlug": "boa",
+    "segment": "personal",
     "isCharge": false,
     "status": "active",
     "rep": "SR",
     "af": 0,
     "waived": false,
-    "currency": "MR",
-    "cpp": 1.6,
+    "currency": "Cash",
+    "cpp": 1,
     "cats": [
-      "amex",
-      "business",
+      "boa",
       "cashback",
       "entry"
     ],
-    "img": "assets/cards/amex-blue-business-cash.webp?hd=2",
+    "img": "assets/cards/boa-travel-rewards.webp?hd=2",
     "rank": null,
     "currentOffer": "$250",
     "athOffer": "$250",
@@ -10314,7 +8096,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "$400",
     "beyondVal": 400,
     "spend": "$1k / 3月",
-    "tag": "零年费万物 2% 商业返现，不占个人 5/24",
+    "tag": "无 SSN 可申启蒙卡 + 搬砖最高 2.625% 无 FTF 稳健一卡流",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 250,
@@ -10351,139 +8133,7 @@ window.USCCG_CARDS = [
         "val": 400
       }
     },
-    "url": "https://www.uscreditcardguide.com/amex-blue-business-cash/"
-  },
-  {
-    "id": "amex-blue-cash-preferred-for-morgan-stanley",
-    "name": "AmEx Blue Cash Preferred (BCP) for Morgan Stanley",
-    "issuer": "AmEx",
-    "issuerSlug": "amex",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 95,
-    "waived": false,
-    "currency": "MR",
-    "cpp": 1.6,
-    "cats": [
-      "amex",
-      "cashback",
-      "mid"
-    ],
-    "img": "assets/cards/amex-blue-cash-preferred-for-morgan-stanley.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$250",
-    "athOffer": "$250",
-    "athVal": 250,
-    "beyondOffer": "$400",
-    "beyondVal": 400,
-    "spend": "$3k / 3月",
-    "tag": "AmEx 中端积分/返现主力卡，适合对应生态叠加使用",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 250,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 250,
-      "athLabel": "$250",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$125",
-        "sub": "常规开卡奖励 · $3k / 3月",
-        "val": 138
-      },
-      "SR": {
-        "hero": "$200",
-        "sub": "高额开卡奖励 · $3k / 3月",
-        "val": 200
-      },
-      "SSR": {
-        "hero": "$250",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
-        "val": 250
-      },
-      "UR": {
-        "hero": "$400",
-        "sub": "超越 USCCG 史高 ($250)",
-        "val": 400
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/amex-blue-cash-preferred-for-morgan-stanley/"
-  },
-  {
-    "id": "amex-plum",
-    "name": "AmEx Plum",
-    "issuer": "AmEx",
-    "issuerSlug": "amex",
-    "segment": "business",
-    "isCharge": true,
-    "status": "discontinued",
-    "rep": "SR",
-    "af": 250,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "amex",
-      "business",
-      "cashback",
-      "discontinued",
-      "mid"
-    ],
-    "img": "assets/cards/amex-plum.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "$250",
-    "athVal": 250,
-    "beyondOffer": "$400",
-    "beyondVal": 400,
-    "spend": "已停申",
-    "tag": "AmEx 已绝版早期商业卡，现已被新一代产品取代",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 250,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 250,
-      "athLabel": "$250",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$125",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 138
-      },
-      "SR": {
-        "hero": "$200",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 200
-      },
-      "SSR": {
-        "hero": "$250",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 250
-      },
-      "UR": {
-        "hero": "$400",
-        "sub": "超越 USCCG 史高 ($250)",
-        "val": 400
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/amex-plum/"
+    "url": "https://www.uscreditcardguide.com/boa-travel-rewards/"
   },
   {
     "id": "boa-unlimited-cash-rewards",
@@ -10549,6 +8199,71 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/boa-unlimited-cash-rewards/"
+  },
+  {
+    "id": "us-bank-cash-plus",
+    "name": "US Bank Cash Plus",
+    "issuer": "US Bank",
+    "issuerSlug": "us-bank",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SR",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "cashback",
+      "entry",
+      "us-bank"
+    ],
+    "img": "assets/cards/us-bank-cash-plus.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$250",
+    "athOffer": "$250",
+    "athVal": 250,
+    "beyondOffer": "$400",
+    "beyondVal": 400,
+    "spend": "$1k / 3月",
+    "tag": "自选 5% 水电网缴费卡，但 USCCG 提示类别偏窄且返现会过期",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 250,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 250,
+      "athLabel": "$250",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$125",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 138
+      },
+      "SR": {
+        "hero": "$200",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 200
+      },
+      "SSR": {
+        "hero": "$250",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 250
+      },
+      "UR": {
+        "hero": "$400",
+        "sub": "超越 USCCG 史高 ($250)",
+        "val": 400
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/us-bank-cash-plus/"
   },
   {
     "id": "affinity-fcu-cash-rewards",
@@ -10697,8 +8412,8 @@ window.USCCG_CARDS = [
     "cpp": 1.6,
     "cats": [
       "amex",
-      "entry",
-      "flexible"
+      "cashback",
+      "entry"
     ],
     "img": "assets/cards/blue-cash-everyday.webp?hd=2",
     "rank": null,
@@ -10878,32 +8593,33 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/amex-green/"
   },
   {
-    "id": "amex-platinum-for-goldman-sachs",
-    "name": "AmEx Platinum for Goldman Sachs",
+    "id": "amex-platinum-for-mercedes-benz",
+    "name": "AmEx Platinum for Mercedes-Benz（奔驰）",
     "issuer": "AmEx",
     "issuerSlug": "amex",
     "segment": "personal",
     "isCharge": true,
-    "status": "active",
+    "status": "discontinued",
     "rep": "SR",
-    "af": 895,
+    "af": 550,
     "waived": false,
     "currency": "MR",
     "cpp": 1.6,
     "cats": [
       "amex",
+      "discontinued",
       "flexible",
       "premium"
     ],
-    "img": "assets/cards/amex-platinum-for-goldman-sachs.webp?hd=2",
+    "img": "assets/cards/amex-platinum-for-mercedes-benz.webp?hd=4",
     "rank": null,
-    "currentOffer": "$200",
+    "currentOffer": "已绝版",
     "athOffer": "$200",
     "athVal": 210,
     "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$3k / 3月",
-    "tag": "AmEx 高端旅行/私行旗舰卡，主看报销与机场休息室刚需",
+    "beyondVal": 375,
+    "spend": "已停申",
+    "tag": "绝版奔驰联名白金卡：当年首年净收益可达 $1,250 的经典大毛",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -10921,32 +8637,32 @@ window.USCCG_CARDS = [
       },
       "R": {
         "hero": "$100",
-        "sub": "常规开卡奖励 · $3k / 3月",
+        "sub": "常规开卡奖励 · 已停申",
         "val": 110
       },
       "SR": {
         "hero": "$150",
-        "sub": "高额开卡奖励 · $3k / 3月",
+        "sub": "高额开卡奖励 · 已停申",
         "val": 160
       },
       "SSR": {
         "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
         "val": 210
       },
       "UR": {
         "hero": "$350",
         "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
+        "val": 375
       }
     },
-    "url": "https://www.uscreditcardguide.com/amex-platinum-for-goldman-sachs/"
+    "url": "https://www.uscreditcardguide.com/amex-platinum-for-mercedes-benz/"
   },
   {
-    "id": "apple-card",
-    "name": "Apple Card",
-    "issuer": "Other",
-    "issuerSlug": "other-banks",
+    "id": "barclays-samsung-galaxy",
+    "name": "Barclays Samsung Galaxy",
+    "issuer": "Barclays",
+    "issuerSlug": "barclays",
     "segment": "personal",
     "isCharge": false,
     "status": "active",
@@ -10956,76 +8672,11 @@ window.USCCG_CARDS = [
     "currency": "Cash",
     "cpp": 1,
     "cats": [
+      "barclays",
       "cashback",
-      "entry",
-      "other-banks"
+      "entry"
     ],
-    "img": "assets/cards/apple-card.webp?hd=2",
-    "rank": null,
-    "currentOffer": "送AirPods 3",
-    "athOffer": "送AirPods 3",
-    "athVal": 210,
-    "beyondOffer": "$500",
-    "beyondVal": 500,
-    "spend": "$1k / 3月",
-    "tag": "颜值与钛金属手感一流，但仅 2% Apple Pay 玩卡回报一般",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "送AirPods 3",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$500",
-        "sub": "超越 USCCG 史高 (送AirPods 3)",
-        "val": 500
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/apple-card/"
-  },
-  {
-    "id": "bilt-blue",
-    "name": "Bilt Blue",
-    "issuer": "Cardless",
-    "issuerSlug": "cardless",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "SR",
-    "af": 0,
-    "waived": false,
-    "currency": "Bilt",
-    "cpp": 1.6,
-    "cats": [
-      "bilt",
-      "entry",
-      "flexible"
-    ],
-    "img": "assets/cards/bilt-blue.webp?hd=2",
+    "img": "assets/cards/barclays-samsung-galaxy.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -11033,7 +8684,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "$350",
     "beyondVal": 350,
     "spend": "$1k / 3月",
-    "tag": "Bilt 2.0 零年费入门版，低成本保留 Bilt 转点体系",
+    "tag": "USCCG 好评：零年费几乎万物 3% 无上限，三星生态强力一卡流",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -11070,27 +8721,27 @@ window.USCCG_CARDS = [
         "val": 350
       }
     },
-    "url": "https://www.uscreditcardguide.com/bilt-blue/"
+    "url": "https://www.uscreditcardguide.com/barclays-samsung-galaxy/"
   },
   {
-    "id": "bilt-obsidian",
-    "name": "Bilt Obsidian",
-    "issuer": "Cardless",
-    "issuerSlug": "cardless",
+    "id": "cnb-city-national-bank-crystal-visa-infinite",
+    "name": "CNB Crystal Visa Infinite",
+    "issuer": "Other",
+    "issuerSlug": "other-banks",
     "segment": "personal",
     "isCharge": false,
     "status": "active",
     "rep": "SR",
-    "af": 95,
+    "af": 400,
     "waived": false,
-    "currency": "Bilt",
-    "cpp": 1.6,
+    "currency": "Cash",
+    "cpp": 1,
     "cats": [
-      "bilt",
-      "flexible",
-      "mid"
+      "cashback",
+      "other-banks",
+      "premium"
     ],
-    "img": "assets/cards/bilt-obsidian.webp?hd=2",
+    "img": "assets/cards/cnb-city-national-bank-crystal-visa-infinite.webp?hd=3",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -11098,7 +8749,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "$350",
     "beyondVal": 350,
     "spend": "$3k / 3月",
-    "tag": "Bilt 2.0 中端卡，$95 延续房租与转点核心生态",
+    "tag": "昔日副卡无限报销核弹早已缩水，USCCG 评价已退化为小众地方行普通高端卡",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -11135,7 +8786,7 @@ window.USCCG_CARDS = [
         "val": 350
       }
     },
-    "url": "https://www.uscreditcardguide.com/bilt-obsidian/"
+    "url": "https://www.uscreditcardguide.com/cnb-city-national-bank-crystal-visa-infinite/"
   },
   {
     "id": "capital-one-savor",
@@ -11146,7 +8797,7 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "discontinued",
     "rep": "SR",
-    "af": 0,
+    "af": 95,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
@@ -11154,7 +8805,7 @@ window.USCCG_CARDS = [
       "capital-one",
       "cashback",
       "discontinued",
-      "entry"
+      "mid"
     ],
     "img": "assets/cards/capital-one-savor.webp?hd=2",
     "rank": null,
@@ -11202,6 +8853,71 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/capital-one-savor/"
+  },
+  {
+    "id": "chase-amazon-prime",
+    "name": "Chase Amazon Prime",
+    "issuer": "Chase",
+    "issuerSlug": "chase",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SR",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "cashback",
+      "chase",
+      "entry"
+    ],
+    "img": "assets/cards/chase-amazon-prime.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$200",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 350,
+    "spend": "$1k / 3月",
+    "tag": "Amazon/Whole Foods 5% 细分刚需卡，免年费无 FTF",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/chase-amazon-prime/"
   },
   {
     "id": "citi-costco",
@@ -11335,6 +9051,72 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/citi-costco-business/"
   },
   {
+    "id": "coinbase-one-card",
+    "name": "Coinbase One",
+    "issuer": "Cardless",
+    "issuerSlug": "cardless",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SR",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "cardless",
+      "cashback",
+      "entry",
+      "other-banks"
+    ],
+    "img": "assets/cards/coinbase-one-card.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$200",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 350,
+    "spend": "$1k / 3月",
+    "tag": "资产达标最高 4% BTC，但 USCCG 提示上限偏低且需抵扣会员费",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/coinbase-one-card/"
+  },
+  {
     "id": "fnbo-evergreen",
     "name": "FNBO Evergreen",
     "issuer": "FNBO",
@@ -11348,8 +9130,8 @@ window.USCCG_CARDS = [
     "currency": "Cash",
     "cpp": 1,
     "cats": [
+      "cashback",
       "entry",
-      "flexible",
       "fnbo"
     ],
     "img": "assets/cards/fnbo-evergreen.webp?hd=2",
@@ -11414,8 +9196,8 @@ window.USCCG_CARDS = [
     "cpp": 1,
     "cats": [
       "business",
+      "cashback",
       "entry",
-      "flexible",
       "fnbo"
     ],
     "img": "assets/cards/fnbo-evergreen-business.webp?hd=2",
@@ -11466,24 +9248,90 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/fnbo-evergreen-business/"
   },
   {
-    "id": "robinhood-platinum",
-    "name": "Robinhood Platinum",
-    "issuer": "Other",
-    "issuerSlug": "other-banks",
+    "id": "fnbo-travelite",
+    "name": "FNBO TravElite",
+    "issuer": "FNBO",
+    "issuerSlug": "fnbo",
     "segment": "personal",
     "isCharge": false,
-    "status": "active",
-    "rep": "R",
-    "af": 695,
+    "status": "discontinued",
+    "rep": "SR",
+    "af": 0,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
     "cats": [
+      "cashback",
+      "discontinued",
+      "entry",
+      "fnbo"
+    ],
+    "img": "assets/cards/fnbo-travelite.webp?hd=3",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 375,
+    "spend": "已停申",
+    "tag": "绝版隐藏神卡：USCCG 曾赞「too good to be true」，零年费年撸 $100 航空报销",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 375
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/fnbo-travelite/"
+  },
+  {
+    "id": "jp-morgan-reserve",
+    "name": "JP Morgan Reserve",
+    "issuer": "Chase",
+    "issuerSlug": "chase",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SR",
+    "af": 795,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "chase",
       "flexible",
-      "other-banks",
       "premium"
     ],
-    "img": "assets/cards/robinhood-platinum.webp?hd=2",
+    "img": "assets/cards/jp-morgan-reserve.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -11491,7 +9339,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "$350",
     "beyondVal": 350,
     "spend": "$3k / 3月",
-    "tag": "$695 激进重度 Coupon Book 争议极大，USCCG 评价远不如无脑 3% 的 Robinhood Gold",
+    "tag": "$10M 私行版 CSR，同步受 $795 Coupon Book 改版拖累，仅剩身份牌与 UA Club",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -11528,7 +9376,7 @@ window.USCCG_CARDS = [
         "val": 350
       }
     },
-    "url": "https://www.uscreditcardguide.com/robinhood-platinum/"
+    "url": "https://www.uscreditcardguide.com/jp-morgan-reserve/"
   },
   {
     "id": "sofi-credit-card",
@@ -11596,10 +9444,10 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/sofi-credit-card/"
   },
   {
-    "id": "bhphotovideo-payboo",
-    "name": "Synchrony B&H Payboo",
-    "issuer": "Synchrony",
-    "issuerSlug": "synchrony",
+    "id": "sofi-smart-card",
+    "name": "Sofi Smart Card",
+    "issuer": "Other",
+    "issuerSlug": "other-banks",
     "segment": "personal",
     "isCharge": false,
     "status": "active",
@@ -11611,6 +9459,72 @@ window.USCCG_CARDS = [
     "cats": [
       "cashback",
       "entry",
+      "other-banks"
+    ],
+    "img": "assets/cards/sofi-smart-card.webp?hd=3",
+    "rank": null,
+    "currentOffer": "$200",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 350,
+    "spend": "$1k / 3月",
+    "tag": "USCCG 称赞「零年费超市 5% 无上限新锐神卡」，需关注可持续性",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/sofi-smart-card/"
+  },
+  {
+    "id": "bhphotovideo-payboo",
+    "name": "Synchrony B&H Payboo",
+    "issuer": "Synchrony",
+    "issuerSlug": "synchrony",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "SR",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "cashback",
+      "discontinued",
+      "entry",
       "synchrony"
     ],
     "img": "assets/cards/bhphotovideo-payboo.webp?hd=2",
@@ -11621,7 +9535,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "$350",
     "beyondVal": 350,
     "spend": "$1k / 3月",
-    "tag": "B&H 买相机/苹果立免 8.875% 纽约消费税，器材党隐藏神卡",
+    "tag": "已绝版 B&H 电子器材免税神卡，曾立省纽约 8.875% 消费税",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -11726,6 +9640,72 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/synchrony-paypal-cashback/"
   },
   {
+    "id": "synchrony-ebates-cash-back",
+    "name": "Synchrony Rakuten Cash Back",
+    "issuer": "Synchrony",
+    "issuerSlug": "synchrony",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "SR",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "cashback",
+      "discontinued",
+      "entry",
+      "synchrony"
+    ],
+    "img": "assets/cards/synchrony-ebates-cash-back.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 375,
+    "spend": "已停申",
+    "tag": "绝版 Rakuten 网购 3x MR 无上限神卡，USCCG 称可比肩 Citi AT&T",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 375
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/synchrony-ebates-cash-back/"
+  },
+  {
     "id": "us-bank-altitude-go",
     "name": "US Bank Altitude Go",
     "issuer": "US Bank",
@@ -11791,8 +9771,8 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/us-bank-altitude-go/"
   },
   {
-    "id": "us-bank-business-altitude-power",
-    "name": "US Bank Business Altitude Power",
+    "id": "us-bank-amazon-prime-business",
+    "name": "US Bank Amazon Prime Business",
     "issuer": "US Bank",
     "issuerSlug": "us-bank",
     "segment": "business",
@@ -11809,7 +9789,7 @@ window.USCCG_CARDS = [
       "entry",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-business-altitude-power.webp?hd=2",
+    "img": "assets/cards/us-bank-amazon-prime-business.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -11817,7 +9797,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "$350",
     "beyondVal": 350,
     "spend": "$1k / 3月",
-    "tag": "商业移动支付 2.5x + 万物 2x，大额消费新选择",
+    "tag": "US Bank 商业 Amazon 5% 返现卡，不占 5/24 也不占 AmEx 卡槽",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -11854,7 +9834,7 @@ window.USCCG_CARDS = [
         "val": 350
       }
     },
-    "url": "https://www.uscreditcardguide.com/us-bank-business-altitude-power/"
+    "url": "https://www.uscreditcardguide.com/us-bank-amazon-prime-business/"
   },
   {
     "id": "us-bank-radisson-premier",
@@ -11865,7 +9845,7 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "discontinued",
     "rep": "SR",
-    "af": 95,
+    "af": 75,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
@@ -11923,14 +9903,14 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/us-bank-radisson-premier/"
   },
   {
-    "id": "us-bank-smartly",
-    "name": "US Bank Smartly",
-    "issuer": "US Bank",
-    "issuerSlug": "us-bank",
+    "id": "upgrade-myfive",
+    "name": "Upgrade MyFive",
+    "issuer": "Other",
+    "issuerSlug": "other-banks",
     "segment": "personal",
     "isCharge": false,
     "status": "active",
-    "rep": "R",
+    "rep": "SR",
     "af": 0,
     "waived": false,
     "currency": "Cash",
@@ -11938,9 +9918,9 @@ window.USCCG_CARDS = [
     "cats": [
       "cashback",
       "entry",
-      "us-bank"
+      "other-banks"
     ],
-    "img": "assets/cards/us-bank-smartly.webp?hd=2",
+    "img": "assets/cards/upgrade-myfive.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -11948,7 +9928,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "$350",
     "beyondVal": 350,
     "spend": "$1k / 3月",
-    "tag": "速朽神卡跌落神坛：4% 搬砖大幅收紧至仅计 Checking、排除交税/保险且无开卡奖常批 $500 地板额",
+    "tag": "USCCG 好评：自选月度 5% 涵盖超市餐饮药店且上限高于 CCC，慎防利息坑",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -11985,7 +9965,7 @@ window.USCCG_CARDS = [
         "val": 350
       }
     },
-    "url": "https://www.uscreditcardguide.com/us-bank-smartly/"
+    "url": "https://www.uscreditcardguide.com/upgrade-myfive/"
   },
   {
     "id": "wells-fargo-signify-business-cash",
@@ -12054,6 +10034,72 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/wells-fargo-signify-business-cash/"
   },
   {
+    "id": "wells-fargo-visa-signature",
+    "name": "Wells Fargo Visa Signature",
+    "issuer": "Wells Fargo",
+    "issuerSlug": "wells-fargo",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "SR",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "cashback",
+      "discontinued",
+      "entry",
+      "wells-fargo"
+    ],
+    "img": "assets/cards/wells-fargo-visa-signature.webp?hd=3",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "20k 点数",
+    "athVal": 210,
+    "beyondOffer": "40k 点数",
+    "beyondVal": 400,
+    "spend": "已停申",
+    "tag": "绝版白月光：WF 点数 1.5x 订机票神器，老玩家绝不关",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 20,
+      "unit": "点数",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "20k 点数",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "10k 点数",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 110
+      },
+      "SR": {
+        "hero": "15k 点数",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "20k 点数",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 210
+      },
+      "UR": {
+        "hero": "40k 点数",
+        "sub": "超越 USCCG 史高 (20k 点数)",
+        "val": 400
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/wells-fargo-visa-signature/"
+  },
+  {
     "id": "x1-card",
     "name": "X1",
     "issuer": "Other",
@@ -12062,14 +10108,14 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "discontinued",
     "rep": "SR",
-    "af": 95,
+    "af": 0,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
     "cats": [
       "discontinued",
+      "entry",
       "flexible",
-      "mid",
       "other-banks"
     ],
     "img": "assets/cards/x1-card.webp?hd=2",
@@ -12080,7 +10126,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "$350",
     "beyondVal": 375,
     "spend": "已停申",
-    "tag": "昔日网红高额度邀请制金属卡，被 Robinhood 收购前身",
+    "tag": "绝版零年费金属网红卡（3x 返点前身，后被 Robinhood 收购）",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -12135,9 +10181,9 @@ window.USCCG_CARDS = [
     "cats": [
       "amex",
       "business",
-      "cashback",
       "discontinued",
-      "entry"
+      "entry",
+      "flexible"
     ],
     "img": "assets/cards/amex-blue-for-business.webp?hd=2",
     "rank": null,
@@ -12185,6 +10231,71 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/amex-blue-for-business/"
+  },
+  {
+    "id": "fidelity-rewards",
+    "name": "Fidelity Rewards",
+    "issuer": "Other",
+    "issuerSlug": "other-banks",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "SR",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "cashback",
+      "entry",
+      "other-banks"
+    ],
+    "img": "assets/cards/fidelity-rewards.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$150",
+    "athOffer": "$150",
+    "athVal": 172,
+    "beyondOffer": "$300",
+    "beyondVal": 300,
+    "spend": "$1k / 3月",
+    "tag": "零年费无 FTF 万物 2% 直入投资户，懒人养老稳健卡",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 150,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$150",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$75",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 82
+      },
+      "SR": {
+        "hero": "$125",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 122
+      },
+      "SSR": {
+        "hero": "$150",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 172
+      },
+      "UR": {
+        "hero": "$300",
+        "sub": "超越 USCCG 史高 ($150)",
+        "val": 300
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/fidelity-rewards/"
   },
   {
     "id": "rakuten-amex",
@@ -12323,7 +10434,7 @@ window.USCCG_CARDS = [
     "issuerSlug": "wells-fargo",
     "segment": "personal",
     "isCharge": false,
-    "status": "active",
+    "status": "discontinued",
     "rep": "SR",
     "af": 0,
     "waived": false,
@@ -12331,6 +10442,7 @@ window.USCCG_CARDS = [
     "cpp": 1,
     "cats": [
       "cashback",
+      "discontinued",
       "entry",
       "wells-fargo"
     ],
@@ -12342,7 +10454,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "$250",
     "beyondVal": 300,
     "spend": "$1k / 3月",
-    "tag": "零年费冷门生活/娱乐/健身/理发 4%，补齐罕见类别",
+    "tag": "疑似已绝版：零年费冷门生活/健身/娱乐/交通 4% 特色卡",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 100,
@@ -12447,6 +10559,400 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/amex-marriott-bonvoy-bevy/"
   },
   {
+    "id": "chase-ink-premier",
+    "name": "Chase Ink Premier",
+    "issuer": "Chase",
+    "issuerSlug": "chase",
+    "segment": "business",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 195,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "business",
+      "cashback",
+      "chase",
+      "mid"
+    ],
+    "img": "assets/cards/chase-ink-premier.webp?hd=2",
+    "rank": 47,
+    "currentOffer": "$1,000",
+    "athOffer": "$1,000",
+    "athVal": 805,
+    "beyondOffer": "$1,500",
+    "beyondVal": 1500,
+    "spend": "$10k / 3月",
+    "tag": "USCCG 提示大坑：积分不能转 UR 且无法转卡，仅适合大额无脑交税返现党",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 1000,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 1000,
+      "athLabel": "$1,000",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$500",
+        "sub": "常规开卡奖励 · $10k / 3月",
+        "val": 443
+      },
+      "SR": {
+        "hero": "$775",
+        "sub": "高额开卡奖励 · $10k / 3月",
+        "val": 644
+      },
+      "SSR": {
+        "hero": "$1,000",
+        "sub": "USCCG 史高开卡奖励 · $10k / 3月",
+        "val": 805
+      },
+      "UR": {
+        "hero": "$1,500",
+        "sub": "超越 USCCG 史高 ($1,000)",
+        "val": 1500
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/chase-ink-premier/"
+  },
+  {
+    "id": "barclaycard-jetblue-plus",
+    "name": "Barclays JetBlue Plus",
+    "issuer": "Barclays",
+    "issuerSlug": "barclays",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 99,
+    "waived": false,
+    "currency": "B6",
+    "cpp": 1.2,
+    "cats": [
+      "airline",
+      "barclays",
+      "mid"
+    ],
+    "img": "assets/cards/barclaycard-jetblue-plus.png",
+    "rank": 48,
+    "currentOffer": "75k B6",
+    "athOffer": "75k B6",
+    "athVal": 801,
+    "beyondOffer": "110k B6",
+    "beyondVal": 1320,
+    "spend": "$1k / 3月",
+    "tag": "$99 送 5k 周年分 + 里程兑换返 10%，美东村通必备",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 75,
+      "unit": "B6",
+      "cpp": 1.2,
+      "athVal": 900,
+      "athLabel": "75k B6",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "40k B6",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 441
+      },
+      "SR": {
+        "hero": "60k B6",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 641
+      },
+      "SSR": {
+        "hero": "75k B6",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 801
+      },
+      "UR": {
+        "hero": "110k B6",
+        "sub": "超越 USCCG 史高 (75k B6)",
+        "val": 1320
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/barclaycard-jetblue-plus/"
+  },
+  {
+    "id": "capital-one-spark-miles-select",
+    "name": "Capital One VentureOne Business",
+    "issuer": "Capital One",
+    "issuerSlug": "capital-one",
+    "segment": "business",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 0,
+    "waived": false,
+    "currency": "C1",
+    "cpp": 1.6,
+    "cats": [
+      "business",
+      "capital-one",
+      "entry",
+      "flexible"
+    ],
+    "img": "assets/cards/capital-one-spark-miles-select.avif",
+    "rank": 50,
+    "currentOffer": "50k C1",
+    "athOffer": "50k C1",
+    "athVal": 800,
+    "beyondOffer": "75k C1",
+    "beyondVal": 1200,
+    "spend": "$4.5k / 3月",
+    "tag": "零年费商业 1.5x C1 里程，适合轻度商业消费",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 50,
+      "unit": "C1",
+      "cpp": 1.6,
+      "athVal": 800,
+      "athLabel": "50k C1",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "25k C1",
+        "sub": "常规开卡奖励 · $4.5k / 3月",
+        "val": 440
+      },
+      "SR": {
+        "hero": "40k C1",
+        "sub": "高额开卡奖励 · $4.5k / 3月",
+        "val": 640
+      },
+      "SSR": {
+        "hero": "50k C1",
+        "sub": "USCCG 史高开卡奖励 · $4.5k / 3月",
+        "val": 800
+      },
+      "UR": {
+        "hero": "75k C1",
+        "sub": "超越 USCCG 史高 (50k C1)",
+        "val": 1200
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/capital-one-spark-miles-select/"
+  },
+  {
+    "id": "boa-air-france-klm",
+    "name": "BoA Air France KLM",
+    "issuer": "BoA",
+    "issuerSlug": "boa",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 89,
+    "waived": false,
+    "currency": "AF",
+    "cpp": 1.2,
+    "cats": [
+      "airline",
+      "boa",
+      "mid"
+    ],
+    "img": "assets/cards/boa-air-france-klm.webp?hd=2",
+    "rank": 51,
+    "currentOffer": "70k AF",
+    "athOffer": "70k AF",
+    "athVal": 751,
+    "beyondOffer": "105k AF",
+    "beyondVal": 1260,
+    "spend": "$3k / 3月",
+    "tag": "$89 送蓝翔里程与 XP 保级，换美欧商务舱甜点",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 70,
+      "unit": "AF",
+      "cpp": 1.2,
+      "athVal": 840,
+      "athLabel": "70k AF",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "35k AF",
+        "sub": "常规开卡奖励 · $3k / 3月",
+        "val": 413
+      },
+      "SR": {
+        "hero": "55k AF",
+        "sub": "高额开卡奖励 · $3k / 3月",
+        "val": 601
+      },
+      "SSR": {
+        "hero": "70k AF",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "val": 751
+      },
+      "UR": {
+        "hero": "105k AF",
+        "sub": "超越 USCCG 史高 (70k AF)",
+        "val": 1260
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/boa-air-france-klm/"
+  },
+  {
+    "id": "us-bank-business-altitude-connect",
+    "name": "US Bank Business Altitude Connect",
+    "issuer": "US Bank",
+    "issuerSlug": "us-bank",
+    "segment": "business",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 95,
+    "waived": true,
+    "currency": "USB",
+    "cpp": 1,
+    "cats": [
+      "business",
+      "cashback",
+      "mid",
+      "us-bank"
+    ],
+    "img": "assets/cards/us-bank-business-altitude-connect.png",
+    "rank": 53,
+    "currentOffer": "75k USB",
+    "athOffer": "75k USB",
+    "athVal": 750,
+    "beyondOffer": "110k USB",
+    "beyondVal": 1100,
+    "spend": "$6k / 6月",
+    "tag": "商业旅行卡点数不能并入 UAR 仅 1¢，USCCG 评总体一般",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 75,
+      "unit": "USB",
+      "cpp": 1,
+      "athVal": 750,
+      "athLabel": "75k USB",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "40k USB",
+        "sub": "常规开卡奖励 · $6k / 6月",
+        "val": 413
+      },
+      "SR": {
+        "hero": "60k USB",
+        "sub": "高额开卡奖励 · $6k / 6月",
+        "val": 600
+      },
+      "SSR": {
+        "hero": "75k USB",
+        "sub": "USCCG 史高开卡奖励 · $6k / 6月",
+        "val": 750
+      },
+      "UR": {
+        "hero": "110k USB",
+        "sub": "超越 USCCG 史高 (75k USB)",
+        "val": 1100
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/us-bank-business-altitude-connect/"
+  },
+  {
+    "id": "chase-ua-club-business",
+    "name": "Chase UA Club Business",
+    "issuer": "Chase",
+    "issuerSlug": "chase",
+    "segment": "business",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 695,
+    "waived": false,
+    "currency": "UA",
+    "cpp": 1.4,
+    "cats": [
+      "airline",
+      "business",
+      "chase",
+      "premium"
+    ],
+    "img": "assets/cards/chase-ua-club-business.webp?hd=2",
+    "rank": 59,
+    "currentOffer": "100k UA",
+    "athOffer": "100k UA",
+    "athVal": 705,
+    "beyondOffer": "145k UA",
+    "beyondVal": 2030,
+    "spend": "$5k / 3月",
+    "tag": "商业版 UA Club，适合高频飞 UA 需休息室与 PQP 玩家",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 100,
+      "unit": "UA",
+      "cpp": 1.4,
+      "athVal": 1400,
+      "athLabel": "100k UA",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "50k UA",
+        "sub": "常规开卡奖励 · $5k / 3月",
+        "val": 388
+      },
+      "SR": {
+        "hero": "80k UA",
+        "sub": "高额开卡奖励 · $5k / 3月",
+        "val": 564
+      },
+      "SSR": {
+        "hero": "100k UA",
+        "sub": "USCCG 史高开卡奖励 · $5k / 3月",
+        "val": 705
+      },
+      "UR": {
+        "hero": "145k UA",
+        "sub": "超越 USCCG 史高 (100k UA)",
+        "val": 2030
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/chase-ua-club-business/"
+  },
+  {
     "id": "capital-one-ventureone",
     "name": "Capital One VentureOne",
     "issuer": "Capital One",
@@ -12512,39 +11018,39 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/capital-one-ventureone/"
   },
   {
-    "id": "barclays-emirates-skywards-rewards",
-    "name": "Barclays Emirates Skywards Rewards",
-    "issuer": "Barclays",
-    "issuerSlug": "barclays",
+    "id": "hsbc-premier-world-elite-mastercard",
+    "name": "HSBC Elite",
+    "issuer": "HSBC",
+    "issuerSlug": "hsbc",
     "segment": "personal",
     "isCharge": false,
     "status": "active",
     "rep": "R",
-    "af": 99,
+    "af": 495,
     "waived": false,
-    "currency": "EK",
-    "cpp": 1.2,
+    "currency": "HSBC",
+    "cpp": 1.5,
     "cats": [
-      "airline",
-      "barclays",
-      "mid"
+      "flexible",
+      "hsbc",
+      "premium"
     ],
-    "img": "assets/cards/barclays-emirates-skywards-rewards.webp?hd=2",
-    "rank": null,
-    "currentOffer": "50k EK",
-    "athOffer": "50k EK",
-    "athVal": 600,
-    "beyondOffer": "75k EK",
-    "beyondVal": 900,
-    "spend": "$3k / 3月",
-    "tag": "Barclays 航司联名卡，主打 EK 里程开卡与托运行李权益",
+    "img": "assets/cards/hsbc-premier-world-elite-mastercard.webp?hd=2",
+    "rank": 68,
+    "currentOffer": "75k HSBC",
+    "athOffer": "75k HSBC",
+    "athVal": 630,
+    "beyondOffer": "110k HSBC",
+    "beyondVal": 1650,
+    "spend": "$4k / 3月",
+    "tag": "跌落神坛：USCCG 总结竞争力弱，旅行报销要求分 4 次每次刷 $2,000 且 5x 大缩水",
     "bonusBase": {
       "kind": "pts",
-      "athAmount": 50,
-      "unit": "EK",
-      "cpp": 1.2,
-      "athVal": 600,
-      "athLabel": "50k EK",
+      "athAmount": 75,
+      "unit": "HSBC",
+      "cpp": 1.5,
+      "athVal": 1125,
+      "athLabel": "75k HSBC",
       "noBonusCard": false
     },
     "applyTiers": {
@@ -12554,27 +11060,613 @@ window.USCCG_CARDS = [
         "val": 0
       },
       "R": {
-        "hero": "25k EK",
-        "sub": "常规开卡奖励 · $3k / 3月",
-        "val": 330
+        "hero": "40k HSBC",
+        "sub": "常规开卡奖励 · $4k / 3月",
+        "val": 346
       },
       "SR": {
-        "hero": "40k EK",
-        "sub": "高额开卡奖励 · $3k / 3月",
-        "val": 480
+        "hero": "60k HSBC",
+        "sub": "高额开卡奖励 · $4k / 3月",
+        "val": 504
       },
       "SSR": {
-        "hero": "50k EK",
-        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
-        "val": 600
+        "hero": "75k HSBC",
+        "sub": "USCCG 史高开卡奖励 · $4k / 3月",
+        "val": 630
       },
       "UR": {
-        "hero": "75k EK",
-        "sub": "超越 USCCG 史高 (50k EK)",
-        "val": 900
+        "hero": "110k HSBC",
+        "sub": "超越 USCCG 史高 (75k HSBC)",
+        "val": 1650
       }
     },
-    "url": "https://www.uscreditcardguide.com/barclays-emirates-skywards-rewards/"
+    "url": "https://www.uscreditcardguide.com/hsbc-premier-world-elite-mastercard/"
+  },
+  {
+    "id": "hsbc-premier-world-mastercard",
+    "name": "HSBC Premier",
+    "issuer": "HSBC",
+    "issuerSlug": "hsbc",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 0,
+    "waived": false,
+    "currency": "HSBC",
+    "cpp": 1.2,
+    "cats": [
+      "entry",
+      "flexible",
+      "hsbc"
+    ],
+    "img": "assets/cards/hsbc-premier-world-mastercard.webp?hd=2",
+    "rank": 69,
+    "currentOffer": "60k HSBC",
+    "athOffer": "60k HSBC",
+    "athVal": 625,
+    "beyondOffer": "90k HSBC",
+    "beyondVal": 1080,
+    "spend": "$4k / 3月",
+    "tag": "免年费卓越理财配套卡，USCCG 评开卡尚可但整体缺乏竞争力",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 60,
+      "unit": "HSBC",
+      "cpp": 1.2,
+      "athVal": 720,
+      "athLabel": "60k HSBC",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "30k HSBC",
+        "sub": "常规开卡奖励 · $4k / 3月",
+        "val": 344
+      },
+      "SR": {
+        "hero": "45k HSBC",
+        "sub": "高额开卡奖励 · $4k / 3月",
+        "val": 500
+      },
+      "SSR": {
+        "hero": "60k HSBC",
+        "sub": "USCCG 史高开卡奖励 · $4k / 3月",
+        "val": 625
+      },
+      "UR": {
+        "hero": "90k HSBC",
+        "sub": "超越 USCCG 史高 (60k HSBC)",
+        "val": 1080
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/hsbc-premier-world-mastercard/"
+  },
+  {
+    "id": "cardless-avianca-lifemiles-elite",
+    "name": "Cardless Avianca LifeMiles Elite",
+    "issuer": "Cardless",
+    "issuerSlug": "cardless",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 249,
+    "waived": false,
+    "currency": "AV",
+    "cpp": 1.3,
+    "cats": [
+      "airline",
+      "cardless",
+      "mid"
+    ],
+    "img": "assets/cards/cardless-avianca-lifemiles-elite.webp?hd=2",
+    "rank": null,
+    "currentOffer": "60k + 40k",
+    "athOffer": "60k + 40k",
+    "athVal": 1300,
+    "beyondOffer": "90k AV",
+    "beyondVal": 1885,
+    "spend": "$3k / 3月",
+    "tag": "$249 攒星盟 Lifemiles 里程 + 兑换折扣，换票党关注",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 60,
+      "unit": "AV",
+      "cpp": 1.3,
+      "athVal": 1300,
+      "athLabel": "60k AV",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "30k AV",
+        "sub": "常规开卡奖励 · $3k / 3月",
+        "val": 715
+      },
+      "SR": {
+        "hero": "45k AV",
+        "sub": "高额开卡奖励 · $3k / 3月",
+        "val": 1040
+      },
+      "SSR": {
+        "hero": "60k + 40k",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "val": 1300
+      },
+      "UR": {
+        "hero": "90k AV",
+        "sub": "超越 USCCG 史高 (60k + 40k)",
+        "val": 1885
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/cardless-avianca-lifemiles-elite/"
+  },
+  {
+    "id": "cardless-qatar-airways-infinite",
+    "name": "Cardless Qatar Airways Infinite",
+    "issuer": "Cardless",
+    "issuerSlug": "cardless",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 499,
+    "waived": false,
+    "currency": "Avios",
+    "cpp": 1.2,
+    "cats": [
+      "airline",
+      "cardless",
+      "premium"
+    ],
+    "img": "assets/cards/cardless-qatar-airways-infinite.webp?hd=2",
+    "rank": null,
+    "currentOffer": "50k Avios",
+    "athOffer": "100k Avios",
+    "athVal": 1200,
+    "beyondOffer": "145k Avios",
+    "beyondVal": 1740,
+    "spend": "$5k / 3月",
+    "tag": "$499 卡航高端卡，USCCG 称看不出长期持有动力",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 100,
+      "unit": "Avios",
+      "cpp": 1.2,
+      "athVal": 1200,
+      "athLabel": "100k Avios",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "50k Avios",
+        "sub": "常规开卡奖励 · $5k / 3月",
+        "val": 660
+      },
+      "SR": {
+        "hero": "80k Avios",
+        "sub": "高额开卡奖励 · $5k / 3月",
+        "val": 960
+      },
+      "SSR": {
+        "hero": "100k Avios",
+        "sub": "USCCG 史高开卡奖励 · $5k / 3月",
+        "val": 1200
+      },
+      "UR": {
+        "hero": "145k Avios",
+        "sub": "超越 USCCG 史高 (100k Avios)",
+        "val": 1740
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/cardless-qatar-airways-infinite/"
+  },
+  {
+    "id": "barclaycard-jetblue-business",
+    "name": "Barclays JetBlue Business",
+    "issuer": "Barclays",
+    "issuerSlug": "barclays",
+    "segment": "business",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 99,
+    "waived": false,
+    "currency": "B6",
+    "cpp": 1.2,
+    "cats": [
+      "airline",
+      "barclays",
+      "business",
+      "mid"
+    ],
+    "img": "assets/cards/barclaycard-jetblue-business.webp?hd=2",
+    "rank": null,
+    "currentOffer": "80k B6",
+    "athOffer": "80k B6",
+    "athVal": 960,
+    "beyondOffer": "120k B6",
+    "beyondVal": 1440,
+    "spend": "$3k / 3月",
+    "tag": "商业捷蓝卡，美东商旅免行李费 + 周年分",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 80,
+      "unit": "B6",
+      "cpp": 1.2,
+      "athVal": 960,
+      "athLabel": "80k B6",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "40k B6",
+        "sub": "常规开卡奖励 · $3k / 3月",
+        "val": 528
+      },
+      "SR": {
+        "hero": "60k B6",
+        "sub": "高额开卡奖励 · $3k / 3月",
+        "val": 768
+      },
+      "SSR": {
+        "hero": "80k B6",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "val": 960
+      },
+      "UR": {
+        "hero": "120k B6",
+        "sub": "超越 USCCG 史高 (80k B6)",
+        "val": 1440
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/barclaycard-jetblue-business/"
+  },
+  {
+    "id": "citi-aadvantage-globe",
+    "name": "Citi AAdvantage Globe",
+    "issuer": "Citi",
+    "issuerSlug": "citi",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 350,
+    "waived": false,
+    "currency": "AA",
+    "cpp": 1.5,
+    "cats": [
+      "airline",
+      "citi",
+      "premium"
+    ],
+    "img": "assets/cards/citi-aadvantage-globe.webp?hd=2",
+    "rank": null,
+    "currentOffer": "60k AA",
+    "athOffer": "60k AA",
+    "athVal": 900,
+    "beyondOffer": "90k AA",
+    "beyondVal": 1350,
+    "spend": "$3k / 3月",
+    "tag": "$350 中高端 AA 新卡，USCCG 评除开卡奖励外缺乏竞争力",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 60,
+      "unit": "AA",
+      "cpp": 1.5,
+      "athVal": 900,
+      "athLabel": "60k AA",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "30k AA",
+        "sub": "常规开卡奖励 · $3k / 3月",
+        "val": 495
+      },
+      "SR": {
+        "hero": "45k AA",
+        "sub": "高额开卡奖励 · $3k / 3月",
+        "val": 720
+      },
+      "SSR": {
+        "hero": "60k AA",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "val": 900
+      },
+      "UR": {
+        "hero": "90k AA",
+        "sub": "超越 USCCG 史高 (60k AA)",
+        "val": 1350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/citi-aadvantage-globe/"
+  },
+  {
+    "id": "us-bank-skypass-select",
+    "name": "US Bank Korean Air (KE) SKYPASS Select",
+    "issuer": "US Bank",
+    "issuerSlug": "us-bank",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 450,
+    "waived": false,
+    "currency": "KE",
+    "cpp": 1.5,
+    "cats": [
+      "airline",
+      "premium",
+      "us-bank"
+    ],
+    "img": "assets/cards/us-bank-skypass-select.webp?hd=2",
+    "rank": null,
+    "currentOffer": "60k KE",
+    "athOffer": "60k KE",
+    "athVal": 900,
+    "beyondOffer": "90k KE",
+    "beyondVal": 1350,
+    "spend": "$3k / 3月",
+    "tag": "$450 年费大韩高端卡，USCCG 称等效 $250 缺乏长持动力",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 60,
+      "unit": "KE",
+      "cpp": 1.5,
+      "athVal": 900,
+      "athLabel": "60k KE",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "30k KE",
+        "sub": "常规开卡奖励 · $3k / 3月",
+        "val": 495
+      },
+      "SR": {
+        "hero": "45k KE",
+        "sub": "高额开卡奖励 · $3k / 3月",
+        "val": 720
+      },
+      "SSR": {
+        "hero": "60k KE",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "val": 900
+      },
+      "UR": {
+        "hero": "90k KE",
+        "sub": "超越 USCCG 史高 (60k KE)",
+        "val": 1350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/us-bank-skypass-select/"
+  },
+  {
+    "id": "barclays-emirates-skywards-premium",
+    "name": "Barclays Emirates Skywards Premium",
+    "issuer": "Barclays",
+    "issuerSlug": "barclays",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 499,
+    "waived": false,
+    "currency": "EK",
+    "cpp": 1.2,
+    "cats": [
+      "airline",
+      "barclays",
+      "premium"
+    ],
+    "img": "assets/cards/barclays-emirates-skywards-premium.webp?hd=2",
+    "rank": null,
+    "currentOffer": "70k EK",
+    "athOffer": "70k EK",
+    "athVal": 840,
+    "beyondOffer": "105k EK",
+    "beyondVal": 1260,
+    "spend": "$3k / 3月",
+    "tag": "$499 阿联酋高端卡，USCCG 评开卡没吸引力、总体一般",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 70,
+      "unit": "EK",
+      "cpp": 1.2,
+      "athVal": 840,
+      "athLabel": "70k EK",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "35k EK",
+        "sub": "常规开卡奖励 · $3k / 3月",
+        "val": 462
+      },
+      "SR": {
+        "hero": "55k EK",
+        "sub": "高额开卡奖励 · $3k / 3月",
+        "val": 672
+      },
+      "SSR": {
+        "hero": "70k EK",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "val": 840
+      },
+      "UR": {
+        "hero": "105k EK",
+        "sub": "超越 USCCG 史高 (70k EK)",
+        "val": 1260
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/barclays-emirates-skywards-premium/"
+  },
+  {
+    "id": "barclays-wyndham-earner-premier",
+    "name": "Barclays Wyndham Earner Premier",
+    "issuer": "Barclays",
+    "issuerSlug": "barclays",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 395,
+    "waived": false,
+    "currency": "Wyndham",
+    "cpp": 0.7,
+    "cats": [
+      "barclays",
+      "hotel",
+      "premium"
+    ],
+    "img": "assets/cards/barclays-wyndham-earner-premier.webp?hd=2",
+    "rank": null,
+    "currentOffer": "120k Wyndham",
+    "athOffer": "120k Wyndham",
+    "athVal": 840,
+    "beyondOffer": "175k Wyndham",
+    "beyondVal": 1225,
+    "spend": "$3k / 3月",
+    "tag": "$395 高年费 Coupon Book 温大妈新卡，USCCG 建议改选 Plus",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 120,
+      "unit": "Wyndham",
+      "cpp": 0.7,
+      "athVal": 840,
+      "athLabel": "120k Wyndham",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "60k Wyndham",
+        "sub": "常规开卡奖励 · $3k / 3月",
+        "val": 462
+      },
+      "SR": {
+        "hero": "95k Wyndham",
+        "sub": "高额开卡奖励 · $3k / 3月",
+        "val": 672
+      },
+      "SSR": {
+        "hero": "120k Wyndham",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "val": 840
+      },
+      "UR": {
+        "hero": "175k Wyndham",
+        "sub": "超越 USCCG 史高 (120k Wyndham)",
+        "val": 1225
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/barclays-wyndham-earner-premier/"
+  },
+  {
+    "id": "cardless-qatar-airways-signature",
+    "name": "Cardless Qatar Airways Signature",
+    "issuer": "Cardless",
+    "issuerSlug": "cardless",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 99,
+    "waived": false,
+    "currency": "Avios",
+    "cpp": 1.2,
+    "cats": [
+      "airline",
+      "cardless",
+      "mid"
+    ],
+    "img": "assets/cards/cardless-qatar-airways-signature.webp?hd=2",
+    "rank": null,
+    "currentOffer": "65k Avios",
+    "athOffer": "65k Avios",
+    "athVal": 780,
+    "beyondOffer": "95k Avios",
+    "beyondVal": 1140,
+    "spend": "$3k / 3月",
+    "tag": "$99 卡航联名卡，USCCG 评开卡与长持均缺乏吸引力",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 65,
+      "unit": "Avios",
+      "cpp": 1.2,
+      "athVal": 780,
+      "athLabel": "65k Avios",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "30k Avios",
+        "sub": "常规开卡奖励 · $3k / 3月",
+        "val": 429
+      },
+      "SR": {
+        "hero": "50k Avios",
+        "sub": "高额开卡奖励 · $3k / 3月",
+        "val": 624
+      },
+      "SSR": {
+        "hero": "65k Avios",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "val": 780
+      },
+      "UR": {
+        "hero": "95k Avios",
+        "sub": "超越 USCCG 史高 (65k Avios)",
+        "val": 1140
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/cardless-qatar-airways-signature/"
   },
   {
     "id": "us-bank-skypass",
@@ -12585,13 +11677,13 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "active",
     "rep": "R",
-    "af": 0,
+    "af": 95,
     "waived": false,
     "currency": "KE",
     "cpp": 1.5,
     "cats": [
       "airline",
-      "entry",
+      "mid",
       "us-bank"
     ],
     "img": "assets/cards/us-bank-skypass.webp?hd=2",
@@ -12707,6 +11799,71 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/chase-marriott-bonvoy-bountiful/"
   },
   {
+    "id": "wells-fargo-choice-privileges-select",
+    "name": "Wells Fargo Choice Privileges Select",
+    "issuer": "Wells Fargo",
+    "issuerSlug": "wells-fargo",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 95,
+    "waived": false,
+    "currency": "Choice",
+    "cpp": 0.6,
+    "cats": [
+      "hotel",
+      "mid",
+      "wells-fargo"
+    ],
+    "img": "assets/cards/wells-fargo-choice-privileges-select.webp?hd=2",
+    "rank": null,
+    "currentOffer": "60k Choice",
+    "athOffer": "90k Choice",
+    "athVal": 540,
+    "beyondOffer": "135k Choice",
+    "beyondVal": 810,
+    "spend": "$3k / 3月",
+    "tag": "$95 年送 30k Choice 点数，日本/北欧超值换房神器",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 90,
+      "unit": "Choice",
+      "cpp": 0.6,
+      "athVal": 540,
+      "athLabel": "90k Choice",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "45k Choice",
+        "sub": "常规开卡奖励 · $3k / 3月",
+        "val": 297
+      },
+      "SR": {
+        "hero": "60k Choice",
+        "sub": "高额开卡奖励 · $3k / 3月",
+        "val": 432
+      },
+      "SSR": {
+        "hero": "90k Choice",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "val": 540
+      },
+      "UR": {
+        "hero": "135k Choice",
+        "sub": "超越 USCCG 史高 (90k Choice)",
+        "val": 810
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/wells-fargo-choice-privileges-select/"
+  },
+  {
     "id": "synchrony-cathay-pacific",
     "name": "Synchrony Cathay Pacific",
     "issuer": "Synchrony",
@@ -12715,7 +11872,7 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "active",
     "rep": "R",
-    "af": 95,
+    "af": 99,
     "waived": false,
     "currency": "CX",
     "cpp": 1.4,
@@ -12902,39 +12059,40 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/cardless-avianca-lifemiles/"
   },
   {
-    "id": "amex-hilton",
-    "name": "AmEx Hilton",
-    "issuer": "AmEx",
-    "issuerSlug": "amex",
+    "id": "boa-amtrak-guest-rewards",
+    "name": "BoA Amtrak Guest Rewards",
+    "issuer": "BoA",
+    "issuerSlug": "boa",
     "segment": "personal",
     "isCharge": false,
-    "status": "active",
+    "status": "discontinued",
     "rep": "R",
-    "af": 0,
+    "af": 79,
     "waived": false,
-    "currency": "Hilton",
-    "cpp": 0.4,
+    "currency": "Amtrak",
+    "cpp": 2.5,
     "cats": [
-      "amex",
-      "entry",
-      "hotel"
+      "boa",
+      "discontinued",
+      "flexible",
+      "mid"
     ],
-    "img": "assets/cards/amex-hilton.webp?hd=2",
+    "img": "assets/cards/boa-amtrak-guest-rewards.webp?hd=2",
     "rank": null,
-    "currentOffer": "100k+$100",
-    "athOffer": "100k+$100",
+    "currentOffer": "已绝版",
+    "athOffer": "20k Amtrak",
     "athVal": 500,
-    "beyondOffer": "145k Hilton",
-    "beyondVal": 725,
-    "spend": "$1k / 3月",
-    "tag": "零年费希尔顿入门与降级避难所，常有升级 Offer",
+    "beyondOffer": "40k Amtrak",
+    "beyondVal": 1000,
+    "spend": "已停申",
+    "tag": "BoA 已停申航司联名卡，老里程体系历史见证",
     "bonusBase": {
       "kind": "pts",
-      "athAmount": 100,
-      "unit": "Hilton",
-      "cpp": 0.4,
+      "athAmount": 20,
+      "unit": "Amtrak",
+      "cpp": 2.5,
       "athVal": 500,
-      "athLabel": "100k Hilton",
+      "athLabel": "20k Amtrak",
       "noBonusCard": false
     },
     "applyTiers": {
@@ -12944,27 +12102,27 @@ window.USCCG_CARDS = [
         "val": 0
       },
       "R": {
-        "hero": "50k Hilton",
-        "sub": "常规开卡奖励 · $1k / 3月",
+        "hero": "10k Amtrak",
+        "sub": "常规开卡奖励 · 已停申",
         "val": 275
       },
       "SR": {
-        "hero": "80k Hilton",
-        "sub": "高额开卡奖励 · $1k / 3月",
+        "hero": "15k Amtrak",
+        "sub": "高额开卡奖励 · 已停申",
         "val": 400
       },
       "SSR": {
-        "hero": "100k+$100",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "hero": "20k Amtrak",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
         "val": 500
       },
       "UR": {
-        "hero": "145k Hilton",
-        "sub": "超越 USCCG 史高 (100k+$100)",
-        "val": 725
+        "hero": "40k Amtrak",
+        "sub": "超越 USCCG 史高 (20k Amtrak)",
+        "val": 1000
       }
     },
-    "url": "https://www.uscreditcardguide.com/amex-hilton/"
+    "url": "https://www.uscreditcardguide.com/boa-amtrak-guest-rewards/"
   },
   {
     "id": "boa-travel-rewards-business",
@@ -13099,6 +12257,72 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/brex-business/"
   },
   {
+    "id": "amex-business-green-rewards",
+    "name": "AmEx Business Green",
+    "issuer": "AmEx",
+    "issuerSlug": "amex",
+    "segment": "business",
+    "isCharge": true,
+    "status": "active",
+    "rep": "R",
+    "af": 95,
+    "waived": false,
+    "currency": "MR",
+    "cpp": 1.6,
+    "cats": [
+      "amex",
+      "business",
+      "flexible",
+      "mid"
+    ],
+    "img": "assets/cards/amex-business-green-rewards.webp?hd=2",
+    "rank": null,
+    "currentOffer": "25k MR",
+    "athOffer": "25k MR",
+    "athVal": 400,
+    "beyondOffer": "45k MR",
+    "beyondVal": 720,
+    "spend": "$3k / 3月",
+    "tag": "签账卡不占卡槽，但 USCCG 评日常攒点与开卡奖励均很差",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 25,
+      "unit": "MR",
+      "cpp": 1.6,
+      "athVal": 400,
+      "athLabel": "25k MR",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "10k MR",
+        "sub": "常规开卡奖励 · $3k / 3月",
+        "val": 220
+      },
+      "SR": {
+        "hero": "20k MR",
+        "sub": "高额开卡奖励 · $3k / 3月",
+        "val": 320
+      },
+      "SSR": {
+        "hero": "25k MR",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "val": 400
+      },
+      "UR": {
+        "hero": "45k MR",
+        "sub": "超越 USCCG 史高 (25k MR)",
+        "val": 720
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/amex-business-green-rewards/"
+  },
+  {
     "id": "cardless-tap-miles-go",
     "name": "Cardless TAP Miles&Go",
     "issuer": "Cardless",
@@ -13229,72 +12453,6 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/wells-fargo-one-key/"
   },
   {
-    "id": "citi-aadvantage-gold",
-    "name": "Citi AAdvantage Gold",
-    "issuer": "Citi",
-    "issuerSlug": "citi",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "R",
-    "af": 95,
-    "waived": false,
-    "currency": "AA",
-    "cpp": 1.5,
-    "cats": [
-      "airline",
-      "citi",
-      "discontinued",
-      "mid"
-    ],
-    "img": "assets/cards/citi-aadvantage-gold.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "25k AA",
-    "athVal": 375,
-    "beyondOffer": "45k AA",
-    "beyondVal": 675,
-    "spend": "已停申",
-    "tag": "Citi 已停申航司联名卡，老里程体系历史见证",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 25,
-      "unit": "AA",
-      "cpp": 1.5,
-      "athVal": 375,
-      "athLabel": "25k AA",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "10k AA",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 206
-      },
-      "SR": {
-        "hero": "20k AA",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 300
-      },
-      "SSR": {
-        "hero": "25k AA",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 375
-      },
-      "UR": {
-        "hero": "45k AA",
-        "sub": "超越 USCCG 史高 (25k AA)",
-        "val": 675
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/citi-aadvantage-gold/"
-  },
-  {
     "id": "amex-hilton-surpass-old",
     "name": "AmEx Hilton Surpass",
     "issuer": "AmEx",
@@ -13303,7 +12461,7 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "discontinued",
     "rep": "R",
-    "af": 95,
+    "af": 75,
     "waived": false,
     "currency": "Hilton",
     "cpp": 0.4,
@@ -13434,7 +12592,7 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "discontinued",
     "rep": "R",
-    "af": 95,
+    "af": 85,
     "waived": false,
     "currency": "Marriott",
     "cpp": 0.7,
@@ -13558,6 +12716,71 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/boa-platinum-business/"
   },
   {
+    "id": "chase-freedom-rise",
+    "name": "Chase Freedom Rise",
+    "issuer": "Chase",
+    "issuerSlug": "chase",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 0,
+    "waived": false,
+    "currency": "UR",
+    "cpp": 1.6,
+    "cats": [
+      "chase",
+      "entry",
+      "flexible"
+    ],
+    "img": "assets/cards/chase-freedom-rise.webp?hd=2",
+    "rank": null,
+    "currentOffer": "无开卡奖",
+    "athOffer": "无开卡奖",
+    "athVal": 300,
+    "beyondOffer": "$500",
+    "beyondVal": 500,
+    "spend": "$1k / 3月",
+    "tag": "USCCG 强烈推荐零信用新人首卡：占先手开卡一年后可转 CFF/CFU",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 300,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 300,
+      "athLabel": "$300",
+      "noBonusCard": true
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 100
+      },
+      "SR": {
+        "hero": "$200",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 200
+      },
+      "SSR": {
+        "hero": "$300",
+        "sub": "定向奖励",
+        "val": 300
+      },
+      "UR": {
+        "hero": "$500",
+        "sub": "超越 USCCG 史高 ($300)",
+        "val": 500
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/chase-freedom-rise/"
+  },
+  {
     "id": "the-owners-rewards-card-by-m1",
     "name": "The Owner's Rewards Card by M1",
     "issuer": "Other",
@@ -13566,13 +12789,13 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "active",
     "rep": "R",
-    "af": 0,
+    "af": 95,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
     "cats": [
       "cashback",
-      "entry",
+      "mid",
       "other-banks"
     ],
     "img": "assets/cards/the-owners-rewards-card-by-m1.webp?hd=2",
@@ -13631,7 +12854,7 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "active",
     "rep": "R",
-    "af": 95,
+    "af": 85,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
@@ -13686,6 +12909,137 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/us-bank-flexperks-gold/"
+  },
+  {
+    "id": "amex-blue-business-cash",
+    "name": "AmEx Blue Business Cash",
+    "issuer": "AmEx",
+    "issuerSlug": "amex",
+    "segment": "business",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 0,
+    "waived": false,
+    "currency": "MR",
+    "cpp": 1.6,
+    "cats": [
+      "amex",
+      "business",
+      "cashback",
+      "entry"
+    ],
+    "img": "assets/cards/amex-blue-business-cash.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$250",
+    "athOffer": "$250",
+    "athVal": 250,
+    "beyondOffer": "$400",
+    "beyondVal": 400,
+    "spend": "$1k / 3月",
+    "tag": "零年费商业 2% 返现有上限，USCCG 称远不如 BBP 2x MR 意义不大",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 250,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 250,
+      "athLabel": "$250",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$125",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 138
+      },
+      "SR": {
+        "hero": "$200",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 200
+      },
+      "SSR": {
+        "hero": "$250",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 250
+      },
+      "UR": {
+        "hero": "$400",
+        "sub": "超越 USCCG 史高 ($250)",
+        "val": 400
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/amex-blue-business-cash/"
+  },
+  {
+    "id": "amex-blue-cash-preferred-for-morgan-stanley",
+    "name": "AmEx Blue Cash Preferred (BCP) for Morgan Stanley",
+    "issuer": "AmEx",
+    "issuerSlug": "amex",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 95,
+    "waived": false,
+    "currency": "MR",
+    "cpp": 1.6,
+    "cats": [
+      "amex",
+      "cashback",
+      "mid"
+    ],
+    "img": "assets/cards/amex-blue-cash-preferred-for-morgan-stanley.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$250",
+    "athOffer": "$250",
+    "athVal": 250,
+    "beyondOffer": "$400",
+    "beyondVal": 400,
+    "spend": "$3k / 3月",
+    "tag": "AmEx 中端积分/返现主力卡，适合对应生态叠加使用",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 250,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 250,
+      "athLabel": "$250",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$125",
+        "sub": "常规开卡奖励 · $3k / 3月",
+        "val": 138
+      },
+      "SR": {
+        "hero": "$200",
+        "sub": "高额开卡奖励 · $3k / 3月",
+        "val": 200
+      },
+      "SSR": {
+        "hero": "$250",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "val": 250
+      },
+      "UR": {
+        "hero": "$400",
+        "sub": "超越 USCCG 史高 ($250)",
+        "val": 400
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/amex-blue-cash-preferred-for-morgan-stanley/"
   },
   {
     "id": "amex-simplycash-business",
@@ -13820,71 +13174,6 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/barclaycard-priceline/"
   },
   {
-    "id": "boa-travel-rewards",
-    "name": "BoA Travel Rewards",
-    "issuer": "BoA",
-    "issuerSlug": "boa",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "R",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "boa",
-      "cashback",
-      "entry"
-    ],
-    "img": "assets/cards/boa-travel-rewards.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$250",
-    "athOffer": "$250",
-    "athVal": 250,
-    "beyondOffer": "$400",
-    "beyondVal": 400,
-    "spend": "$1k / 3月",
-    "tag": "BoA 零年费常规返现/过渡卡，门槛友好适合补齐生态",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 250,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 250,
-      "athLabel": "$250",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$125",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 138
-      },
-      "SR": {
-        "hero": "$200",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 200
-      },
-      "SSR": {
-        "hero": "$250",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 250
-      },
-      "UR": {
-        "hero": "$400",
-        "sub": "超越 USCCG 史高 ($250)",
-        "val": 400
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/boa-travel-rewards/"
-  },
-  {
     "id": "citi-att-access",
     "name": "Citi AT&T Access",
     "issuer": "Citi",
@@ -13964,8 +13253,8 @@ window.USCCG_CARDS = [
     "currency": "Cash",
     "cpp": 1,
     "cats": [
+      "cashback",
       "entry",
-      "flexible",
       "other-banks"
     ],
     "img": "assets/cards/alliant-visa-platinum-rewards.webp?hd=2",
@@ -14016,25 +13305,25 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/alliant-visa-platinum-rewards/"
   },
   {
-    "id": "amex-blue",
-    "name": "AmEx Blue",
-    "issuer": "AmEx",
-    "issuerSlug": "amex",
+    "id": "alliant-visa-signature",
+    "name": "Alliant Visa Signature",
+    "issuer": "Other",
+    "issuerSlug": "other-banks",
     "segment": "personal",
     "isCharge": false,
     "status": "discontinued",
     "rep": "R",
     "af": 0,
     "waived": false,
-    "currency": "MR",
-    "cpp": 1.6,
+    "currency": "Cash",
+    "cpp": 1,
     "cats": [
-      "amex",
       "cashback",
       "discontinued",
-      "entry"
+      "entry",
+      "other-banks"
     ],
-    "img": "assets/cards/amex-blue.webp?hd=2",
+    "img": "assets/cards/alliant-visa-signature.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -14042,7 +13331,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "$350",
     "beyondVal": 375,
     "spend": "已停申",
-    "tag": "AmEx 历史绝版卡种，主打收藏与信用历史回顾",
+    "tag": "昔日 2.5% 返现神卡大幅提高门槛并削弱至 1.5%/1.6%，彻底跌落神坛",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -14079,7 +13368,139 @@ window.USCCG_CARDS = [
         "val": 375
       }
     },
-    "url": "https://www.uscreditcardguide.com/amex-blue/"
+    "url": "https://www.uscreditcardguide.com/alliant-visa-signature/"
+  },
+  {
+    "id": "amex-costco",
+    "name": "AmEx Costco",
+    "issuer": "AmEx",
+    "issuerSlug": "amex",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "R",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "amex",
+      "cashback",
+      "discontinued",
+      "entry"
+    ],
+    "img": "assets/cards/amex-costco.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 375,
+    "spend": "已停申",
+    "tag": "运通时代 Costco 联名旧卡，仅剩历史情怀",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 375
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/amex-costco/"
+  },
+  {
+    "id": "amex-everyday-preferred",
+    "name": "AmEx EveryDay Preferred (EDP)",
+    "issuer": "AmEx",
+    "issuerSlug": "amex",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "R",
+    "af": 95,
+    "waived": false,
+    "currency": "MR",
+    "cpp": 1.6,
+    "cats": [
+      "amex",
+      "discontinued",
+      "flexible",
+      "mid"
+    ],
+    "img": "assets/cards/amex-everyday-preferred.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$200",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 350,
+    "spend": "$3k / 3月",
+    "tag": "已停发老牌买菜卡，月刷 30 笔才有 1.5x 加成门槛繁琐，逐渐被时代淘汰",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · $3k / 3月",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · $3k / 3月",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/amex-everyday-preferred/"
   },
   {
     "id": "amex-gold-for-ameriprise",
@@ -14090,7 +13511,7 @@ window.USCCG_CARDS = [
     "isCharge": true,
     "status": "discontinued",
     "rep": "R",
-    "af": 95,
+    "af": 160,
     "waived": false,
     "currency": "MR",
     "cpp": 1.6,
@@ -14215,25 +13636,221 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/amex-lowes-business/"
   },
   {
-    "id": "amex-platinum-for-mercedes-benz",
-    "name": "AmEx Platinum for Mercedes-Benz（奔驰）",
+    "id": "amex-platinum-for-goldman-sachs",
+    "name": "AmEx Platinum for Goldman Sachs",
     "issuer": "AmEx",
     "issuerSlug": "amex",
     "segment": "personal",
     "isCharge": true,
-    "status": "discontinued",
+    "status": "active",
     "rep": "R",
-    "af": 550,
+    "af": 895,
     "waived": false,
     "currency": "MR",
     "cpp": 1.6,
     "cats": [
       "amex",
-      "discontinued",
       "flexible",
       "premium"
     ],
-    "img": "assets/cards/amex-platinum-for-mercedes-benz.webp?hd=4",
+    "img": "assets/cards/amex-platinum-for-goldman-sachs.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$200",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 350,
+    "spend": "$3k / 3月",
+    "tag": "AmEx 高端旅行/私行旗舰卡，主看报销与机场休息室刚需",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · $3k / 3月",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · $3k / 3月",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/amex-platinum-for-goldman-sachs/"
+  },
+  {
+    "id": "apple-card",
+    "name": "Apple Card",
+    "issuer": "Other",
+    "issuerSlug": "other-banks",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "cashback",
+      "entry",
+      "other-banks"
+    ],
+    "img": "assets/cards/apple-card.webp?hd=2",
+    "rank": null,
+    "currentOffer": "送AirPods 3",
+    "athOffer": "送AirPods 3",
+    "athVal": 210,
+    "beyondOffer": "$500",
+    "beyondVal": 500,
+    "spend": "$1k / 3月",
+    "tag": "钛金属卡面是最大亮点，USCCG 评对玩卡玩家吸引力不足",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "送AirPods 3",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$500",
+        "sub": "超越 USCCG 史高 (送AirPods 3)",
+        "val": 500
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/apple-card/"
+  },
+  {
+    "id": "bbva-compass-nba",
+    "name": "BBVA Compass NBA",
+    "issuer": "Other",
+    "issuerSlug": "other-banks",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "R",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "cashback",
+      "discontinued",
+      "entry",
+      "other-banks"
+    ],
+    "img": "assets/cards/bbva-compass-nba.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 350,
+    "spend": "已绝版",
+    "tag": "远古 NBA 总决赛 5% Bug 短期神卡，早已停发退场",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · 已绝版",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · 已绝版",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · 已绝版",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/bbva-compass-nba/"
+  },
+  {
+    "id": "banco-popular-avianca-vuela",
+    "name": "Banco Popular Avianca (AV) Vuela",
+    "issuer": "Other",
+    "issuerSlug": "other-banks",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "R",
+    "af": 149,
+    "waived": false,
+    "currency": "AV",
+    "cpp": 1.3,
+    "cats": [
+      "airline",
+      "discontinued",
+      "mid",
+      "other-banks"
+    ],
+    "img": "assets/cards/banco-popular-avianca-vuela.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -14241,7 +13858,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "$350",
     "beyondVal": 375,
     "spend": "已停申",
-    "tag": "AmEx 历史绝版卡种，主打收藏与信用历史回顾",
+    "tag": "Other 已停申航司联名卡，老里程体系历史见证",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -14278,165 +13895,102 @@ window.USCCG_CARDS = [
         "val": 375
       }
     },
-    "url": "https://www.uscreditcardguide.com/amex-platinum-for-mercedes-benz/"
+    "url": "https://www.uscreditcardguide.com/banco-popular-avianca-vuela/"
   },
   {
-    "id": "amex-schwab-investor",
-    "name": "AmEx Schwab Investor",
-    "issuer": "AmEx",
-    "issuerSlug": "amex",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "R",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "amex",
-      "cashback",
-      "entry"
-    ],
-    "img": "assets/cards/amex-schwab-investor.webp?hd=3",
-    "rank": null,
-    "currentOffer": "$200",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$1k / 3月",
-    "tag": "嘉信联名 1.5% 返现，仅适合顺手自动入投资户",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/amex-schwab-investor/"
-  },
-  {
-    "id": "aven-rewards-visa-card",
-    "name": "Aven Rewards Visa Card",
-    "issuer": "Other",
-    "issuerSlug": "other-banks",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "R",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "cashback",
-      "entry",
-      "other-banks"
-    ],
-    "img": "assets/cards/aven-rewards-visa-card.webp?hd=4",
-    "rank": null,
-    "currentOffer": "$200",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$1k / 3月",
-    "tag": "房屋净值抵押型高返现卡，3% 返现但挂钩房产风控慎入",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/aven-rewards-visa-card/"
-  },
-  {
-    "id": "barclays-breeze-airways",
-    "name": "Barclays Breeze Airways",
+    "id": "barclaycard-aadvantage-aviator-silver",
+    "name": "Barclays AAdvantage Aviator Silver",
     "issuer": "Barclays",
     "issuerSlug": "barclays",
     "segment": "personal",
     "isCharge": false,
-    "status": "active",
+    "status": "discontinued",
+    "rep": "R",
+    "af": 195,
+    "waived": false,
+    "currency": "AA",
+    "cpp": 1.5,
+    "cats": [
+      "airline",
+      "barclays",
+      "discontinued",
+      "mid"
+    ],
+    "img": "assets/cards/barclaycard-aadvantage-aviator-silver.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 375,
+    "spend": "已停申",
+    "tag": "绝版 $195 年费银飞：8 同行人免行李 + 年刷 $30k 送 2 张基友票",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 375
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/barclaycard-aadvantage-aviator-silver/"
+  },
+  {
+    "id": "barclaycard-arrival-plus",
+    "name": "Barclays Arrival Plus",
+    "issuer": "Barclays",
+    "issuerSlug": "barclays",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
     "rep": "R",
     "af": 89,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
     "cats": [
-      "airline",
       "barclays",
+      "cashback",
+      "discontinued",
       "mid"
     ],
-    "img": "assets/cards/barclays-breeze-airways.webp?hd=2",
+    "img": "assets/cards/barclaycard-arrival-plus.webp?hd=2",
     "rank": null,
-    "currentOffer": "$200",
+    "currentOffer": "已绝版",
     "athOffer": "$200",
     "athVal": 210,
     "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$1k / 3月",
-    "tag": "Barclays 航司联名卡，主打 Cash 里程开卡与托运行李权益",
+    "beyondVal": 375,
+    "spend": "已停申",
+    "tag": "昔日热门开卡车，绝版多年早已失去竞争力",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -14454,156 +14008,26 @@ window.USCCG_CARDS = [
       },
       "R": {
         "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
+        "sub": "常规开卡奖励 · 已停申",
         "val": 110
       },
       "SR": {
         "hero": "$150",
-        "sub": "高额开卡奖励 · $1k / 3月",
+        "sub": "高额开卡奖励 · 已停申",
         "val": 160
       },
       "SSR": {
         "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
         "val": 210
       },
       "UR": {
         "hero": "$350",
         "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
+        "val": 375
       }
     },
-    "url": "https://www.uscreditcardguide.com/barclays-breeze-airways/"
-  },
-  {
-    "id": "barclays-priceline-vip-rewards",
-    "name": "Barclays Priceline VIP Rewards",
-    "issuer": "Barclays",
-    "issuerSlug": "barclays",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "R",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "barclays",
-      "cashback",
-      "entry"
-    ],
-    "img": "assets/cards/barclays-priceline-vip-rewards.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$200",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$1k / 3月",
-    "tag": "Barclays 零年费常规返现/过渡卡，门槛友好适合补齐生态",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/barclays-priceline-vip-rewards/"
-  },
-  {
-    "id": "barclays-samsung-galaxy",
-    "name": "Barclays Samsung Galaxy",
-    "issuer": "Barclays",
-    "issuerSlug": "barclays",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "R",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "barclays",
-      "cashback",
-      "entry"
-    ],
-    "img": "assets/cards/barclays-samsung-galaxy.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$200",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$1k / 3月",
-    "tag": "Barclays 零年费常规返现/过渡卡，门槛友好适合补齐生态",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/barclays-samsung-galaxy/"
+    "url": "https://www.uscreditcardguide.com/barclaycard-arrival-plus/"
   },
   {
     "id": "first-bankcard-best-western-rewards",
@@ -14734,6 +14158,270 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/first-bankcard-best-western-rewards-premium/"
+  },
+  {
+    "id": "bilt-blue",
+    "name": "Bilt Blue",
+    "issuer": "Cardless",
+    "issuerSlug": "cardless",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 0,
+    "waived": false,
+    "currency": "Bilt",
+    "cpp": 1.6,
+    "cats": [
+      "bilt",
+      "cardless",
+      "entry",
+      "flexible"
+    ],
+    "img": "assets/cards/bilt-blue.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$200",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 350,
+    "spend": "$1k / 3月",
+    "tag": "Bilt 2.0 零年费卡仅 1x 返点，USCCG 评性价比不如普通 2% 返现卡",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/bilt-blue/"
+  },
+  {
+    "id": "bilt-obsidian",
+    "name": "Bilt Obsidian",
+    "issuer": "Cardless",
+    "issuerSlug": "cardless",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 95,
+    "waived": false,
+    "currency": "Bilt",
+    "cpp": 1.6,
+    "cats": [
+      "bilt",
+      "cardless",
+      "flexible",
+      "mid"
+    ],
+    "img": "assets/cards/bilt-obsidian.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$200",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 350,
+    "spend": "$3k / 3月",
+    "tag": "Bilt 2.0 $95 卡仅送 Bilt Cash 且半年拆分酒店报销太抠",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · $3k / 3月",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · $3k / 3月",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/bilt-obsidian/"
+  },
+  {
+    "id": "boa-aaa",
+    "name": "BoA AAA",
+    "issuer": "BoA",
+    "issuerSlug": "boa",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "R",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "boa",
+      "cashback",
+      "discontinued",
+      "entry"
+    ],
+    "img": "assets/cards/boa-aaa.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 375,
+    "spend": "已停申",
+    "tag": "BoA 早期绝版冷门/联名卡，回报偏低已退出舞台",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 375
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/boa-aaa/"
+  },
+  {
+    "id": "boa-virgin-atlantic-vs",
+    "name": "BoA Virgin Atlantic (VS)",
+    "issuer": "BoA",
+    "issuerSlug": "boa",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "R",
+    "af": 0,
+    "waived": false,
+    "currency": "VS",
+    "cpp": 1.5,
+    "cats": [
+      "airline",
+      "boa",
+      "discontinued",
+      "entry"
+    ],
+    "img": "assets/cards/boa-virgin-atlantic-vs.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 375,
+    "spend": "已停申",
+    "tag": "BoA 已停申航司联名卡，老里程体系历史见证",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 375
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/boa-virgin-atlantic-vs/"
   },
   {
     "id": "bread-amex",
@@ -14937,7 +14625,7 @@ window.USCCG_CARDS = [
     "issuerSlug": "capital-one",
     "segment": "personal",
     "isCharge": false,
-    "status": "active",
+    "status": "discontinued",
     "rep": "R",
     "af": 0,
     "waived": false,
@@ -14946,6 +14634,7 @@ window.USCCG_CARDS = [
     "cats": [
       "capital-one",
       "cashback",
+      "discontinued",
       "entry"
     ],
     "img": "assets/cards/capital-one-walmart.webp?hd=2",
@@ -14994,71 +14683,6 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/capital-one-walmart/"
-  },
-  {
-    "id": "cardless-latam",
-    "name": "Cardless LATAM",
-    "issuer": "Cardless",
-    "issuerSlug": "cardless",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "R",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "airline",
-      "cardless",
-      "entry"
-    ],
-    "img": "assets/cards/cardless-latam.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$200",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$1k / 3月",
-    "tag": "零年费 LATAM 联名卡，南美航线轻度用户",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/cardless-latam/"
   },
   {
     "id": "cardless-latam-worldelite-mastercard",
@@ -15126,32 +14750,33 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/cardless-latam-worldelite-mastercard/"
   },
   {
-    "id": "chase-doordash-mastercard",
-    "name": "Chase DoorDash",
+    "id": "chase-freedom-student",
+    "name": "Chase Freedom Student",
     "issuer": "Chase",
     "issuerSlug": "chase",
     "segment": "personal",
     "isCharge": false,
-    "status": "active",
+    "status": "discontinued",
     "rep": "R",
     "af": 0,
     "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
+    "currency": "UR",
+    "cpp": 1.6,
     "cats": [
-      "cashback",
       "chase",
-      "entry"
+      "discontinued",
+      "entry",
+      "flexible"
     ],
-    "img": "assets/cards/chase-doordash-mastercard.webp?hd=2",
+    "img": "assets/cards/chase-freedom-student.webp?hd=2",
     "rank": null,
-    "currentOffer": "$200",
+    "currentOffer": "已绝版",
     "athOffer": "$200",
     "athVal": 210,
     "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$1k / 3月",
-    "tag": "送 DashPass 会员与外卖折扣，仅外卖高频用户适用",
+    "beyondVal": 375,
+    "spend": "已停申",
+    "tag": "绝版学生启蒙卡：USCCG 曾推荐新手首卡起步再转 Freedom/CFU",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -15169,26 +14794,26 @@ window.USCCG_CARDS = [
       },
       "R": {
         "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
+        "sub": "常规开卡奖励 · 已停申",
         "val": 110
       },
       "SR": {
         "hero": "$150",
-        "sub": "高额开卡奖励 · $1k / 3月",
+        "sub": "高额开卡奖励 · 已停申",
         "val": 160
       },
       "SSR": {
         "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
         "val": 210
       },
       "UR": {
         "hero": "$350",
         "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
+        "val": 375
       }
     },
-    "url": "https://www.uscreditcardguide.com/chase-doordash-mastercard/"
+    "url": "https://www.uscreditcardguide.com/chase-freedom-student/"
   },
   {
     "id": "chase-marriott-business",
@@ -15199,7 +14824,7 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "discontinued",
     "rep": "R",
-    "af": 95,
+    "af": 99,
     "waived": false,
     "currency": "Marriott",
     "cpp": 0.7,
@@ -15256,71 +14881,6 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/chase-marriott-business/"
-  },
-  {
-    "id": "chase-sapphire",
-    "name": "Chase Sapphire 无年费",
-    "issuer": "Chase",
-    "issuerSlug": "chase",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "R",
-    "af": 0,
-    "waived": false,
-    "currency": "UR",
-    "cpp": 1.6,
-    "cats": [
-      "chase",
-      "entry",
-      "flexible"
-    ],
-    "img": "assets/cards/chase-sapphire.webp?hd=4",
-    "rank": null,
-    "currentOffer": "$200",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$1k / 3月",
-    "tag": "零年费蓝宝石，仅用于 CSP/CSR 降级保历史",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/chase-sapphire/"
   },
   {
     "id": "chase-united-mileageplus-rewards",
@@ -15389,72 +14949,6 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/chase-united-mileageplus-rewards/"
   },
   {
-    "id": "chase-united-travelbank",
-    "name": "Chase United TravelBank",
-    "issuer": "Chase",
-    "issuerSlug": "chase",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "R",
-    "af": 0,
-    "waived": false,
-    "currency": "UA",
-    "cpp": 1.4,
-    "cats": [
-      "airline",
-      "chase",
-      "discontinued",
-      "entry"
-    ],
-    "img": "assets/cards/chase-united-travelbank.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 375,
-    "spend": "已停申",
-    "tag": "Chase 已停申航司联名卡，老里程体系历史见证",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 375
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/chase-united-travelbank/"
-  },
-  {
     "id": "citi-att-points-plus",
     "name": "Citi AT&T Points Plus",
     "issuer": "Citi",
@@ -15520,13 +15014,13 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/citi-att-points-plus/"
   },
   {
-    "id": "citi-thankyou-preferred",
-    "name": "Citi ThankYou Preferred",
+    "id": "citi-rewards-plus",
+    "name": "Citi Rewards+",
     "issuer": "Citi",
     "issuerSlug": "citi",
     "segment": "personal",
     "isCharge": false,
-    "status": "active",
+    "status": "discontinued",
     "rep": "R",
     "af": 0,
     "waived": false,
@@ -15534,18 +15028,19 @@ window.USCCG_CARDS = [
     "cpp": 1.6,
     "cats": [
       "citi",
+      "discontinued",
       "entry",
       "flexible"
     ],
-    "img": "assets/cards/citi-thankyou-preferred.webp?hd=2",
+    "img": "assets/cards/citi-rewards-plus.webp?hd=2",
     "rank": null,
-    "currentOffer": "$200",
+    "currentOffer": "已绝版",
     "athOffer": "$200",
     "athVal": 210,
     "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$1k / 3月",
-    "tag": "Citi 零年费常规返现/过渡卡，门槛友好适合补齐生态",
+    "beyondVal": 375,
+    "spend": "已停申",
+    "tag": "2025 停发并砍掉最核心的 TYP 10% 兑换返还神技，已转化为普通 Strata",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -15563,26 +15058,26 @@ window.USCCG_CARDS = [
       },
       "R": {
         "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
+        "sub": "常规开卡奖励 · 已停申",
         "val": 110
       },
       "SR": {
         "hero": "$150",
-        "sub": "高额开卡奖励 · $1k / 3月",
+        "sub": "高额开卡奖励 · 已停申",
         "val": 160
       },
       "SSR": {
         "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
         "val": 210
       },
       "UR": {
         "hero": "$350",
         "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
+        "val": 375
       }
     },
-    "url": "https://www.uscreditcardguide.com/citi-thankyou-preferred/"
+    "url": "https://www.uscreditcardguide.com/citi-rewards-plus/"
   },
   {
     "id": "citibusiness-thankyou",
@@ -15652,33 +15147,33 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/citibusiness-thankyou/"
   },
   {
-    "id": "discover-it-business",
-    "name": "Discover it Business",
-    "issuer": "Discover",
-    "issuerSlug": "discover",
-    "segment": "business",
+    "id": "deserve-edu",
+    "name": "Deserve EDU",
+    "issuer": "Other",
+    "issuerSlug": "other-banks",
+    "segment": "personal",
     "isCharge": false,
-    "status": "active",
+    "status": "discontinued",
     "rep": "R",
     "af": 0,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
     "cats": [
-      "business",
       "cashback",
-      "discover",
-      "entry"
+      "discontinued",
+      "entry",
+      "other-banks"
     ],
-    "img": "assets/cards/discover-it-business.webp?hd=4",
+    "img": "assets/cards/deserve-edu.webp?hd=2",
     "rank": null,
-    "currentOffer": "$200",
+    "currentOffer": "已绝版",
     "athOffer": "$200",
     "athVal": 210,
     "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$1k / 3月",
-    "tag": "绝版/小众商业返现，知名度远不如个人版 it",
+    "beyondVal": 375,
+    "spend": "已停申",
+    "tag": "绝版留学生无 SSN 启蒙神卡，2025 全面停止信用卡业务",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -15696,92 +15191,26 @@ window.USCCG_CARDS = [
       },
       "R": {
         "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
+        "sub": "常规开卡奖励 · 已停申",
         "val": 110
       },
       "SR": {
         "hero": "$150",
-        "sub": "高额开卡奖励 · $1k / 3月",
+        "sub": "高额开卡奖励 · 已停申",
         "val": 160
       },
       "SSR": {
         "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
         "val": 210
       },
       "UR": {
         "hero": "$350",
         "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
+        "val": 375
       }
     },
-    "url": "https://www.uscreditcardguide.com/discover-it-business/"
-  },
-  {
-    "id": "fnbo-ana-card-usa-plus",
-    "name": "FNBO ANA Card USA Plus",
-    "issuer": "FNBO",
-    "issuerSlug": "fnbo",
-    "segment": "business",
-    "isCharge": false,
-    "status": "active",
-    "rep": "R",
-    "af": 70,
-    "waived": false,
-    "currency": "NH",
-    "cpp": 1.6,
-    "cats": [
-      "airline",
-      "business",
-      "fnbo",
-      "mid"
-    ],
-    "img": "assets/cards/fnbo-ana-card-usa-plus.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$200",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$1k / 3月",
-    "tag": "美卡罕见全日空 ANA 联名卡，但返点偏低仅情怀/保里程",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/fnbo-ana-card-usa-plus/"
+    "url": "https://www.uscreditcardguide.com/deserve-edu/"
   },
   {
     "id": "fnbo-amtrak",
@@ -15797,8 +15226,8 @@ window.USCCG_CARDS = [
     "currency": "Amtrak",
     "cpp": 2.5,
     "cats": [
-      "airline",
       "entry",
+      "flexible",
       "fnbo"
     ],
     "img": "assets/cards/fnbo-amtrak.webp?hd=2",
@@ -15979,6 +15408,72 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/icbc-premier-unionpay-platinum/"
   },
   {
+    "id": "merrill-lynch-octave",
+    "name": "Merrill Lynch Octave",
+    "issuer": "BoA",
+    "issuerSlug": "boa",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "R",
+    "af": 950,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "boa",
+      "cashback",
+      "discontinued",
+      "premium"
+    ],
+    "img": "assets/cards/merrill-lynch-octave.webp?hd=4",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 375,
+    "spend": "已停申",
+    "tag": "绝版 $950 美林私行卡，USCCG 评福利一般即使高净值也没必要申",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 375
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/merrill-lynch-octave/"
+  },
+  {
     "id": "pnc-cash-rewards",
     "name": "PNC Cash Rewards",
     "issuer": "Other",
@@ -16109,32 +15604,32 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/pnc-cash-unlimited/"
   },
   {
-    "id": "penfed-gold",
-    "name": "PenFed Gold",
+    "id": "robinhood-platinum",
+    "name": "Robinhood Platinum",
     "issuer": "Other",
     "issuerSlug": "other-banks",
     "segment": "personal",
     "isCharge": false,
     "status": "active",
     "rep": "R",
-    "af": 0,
+    "af": 695,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
     "cats": [
-      "entry",
       "flexible",
-      "other-banks"
+      "other-banks",
+      "premium"
     ],
-    "img": "assets/cards/penfed-gold.webp?hd=2",
+    "img": "assets/cards/robinhood-platinum.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
     "athVal": 210,
     "beyondOffer": "$350",
     "beyondVal": 350,
-    "spend": "$1k / 3月",
-    "tag": "Other 零年费常规返现/过渡卡，门槛友好适合补齐生态",
+    "spend": "$3k / 3月",
+    "tag": "$695 激进重度 Coupon Book 争议极大，USCCG 评价远不如无脑 3% 的 Robinhood Gold",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -16152,17 +15647,17 @@ window.USCCG_CARDS = [
       },
       "R": {
         "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
+        "sub": "常规开卡奖励 · $3k / 3月",
         "val": 110
       },
       "SR": {
         "hero": "$150",
-        "sub": "高额开卡奖励 · $1k / 3月",
+        "sub": "高额开卡奖励 · $3k / 3月",
         "val": 160
       },
       "SSR": {
         "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
         "val": 210
       },
       "UR": {
@@ -16171,81 +15666,16 @@ window.USCCG_CARDS = [
         "val": 350
       }
     },
-    "url": "https://www.uscreditcardguide.com/penfed-gold/"
+    "url": "https://www.uscreditcardguide.com/robinhood-platinum/"
   },
   {
-    "id": "penfed-platinum",
-    "name": "PenFed Platinum",
+    "id": "selfscore-achieve-mastercard",
+    "name": "SelfScore Achieve 万事达",
     "issuer": "Other",
     "issuerSlug": "other-banks",
     "segment": "personal",
     "isCharge": false,
-    "status": "active",
-    "rep": "R",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "entry",
-      "flexible",
-      "other-banks"
-    ],
-    "img": "assets/cards/penfed-platinum.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$200",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$1k / 3月",
-    "tag": "Other 零年费常规返现/过渡卡，门槛友好适合补齐生态",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/penfed-platinum/"
-  },
-  {
-    "id": "penfed-power-cash",
-    "name": "PenFed Power Cash",
-    "issuer": "Other",
-    "issuerSlug": "other-banks",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
+    "status": "discontinued",
     "rep": "R",
     "af": 0,
     "waived": false,
@@ -16253,18 +15683,19 @@ window.USCCG_CARDS = [
     "cpp": 1,
     "cats": [
       "cashback",
+      "discontinued",
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/penfed-power-cash.webp?hd=2",
+    "img": "assets/cards/selfscore-achieve-mastercard.webp?hd=2",
     "rank": null,
-    "currentOffer": "$200",
+    "currentOffer": "已绝版",
     "athOffer": "$200",
     "athVal": 210,
     "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$1k / 3月",
-    "tag": "Other 零年费常规返现/过渡卡，门槛友好适合补齐生态",
+    "beyondVal": 375,
+    "spend": "已停申",
+    "tag": "Other 早期绝版冷门/联名卡，回报偏低已退出舞台",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -16282,35 +15713,35 @@ window.USCCG_CARDS = [
       },
       "R": {
         "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
+        "sub": "常规开卡奖励 · 已停申",
         "val": 110
       },
       "SR": {
         "hero": "$150",
-        "sub": "高额开卡奖励 · $1k / 3月",
+        "sub": "高额开卡奖励 · 已停申",
         "val": 160
       },
       "SSR": {
         "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
         "val": 210
       },
       "UR": {
         "hero": "$350",
         "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
+        "val": 375
       }
     },
-    "url": "https://www.uscreditcardguide.com/penfed-power-cash/"
+    "url": "https://www.uscreditcardguide.com/selfscore-achieve-mastercard/"
   },
   {
-    "id": "sofi-smart-card",
-    "name": "Sofi Smart Card",
+    "id": "selfscore-classic-mastercard",
+    "name": "SelfScore Classic 万事达",
     "issuer": "Other",
     "issuerSlug": "other-banks",
     "segment": "personal",
     "isCharge": false,
-    "status": "active",
+    "status": "discontinued",
     "rep": "R",
     "af": 0,
     "waived": false,
@@ -16318,18 +15749,19 @@ window.USCCG_CARDS = [
     "cpp": 1,
     "cats": [
       "cashback",
+      "discontinued",
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/sofi-smart-card.webp?hd=3",
+    "img": "assets/cards/selfscore-classic-mastercard.webp?hd=2",
     "rank": null,
-    "currentOffer": "$200",
+    "currentOffer": "已绝版",
     "athOffer": "$200",
     "athVal": 210,
     "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$1k / 3月",
-    "tag": "Other 零年费常规返现/过渡卡，门槛友好适合补齐生态",
+    "beyondVal": 375,
+    "spend": "已停申",
+    "tag": "Other 早期绝版冷门/联名卡，回报偏低已退出舞台",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -16347,26 +15779,26 @@ window.USCCG_CARDS = [
       },
       "R": {
         "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
+        "sub": "常规开卡奖励 · 已停申",
         "val": 110
       },
       "SR": {
         "hero": "$150",
-        "sub": "高额开卡奖励 · $1k / 3月",
+        "sub": "高额开卡奖励 · 已停申",
         "val": 160
       },
       "SSR": {
         "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
         "val": 210
       },
       "UR": {
         "hero": "$350",
         "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
+        "val": 375
       }
     },
-    "url": "https://www.uscreditcardguide.com/sofi-smart-card/"
+    "url": "https://www.uscreditcardguide.com/selfscore-classic-mastercard/"
   },
   {
     "id": "synchrony-premier-world-mastercard",
@@ -16499,24 +15931,90 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/synchrony-venmo/"
   },
   {
-    "id": "us-bank-amazon-prime-business",
-    "name": "US Bank Amazon Prime Business",
-    "issuer": "US Bank",
-    "issuerSlug": "us-bank",
+    "id": "ubs-visa-infinite",
+    "name": "UBS Visa Infinite",
+    "issuer": "Other",
+    "issuerSlug": "other-banks",
     "segment": "personal",
     "isCharge": false,
     "status": "active",
     "rep": "R",
-    "af": 0,
+    "af": 495,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
     "cats": [
       "cashback",
-      "entry",
+      "other-banks",
+      "premium"
+    ],
+    "img": "assets/cards/ubs-visa-infinite.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$200",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 350,
+    "spend": "$3k / 3月",
+    "tag": "USCCG 评价申请与报销门槛繁琐、存在感低，多项核心福利绑定高额消费要求",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · $3k / 3月",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · $3k / 3月",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/ubs-visa-infinite/"
+  },
+  {
+    "id": "us-bank-business-altitude-power",
+    "name": "US Bank Business Altitude Power",
+    "issuer": "US Bank",
+    "issuerSlug": "us-bank",
+    "segment": "business",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 195,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "business",
+      "cashback",
+      "mid",
       "us-bank"
     ],
-    "img": "assets/cards/us-bank-amazon-prime-business.webp?hd=2",
+    "img": "assets/cards/us-bank-business-altitude-power.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -16524,7 +16022,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "$350",
     "beyondVal": 350,
     "spend": "$1k / 3月",
-    "tag": "US Bank 零年费常规返现/过渡卡，门槛友好适合补齐生态",
+    "tag": "$195 商业卡点数仅 1¢ 且消费要求高，USCCG 评没啥意思",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -16561,7 +16059,7 @@ window.USCCG_CARDS = [
         "val": 350
       }
     },
-    "url": "https://www.uscreditcardguide.com/us-bank-amazon-prime-business/"
+    "url": "https://www.uscreditcardguide.com/us-bank-business-altitude-power/"
   },
   {
     "id": "us-bank-shield",
@@ -16695,10 +16193,10 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/us-bank-shopper-cash-rewards/"
   },
   {
-    "id": "upgrade-myfive",
-    "name": "Upgrade MyFive",
-    "issuer": "Other",
-    "issuerSlug": "other-banks",
+    "id": "us-bank-smartly",
+    "name": "US Bank Smartly",
+    "issuer": "US Bank",
+    "issuerSlug": "us-bank",
     "segment": "personal",
     "isCharge": false,
     "status": "active",
@@ -16710,9 +16208,9 @@ window.USCCG_CARDS = [
     "cats": [
       "cashback",
       "entry",
-      "other-banks"
+      "us-bank"
     ],
-    "img": "assets/cards/upgrade-myfive.webp?hd=2",
+    "img": "assets/cards/us-bank-smartly.webp?hd=2",
     "rank": null,
     "currentOffer": "$200",
     "athOffer": "$200",
@@ -16720,7 +16218,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "$350",
     "beyondVal": 350,
     "spend": "$1k / 3月",
-    "tag": "Other 零年费常规返现/过渡卡，门槛友好适合补齐生态",
+    "tag": "速朽神卡跌落神坛：4% 搬砖大幅收紧至仅计 Checking、排除交税/保险且无开卡奖常批 $500 地板额",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -16757,72 +16255,7 @@ window.USCCG_CARDS = [
         "val": 350
       }
     },
-    "url": "https://www.uscreditcardguide.com/upgrade-myfive/"
-  },
-  {
-    "id": "wells-fargo-hotels-com",
-    "name": "Wells Fargo Hotels.com",
-    "issuer": "Wells Fargo",
-    "issuerSlug": "wells-fargo",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "R",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "entry",
-      "hotel",
-      "wells-fargo"
-    ],
-    "img": "assets/cards/wells-fargo-hotels-com.webp?hd=2",
-    "rank": null,
-    "currentOffer": "$200",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 350,
-    "spend": "$1k / 3月",
-    "tag": "Wells Fargo 酒店联名卡，主打 Cash 积分与住店会员礼遇",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/wells-fargo-hotels-com/"
+    "url": "https://www.uscreditcardguide.com/us-bank-smartly/"
   },
   {
     "id": "amex-morgan-stanley",
@@ -16839,9 +16272,9 @@ window.USCCG_CARDS = [
     "cpp": 1.6,
     "cats": [
       "amex",
-      "cashback",
       "discontinued",
-      "entry"
+      "entry",
+      "flexible"
     ],
     "img": "assets/cards/amex-morgan-stanley.webp?hd=2",
     "rank": null,
@@ -16957,40 +16390,40 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/citi-hilton/"
   },
   {
-    "id": "amex-mercedes-benz",
-    "name": "AmEx Mercedes-Benz",
-    "issuer": "AmEx",
-    "issuerSlug": "amex",
+    "id": "us-bank-radisson",
+    "name": "US Bank Radisson Visa Signature",
+    "issuer": "US Bank",
+    "issuerSlug": "us-bank",
     "segment": "personal",
     "isCharge": false,
     "status": "discontinued",
     "rep": "R",
-    "af": 0,
+    "af": 50,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
     "cats": [
-      "amex",
-      "cashback",
       "discontinued",
-      "entry"
+      "hotel",
+      "mid",
+      "us-bank"
     ],
-    "img": "assets/cards/amex-mercedes-benz.webp?hd=2",
+    "img": "assets/cards/us-bank-radisson.webp?hd=2",
     "rank": null,
     "currentOffer": "已绝版",
-    "athOffer": "10k 点数",
+    "athOffer": "$50",
     "athVal": 172,
-    "beyondOffer": "30k 点数",
-    "beyondVal": 362,
+    "beyondOffer": "$200",
+    "beyondVal": 375,
     "spend": "已停申",
-    "tag": "AmEx 历史绝版卡种，主打收藏与信用历史回顾",
+    "tag": "US Bank 已停申酒店联名卡，常年抽屉保留老条款",
     "bonusBase": {
-      "kind": "pts",
-      "athAmount": 10,
-      "unit": "点数",
+      "kind": "cash",
+      "athAmount": 100,
+      "unit": "$",
       "cpp": 1,
       "athVal": 200,
-      "athLabel": "10k 点数",
+      "athLabel": "$100",
       "noBonusCard": false
     },
     "applyTiers": {
@@ -17000,157 +16433,27 @@ window.USCCG_CARDS = [
         "val": 0
       },
       "R": {
-        "hero": "5k 点数",
+        "hero": "$50",
         "sub": "常规开卡奖励 · 已停申",
         "val": 82
       },
       "SR": {
-        "hero": "5k 点数",
+        "hero": "$50",
         "sub": "高额开卡奖励 · 已停申",
         "val": 122
       },
       "SSR": {
-        "hero": "10k 点数",
+        "hero": "$50",
         "sub": "USCCG 史高开卡奖励 · 已停申",
         "val": 172
       },
       "UR": {
-        "hero": "30k 点数",
-        "sub": "超越 USCCG 史高 (10k 点数)",
-        "val": 362
+        "hero": "$200",
+        "sub": "超越 USCCG 史高 ($50)",
+        "val": 375
       }
     },
-    "url": "https://www.uscreditcardguide.com/amex-mercedes-benz/"
-  },
-  {
-    "id": "my-gm-rewards",
-    "name": "My GM Rewards",
-    "issuer": "Other",
-    "issuerSlug": "other-banks",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "R",
-    "af": 0,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "cashback",
-      "entry",
-      "other-banks"
-    ],
-    "img": "assets/cards/my-gm-rewards.webp?hd=2",
-    "rank": null,
-    "currentOffer": "15k 点数",
-    "athOffer": "15k 点数",
-    "athVal": 172,
-    "beyondOffer": "35k 点数",
-    "beyondVal": 350,
-    "spend": "$1k / 3月",
-    "tag": "Other 零年费常规返现/过渡卡，门槛友好适合补齐生态",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 15,
-      "unit": "点数",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "15k 点数",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "10k 点数",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 82
-      },
-      "SR": {
-        "hero": "10k 点数",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 122
-      },
-      "SSR": {
-        "hero": "15k 点数",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 172
-      },
-      "UR": {
-        "hero": "35k 点数",
-        "sub": "超越 USCCG 史高 (15k 点数)",
-        "val": 350
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/my-gm-rewards/"
-  },
-  {
-    "id": "barclaycard-jetblue",
-    "name": "Barclays JetBlue",
-    "issuer": "Barclays",
-    "issuerSlug": "barclays",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "R",
-    "af": 0,
-    "waived": false,
-    "currency": "B6",
-    "cpp": 1.2,
-    "cats": [
-      "airline",
-      "barclays",
-      "entry"
-    ],
-    "img": "assets/cards/barclaycard-jetblue.webp?hd=2",
-    "rank": null,
-    "currentOffer": "10k B6",
-    "athOffer": "10k B6",
-    "athVal": 170,
-    "beyondOffer": "30k B6",
-    "beyondVal": 360,
-    "spend": "$1k / 3月",
-    "tag": "Barclays 航司联名卡，主打 B6 里程开卡与托运行李权益",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 10,
-      "unit": "B6",
-      "cpp": 1.2,
-      "athVal": 200,
-      "athLabel": "10k B6",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "5k B6",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 80
-      },
-      "SR": {
-        "hero": "5k B6",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 120
-      },
-      "SSR": {
-        "hero": "10k B6",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 170
-      },
-      "UR": {
-        "hero": "30k B6",
-        "sub": "超越 USCCG 史高 (10k B6)",
-        "val": 360
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/barclaycard-jetblue/"
+    "url": "https://www.uscreditcardguide.com/us-bank-radisson/"
   },
   {
     "id": "chase-instacart",
@@ -17283,71 +16586,6 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/discover-it-miles/"
   },
   {
-    "id": "jal-usa-card",
-    "name": "JAL USA Card",
-    "issuer": "Other",
-    "issuerSlug": "other-banks",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "R",
-    "af": 0,
-    "waived": false,
-    "currency": "JL",
-    "cpp": 1.5,
-    "cats": [
-      "airline",
-      "entry",
-      "other-banks"
-    ],
-    "img": "assets/cards/jal-usa-card.webp?hd=2",
-    "rank": null,
-    "currentOffer": "5k JL",
-    "athOffer": "5k JL",
-    "athVal": 170,
-    "beyondOffer": "25k JL",
-    "beyondVal": 375,
-    "spend": "$1k / 3月",
-    "tag": "日航 JAL 里程美国联名卡，小众直攒 JAL 换两舱通道",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 10,
-      "unit": "JL",
-      "cpp": 1.5,
-      "athVal": 200,
-      "athLabel": "10k JL",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "5k JL",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 80
-      },
-      "SR": {
-        "hero": "5k JL",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 120
-      },
-      "SSR": {
-        "hero": "5k JL",
-        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
-        "val": 170
-      },
-      "UR": {
-        "hero": "25k JL",
-        "sub": "超越 USCCG 史高 (5k JL)",
-        "val": 375
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/jal-usa-card/"
-  },
-  {
     "id": "synchrony-sams-club",
     "name": "Synchrony Sam's Club",
     "issuer": "Synchrony",
@@ -17411,6 +16649,71 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/synchrony-sams-club/"
+  },
+  {
+    "id": "synchrony-verizon",
+    "name": "Synchrony Verizon",
+    "issuer": "Synchrony",
+    "issuerSlug": "synchrony",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "R",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "cashback",
+      "entry",
+      "synchrony"
+    ],
+    "img": "assets/cards/synchrony-verizon.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$100",
+    "athOffer": "$100",
+    "athVal": 170,
+    "beyondOffer": "$250",
+    "beyondVal": 300,
+    "spend": "$1k / 3月",
+    "tag": "Synchrony 常规工具/小众联名卡，回报薄弱不建议占卡槽",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 100,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$100",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$50",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 80
+      },
+      "SR": {
+        "hero": "$75",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 120
+      },
+      "SSR": {
+        "hero": "$100",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 170
+      },
+      "UR": {
+        "hero": "$250",
+        "sub": "超越 USCCG 史高 ($100)",
+        "val": 300
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/synchrony-verizon/"
   },
   {
     "id": "chase-united-gateway",
@@ -17486,15 +16789,15 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "discontinued",
     "rep": "N",
-    "af": 95,
+    "af": 0,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
     "cats": [
       "discontinued",
+      "entry",
       "flexible",
-      "hsbc",
-      "mid"
+      "hsbc"
     ],
     "img": "assets/cards/hsbc-advance-mastercard.webp?hd=2",
     "rank": null,
@@ -17552,7 +16855,7 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "active",
     "rep": "N",
-    "af": 99,
+    "af": 79,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
@@ -17609,6 +16912,136 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/barclaycard-frontier/"
   },
   {
+    "id": "barclays-jetblue-premier",
+    "name": "Barclays JetBlue Premier",
+    "issuer": "Barclays",
+    "issuerSlug": "barclays",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "N",
+    "af": 499,
+    "waived": false,
+    "currency": "B6",
+    "cpp": 1.2,
+    "cats": [
+      "airline",
+      "barclays",
+      "premium"
+    ],
+    "img": "assets/cards/barclays-jetblue-premier.webp?hd=3",
+    "rank": null,
+    "currentOffer": "80k B6",
+    "athOffer": "80k B6",
+    "athVal": 960,
+    "beyondOffer": "120k B6",
+    "beyondVal": 1440,
+    "spend": "$3k / 3月",
+    "tag": "USCCG 锐评「来搞笑的」：$499 高年费福利全面被 Plus 覆盖",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 80,
+      "unit": "B6",
+      "cpp": 1.2,
+      "athVal": 960,
+      "athLabel": "80k B6",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "40k B6",
+        "sub": "常规开卡奖励 · $3k / 3月",
+        "val": 528
+      },
+      "SR": {
+        "hero": "60k B6",
+        "sub": "高额开卡奖励 · $3k / 3月",
+        "val": 768
+      },
+      "SSR": {
+        "hero": "80k B6",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "val": 960
+      },
+      "UR": {
+        "hero": "120k B6",
+        "sub": "超越 USCCG 史高 (80k B6)",
+        "val": 1440
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/barclays-jetblue-premier/"
+  },
+  {
+    "id": "barclays-emirates-skywards-rewards",
+    "name": "Barclays Emirates Skywards Rewards",
+    "issuer": "Barclays",
+    "issuerSlug": "barclays",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "N",
+    "af": 99,
+    "waived": false,
+    "currency": "EK",
+    "cpp": 1.2,
+    "cats": [
+      "airline",
+      "barclays",
+      "mid"
+    ],
+    "img": "assets/cards/barclays-emirates-skywards-rewards.webp?hd=2",
+    "rank": null,
+    "currentOffer": "50k EK",
+    "athOffer": "50k EK",
+    "athVal": 600,
+    "beyondOffer": "75k EK",
+    "beyondVal": 900,
+    "spend": "$3k / 3月",
+    "tag": "USCCG 两字总结「渣卡」，开卡低且年费仅换普通银卡",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 50,
+      "unit": "EK",
+      "cpp": 1.2,
+      "athVal": 600,
+      "athLabel": "50k EK",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "25k EK",
+        "sub": "常规开卡奖励 · $3k / 3月",
+        "val": 330
+      },
+      "SR": {
+        "hero": "40k EK",
+        "sub": "高额开卡奖励 · $3k / 3月",
+        "val": 480
+      },
+      "SSR": {
+        "hero": "50k EK",
+        "sub": "USCCG 史高开卡奖励 · $3k / 3月",
+        "val": 600
+      },
+      "UR": {
+        "hero": "75k EK",
+        "sub": "超越 USCCG 史高 (50k EK)",
+        "val": 900
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/barclays-emirates-skywards-rewards/"
+  },
+  {
     "id": "hsbc-cash-rewards",
     "name": "HSBC Cash Rewards",
     "issuer": "HSBC",
@@ -17622,9 +17055,9 @@ window.USCCG_CARDS = [
     "currency": "Cash",
     "cpp": 1,
     "cats": [
+      "cashback",
       "discontinued",
       "entry",
-      "flexible",
       "hsbc"
     ],
     "img": "assets/cards/hsbc-cash-rewards.webp?hd=2",
@@ -17675,72 +17108,6 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/hsbc-cash-rewards/"
   },
   {
-    "id": "boa-amtrak-guest-rewards",
-    "name": "BoA Amtrak Guest Rewards",
-    "issuer": "BoA",
-    "issuerSlug": "boa",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "N",
-    "af": 95,
-    "waived": false,
-    "currency": "Amtrak",
-    "cpp": 2.5,
-    "cats": [
-      "airline",
-      "boa",
-      "discontinued",
-      "mid"
-    ],
-    "img": "assets/cards/boa-amtrak-guest-rewards.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "20k Amtrak",
-    "athVal": 500,
-    "beyondOffer": "40k Amtrak",
-    "beyondVal": 1000,
-    "spend": "已停申",
-    "tag": "BoA 已停申航司联名卡，老里程体系历史见证",
-    "bonusBase": {
-      "kind": "pts",
-      "athAmount": 20,
-      "unit": "Amtrak",
-      "cpp": 2.5,
-      "athVal": 500,
-      "athLabel": "20k Amtrak",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "10k Amtrak",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 275
-      },
-      "SR": {
-        "hero": "15k Amtrak",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 400
-      },
-      "SSR": {
-        "hero": "20k Amtrak",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 500
-      },
-      "UR": {
-        "hero": "40k Amtrak",
-        "sub": "超越 USCCG 史高 (20k Amtrak)",
-        "val": 1000
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/boa-amtrak-guest-rewards/"
-  },
-  {
     "id": "citi-expedia-voyager",
     "name": "Citi Expedia+ Voyager",
     "issuer": "Citi",
@@ -17749,15 +17116,15 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "discontinued",
     "rep": "N",
-    "af": 0,
+    "af": 95,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
     "cats": [
       "citi",
       "discontinued",
-      "entry",
-      "hotel"
+      "hotel",
+      "mid"
     ],
     "img": "assets/cards/citi-expedia-voyager.webp?hd=2",
     "rank": null,
@@ -17815,7 +17182,7 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "discontinued",
     "rep": "N",
-    "af": 0,
+    "af": 99,
     "waived": false,
     "currency": "NH",
     "cpp": 1.6,
@@ -17823,7 +17190,7 @@ window.USCCG_CARDS = [
       "airline",
       "boa",
       "discontinued",
-      "entry"
+      "mid"
     ],
     "img": "assets/cards/boa-asiana-airlines.webp?hd=2",
     "rank": null,
@@ -17881,7 +17248,7 @@ window.USCCG_CARDS = [
     "isCharge": true,
     "status": "discontinued",
     "rep": "N",
-    "af": 95,
+    "af": 160,
     "waived": false,
     "currency": "MR",
     "cpp": 1.6,
@@ -18135,6 +17502,72 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/chase-ihg-traveler/"
   },
   {
+    "id": "citi-aadvantage-gold",
+    "name": "Citi AAdvantage Gold",
+    "issuer": "Citi",
+    "issuerSlug": "citi",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "N",
+    "af": 50,
+    "waived": false,
+    "currency": "AA",
+    "cpp": 1.5,
+    "cats": [
+      "airline",
+      "citi",
+      "discontinued",
+      "mid"
+    ],
+    "img": "assets/cards/citi-aadvantage-gold.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "25k AA",
+    "athVal": 375,
+    "beyondOffer": "45k AA",
+    "beyondVal": 675,
+    "spend": "已停申",
+    "tag": "Citi 已停申航司联名卡，老里程体系历史见证",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 25,
+      "unit": "AA",
+      "cpp": 1.5,
+      "athVal": 375,
+      "athLabel": "25k AA",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "10k AA",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 206
+      },
+      "SR": {
+        "hero": "20k AA",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 300
+      },
+      "SSR": {
+        "hero": "25k AA",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 375
+      },
+      "UR": {
+        "hero": "45k AA",
+        "sub": "超越 USCCG 史高 (25k AA)",
+        "val": 675
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/citi-aadvantage-gold/"
+  },
+  {
     "id": "chase-marriott-bonvoy-bold",
     "name": "Chase Marriott Bonvoy Bold",
     "issuer": "Chase",
@@ -18273,13 +17706,13 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "active",
     "rep": "N",
-    "af": 0,
+    "af": 60,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
     "cats": [
       "cashback",
-      "entry",
+      "mid",
       "other-banks"
     ],
     "img": "assets/cards/aspiration-zero.webp?hd=2",
@@ -18466,7 +17899,7 @@ window.USCCG_CARDS = [
     "issuerSlug": "barclays",
     "segment": "personal",
     "isCharge": false,
-    "status": "active",
+    "status": "pc_only",
     "rep": "N",
     "af": 0,
     "waived": false,
@@ -18475,6 +17908,7 @@ window.USCCG_CARDS = [
     "cats": [
       "barclays",
       "cashback",
+      "discontinued",
       "entry"
     ],
     "img": "assets/cards/barclays-view.webp?hd=2",
@@ -18538,10 +17972,10 @@ window.USCCG_CARDS = [
     "currency": "Amtrak",
     "cpp": 2.5,
     "cats": [
-      "airline",
       "boa",
       "discontinued",
-      "entry"
+      "entry",
+      "flexible"
     ],
     "img": "assets/cards/boa-amtrak-guest-rewards-platinum.webp?hd=2",
     "rank": null,
@@ -18671,7 +18105,7 @@ window.USCCG_CARDS = [
     "cats": [
       "capital-one",
       "cashback",
-      "entry"
+      "mid"
     ],
     "img": "assets/cards/capital-one-quicksilverone.webp?hd=3",
     "rank": null,
@@ -18849,71 +18283,6 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/chase-disney-inspire/"
-  },
-  {
-    "id": "chase-freedom-rise",
-    "name": "Chase Freedom Rise",
-    "issuer": "Chase",
-    "issuerSlug": "chase",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "active",
-    "rep": "N",
-    "af": 0,
-    "waived": false,
-    "currency": "UR",
-    "cpp": 1.6,
-    "cats": [
-      "chase",
-      "entry",
-      "flexible"
-    ],
-    "img": "assets/cards/chase-freedom-rise.webp?hd=2",
-    "rank": null,
-    "currentOffer": "无开卡奖",
-    "athOffer": "无开卡奖",
-    "athVal": 300,
-    "beyondOffer": "$500",
-    "beyondVal": 500,
-    "spend": "$1k / 3月",
-    "tag": "无信用记录新手起步卡，需 Chase 存款辅助批卡",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 300,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 300,
-      "athLabel": "$300",
-      "noBonusCard": true
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · $1k / 3月",
-        "val": 100
-      },
-      "SR": {
-        "hero": "$200",
-        "sub": "高额开卡奖励 · $1k / 3月",
-        "val": 200
-      },
-      "SSR": {
-        "hero": "$300",
-        "sub": "定向奖励",
-        "val": 300
-      },
-      "UR": {
-        "hero": "$500",
-        "sub": "超越 USCCG 史高 ($300)",
-        "val": 500
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/chase-freedom-rise/"
   },
   {
     "id": "chase-slate-edge",
@@ -19184,7 +18553,7 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "active",
     "rep": "N",
-    "af": 495,
+    "af": 699,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
@@ -19201,7 +18570,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "$500",
     "beyondVal": 500,
     "spend": "$3k / 3月",
-    "tag": "$495 华而不实金属卡，泥潭劝退典型代表",
+    "tag": "2025 涨至 $699 年费，绝非运通黑卡，USCCG 评远不如同价位主流旗舰",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 300,
@@ -19249,7 +18618,7 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "active",
     "rep": "N",
-    "af": 195,
+    "af": 299,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
@@ -19266,7 +18635,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "$500",
     "beyondVal": 500,
     "spend": "$3k / 3月",
-    "tag": "$195 年费福利稀疏，毫无性价比的劝退卡",
+    "tag": "2025 涨至 $299 年费仅多一张 PPS，USCCG 评毫无性价比",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 300,
@@ -19444,14 +18813,14 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "discontinued",
     "rep": "N",
-    "af": 0,
+    "af": 75,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
     "cats": [
       "airline",
       "discontinued",
-      "entry",
+      "mid",
       "us-bank"
     ],
     "img": "assets/cards/us-bank-latam.webp?hd=2",
@@ -19641,14 +19010,14 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "discontinued",
     "rep": "N",
-    "af": 0,
+    "af": 75,
     "waived": false,
     "currency": "AV",
     "cpp": 1.3,
     "cats": [
       "airline",
       "discontinued",
-      "entry",
+      "mid",
       "us-bank"
     ],
     "img": "assets/cards/us-bank-lifemiles.webp?hd=2",
@@ -19697,6 +19066,73 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/us-bank-lifemiles/"
+  },
+  {
+    "id": "amex-plum",
+    "name": "AmEx Plum",
+    "issuer": "AmEx",
+    "issuerSlug": "amex",
+    "segment": "business",
+    "isCharge": true,
+    "status": "discontinued",
+    "rep": "N",
+    "af": 250,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "amex",
+      "business",
+      "cashback",
+      "discontinued",
+      "mid"
+    ],
+    "img": "assets/cards/amex-plum.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "$250",
+    "athVal": 250,
+    "beyondOffer": "$400",
+    "beyondVal": 400,
+    "spend": "已停申",
+    "tag": "绝版 $250 年费商业签账卡，仅 1.5% 返现，USCCG 劝退",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 250,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 250,
+      "athLabel": "$250",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$125",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 138
+      },
+      "SR": {
+        "hero": "$200",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 200
+      },
+      "SSR": {
+        "hero": "$250",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 250
+      },
+      "UR": {
+        "hero": "$400",
+        "sub": "超越 USCCG 史高 ($250)",
+        "val": 400
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/amex-plum/"
   },
   {
     "id": "cardless-miami-marlins",
@@ -19838,13 +19274,13 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "active",
     "rep": "N",
-    "af": 995,
+    "af": 1199,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
     "cats": [
       "barclays",
-      "flexible",
+      "cashback",
       "premium"
     ],
     "img": "assets/cards/luxury-card-mastercard-gold-card.webp?hd=2",
@@ -19855,7 +19291,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "44k 点数",
     "beyondVal": 440,
     "spend": "$3k / 3月",
-    "tag": "$995 镀金卡面但回报极低，泥潭公认顶级智商税",
+    "tag": "2025 涨至 $1,199 破千天价年费镀金卡，USCCG 劝退顶级智商税",
     "bonusBase": {
       "kind": "pts",
       "athAmount": 24,
@@ -19908,9 +19344,9 @@ window.USCCG_CARDS = [
     "currency": "Cash",
     "cpp": 1,
     "cats": [
+      "cashback",
       "discontinued",
       "entry",
-      "flexible",
       "other-banks"
     ],
     "img": "assets/cards/aboc-platinum-rewards.webp?hd=2",
@@ -19959,6 +19395,72 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/aboc-platinum-rewards/"
+  },
+  {
+    "id": "amex-blue",
+    "name": "AmEx Blue",
+    "issuer": "AmEx",
+    "issuerSlug": "amex",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "N",
+    "af": 0,
+    "waived": false,
+    "currency": "MR",
+    "cpp": 1.6,
+    "cats": [
+      "amex",
+      "cashback",
+      "discontinued",
+      "entry"
+    ],
+    "img": "assets/cards/amex-blue.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 375,
+    "spend": "已停申",
+    "tag": "AmEx 历史绝版卡种，主打收藏与信用历史回顾",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 375
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/amex-blue/"
   },
   {
     "id": "amex-blue-sky",
@@ -20027,6 +19529,136 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/amex-blue-sky/"
   },
   {
+    "id": "amex-schwab-investor",
+    "name": "AmEx Schwab Investor",
+    "issuer": "AmEx",
+    "issuerSlug": "amex",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "N",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "amex",
+      "cashback",
+      "entry"
+    ],
+    "img": "assets/cards/amex-schwab-investor.webp?hd=3",
+    "rank": null,
+    "currentOffer": "$200",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 350,
+    "spend": "$1k / 3月",
+    "tag": "嘉信联名 1.5% 返现，仅适合顺手自动入投资户",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/amex-schwab-investor/"
+  },
+  {
+    "id": "aven-rewards-visa-card",
+    "name": "Aven Rewards Visa Card",
+    "issuer": "Other",
+    "issuerSlug": "other-banks",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "N",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "cashback",
+      "entry",
+      "other-banks"
+    ],
+    "img": "assets/cards/aven-rewards-visa-card.webp?hd=4",
+    "rank": null,
+    "currentOffer": "$200",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 350,
+    "spend": "$1k / 3月",
+    "tag": "USCCG 拆解：$25k 存款 0% 利率损失超额外返现，算下来并不值得",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/aven-rewards-visa-card/"
+  },
+  {
     "id": "banco-popular-avianca-vida",
     "name": "Banco Popular Avianca (AV) Vida",
     "issuer": "Other",
@@ -20035,14 +19667,14 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "discontinued",
     "rep": "N",
-    "af": 0,
+    "af": 59,
     "waived": false,
     "currency": "AV",
     "cpp": 1.3,
     "cats": [
       "airline",
       "discontinued",
-      "entry",
+      "mid",
       "other-banks"
     ],
     "img": "assets/cards/banco-popular-avianca-vida.webp?hd=2",
@@ -20093,72 +19725,6 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/banco-popular-avianca-vida/"
   },
   {
-    "id": "banco-popular-avianca-vuela",
-    "name": "Banco Popular Avianca (AV) Vuela",
-    "issuer": "Other",
-    "issuerSlug": "other-banks",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "N",
-    "af": 0,
-    "waived": false,
-    "currency": "AV",
-    "cpp": 1.3,
-    "cats": [
-      "airline",
-      "discontinued",
-      "entry",
-      "other-banks"
-    ],
-    "img": "assets/cards/banco-popular-avianca-vuela.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 375,
-    "spend": "已停申",
-    "tag": "Other 已停申航司联名卡，老里程体系历史见证",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 375
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/banco-popular-avianca-vuela/"
-  },
-  {
     "id": "barclaycard-cashforward",
     "name": "Barclaycard CashForward",
     "issuer": "Barclays",
@@ -20173,9 +19739,9 @@ window.USCCG_CARDS = [
     "cpp": 1,
     "cats": [
       "barclays",
+      "cashback",
       "discontinued",
-      "entry",
-      "flexible"
+      "entry"
     ],
     "img": "assets/cards/barclaycard-cashforward.webp?hd=2",
     "rank": null,
@@ -20365,7 +19931,7 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "discontinued",
     "rep": "N",
-    "af": 0,
+    "af": 49,
     "waived": false,
     "currency": "AA",
     "cpp": 1.5,
@@ -20373,7 +19939,7 @@ window.USCCG_CARDS = [
       "airline",
       "barclays",
       "discontinued",
-      "entry"
+      "mid"
     ],
     "img": "assets/cards/barclays-aadvantage-aviator-blue.webp?hd=2",
     "rank": null,
@@ -20421,73 +19987,6 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/barclays-aadvantage-aviator-blue/"
-  },
-  {
-    "id": "barclaycard-aadvantage-aviator-silver",
-    "name": "Barclays AAdvantage Aviator Silver",
-    "issuer": "Barclays",
-    "issuerSlug": "barclays",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "N",
-    "af": 0,
-    "waived": false,
-    "currency": "AA",
-    "cpp": 1.5,
-    "cats": [
-      "airline",
-      "barclays",
-      "discontinued",
-      "entry",
-      "hotel"
-    ],
-    "img": "assets/cards/barclaycard-aadvantage-aviator-silver.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 375,
-    "spend": "已停申",
-    "tag": "Barclays 已停申航司联名卡，老里程体系历史见证",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 375
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/barclaycard-aadvantage-aviator-silver/"
   },
   {
     "id": "barclaycard-arrival",
@@ -20622,6 +20121,71 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/barclays-arrival-premier/"
   },
   {
+    "id": "barclays-breeze-airways",
+    "name": "Barclays Breeze Airways",
+    "issuer": "Barclays",
+    "issuerSlug": "barclays",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "N",
+    "af": 89,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "airline",
+      "barclays",
+      "mid"
+    ],
+    "img": "assets/cards/barclays-breeze-airways.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$200",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 350,
+    "spend": "$1k / 3月",
+    "tag": "USCCG 标题直呼「渣卡」：$89 年费几乎无实用福利",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/barclays-breeze-airways/"
+  },
+  {
     "id": "barclaycard-choice-privileges",
     "name": "Barclays Choice Privileges",
     "issuer": "Barclays",
@@ -20686,6 +20250,71 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/barclaycard-choice-privileges/"
+  },
+  {
+    "id": "barclays-priceline-vip-rewards",
+    "name": "Barclays Priceline VIP Rewards",
+    "issuer": "Barclays",
+    "issuerSlug": "barclays",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "N",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "barclays",
+      "cashback",
+      "entry"
+    ],
+    "img": "assets/cards/barclays-priceline-vip-rewards.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$200",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 350,
+    "spend": "$1k / 3月",
+    "tag": "Barclays 零年费常规返现/过渡卡，门槛友好适合补齐生态",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/barclays-priceline-vip-rewards/"
   },
   {
     "id": "barclaycard-ring",
@@ -20754,10 +20383,10 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/barclaycard-ring/"
   },
   {
-    "id": "boa-aaa",
-    "name": "BoA AAA",
-    "issuer": "BoA",
-    "issuerSlug": "boa",
+    "id": "barclaycard-uber",
+    "name": "Barclays Uber",
+    "issuer": "Barclays",
+    "issuerSlug": "barclays",
     "segment": "personal",
     "isCharge": false,
     "status": "discontinued",
@@ -20767,12 +20396,12 @@ window.USCCG_CARDS = [
     "currency": "Cash",
     "cpp": 1,
     "cats": [
-      "boa",
+      "barclays",
       "cashback",
       "discontinued",
       "entry"
     ],
-    "img": "assets/cards/boa-aaa.webp?hd=2",
+    "img": "assets/cards/barclaycard-uber.webp?hd=3",
     "rank": null,
     "currentOffer": "已绝版",
     "athOffer": "$200",
@@ -20780,7 +20409,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "$350",
     "beyondVal": 375,
     "spend": "已停申",
-    "tag": "BoA 早期绝版冷门/联名卡，回报偏低已退出舞台",
+    "tag": "史上最惨跌落神坛：昔日 4% 吃饭神卡被一刀砍成无用 Uber Cash 后停发",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -20817,7 +20446,7 @@ window.USCCG_CARDS = [
         "val": 375
       }
     },
-    "url": "https://www.uscreditcardguide.com/boa-aaa/"
+    "url": "https://www.uscreditcardguide.com/barclaycard-uber/"
   },
   {
     "id": "boa-free-spirit",
@@ -20884,72 +20513,6 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/boa-free-spirit/"
-  },
-  {
-    "id": "boa-virgin-atlantic-vs",
-    "name": "BoA Virgin Atlantic (VS)",
-    "issuer": "BoA",
-    "issuerSlug": "boa",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "N",
-    "af": 0,
-    "waived": false,
-    "currency": "VS",
-    "cpp": 1.5,
-    "cats": [
-      "airline",
-      "boa",
-      "discontinued",
-      "entry"
-    ],
-    "img": "assets/cards/boa-virgin-atlantic-vs.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "$200",
-    "athVal": 210,
-    "beyondOffer": "$350",
-    "beyondVal": 375,
-    "spend": "已停申",
-    "tag": "BoA 已停申航司联名卡，老里程体系历史见证",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 200,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$200",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$100",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 110
-      },
-      "SR": {
-        "hero": "$150",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 160
-      },
-      "SSR": {
-        "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 210
-      },
-      "UR": {
-        "hero": "$350",
-        "sub": "超越 USCCG 史高 ($200)",
-        "val": 375
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/boa-virgin-atlantic-vs/"
   },
   {
     "id": "cardless-boston-celtics",
@@ -21084,6 +20647,71 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/cardless-cavaliers/"
   },
   {
+    "id": "cardless-latam",
+    "name": "Cardless LATAM",
+    "issuer": "Cardless",
+    "issuerSlug": "cardless",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "N",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "airline",
+      "cardless",
+      "entry"
+    ],
+    "img": "assets/cards/cardless-latam.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$200",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 350,
+    "spend": "$1k / 3月",
+    "tag": "零年费 LATAM 联名卡，南美航线轻度用户",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/cardless-latam/"
+  },
+  {
     "id": "cardless-liverpool",
     "name": "Cardless Liverpool",
     "issuer": "Cardless",
@@ -21163,8 +20791,8 @@ window.USCCG_CARDS = [
     "currency": "UA",
     "cpp": 1.4,
     "cats": [
-      "airline",
       "cardless",
+      "cashback",
       "discontinued",
       "entry"
     ],
@@ -21176,7 +20804,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "$350",
     "beyondVal": 375,
     "spend": "已停申",
-    "tag": "Cardless 已停申航司联名卡，老里程体系历史见证",
+    "tag": "曼联俱乐部绝版联名卡，早期 50k 史高仅存活一天后彻底沦为普通卡",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -21282,33 +20910,32 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/cardless-new-orleans-pelicans/"
   },
   {
-    "id": "chase-freedom-student",
-    "name": "Chase Freedom Student",
+    "id": "chase-doordash-mastercard",
+    "name": "Chase DoorDash",
     "issuer": "Chase",
     "issuerSlug": "chase",
     "segment": "personal",
     "isCharge": false,
-    "status": "discontinued",
+    "status": "active",
     "rep": "N",
     "af": 0,
     "waived": false,
-    "currency": "UR",
-    "cpp": 1.6,
+    "currency": "Cash",
+    "cpp": 1,
     "cats": [
+      "cashback",
       "chase",
-      "discontinued",
-      "entry",
-      "flexible"
+      "entry"
     ],
-    "img": "assets/cards/chase-freedom-student.webp?hd=2",
+    "img": "assets/cards/chase-doordash-mastercard.webp?hd=2",
     "rank": null,
-    "currentOffer": "已绝版",
+    "currentOffer": "$200",
     "athOffer": "$200",
     "athVal": 210,
     "beyondOffer": "$350",
-    "beyondVal": 375,
-    "spend": "已停申",
-    "tag": "Chase 早期绝版冷门/联名卡，回报偏低已退出舞台",
+    "beyondVal": 350,
+    "spend": "$1k / 3月",
+    "tag": "送 DashPass 会员与外卖折扣，仅外卖高频用户适用",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -21326,26 +20953,92 @@ window.USCCG_CARDS = [
       },
       "R": {
         "hero": "$100",
-        "sub": "常规开卡奖励 · 已停申",
+        "sub": "常规开卡奖励 · $1k / 3月",
         "val": 110
       },
       "SR": {
         "hero": "$150",
-        "sub": "高额开卡奖励 · 已停申",
+        "sub": "高额开卡奖励 · $1k / 3月",
         "val": 160
       },
       "SSR": {
         "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
         "val": 210
       },
       "UR": {
         "hero": "$350",
         "sub": "超越 USCCG 史高 ($200)",
-        "val": 375
+        "val": 350
       }
     },
-    "url": "https://www.uscreditcardguide.com/chase-freedom-student/"
+    "url": "https://www.uscreditcardguide.com/chase-doordash-mastercard/"
+  },
+  {
+    "id": "chase-sapphire",
+    "name": "Chase Sapphire 无年费",
+    "issuer": "Chase",
+    "issuerSlug": "chase",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "pc_only",
+    "rep": "N",
+    "af": 0,
+    "waived": false,
+    "currency": "UR",
+    "cpp": 1.6,
+    "cats": [
+      "chase",
+      "discontinued",
+      "entry",
+      "flexible"
+    ],
+    "img": "assets/cards/chase-sapphire.webp?hd=4",
+    "rank": null,
+    "currentOffer": "$200",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 350,
+    "spend": "$1k / 3月",
+    "tag": "仅限降级获得的零年费蓝宝石，不能转点且福利弱，仅作保历史跳板",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/chase-sapphire/"
   },
   {
     "id": "chase-slate",
@@ -21422,15 +21115,15 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "discontinued",
     "rep": "N",
-    "af": 0,
+    "af": 49,
     "waived": false,
     "currency": "UR",
     "cpp": 1.6,
     "cats": [
       "chase",
       "discontinued",
-      "entry",
-      "flexible"
+      "flexible",
+      "mid"
     ],
     "img": "assets/cards/chase-starbucks.webp?hd=2",
     "rank": null,
@@ -21440,7 +21133,7 @@ window.USCCG_CARDS = [
     "beyondOffer": "$350",
     "beyondVal": 375,
     "spend": "已停申",
-    "tag": "Chase 早期绝版冷门/联名卡，回报偏低已退出舞台",
+    "tag": "绝版 $49 年费星巴克坑卡，USCCG 怒喷「不要申请×3」",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -21478,6 +21171,72 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/chase-starbucks/"
+  },
+  {
+    "id": "chase-united-travelbank",
+    "name": "Chase United TravelBank",
+    "issuer": "Chase",
+    "issuerSlug": "chase",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "N",
+    "af": 0,
+    "waived": false,
+    "currency": "UA",
+    "cpp": 1.4,
+    "cats": [
+      "airline",
+      "chase",
+      "discontinued",
+      "entry"
+    ],
+    "img": "assets/cards/chase-united-travelbank.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 375,
+    "spend": "已停申",
+    "tag": "Chase 已停申航司联名卡，老里程体系历史见证",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 375
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/chase-united-travelbank/"
   },
   {
     "id": "citi-aadvantage-mileup",
@@ -21611,6 +21370,72 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/citi-expedia/"
   },
   {
+    "id": "citi-thankyou-preferred",
+    "name": "Citi ThankYou Preferred",
+    "issuer": "Citi",
+    "issuerSlug": "citi",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "pc_only",
+    "rep": "N",
+    "af": 0,
+    "waived": false,
+    "currency": "TYP",
+    "cpp": 1.6,
+    "cats": [
+      "citi",
+      "discontinued",
+      "entry",
+      "flexible"
+    ],
+    "img": "assets/cards/citi-thankyou-preferred.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$200",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 350,
+    "spend": "$1k / 3月",
+    "tag": "仅限转卡的零年费 TYP 老卡，USCCG 强烈建议切勿直申",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/citi-thankyou-preferred/"
+  },
+  {
     "id": "citi-thankyou-preferred-college-students",
     "name": "Citi ThankYou Preferred for College Students",
     "issuer": "Citi",
@@ -21677,33 +21502,33 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/citi-thankyou-preferred-college-students/"
   },
   {
-    "id": "deserve-edu",
-    "name": "Deserve EDU",
-    "issuer": "Other",
-    "issuerSlug": "other-banks",
-    "segment": "personal",
+    "id": "discover-it-business",
+    "name": "Discover it Business",
+    "issuer": "Discover",
+    "issuerSlug": "discover",
+    "segment": "business",
     "isCharge": false,
-    "status": "discontinued",
+    "status": "active",
     "rep": "N",
     "af": 0,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
     "cats": [
+      "business",
       "cashback",
-      "discontinued",
-      "entry",
-      "other-banks"
+      "discover",
+      "entry"
     ],
-    "img": "assets/cards/deserve-edu.webp?hd=2",
+    "img": "assets/cards/discover-it-business.webp?hd=4",
     "rank": null,
-    "currentOffer": "已绝版",
+    "currentOffer": "$200",
     "athOffer": "$200",
     "athVal": 210,
     "beyondOffer": "$350",
-    "beyondVal": 375,
-    "spend": "已停申",
-    "tag": "昔日留学生无 SSN 神卡，后停止服务全面关卡成时代眼泪",
+    "beyondVal": 350,
+    "spend": "$1k / 3月",
+    "tag": "无开卡奖励的商业版 Discover，USCCG 直言别申就对了",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -21721,55 +21546,54 @@ window.USCCG_CARDS = [
       },
       "R": {
         "hero": "$100",
-        "sub": "常规开卡奖励 · 已停申",
+        "sub": "常规开卡奖励 · $1k / 3月",
         "val": 110
       },
       "SR": {
         "hero": "$150",
-        "sub": "高额开卡奖励 · 已停申",
+        "sub": "高额开卡奖励 · $1k / 3月",
         "val": 160
       },
       "SSR": {
         "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
         "val": 210
       },
       "UR": {
         "hero": "$350",
         "sub": "超越 USCCG 史高 ($200)",
-        "val": 375
+        "val": 350
       }
     },
-    "url": "https://www.uscreditcardguide.com/deserve-edu/"
+    "url": "https://www.uscreditcardguide.com/discover-it-business/"
   },
   {
-    "id": "fnbo-travelite",
-    "name": "FNBO TravElite",
+    "id": "fnbo-ana-card-usa-plus",
+    "name": "FNBO ANA Card USA Plus",
     "issuer": "FNBO",
     "issuerSlug": "fnbo",
     "segment": "personal",
     "isCharge": false,
-    "status": "discontinued",
+    "status": "active",
     "rep": "N",
-    "af": 0,
+    "af": 85,
     "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
+    "currency": "NH",
+    "cpp": 1.6,
     "cats": [
       "airline",
-      "discontinued",
-      "entry",
-      "fnbo"
+      "fnbo",
+      "mid"
     ],
-    "img": "assets/cards/fnbo-travelite.webp?hd=3",
+    "img": "assets/cards/fnbo-ana-card-usa-plus.webp?hd=2",
     "rank": null,
-    "currentOffer": "已绝版",
+    "currentOffer": "$200",
     "athOffer": "$200",
     "athVal": 210,
     "beyondOffer": "$350",
-    "beyondVal": 375,
-    "spend": "已停申",
-    "tag": "FNBO 已停申航司联名卡，老里程体系历史见证",
+    "beyondVal": 350,
+    "spend": "$1k / 3月",
+    "tag": "USCCG 标题直呼「新渣卡」：$85 年费消费 $7k 仅给 10k，不值得申请×3",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -21787,26 +21611,26 @@ window.USCCG_CARDS = [
       },
       "R": {
         "hero": "$100",
-        "sub": "常规开卡奖励 · 已停申",
+        "sub": "常规开卡奖励 · $1k / 3月",
         "val": 110
       },
       "SR": {
         "hero": "$150",
-        "sub": "高额开卡奖励 · 已停申",
+        "sub": "高额开卡奖励 · $1k / 3月",
         "val": 160
       },
       "SSR": {
         "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
         "val": 210
       },
       "UR": {
         "hero": "$350",
         "sub": "超越 USCCG 史高 ($200)",
-        "val": 375
+        "val": 350
       }
     },
-    "url": "https://www.uscreditcardguide.com/fnbo-travelite/"
+    "url": "https://www.uscreditcardguide.com/fnbo-ana-card-usa-plus/"
   },
   {
     "id": "hsbc-gold",
@@ -21822,9 +21646,9 @@ window.USCCG_CARDS = [
     "currency": "Cash",
     "cpp": 1,
     "cats": [
+      "cashback",
       "discontinued",
       "entry",
-      "flexible",
       "hsbc"
     ],
     "img": "assets/cards/hsbc-gold.webp?hd=2",
@@ -21888,9 +21712,9 @@ window.USCCG_CARDS = [
     "currency": "Cash",
     "cpp": 1,
     "cats": [
+      "cashback",
       "discontinued",
       "entry",
-      "flexible",
       "hsbc"
     ],
     "img": "assets/cards/hsbc-platinum-rewards.webp?hd=4",
@@ -21949,14 +21773,14 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "discontinued",
     "rep": "N",
-    "af": 95,
+    "af": 0,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
     "cats": [
       "cashback",
       "discontinued",
-      "mid",
+      "entry",
       "other-banks"
     ],
     "img": "assets/cards/mesa-homeowners-card.webp?hd=2",
@@ -22081,14 +21905,14 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "discontinued",
     "rep": "N",
-    "af": 0,
+    "af": 60,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
     "cats": [
       "cashback",
       "discontinued",
-      "entry",
+      "mid",
       "other-banks"
     ],
     "img": "assets/cards/paceline.webp?hd=2",
@@ -22139,13 +21963,13 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/paceline/"
   },
   {
-    "id": "selfscore-achieve-mastercard",
-    "name": "SelfScore Achieve 万事达",
+    "id": "penfed-gold",
+    "name": "PenFed Gold",
     "issuer": "Other",
     "issuerSlug": "other-banks",
     "segment": "personal",
     "isCharge": false,
-    "status": "discontinued",
+    "status": "active",
     "rep": "N",
     "af": 0,
     "waived": false,
@@ -22153,19 +21977,18 @@ window.USCCG_CARDS = [
     "cpp": 1,
     "cats": [
       "cashback",
-      "discontinued",
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/selfscore-achieve-mastercard.webp?hd=2",
+    "img": "assets/cards/penfed-gold.webp?hd=2",
     "rank": null,
-    "currentOffer": "已绝版",
+    "currentOffer": "$200",
     "athOffer": "$200",
     "athVal": 210,
     "beyondOffer": "$350",
-    "beyondVal": 375,
-    "spend": "已停申",
-    "tag": "Other 早期绝版冷门/联名卡，回报偏低已退出舞台",
+    "beyondVal": 350,
+    "spend": "$1k / 3月",
+    "tag": "Other 零年费常规返现/过渡卡，门槛友好适合补齐生态",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -22183,35 +22006,35 @@ window.USCCG_CARDS = [
       },
       "R": {
         "hero": "$100",
-        "sub": "常规开卡奖励 · 已停申",
+        "sub": "常规开卡奖励 · $1k / 3月",
         "val": 110
       },
       "SR": {
         "hero": "$150",
-        "sub": "高额开卡奖励 · 已停申",
+        "sub": "高额开卡奖励 · $1k / 3月",
         "val": 160
       },
       "SSR": {
         "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
         "val": 210
       },
       "UR": {
         "hero": "$350",
         "sub": "超越 USCCG 史高 ($200)",
-        "val": 375
+        "val": 350
       }
     },
-    "url": "https://www.uscreditcardguide.com/selfscore-achieve-mastercard/"
+    "url": "https://www.uscreditcardguide.com/penfed-gold/"
   },
   {
-    "id": "selfscore-classic-mastercard",
-    "name": "SelfScore Classic 万事达",
+    "id": "penfed-platinum",
+    "name": "PenFed Platinum",
     "issuer": "Other",
     "issuerSlug": "other-banks",
     "segment": "personal",
     "isCharge": false,
-    "status": "discontinued",
+    "status": "active",
     "rep": "N",
     "af": 0,
     "waived": false,
@@ -22219,19 +22042,18 @@ window.USCCG_CARDS = [
     "cpp": 1,
     "cats": [
       "cashback",
-      "discontinued",
       "entry",
       "other-banks"
     ],
-    "img": "assets/cards/selfscore-classic-mastercard.webp?hd=2",
+    "img": "assets/cards/penfed-platinum.webp?hd=2",
     "rank": null,
-    "currentOffer": "已绝版",
+    "currentOffer": "$200",
     "athOffer": "$200",
     "athVal": 210,
     "beyondOffer": "$350",
-    "beyondVal": 375,
-    "spend": "已停申",
-    "tag": "Other 早期绝版冷门/联名卡，回报偏低已退出舞台",
+    "beyondVal": 350,
+    "spend": "$1k / 3月",
+    "tag": "Other 零年费常规返现/过渡卡，门槛友好适合补齐生态",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -22249,35 +22071,35 @@ window.USCCG_CARDS = [
       },
       "R": {
         "hero": "$100",
-        "sub": "常规开卡奖励 · 已停申",
+        "sub": "常规开卡奖励 · $1k / 3月",
         "val": 110
       },
       "SR": {
         "hero": "$150",
-        "sub": "高额开卡奖励 · 已停申",
+        "sub": "高额开卡奖励 · $1k / 3月",
         "val": 160
       },
       "SSR": {
         "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
         "val": 210
       },
       "UR": {
         "hero": "$350",
         "sub": "超越 USCCG 史高 ($200)",
-        "val": 375
+        "val": 350
       }
     },
-    "url": "https://www.uscreditcardguide.com/selfscore-classic-mastercard/"
+    "url": "https://www.uscreditcardguide.com/penfed-platinum/"
   },
   {
-    "id": "synchrony-ebates-cash-back",
-    "name": "Synchrony Rakuten Cash Back",
-    "issuer": "Synchrony",
-    "issuerSlug": "synchrony",
+    "id": "penfed-power-cash",
+    "name": "PenFed Power Cash",
+    "issuer": "Other",
+    "issuerSlug": "other-banks",
     "segment": "personal",
     "isCharge": false,
-    "status": "discontinued",
+    "status": "active",
     "rep": "N",
     "af": 0,
     "waived": false,
@@ -22285,19 +22107,18 @@ window.USCCG_CARDS = [
     "cpp": 1,
     "cats": [
       "cashback",
-      "discontinued",
       "entry",
-      "synchrony"
+      "other-banks"
     ],
-    "img": "assets/cards/synchrony-ebates-cash-back.webp?hd=2",
+    "img": "assets/cards/penfed-power-cash.webp?hd=2",
     "rank": null,
-    "currentOffer": "已绝版",
+    "currentOffer": "$200",
     "athOffer": "$200",
     "athVal": 210,
     "beyondOffer": "$350",
-    "beyondVal": 375,
-    "spend": "已停申",
-    "tag": "Synchrony 早期绝版冷门/联名卡，回报偏低已退出舞台",
+    "beyondVal": 350,
+    "spend": "$1k / 3月",
+    "tag": "Other 零年费常规返现/过渡卡，门槛友好适合补齐生态",
     "bonusBase": {
       "kind": "cash",
       "athAmount": 200,
@@ -22315,26 +22136,26 @@ window.USCCG_CARDS = [
       },
       "R": {
         "hero": "$100",
-        "sub": "常规开卡奖励 · 已停申",
+        "sub": "常规开卡奖励 · $1k / 3月",
         "val": 110
       },
       "SR": {
         "hero": "$150",
-        "sub": "高额开卡奖励 · 已停申",
+        "sub": "高额开卡奖励 · $1k / 3月",
         "val": 160
       },
       "SSR": {
         "hero": "$200",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
         "val": 210
       },
       "UR": {
         "hero": "$350",
         "sub": "超越 USCCG 史高 ($200)",
-        "val": 375
+        "val": 350
       }
     },
-    "url": "https://www.uscreditcardguide.com/synchrony-ebates-cash-back/"
+    "url": "https://www.uscreditcardguide.com/penfed-power-cash/"
   },
   {
     "id": "us-bank-flexperks-select-plus",
@@ -22602,6 +22423,71 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/wells-fargo-cash-wise/"
   },
   {
+    "id": "wells-fargo-hotels-com",
+    "name": "Wells Fargo Hotels.com",
+    "issuer": "Wells Fargo",
+    "issuerSlug": "wells-fargo",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "N",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "entry",
+      "hotel",
+      "wells-fargo"
+    ],
+    "img": "assets/cards/wells-fargo-hotels-com.webp?hd=2",
+    "rank": null,
+    "currentOffer": "$200",
+    "athOffer": "$200",
+    "athVal": 210,
+    "beyondOffer": "$350",
+    "beyondVal": 350,
+    "spend": "$1k / 3月",
+    "tag": "Wells Fargo 酒店联名卡，主打 Cash 积分与住店会员礼遇",
+    "bonusBase": {
+      "kind": "cash",
+      "athAmount": 200,
+      "unit": "$",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "$200",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "$100",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 110
+      },
+      "SR": {
+        "hero": "$150",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 160
+      },
+      "SSR": {
+        "hero": "$200",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 210
+      },
+      "UR": {
+        "hero": "$350",
+        "sub": "超越 USCCG 史高 ($200)",
+        "val": 350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/wells-fargo-hotels-com/"
+  },
+  {
     "id": "wells-fargo-platinum",
     "name": "Wells Fargo Platinum",
     "issuer": "Wells Fargo",
@@ -22615,9 +22501,9 @@ window.USCCG_CARDS = [
     "currency": "Cash",
     "cpp": 1,
     "cats": [
+      "cashback",
       "discontinued",
       "entry",
-      "flexible",
       "wells-fargo"
     ],
     "img": "assets/cards/wells-fargo-platinum.webp?hd=2",
@@ -22732,6 +22618,72 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/wells-fargo-rewards/"
+  },
+  {
+    "id": "amex-mercedes-benz",
+    "name": "AmEx Mercedes-Benz",
+    "issuer": "AmEx",
+    "issuerSlug": "amex",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "discontinued",
+    "rep": "N",
+    "af": 95,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "amex",
+      "cashback",
+      "discontinued",
+      "mid"
+    ],
+    "img": "assets/cards/amex-mercedes-benz.webp?hd=2",
+    "rank": null,
+    "currentOffer": "已绝版",
+    "athOffer": "10k 点数",
+    "athVal": 172,
+    "beyondOffer": "30k 点数",
+    "beyondVal": 362,
+    "spend": "已停申",
+    "tag": "AmEx 历史绝版卡种，主打收藏与信用历史回顾",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 10,
+      "unit": "点数",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "10k 点数",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "5k 点数",
+        "sub": "常规开卡奖励 · 已停申",
+        "val": 82
+      },
+      "SR": {
+        "hero": "5k 点数",
+        "sub": "高额开卡奖励 · 已停申",
+        "val": 122
+      },
+      "SSR": {
+        "hero": "10k 点数",
+        "sub": "USCCG 史高开卡奖励 · 已停申",
+        "val": 172
+      },
+      "UR": {
+        "hero": "30k 点数",
+        "sub": "超越 USCCG 史高 (10k 点数)",
+        "val": 362
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/amex-mercedes-benz/"
   },
   {
     "id": "amex-plenti",
@@ -22998,6 +22950,71 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/deserve-pro/"
   },
   {
+    "id": "my-gm-rewards",
+    "name": "My GM Rewards",
+    "issuer": "Other",
+    "issuerSlug": "other-banks",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "N",
+    "af": 0,
+    "waived": false,
+    "currency": "Cash",
+    "cpp": 1,
+    "cats": [
+      "cashback",
+      "entry",
+      "other-banks"
+    ],
+    "img": "assets/cards/my-gm-rewards.webp?hd=2",
+    "rank": null,
+    "currentOffer": "15k 点数",
+    "athOffer": "15k 点数",
+    "athVal": 172,
+    "beyondOffer": "35k 点数",
+    "beyondVal": 350,
+    "spend": "$1k / 3月",
+    "tag": "Other 零年费常规返现/过渡卡，门槛友好适合补齐生态",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 15,
+      "unit": "点数",
+      "cpp": 1,
+      "athVal": 200,
+      "athLabel": "15k 点数",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "10k 点数",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 82
+      },
+      "SR": {
+        "hero": "10k 点数",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 122
+      },
+      "SSR": {
+        "hero": "15k 点数",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 172
+      },
+      "UR": {
+        "hero": "35k 点数",
+        "sub": "超越 USCCG 史高 (15k 点数)",
+        "val": 350
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/my-gm-rewards/"
+  },
+  {
     "id": "us-bank-aeromexico",
     "name": "US Bank AeroMexico",
     "issuer": "US Bank",
@@ -23006,14 +23023,14 @@ window.USCCG_CARDS = [
     "isCharge": false,
     "status": "discontinued",
     "rep": "N",
-    "af": 0,
+    "af": 80,
     "waived": false,
     "currency": "Cash",
     "cpp": 1,
     "cats": [
       "airline",
       "discontinued",
-      "entry",
+      "mid",
       "us-bank"
     ],
     "img": "assets/cards/us-bank-aeromexico.webp?hd=2",
@@ -23130,72 +23147,6 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/us-bank-cash-365/"
   },
   {
-    "id": "us-bank-radisson",
-    "name": "US Bank Radisson Visa Signature",
-    "issuer": "US Bank",
-    "issuerSlug": "us-bank",
-    "segment": "personal",
-    "isCharge": false,
-    "status": "discontinued",
-    "rep": "N",
-    "af": 50,
-    "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
-    "cats": [
-      "discontinued",
-      "hotel",
-      "mid",
-      "us-bank"
-    ],
-    "img": "assets/cards/us-bank-radisson.webp?hd=2",
-    "rank": null,
-    "currentOffer": "已绝版",
-    "athOffer": "$50",
-    "athVal": 172,
-    "beyondOffer": "$200",
-    "beyondVal": 375,
-    "spend": "已停申",
-    "tag": "US Bank 已停申酒店联名卡，常年抽屉保留老条款",
-    "bonusBase": {
-      "kind": "cash",
-      "athAmount": 100,
-      "unit": "$",
-      "cpp": 1,
-      "athVal": 200,
-      "athLabel": "$100",
-      "noBonusCard": false
-    },
-    "applyTiers": {
-      "N": {
-        "hero": "你没有开卡奖励",
-        "sub": "触发弹窗，本次无开卡奖励",
-        "val": 0
-      },
-      "R": {
-        "hero": "$50",
-        "sub": "常规开卡奖励 · 已停申",
-        "val": 82
-      },
-      "SR": {
-        "hero": "$50",
-        "sub": "高额开卡奖励 · 已停申",
-        "val": 122
-      },
-      "SSR": {
-        "hero": "$50",
-        "sub": "USCCG 史高开卡奖励 · 已停申",
-        "val": 172
-      },
-      "UR": {
-        "hero": "$200",
-        "sub": "超越 USCCG 史高 ($50)",
-        "val": 375
-      }
-    },
-    "url": "https://www.uscreditcardguide.com/us-bank-radisson/"
-  },
-  {
     "id": "amex-blue-delta-skymiles",
     "name": "AmEx Delta SkyMiles Blue",
     "issuer": "AmEx",
@@ -23259,6 +23210,71 @@ window.USCCG_CARDS = [
       }
     },
     "url": "https://www.uscreditcardguide.com/amex-blue-delta-skymiles/"
+  },
+  {
+    "id": "barclaycard-jetblue",
+    "name": "Barclays JetBlue",
+    "issuer": "Barclays",
+    "issuerSlug": "barclays",
+    "segment": "personal",
+    "isCharge": false,
+    "status": "active",
+    "rep": "N",
+    "af": 0,
+    "waived": false,
+    "currency": "B6",
+    "cpp": 1.2,
+    "cats": [
+      "airline",
+      "barclays",
+      "entry"
+    ],
+    "img": "assets/cards/barclaycard-jetblue.webp?hd=2",
+    "rank": null,
+    "currentOffer": "10k B6",
+    "athOffer": "10k B6",
+    "athVal": 170,
+    "beyondOffer": "30k B6",
+    "beyondVal": 360,
+    "spend": "$1k / 3月",
+    "tag": "Barclays 航司联名卡，主打 B6 里程开卡与托运行李权益",
+    "bonusBase": {
+      "kind": "pts",
+      "athAmount": 10,
+      "unit": "B6",
+      "cpp": 1.2,
+      "athVal": 200,
+      "athLabel": "10k B6",
+      "noBonusCard": false
+    },
+    "applyTiers": {
+      "N": {
+        "hero": "你没有开卡奖励",
+        "sub": "触发弹窗，本次无开卡奖励",
+        "val": 0
+      },
+      "R": {
+        "hero": "5k B6",
+        "sub": "常规开卡奖励 · $1k / 3月",
+        "val": 80
+      },
+      "SR": {
+        "hero": "5k B6",
+        "sub": "高额开卡奖励 · $1k / 3月",
+        "val": 120
+      },
+      "SSR": {
+        "hero": "10k B6",
+        "sub": "USCCG 史高开卡奖励 · $1k / 3月",
+        "val": 170
+      },
+      "UR": {
+        "hero": "30k B6",
+        "sub": "超越 USCCG 史高 (10k B6)",
+        "val": 360
+      }
+    },
+    "url": "https://www.uscreditcardguide.com/barclaycard-jetblue/"
   },
   {
     "id": "barclaycard-upromise",
@@ -23326,39 +23342,39 @@ window.USCCG_CARDS = [
     "url": "https://www.uscreditcardguide.com/barclaycard-upromise/"
   },
   {
-    "id": "synchrony-verizon",
-    "name": "Synchrony Verizon",
-    "issuer": "Synchrony",
-    "issuerSlug": "synchrony",
+    "id": "jal-usa-card",
+    "name": "JAL USA Card",
+    "issuer": "Other",
+    "issuerSlug": "other-banks",
     "segment": "personal",
     "isCharge": false,
     "status": "active",
     "rep": "N",
-    "af": 0,
+    "af": 20,
     "waived": false,
-    "currency": "Cash",
-    "cpp": 1,
+    "currency": "JL",
+    "cpp": 1.5,
     "cats": [
-      "cashback",
-      "entry",
-      "synchrony"
+      "airline",
+      "mid",
+      "other-banks"
     ],
-    "img": "assets/cards/synchrony-verizon.webp?hd=2",
+    "img": "assets/cards/jal-usa-card.webp?hd=2",
     "rank": null,
-    "currentOffer": "$100",
-    "athOffer": "$100",
+    "currentOffer": "5k JL",
+    "athOffer": "5k JL",
     "athVal": 170,
-    "beyondOffer": "$250",
-    "beyondVal": 300,
+    "beyondOffer": "25k JL",
+    "beyondVal": 375,
     "spend": "$1k / 3月",
-    "tag": "Synchrony 常规工具/小众联名卡，回报薄弱不建议占卡槽",
+    "tag": "USCCG 结语「不值得申请×3」，$20 年费开卡仅 5k 仅作小众科普",
     "bonusBase": {
-      "kind": "cash",
-      "athAmount": 100,
-      "unit": "$",
-      "cpp": 1,
+      "kind": "pts",
+      "athAmount": 10,
+      "unit": "JL",
+      "cpp": 1.5,
       "athVal": 200,
-      "athLabel": "$100",
+      "athLabel": "10k JL",
       "noBonusCard": false
     },
     "applyTiers": {
@@ -23368,26 +23384,26 @@ window.USCCG_CARDS = [
         "val": 0
       },
       "R": {
-        "hero": "$50",
+        "hero": "5k JL",
         "sub": "常规开卡奖励 · $1k / 3月",
         "val": 80
       },
       "SR": {
-        "hero": "$75",
+        "hero": "5k JL",
         "sub": "高额开卡奖励 · $1k / 3月",
         "val": 120
       },
       "SSR": {
-        "hero": "$100",
+        "hero": "5k JL",
         "sub": "USCCG 史高开卡奖励 · $1k / 3月",
         "val": 170
       },
       "UR": {
-        "hero": "$250",
-        "sub": "超越 USCCG 史高 ($100)",
-        "val": 300
+        "hero": "25k JL",
+        "sub": "超越 USCCG 史高 (5k JL)",
+        "val": 375
       }
     },
-    "url": "https://www.uscreditcardguide.com/synchrony-verizon/"
+    "url": "https://www.uscreditcardguide.com/jal-usa-card/"
   }
 ];

@@ -105,3 +105,12 @@ CREATE TABLE IF NOT EXISTS milestone_claims (
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_milestone_claims_dev_code ON milestone_claims(device_id, code);
+
+-- Recurring automatic community gifts (+50 standard x1, +100 jubilee wax-seal x1)
+CREATE TABLE IF NOT EXISTS milestone_auto_grants (
+  device_id TEXT PRIMARY KEY,
+  last_save_id TEXT NOT NULL,
+  last_step50 INTEGER NOT NULL DEFAULT 0,
+  last_step100 INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL
+);

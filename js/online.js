@@ -620,6 +620,24 @@
     });
   }
 
+  async function claimAutoGifts(saveId, clientStep50 = 0, clientStep100 = 0) {
+    if (!saveId) return { offline: true, ok: false };
+    return withSessionLock(async () => {
+      const ensured = await ensureSessionUnlocked(saveId);
+      if (ensured.offline || !ensured.ok) return ensured;
+      return apiFetch('/api/stats/auto-gifts', {
+        method: 'POST',
+        body: JSON.stringify({
+          saveId,
+          deviceId: getDeviceId(),
+          seqToken: getSeqToken(),
+          clientStep50: Math.max(0, Math.floor(Number(clientStep50 || 0))),
+          clientStep100: Math.max(0, Math.floor(Number(clientStep100 || 0))),
+        }),
+      });
+    });
+  }
+
   window.USCCG_ONLINE = {
     newSaveId,
     getDeviceId,
@@ -633,6 +651,7 @@
     fetchSiteStats,
     reportQualifiedPlay,
     redeemMilestone,
+    claimAutoGifts,
     verifyCooldownGate,
     detectLocalTimerTamper,
     verifySession,
