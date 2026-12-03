@@ -1499,11 +1499,16 @@
     mem.closesThisMonth = 0;
 
     // Monthly guaranteed base stipend (120-160 pts/mo) + active Portfolio Holding Dividends!
+    // Pure 6-month Time Machine skip NEVER accumulates 6 months of stipend, dividends, builder rebates, Q5 bonuses, or sock-drawer strikes.
+    const isTimeMachine = Boolean(opts.fromTimeMachine);
     let stipend = 0;
-    for (let i = 0; i < months; i++) stipend += 120 + Math.floor(Math.random() * 41);
-    const portInfo = calcPortfolioDividend(mem.simDate);
-    const portfolioDiv = portInfo.total * months;
-    mem.points += stipend + portfolioDiv;
+    let portfolioDiv = 0;
+    if (!isTimeMachine) {
+      for (let i = 0; i < months; i++) stipend += 120 + Math.floor(Math.random() * 41);
+      const portInfo = calcPortfolioDividend(mem.simDate);
+      portfolioDiv = portInfo.total * months;
+      mem.points += stipend + portfolioDiv;
+    }
 
     // 6-Month Time Machine skips ahead without unlocking extra monthly/quarterly free mail!
     if (opts.preserveMailClaims) {
@@ -1536,10 +1541,12 @@
     mem.restUntil = 0;
     mem.pendingMonthAdvance = false;
 
-    const builderInfo = settleBuilderMonths(months);
-    // Active played months trigger new 3-5m reminders; already-due cards tick strikes on every month advance!
-    const sockInfo = processSockDrawer(!opts.skipped && months === 1 && wasPlayedMonth);
-    const q5Info = settleQuarterly5x(oldYm, newYm);
+    const builderInfo = isTimeMachine ? null : settleBuilderMonths(months);
+    // Pure Time Machine jump ignores zero-AF sock-drawer reminders completely (no new prompts, no missed strikes, no closures).
+    const sockInfo = isTimeMachine
+      ? { dueCount: 0, closedCount: 0, closedNames: [] }
+      : processSockDrawer(!opts.skipped && months === 1 && wasPlayedMonth);
+    const q5Info = isTimeMachine ? null : settleQuarterly5x(oldYm, newYm);
     return { oldYm, newYm, months, stipend, portfolioDiv, rolled, expiredCount, builderInfo, sockInfo, q5Info };
   }
 
@@ -1965,9 +1972,11 @@
     const scoreCls = dScore > 0 ? 'up' : (dScore < 0 ? 'down' : 'flat');
     const scoreBadge = dScore > 0 ? `+${dScore}` : (dScore < 0 ? `${dScore}` : '±0');
     const totalPayout = (sum.stipend || 0) + (sum.portfolioDiv || 0);
-    const payoutSub = sum.portfolioDiv > 0
-      ? t('mflipPayoutSub', { s: fmt(sum.stipend || 0), d: fmt(sum.portfolioDiv || 0) })
-      : t('mflipPayoutBase');
+    const payoutSub = sum.fromTimeMachine
+      ? t('mflipTmNoPay')
+      : sum.portfolioDiv > 0
+        ? t('mflipPayoutSub', { s: fmt(sum.stipend || 0), d: fmt(sum.portfolioDiv || 0) })
+        : t('mflipPayoutBase');
 
     // Minimal visual icon chips (only notable events — zero text clutter!)
     const chips = [];
@@ -2037,9 +2046,9 @@
           <div class="mf-card mf-card-pay">
             <div class="mf-head">
               <span>${esc(t('mflipPayout'))}</span>
-              <em class="mf-delta gold">+◆</em>
+              <em class="mf-delta ${sum.fromTimeMachine ? 'flat' : 'gold'}">${sum.fromTimeMachine ? '—' : '+◆'}</em>
             </div>
-            <div class="mf-nums"><b class="gold" id="mflipPayNum">+◆${fmt(totalPayout)}</b></div>
+            <div class="mf-nums"><b class="${sum.fromTimeMachine ? 'flat' : 'gold'}" id="mflipPayNum">${sum.fromTimeMachine ? '◆0' : `+◆${fmt(totalPayout)}`}</b></div>
             <small class="mf-sub">${esc(payoutSub)}</small>
           </div>
         </div>
@@ -2756,7 +2765,7 @@
       ? t('item_timeMachine_name')
       : (opts.fromRest ? t('mflipFromRest') : t('waitEnterNext'));
     const totalGainPts = adv.stipend + (adv.portfolioDiv || 0);
-    addLog('credit', `${logTitle} → ${adv.newYm} (${t(adv.rolled.tagKey)} · ${Math.round(afterRep.util * 100)}% · +◆${fmt(totalGainPts)})`, { dPts: totalGainPts, dScore: afterRep.score - beforeRep.score });
+    addLog('credit', `${logTitle} → ${adv.newYm} (${t(adv.rolled.tagKey)} · ${Math.round(afterRep.util * 100)}%${totalGainPts > 0 ? ` · +◆${fmt(totalGainPts)}` : ''})`, { dPts: totalGainPts, dScore: afterRep.score - beforeRep.score });
     save();
     renderTop();
     if (route === 'home') renderHome();
