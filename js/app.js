@@ -42,9 +42,9 @@
   const PITY_W = { SR: 83, SSR: 15.5, UR: 1.5 };
 
   const MAIL_MS = 2 * 60 * 1000;
-  const POST_MS = 10 * 60 * 1000;
+  const POST_MS = 5 * 60 * 1000;
   const MAIL_QTY = 5;
-  const POST_QTY = 6;
+  const POST_QTY = 4;
   const WAIT_MS = 5 * 60 * 1000;
   const DAILY_PTS = 5000;
   const NEW_CARD_BONUS = 100;
@@ -1992,7 +1992,7 @@
         totalDropped += dropped;
         if (added > 0) acceptedDrops.push(d);
       }
-      mem.postNext = gate.serverNow + POST_MS; // Pure 15-min cooldown anchored to server clock!
+      mem.postNext = gate.serverNow + POST_MS; // Pure 5-min cooldown anchored to server clock!
       mem.lastPostDrop = acceptedDrops;
       mem.stats.mailClaims++;
       addLog('mail', `${t('postTitle')}: ${acceptedDrops.map((x) => envName(x.type)).join(', ')}${totalDropped ? ` [cap -${totalDropped}]` : ''}`);
@@ -2195,6 +2195,8 @@
     const card = BY_ID[due.cardId];
     const yearNum = Math.floor(R.diffDays(ref, due.openDate) / 365);
     const feePts = Math.min(2500, card.af);
+    // Modest fixed Anniversary Loyalty Perk (~20% of annual fee, min ◆20, rounded to 5) for paying honestly
+    const annivPerkPts = Math.max(20, Math.round((feePts * 0.20) / 5) * 5);
 
     // First-Year Annual Fee Waived perk from creative UR/SSR bonus!
     if (yearNum === 1 && due.firstYearWaived && (due.annivPaid || 0) === 0) {
@@ -2233,9 +2235,26 @@
         }
         actionsHtml = `
           ${!retTried ? `<button type="button" class="btn" data-ev-ret>${esc(t('btnRetAsk'))}</button>` : ''}
-          ${canPayFee ? `<button type="button" class="btn-ghost" data-ev-pay>${esc(t('btnRetPay', { pts: fmt(feePts) }))}</button>` : ''}
+          ${canPayFee ? `<button type="button" class="btn-ghost" data-ev-pay>${esc(t('btnRetPay', { pts: fmt(feePts), perk: fmt(annivPerkPts) }))}</button>` : ''}
           <button type="button" class="${canPayFee ? 'btn-ghost' : 'btn'}" data-ev-close-card>${esc(t('btnRetClose'))}</button>`;
       }
+
+      const prevGreed = (mem.issuerGreed && mem.issuerGreed[card.issuer]) || 0;
+      const riskKey = prevGreed === 0 ? 'low' : (prevGreed === 1 ? 'med' : 'high');
+      const riskHint = prevGreed === 0
+        ? t('retRiskHint0', { issuer: card.issuer })
+        : t('retRiskHintN', { issuer: card.issuer, n: prevGreed });
+      const warnHtml = (!retTried && !finalDone) ? `
+        <div class="ev-warn risk-${riskKey}">
+          <div class="ev-warn-top">${esc(t('retGankWarn'))}</div>
+          <div class="ev-warn-meta">
+            <span class="ret-risk-badge ${riskKey}">
+              <span class="ret-risk-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+              ${esc(t('retRiskLbl'))} <b>${esc(t(`retRisk_${riskKey}`))}</b>
+            </span>
+            <span class="ret-risk-hint">${esc(riskHint)}</span>
+          </div>
+        </div>` : '';
 
       $('eventDialogBody').innerHTML = `
         <div class="ev-box">
@@ -2243,7 +2262,7 @@
           <img class="ev-card" src="${esc(card.img)}" alt="${esc(card.name)}">
           <h2 id="evTitle">${esc(t('annivTitle', { name: card.name }))}</h2>
           <div>${t('annivDesc', { y: yearNum, issuer: esc(card.issuer), af: fmt(card.af), pts: fmt(feePts) })}</div>
-          ${!retTried && !finalDone ? `<p class="ev-warn">${esc(t('retGankWarn'))}</p>` : ''}
+          ${warnHtml}
           ${msgHtml ? `<div class="ev-result ${msgCls || ''}">${msgHtml}</div>` : ''}
           ${insuffHtml}
           <div class="ev-actions">${actionsHtml}</div>
@@ -2351,9 +2370,17 @@
       $('eventDialogBody').querySelector('[data-ev-pay]')?.addEventListener('click', () => {
         if (mem.points < feePts) { toast(t('tNoPts')); return; }
         due.annivPaid = yearNum;
-        mem.points -= feePts;
+        mem.points = mem.points - feePts + annivPerkPts;
+        if (mem.issuerGreed && mem.issuerGreed[card.issuer] > 0) {
+          mem.issuerGreed[card.issuer] = Math.max(0, mem.issuerGreed[card.issuer] - 1);
+        }
+        const netCost = Math.max(0, feePts - annivPerkPts);
+        addLog('event', `✨ ANNUAL FEE RENEWED · ${card.name} (-◆${feePts}, Perk +◆${annivPerkPts})`, { dPts: annivPerkPts - feePts });
         save(); renderTop();
-        renderBody(t('retPaid', { pts: fmt(feePts), name: esc(card.name) }), '', true);
+        renderBody(t('retPaid', {
+          pts: fmt(feePts), perk: fmt(annivPerkPts), net: fmt(netCost),
+          issuer: esc(card.issuer), name: esc(card.name),
+        }), 'ok', true);
       });
 
       $('eventDialogBody').querySelector('[data-ev-close-card]')?.addEventListener('click', () => {
