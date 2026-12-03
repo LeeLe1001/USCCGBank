@@ -193,7 +193,7 @@
     openedMonth: null, openedCountMonth: null, openedThisMonth: 0,
     appsMonth: null, appsThisMonth: 0,
     closesMonth: null, closesThisMonth: 0,
-    monthStartedAt: 0, monthBaseDenom: 0, monthBaseMonth: null,
+    monthStartedAt: 0, monthBaseDenom: null, monthBaseMonth: null,
     restUntil: 0, restDuration: WAIT_MS, pendingMonthAdvance: false,
     loungeMonth: null, loungePts: 0, loungeScore: 0, loungeTotalScore: 0, loungeBest: {},
     issuerGreed: {}, issuerFreeze: {},
@@ -381,7 +381,7 @@
         closesMonth: raw.closesMonth || null,
         closesThisMonth: Number(raw.closesThisMonth || 0),
         monthStartedAt: Number(raw.monthStartedAt || 0),
-        monthBaseDenom: Number(raw.monthBaseDenom || 0),
+        monthBaseDenom: typeof raw.monthBaseDenom === 'number' && Number.isFinite(raw.monthBaseDenom) ? Math.max(0, raw.monthBaseDenom) : null,
         monthBaseMonth: raw.monthBaseMonth || null,
         restUntil: 0,
         restDuration: WAIT_MS,
@@ -437,9 +437,9 @@
       // Seamless migration for legacy v37 saves that were mid-rest or lacked monthStartedAt
       const loadedYm = String(loaded.simDate || '2025-01-01').slice(0, 7);
       const regCountLoad = TYPE_ORDER.filter((k) => k !== 'refer').reduce((s, k) => s + Number(loaded.envelopes?.[k] || 0), 0);
-      if (!loaded.monthBaseDenom || loaded.monthBaseMonth !== loadedYm) {
+      if (loaded.monthBaseDenom == null || loaded.monthBaseMonth !== loadedYm) {
         loaded.monthBaseMonth = loadedYm;
-        loaded.monthBaseDenom = Math.max(1, regCountLoad + (loaded.mailClaimedMonth === loadedYm ? 0 : MAIL_QTY));
+        loaded.monthBaseDenom = Math.max(0, regCountLoad + (loaded.mailClaimedMonth === loadedYm ? 0 : MAIL_QTY));
       }
       if (!loaded.monthStartedAt) {
         if (raw.pendingMonthAdvance && Number(raw.restUntil || 0) > Date.now()) {
@@ -467,7 +467,7 @@
             loaded.mailNext = guard.mailNext;
             loaded.postNext = guard.postNext;
             if (guard.monthStartedAt) loaded.monthStartedAt = guard.monthStartedAt;
-            if (guard.monthBaseDenom) loaded.monthBaseDenom = guard.monthBaseDenom;
+            if (guard.monthBaseDenom != null) loaded.monthBaseDenom = guard.monthBaseDenom;
             if (guard.monthBaseMonth) loaded.monthBaseMonth = guard.monthBaseMonth;
             loaded.dailyLast = guard.dailyLast;
             loaded.dailyNextAt = guard.dailyNextAt;
@@ -693,10 +693,10 @@
   function ensureMonthCycleAnchor(nowEpoch) {
     const ym = curMonth();
     ensureMonthTrackers();
-    if (mem.monthBaseMonth !== ym || !mem.monthBaseDenom) {
+    if (mem.monthBaseMonth !== ym || mem.monthBaseDenom == null) {
       mem.monthBaseMonth = ym;
       const pendingMonthly = mem.mailClaimedMonth === ym ? 0 : MAIL_QTY;
-      mem.monthBaseDenom = Math.max(1, regularEnvelopeCount() + pendingMonthly);
+      mem.monthBaseDenom = Math.max(0, regularEnvelopeCount() + pendingMonthly);
       mem.monthStartedAt = nowEpoch || nowMs();
     }
     if (!mem.monthStartedAt) mem.monthStartedAt = nowEpoch || nowMs();
@@ -709,18 +709,25 @@
   const hasActivePreq = () => pendingPreqCount() > 0;
 
   // Automatic 5:00 monthly countdown accelerated live by:
-  //   - Envelopes opened this month / (month-start regular envelopes + 5 baseline monthly mail)
+  //   - Envelopes opened this month / (month-start regular envelopes + baseline monthly mail)
   //     (bought envelopes, refer envelopes, and post office drops NEVER inflate the denominator!)
   //   - Each card application shaves 45s (>2 applications unlocks instant Next Month!)
   function getMonthWaitInfo(now = nowMs()) {
     ensureMonthCycleAnchor(now);
-    const denom = Math.max(1, Number(mem.monthBaseDenom || MAIL_QTY));
+    const denom = Math.max(0, Number(mem.monthBaseDenom ?? MAIL_QTY));
     const opened = Math.max(0, Number(mem.openedThisMonth || 0));
     const apps = Math.max(0, Number(mem.appsThisMonth || 0));
     const start = Number(mem.monthStartedAt || now);
-    const openRatio = clamp(opened / denom, 0, 1);
-    if (isAdminOn('noCooldown') || apps > 2) {
-      return { leftMs: 0, readyAt: start, requiredMs: 0, progress: 1, denom, opened, apps, openRatio };
+    const ym = curMonth();
+    const nothingToOpen = denom === 0 || (
+      regularEnvelopeCount() === 0 &&
+      mem.mailClaimedMonth === ym &&
+      mem.postClaimedMonth === ym &&
+      mem.quarterClaimed === curQuarter(ym)
+    );
+    const openRatio = nothingToOpen ? 1 : clamp(opened / denom, 0, 1);
+    if (isAdminOn('noCooldown') || apps > 2 || nothingToOpen) {
+      return { leftMs: 0, readyAt: start, requiredMs: 0, progress: 1, denom: nothingToOpen ? 0 : denom, opened, apps, openRatio: 1 };
     }
     const openSavedMs = Math.round(WAIT_MS * openRatio);
     const appSavedMs = apps * 45 * 1000;
@@ -1533,11 +1540,12 @@
     const expiredCount = expiredEntries.reduce((s, [, n]) => s + n, 0);
 
     // Lock the new month's auto-countdown baseline AFTER expiring old timed mail:
-    // Denominator = month-start regular envelopes + 5 expected monthly envelopes (bought/refer mail later excluded!)
+    // Time Machine (+6m) allows immediate Next Month with zero forced wait (and never invents a bogus 0/1 denom).
     const anchorNow = Number(opts.anchorNow || nowMs());
+    const rawDenom = regularEnvelopeCount() + (opts.preserveMailClaims ? 0 : MAIL_QTY);
     mem.monthBaseMonth = newYm;
-    mem.monthStartedAt = anchorNow;
-    mem.monthBaseDenom = Math.max(1, regularEnvelopeCount() + (opts.preserveMailClaims ? 0 : MAIL_QTY));
+    mem.monthStartedAt = isTimeMachine ? Math.max(1, anchorNow - WAIT_MS) : anchorNow;
+    mem.monthBaseDenom = Math.max(0, rawDenom);
     mem.restUntil = 0;
     mem.pendingMonthAdvance = false;
 
