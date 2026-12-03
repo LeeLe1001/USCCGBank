@@ -16,6 +16,7 @@
   const BY_ID = Object.fromEntries(CARDS.map((c) => [c.id, c]));
   const R = window.USCCG_RULES;
   const FX = window.USCCG_FX;
+  const SFX = window.USCCG_SFX || new Proxy({}, { get: () => () => {} });
   const I18N = window.USCCG_I18N;
   const XFER = window.USCCG_TRANSFER;
   const ONLINE = window.USCCG_ONLINE;
@@ -845,6 +846,19 @@
     return entries;
   }
 
+  function syncSfxButton() {
+    const btn = $('sfxToggleBtn');
+    if (!btn) return;
+    const on = typeof SFX.isEnabled === 'function' ? SFX.isEnabled() : true;
+    btn.classList.toggle('muted', !on);
+    btn.setAttribute('aria-pressed', String(on));
+    btn.title = t(on ? 'sfxBtnTitle' : 'sfxBtnMutedTitle');
+    const icOn = btn.querySelector('.ic-sfx-on');
+    const icOff = btn.querySelector('.ic-sfx-off');
+    if (icOn) icOn.hidden = !on;
+    if (icOff) icOff.hidden = on;
+  }
+
   function applyStaticI18n() {
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       el.textContent = t(el.dataset.i18n);
@@ -852,6 +866,7 @@
     if ($('ptsChip')) $('ptsChip').title = t('chipPtsTitle');
     if ($('envChip')) $('envChip').title = t('chipEnvTitle');
     if ($('settingsBtn')) $('settingsBtn').title = t('settingsBtnTitle');
+    syncSfxButton();
     if ($('postSub')) $('postSub').innerHTML = t('postSub');
     if ($('postDialog')?.open) updatePostDialogState();
     if ($('refRedeemDesc')) $('refRedeemDesc').innerHTML = t('refRedeemDesc');
@@ -1413,6 +1428,7 @@
       const tx = I18N.trophyText(tr);
       el.innerHTML = `<span class="tb-icon">${tr.icon}</span><span class="tb-text"><small>TROPHY UNLOCKED</small><b>${esc(tx.name)}</b></span><span class="tb-pts">+◆${fmt(tr.reward)}</span>`;
       el.classList.add('show');
+      SFX.trophy();
       await wait(2400);
       el.classList.remove('show');
       await wait(450);
@@ -1620,6 +1636,7 @@
       if (sum && sum.annivDue) setTimeout(checkAnniversaryEvent, ms(320));
       return;
     }
+    SFX.monthFlip();
     const oldP = parseYmParts(sum.oldYm);
     const newP = parseYmParts(sum.newYm);
     const dScore = sum.s1 - sum.s0;
@@ -2008,6 +2025,7 @@
       addLog('mail', `${t('claimMailTitle')} (+${added}${boostedCnt ? `, ⚡${boostedCnt}` : ''}${dropped ? `, cap -${dropped}` : ''})`);
       save();
       if (dropped > 0) toast(t('tCapPartial', { cap: MAILBOX_CAP, got: added, drop: dropped }));
+      SFX.claim();
       flyTo(btn, $('envChip'), `✉ +${added}`);
       renderTop();
       if (route === 'home') renderHome();
@@ -2180,6 +2198,7 @@
       const hasEpic = acceptedDrops.some((d) => d.type === 'premium' || d.type === 'archive');
       if (hasLegend && animSpeed !== 'none') FX.launchConfetti('UR');
       else if ((hasEpic || isQ) && animSpeed !== 'none') FX.launchConfetti('SSR');
+      SFX.claim();
       flyTo(btn, $('envChip'), `${isQ ? '🎁' : '📮'} +${totalAdded}`);
       toast(totalDropped > 0 ? t('tCapPartial', { cap: MAILBOX_CAP, got: totalAdded, drop: totalDropped }) : t(isQ ? 'tQuarterOk' : 'tPostOk'));
       checkTrophies();
@@ -2213,6 +2232,7 @@
       mem.points += DAILY_PTS;
       addLog('mail', `${t('claimDailyTitle')}`, { dPts: DAILY_PTS });
       save();
+      SFX.coin();
       flyTo(btn, $('ptsChip'), `+◆${fmt(DAILY_PTS)}`);
       renderTop();
       renderHome();
@@ -3310,6 +3330,7 @@
       env.style.setProperty('--tear-vib', `${vib.toFixed(2)}px`);
       if (p - lastShredP >= 0.085 && FX.spawnTearShreds) {
         lastShredP = p;
+        SFX.tearTick(p);
         const r = env.getBoundingClientRect();
         if (r.width > 0) {
           const sx = r.left + r.width * clamp(p, 0.05, 0.96);
@@ -3339,6 +3360,7 @@
     const env = $('envelope');
     env.classList.add('nope');
     setTimeout(() => env.classList.remove('nope'), 500);
+    SFX.nope();
     toast(t('tNoEnv'));
   }
 
@@ -3431,6 +3453,7 @@
 
       // 1) IMMEDIATE SNAP BREAKTHROUGH (zero dead pause — all forces fire simultaneously!)
       env.classList.add('torn');
+      SFX.tearSnap(cur.bestTier);
       try { navigator.vibrate?.(isUR ? [18, 22, 34] : [14, 18, 22]); } catch (_) {}
 
       if (useMotion) {
@@ -3659,6 +3682,7 @@
           if (paradeToken !== myToken || !el.isConnected) return;
           if (flipEl) flipEl.classList.add('flipped');
           o.flipped = true;
+          SFX.cardFlip(rep);
 
           await sleepOrTap(230);
           if (paradeToken !== myToken || !el.isConnected) return;
@@ -3913,6 +3937,7 @@
     const flipNode = box.querySelector('.flip');
     flipNode.classList.add('flipped');
     const rep = o.card.rep;
+    SFX.cardFlip(rep);
     await wait(340);
     // Swap mystery back to physical metadata card back once facing away so user can inspect back anytime!
     const cb = flipNode.querySelector('.cardback');
@@ -4058,6 +4083,7 @@
         flipped = !flipped;
         tiltX = 0;
         tiltY = 0;
+        SFX.card3dFlip();
         wrap.classList.toggle('is-flipped', flipped);
         stage.setAttribute('aria-pressed', String(flipped));
         if (lbl) lbl.textContent = flipped ? t('cardFlipFront') : t('cardFlipHint');
@@ -4825,6 +4851,7 @@
 
       if (d.approved) {
         bindCard3D(el);
+        SFX.approve(d.tier);
         if (['SR', 'SSR', 'UR'].includes(d.tier) && animSpeed !== 'none') setTimeout(() => FX.launchConfetti(d.tier), ms(280));
         if ((d.tier === 'UR' || d.tier === 'SSR') && animSpeed !== 'none') setTimeout(() => slam(d.tier), ms(180));
         if (!d.awarded) {
@@ -4832,7 +4859,7 @@
           mem.points += d.earn;
           addLog('apply', `💰 SUB Settled · ${c.name} (${d.bonus.hero})`, { dPts: d.earn });
           save();
-          setTimeout(() => { flyTo(el.querySelector('[data-earn]'), $('ptsChip'), `+◆${fmt(d.earn)}`); renderTop(); }, ms(800));
+          setTimeout(() => { SFX.coin(); flyTo(el.querySelector('[data-earn]'), $('ptsChip'), `+◆${fmt(d.earn)}`); renderTop(); }, ms(800));
         }
         setTimeout(() => { checkTrophies(); maybeTriggerFREvent(c); }, ms(1400));
       } else {
@@ -4848,6 +4875,7 @@
     if (animSpeed === 'none') {
       const slot = el.querySelector('[data-slot]');
       if (slot) slot.classList.add('burned');
+      SFX.declineStamp();
       checkTrophies();
       return;
     }
@@ -4855,12 +4883,14 @@
     if (burnToken !== myToken || !el.isConnected) return;
     el.querySelector('[data-stamp]')?.classList.add('slam');
     el.classList.add('shake');
+    SFX.declineStamp();
     await wait(820);
     if (burnToken !== myToken || !el.isConnected) return;
     el.querySelector('[data-stamp]')?.classList.add('fade');
     const slot = el.querySelector('[data-slot]');
     if (!slot) return;
     slot.classList.add('burning');
+    SFX.burnAsh();
     await new Promise((res) => FX.burnCardToAsh(el.querySelector('[data-burn]'), res));
     if (burnToken !== myToken || !el.isConnected) return;
     slot.classList.remove('burning');
@@ -4934,12 +4964,18 @@
     const fill = body.querySelector('[data-rc-fill]');
     const calcEl = body.querySelector('[data-rc-calc]');
 
-    const paintVal = (val) => {
+    let lastTickInt = Math.round(min);
+    const paintVal = (val, tickSound = false) => {
       const clamped = clamp(val, min, max);
       const pct = valToPct(clamped);
+      const rInt = Math.round(clamped);
+      if (tickSound && rInt !== lastTickInt) {
+        lastTickInt = rInt;
+        SFX.rollTick((clamped - min) / Math.max(1, max - min));
+      }
       if (needle) needle.style.left = `${pct.toFixed(3)}%`;
       if (fill) fill.style.width = `${pct.toFixed(3)}%`;
-      if (numEl) numEl.textContent = `${sign}${Math.round(clamped)}%`;
+      if (numEl) numEl.textContent = `${sign}${rInt}%`;
     };
 
     if (animSpeed === 'none') {
@@ -4972,7 +5008,7 @@
             break;
           }
         }
-        paintVal(v);
+        paintVal(v, true);
         if (p < 1 && dlg.open) requestAnimationFrame(frame);
         else resolve();
       };
@@ -4980,6 +5016,7 @@
     });
 
     paintVal(targetVal);
+    SFX.coin();
     if (needle) needle.style.left = `${targetPct.toFixed(3)}%`;
     if (calcEl) calcEl.innerHTML = resultHtml;
     await wait(1050);
@@ -5076,6 +5113,7 @@
           winKey = 'kickerReconHP';
         }
         mem.stats.reconWins++;
+        SFX.reconWin();
         mem.stats.burned = Math.max(0, mem.stats.burned - 1);
         const s0 = d.s0;
         cur.decision = recordApproval(d.uid, o.card, o.date, d.elig, rollBonusTier(d.elig, Boolean(cur.boostedOffer), true), undefined, Boolean(o.referMeta));
@@ -5123,6 +5161,7 @@
           const inq = mem.inquiries.find((q) => q.uid === d.uid);
           if (inq) inq.approved = true;
           mem.stats.reconWins++;
+        SFX.reconWin();
           mem.stats.reconCounterAccept = (mem.stats.reconCounterAccept || 0) + 1;
           mem.stats.burned = Math.max(0, mem.stats.burned - 1);
           const s0 = d.s0;
@@ -5544,12 +5583,14 @@
       addLog('mail', '🎁 Promo Redeemed: WELCOME (+◆10,000, +1 Legend)', { dPts: 10000 });
       save();
       okMsg = t('promoOkWelcome');
+      SFX.coin();
       if (animSpeed !== 'none') FX.launchConfetti('SSR');
     } else if (code === 'LEELE') {
       mem.envelopes.legend = (mem.envelopes.legend || 0) + 5;
       addLog('mail', '🌈 Promo Redeemed: LEELE (+5 Legend)');
       save();
       okMsg = t('promoOkLeele');
+      SFX.claim();
       if (animSpeed !== 'none') FX.launchConfetti('UR');
     } else if (code === 'CHEATING') {
       mem.cheatLuckLeft = 50;
@@ -5557,6 +5598,7 @@
       addLog('event', '😈 Promo Redeemed: CHEATING');
       save();
       okMsg = t('promoOkCheating');
+      SFX.claim();
       if (animSpeed !== 'none') FX.launchConfetti('SR');
     }
 
@@ -6188,6 +6230,7 @@
     addEnvelopesWithCap(k, qty, null);
     addLog('market', `${envName(k)} ×${qty}`, { dPts: isAdminOn('infPoints') ? 0 : -cost });
     save();
+    SFX.buy();
     flyTo(btn, $('envChip'), `${T.icon} +${qty}`);
     renderTop();
     renderMarket();
@@ -6197,6 +6240,7 @@
     if (busy) return;
     const it = ITEMS[k];
     if (!hasPoints(it.price)) { toast(t('tNoPts')); return; }
+    SFX.buy();
     const repBefore = creditReport();
     const before = repBefore.score;
 
@@ -6658,6 +6702,23 @@
       </section>
 
       <section class="data-sec inline">
+        <h3>${esc(t('sfxSecTitle'))}</h3>
+        <div class="speed-seg" role="group" aria-label="Sound Effects">
+          ${(() => {
+            const on = typeof SFX.isEnabled === 'function' ? SFX.isEnabled() : true;
+            const vol = typeof SFX.getVolume === 'function' ? SFX.getVolume() : 0.68;
+            const curSfx = !on ? 'off' : vol <= 0.45 ? 'low' : vol <= 0.80 ? 'med' : 'high';
+            return [
+              ['off', t('sfxOff')],
+              ['low', t('sfxLow')],
+              ['med', t('sfxMed')],
+              ['high', t('sfxHigh')],
+            ].map(([k, lbl]) => `<button type="button" class="${curSfx === k ? 'active' : ''}" data-set-sfx="${k}">${esc(lbl)}</button>`).join('');
+          })()}
+        </div>
+      </section>
+
+      <section class="data-sec inline">
         <h3>${esc(t('guideSecTitle'))}</h3>
         <div class="data-row">
           <button type="button" class="btn-line" style="height:36px;font-size:12.5px" id="settingsOpenGuideBtn">${esc(t('btnOpenGuide'))}</button>
@@ -6798,6 +6859,17 @@
         applyAnimSpeed(b.dataset.setSpeed);
         addLog('system', `Animation speed → ${b.dataset.setSpeed}`);
         save();
+        renderDataDialog();
+      });
+    });
+    $('dataDialogBody').querySelectorAll('[data-set-sfx]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const mode = b.dataset.setSfx;
+        if (mode === 'off') SFX.setEnabled(false);
+        else if (mode === 'low') SFX.setVolume(0.35);
+        else if (mode === 'med') SFX.setVolume(0.68);
+        else SFX.setVolume(1.0);
+        syncSfxButton();
         renderDataDialog();
       });
     });
@@ -7801,7 +7873,26 @@
     bindEnvTilt();
 
     $('settingsBtn')?.addEventListener('click', openDataDialog);
+    $('sfxToggleBtn')?.addEventListener('click', () => {
+      SFX.toggle();
+      syncSfxButton();
+      if ($('dataDialog')?.open) renderDataDialog();
+    });
     $('adminBadgeBtn')?.addEventListener('click', openDataDialog);
+
+    // Tactile global delegated UI click/tab sound (skips controls that emit their own dedicated SFX)
+    document.addEventListener('click', (e) => {
+      const target = e.target && e.target.closest
+        ? e.target.closest('button, a, .rc, .dex-card, .adm-switch, [role="tab"]')
+        : null;
+      if (!target) return;
+      if (target.disabled || target.closest('#envelope, .card-stage, .c3d-wrap, #sfxToggleBtn, [data-set-sfx], #mailBtn, #dailyBtn, #postClaimBtn, [data-buy], [data-item]')) return;
+      if (target.matches('.nav a, .dock a, .f-btn, .type-pill, .pull-btn, .adm-switch, [data-set-lang], [data-set-speed], [role="tab"]')) {
+        SFX.tab();
+      } else {
+        SFX.click();
+      }
+    }, { passive: true });
     $('openCalBtn')?.addEventListener('click', openCalendarDialog);
     $('kpiCardsBtn')?.addEventListener('click', () => { mtab = 'sell'; go('market'); });
     $('kpi524Btn')?.addEventListener('click', openCalendarDialog);

@@ -748,6 +748,10 @@
       admToolDoneEnv: '已发放 +{n} 封{name}',
       admToolDoneDex: '✨ 已解锁全部 357 张信用卡图鉴！',
       admBadgeText: '🎄 沙盒',
+      sfxBtnTitle: '音效：已开启（点击静音）',
+      sfxBtnMutedTitle: '音效：已静音（点击开启）',
+      sfxSecTitle: '音效 · Sound Effects',
+      sfxOff: '静音', sfxLow: '低', sfxMed: '中', sfxHigh: '高',
     },
 
     en: {
@@ -1484,6 +1488,10 @@
       admToolDoneEnv: 'Granted +{n} {name}',
       admToolDoneDex: '✨ All 357 credit cards unlocked in Dex!',
       admBadgeText: '🎄 SANDBOX',
+      sfxBtnTitle: 'Sound Effects: ON (Click to mute)',
+      sfxBtnMutedTitle: 'Sound Effects: Muted (Click to unmute)',
+      sfxSecTitle: 'Sound Effects · 音效',
+      sfxOff: 'Off', sfxLow: 'Low', sfxMed: 'Med', sfxHigh: 'High',
     },
   };
 
