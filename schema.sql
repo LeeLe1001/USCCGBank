@@ -88,3 +88,20 @@ CREATE TABLE IF NOT EXISTS invite_claims (
 
 CREATE INDEX IF NOT EXISTS idx_inv_claims_inviter_status ON invite_claims(inviter_save_id, status);
 CREATE INDEX IF NOT EXISTS idx_inv_claims_ip_time ON invite_claims(redeemed_ip_hash, redeemed_at);
+
+-- 4) Qualified Players (drew >= 1 card, strictly 1 count per unique device) & Server-Gated Milestone Claims
+CREATE TABLE IF NOT EXISTS qualified_players (
+  device_id TEXT PRIMARY KEY,
+  first_save_id TEXT NOT NULL,
+  qualified_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS milestone_claims (
+  save_id TEXT NOT NULL,
+  code TEXT NOT NULL,
+  device_id TEXT NOT NULL,
+  claimed_at INTEGER NOT NULL,
+  PRIMARY KEY (save_id, code)
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_milestone_claims_dev_code ON milestone_claims(device_id, code);

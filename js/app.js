@@ -860,30 +860,105 @@
   }
 
   let siteStats = null;
+  let milestoneClaimBusy = false;
+
+  function calcMilestonePct(count, targets) {
+    const n = targets.length;
+    if (!n) return 0;
+    let prev = 0;
+    for (let i = 0; i < n; i++) {
+      const tv = Number(targets[i] || 0);
+      if (count <= tv) {
+        const frac = (count - prev) / Math.max(1, tv - prev);
+        return clamp(((i + frac) / n) * 100, 0, 100);
+      }
+      prev = tv;
+    }
+    return 100;
+  }
+
+  function formatMilestoneReward(m) {
+    const parts = [];
+    if (m.pts) parts.push(`◆${fmt(m.pts)}`);
+    if (m.envelopes && typeof m.envelopes === 'object') {
+      for (const [k, qty] of Object.entries(m.envelopes)) {
+        if (qty > 0) parts.push(`${qty} ${t(`msEnv_${k}`)}`);
+      }
+    }
+    if (m.items?.reconBoost > 0) {
+      parts.push(`${m.items.reconBoost} ${t('msItemRecon')}`);
+    }
+    return parts.join(' + ');
+  }
+
   function renderSiteStats() {
-    const el = $('siteStatsStrip');
+    const el = $('milestoneBanner');
     if (!el) return;
-    if (!siteStats || !siteStats.ok) { el.hidden = true; return; }
-    const plays = Number(siteStats.totalPlays || 0);
-    const uniq = Number(siteStats.uniquePlayers || 0);
-    const act = Number(siteStats.active24h || 0);
-    const nextM = Number(siteStats.nextMilestone || 1000);
-    const doneAll = plays >= 1000;
-    const pct = doneAll ? 100 : clamp(Math.round((plays / Math.max(1, nextM)) * 100), 2, 100);
-    const unit = t('statsPlaysUnit');
+    const list = Array.isArray(siteStats?.milestones) ? siteStats.milestones : [];
+    if (!siteStats || !siteStats.ok || !list.length) { el.hidden = true; return; }
+
+    const count = Number(siteStats.qualifiedPlayers || 0);
+    const redeemed = new Set(Array.isArray(mem.redeemedPromos) ? mem.redeemedPromos : []);
+    const targets = list.map((m) => m.target);
+    const pct = calcMilestonePct(count, targets);
+    const nextTarget = Number(siteStats.nextMilestone || targets[targets.length - 1]);
+    const allUnlocked = count >= targets[targets.length - 1];
+    const claimableCnt = list.filter((m) => m.unlocked && m.code && !redeemed.has(m.code)).length;
+    const unit = t('msNodeUnit');
+
     el.hidden = false;
+    el.classList.toggle('has-claimable', claimableCnt > 0);
     el.innerHTML = `
-      <div class="ss-nums">
-        <span class="ss-item">👥 ${esc(t('statsPlays'))} <b>${fmt(plays)}</b>${unit ? ` ${esc(unit)}` : ''}</span>
-        <span class="ss-dot" aria-hidden="true">·</span>
-        <span class="ss-item">${esc(t('statsUniq'))} <b>${fmt(uniq)}</b></span>
-        <span class="ss-dot" aria-hidden="true">·</span>
-        <span class="ss-item">${esc(t('statsActive24h'))} <b>${fmt(act)}</b></span>
+      <div class="ms-head">
+        <div class="ms-head-l">
+          <span class="ms-title">🏆 ${esc(t('msTitle'))}</span>
+          <span class="ms-count">${esc(t('msCount'))} <b>${fmt(count)}</b></span>
+          <span class="ms-tip">${esc(t('msRuleTip'))}</span>
+        </div>
+        <div class="ms-head-r">
+          ${claimableCnt > 0 ? `<span class="ms-alert-pill">${esc(t('msClaimable', { n: claimableCnt }))}</span>` : ''}
+          <span class="ms-next-lbl">${allUnlocked ? esc(t('msAllDone')) : esc(t('msNext', { cur: fmt(count), target: fmt(nextTarget) }))}</span>
+        </div>
       </div>
-      <div class="ss-mile">
-        <span>${doneAll ? esc(t('statsMilestoneDone')) : `${esc(t('statsMilestone'))} <b>${fmt(plays)} / ${fmt(nextM)}</b>`}</span>
-        <span class="ss-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>
+      <div class="ms-track-wrap" aria-hidden="true">
+        <div class="ms-track"><div class="ms-fill" style="width:${pct.toFixed(2)}%"></div></div>
+        <div class="ms-ticks">
+          ${list.map((m, i) => {
+            const leftPos = i === list.length - 1 ? 'calc(100% - 6px)' : `${((i + 1) / list.length) * 100}%`;
+            const isClaimed = Boolean(m.code && redeemed.has(m.code));
+            const cls = isClaimed ? 'claimed' : m.unlocked ? 'on' : '';
+            return `<i class="ms-tick ${cls}" style="left:${leftPos}"></i>`;
+          }).join('')}
+        </div>
+      </div>
+      <div class="ms-nodes">
+        ${list.map((m) => {
+          const isClaimed = Boolean(m.code && redeemed.has(m.code));
+          const cls = isClaimed ? 'claimed' : m.unlocked ? 'unlocked' : '';
+          const rewTxt = formatMilestoneReward(m);
+          return `
+            <div class="ms-node ${cls}">
+              <div class="ms-node-top">
+                <span class="ms-node-target">${fmt(m.target)}${esc(unit)}</span>
+                ${m.unlocked && m.code ? `<span class="ms-code-chip">${esc(m.code)}</span>` : ''}
+              </div>
+              <div class="ms-node-rew">${esc(rewTxt)}</div>
+              <div class="ms-node-foot">
+                ${isClaimed
+                  ? `<span class="ms-state-done">✓ ${esc(t('msClaimed'))}</span>`
+                  : (m.unlocked && m.code)
+                    ? `<button type="button" class="ms-claim-btn" data-ms-claim="${esc(m.code)}">${esc(t('msClaimBtn'))}</button>`
+                    : `<span class="ms-state-lock">🔒 ${esc(t('msLocked'))}</span>`}
+              </div>
+            </div>`;
+        }).join('')}
       </div>`;
+
+    el.querySelectorAll('[data-ms-claim]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        claimMilestoneCode(btn.dataset.msClaim, null, btn);
+      });
+    });
   }
 
   async function loadSiteStats(force = false) {
@@ -896,6 +971,118 @@
         if ($('dataDialog')?.open) renderDataDialog();
       }
     } catch (_) {}
+  }
+
+  async function maybeReportQualifiedPlay() {
+    if (!ONLINE || typeof ONLINE.reportQualifiedPlay !== 'function') return;
+    if (sessionLocked || getOfflineSeal()) return;
+    if ((mem.stats?.opened || 0) < 1 && (mem.seen?.length || 0) < 1) return;
+    try {
+      const res = await ONLINE.reportQualifiedPlay(mem.saveId);
+      if (res && res.ok && res.newlyQualified) {
+        loadSiteStats(true);
+      }
+    } catch (_) {}
+  }
+
+  async function claimMilestoneCode(rawCode, feedbackEl = null, btnEl = null) {
+    const code = String(rawCode || '').trim().toUpperCase();
+    const setFb = (msg, cls) => {
+      if (feedbackEl && feedbackEl.isConnected) {
+        feedbackEl.textContent = msg;
+        feedbackEl.className = `refer-hint ${cls || ''}`.trim();
+      }
+      toast(msg);
+    };
+    if (!code) return { handled: false, ok: false };
+
+    mem.redeemedPromos = Array.isArray(mem.redeemedPromos) ? mem.redeemedPromos : [];
+    if (mem.redeemedPromos.includes(code)) {
+      setFb(t('msErrDup', { code }), 'err');
+      return { handled: true, ok: false };
+    }
+    if (!ONLINE || typeof ONLINE.redeemMilestone !== 'function') {
+      setFb(t('msErrOffline'), 'err');
+      return { handled: false, ok: false };
+    }
+    if (milestoneClaimBusy) return { handled: true, ok: false };
+    milestoneClaimBusy = true;
+    if (btnEl) btnEl.disabled = true;
+    try {
+      const res = await ONLINE.redeemMilestone(code, mem.saveId);
+      if (!res || res.offline) {
+        setFb(t('msErrOffline'), 'err');
+        return { handled: false, ok: false };
+      }
+      if (!res.ok) {
+        if (res.status === 'cloned' || res.status === 'desynced' || res.status === 'transferred') {
+          lockSession(res.status);
+          return { handled: true, ok: false };
+        }
+        if (res.status === 'not_found') {
+          return { handled: false, ok: false };
+        }
+        if (res.status === 'locked') {
+          setFb(t('msErrLocked', { cur: fmt(res.current || 0), target: fmt(res.target || 0) }), 'err');
+          return { handled: true, ok: false };
+        }
+        if (res.status === 'already_claimed') {
+          if (!mem.redeemedPromos.includes(code)) mem.redeemedPromos.push(code);
+          save();
+          renderSiteStats();
+          if ($('dataDialog')?.open) renderDataDialog();
+          setFb(t('msErrDup', { code }), 'err');
+          return { handled: true, ok: false };
+        }
+        setFb(t('promoErrUnknown'), 'err');
+        return { handled: true, ok: false };
+      }
+
+      // Grant server-verified milestone rewards (bypasses 30-envelope cap so gifts are never lost!)
+      const pts = Number(res.pts || 0);
+      if (pts > 0) mem.points += pts;
+      let totalEnv = 0;
+      if (res.envelopes && typeof res.envelopes === 'object') {
+        for (const [k, qty] of Object.entries(res.envelopes)) {
+          const n = Math.max(0, Math.round(Number(qty || 0)));
+          if (n > 0 && ENV_TYPES[k]) {
+            mem.envelopes[k] = (mem.envelopes[k] || 0) + n;
+            totalEnv += n;
+          }
+        }
+      }
+      if (res.items?.reconBoost > 0) {
+        mem.items.reconBoost = (mem.items.reconBoost || 0) + Math.round(Number(res.items.reconBoost));
+      }
+      if (!mem.redeemedPromos.includes(res.code)) mem.redeemedPromos.push(res.code);
+      const rewStr = formatMilestoneReward(res);
+      addLog('mail', `🏆 Milestone ${res.target} (${res.code}): ${rewStr}`, { dPts: pts });
+      save();
+
+      SFX.claim();
+      if (animSpeed !== 'none') FX.launchConfetti(res.envelopes?.legend ? 'UR' : 'SSR');
+      if (btnEl) {
+        if (pts > 0) flyTo(btnEl, $('ptsChip'), `+◆${fmt(pts)}`);
+        if (totalEnv > 0) flyTo(btnEl, $('envChip'), `🎁 +${totalEnv}`);
+      }
+      const okMsg = t('msOkRedeem', { target: fmt(res.target), code: res.code, reward: rewStr });
+      renderTop();
+      renderSiteStats();
+      if (route === 'home') renderHome();
+      if (route === 'draw' && phase === 'idle') { renderTypeBar(); showEnvelope('preq'); }
+      if (route === 'market') renderMarket();
+      if ($('dataDialog')?.open) {
+        renderDataDialog();
+        const freshFb = $('promoFeedback');
+        if (freshFb) { freshFb.textContent = okMsg; freshFb.className = 'refer-hint ok'; }
+      }
+      setFb(okMsg, 'ok');
+      checkTrophies();
+      return { handled: true, ok: true };
+    } finally {
+      milestoneClaimBusy = false;
+      if (btnEl && btnEl.isConnected) btnEl.disabled = false;
+    }
   }
 
   function applyStaticI18n() {
@@ -1909,6 +2096,7 @@
     renderLoungeStrip();
     renderRuleList();
     tickClaims();
+    renderSiteStats();
 
     const sec = $('recentSec');
     sec.hidden = !mem.recent.length;
@@ -3291,6 +3479,7 @@
 
       trackScore();
       save();
+      maybeReportQualifiedPlay();
       renderTop();
       renderTypeBar();
       tickClaims();
@@ -5584,7 +5773,7 @@
     dlg.showModal();
   }
 
-  function redeemPromoCode(rawInput, feedbackEl, strictUnknown = false) {
+  async function redeemPromoCode(rawInput, feedbackEl, strictUnknown = false) {
     const code = String(rawInput || '').trim().toUpperCase();
     const setFb = (msg, cls) => {
       if (feedbackEl) { feedbackEl.textContent = msg; feedbackEl.className = `refer-hint ${cls || ''}`.trim(); }
@@ -5595,6 +5784,11 @@
       return { handled: false, ok: false };
     }
     if (!PROMO_CODES.has(code)) {
+      // Allow typing unlocked server-gated milestone codes directly into Settings / Refer input!
+      if (/^[A-Z0-9]{4,24}$/.test(code) && ONLINE && ONLINE.isOnline()) {
+        const msRes = await claimMilestoneCode(code, feedbackEl, null);
+        if (msRes.handled) return msRes;
+      }
       if (strictUnknown) setFb(t('promoErrUnknown'), 'err');
       return { handled: false, ok: false };
     }
@@ -5670,8 +5864,8 @@
     };
     if (!text) { setFb(t('refErrEmpty'), 'err'); return false; }
 
-    // Check Reward / Promo Codes FIRST (WELCOME / LEELE / CHEATING / ADMINXMAS)
-    const promo = redeemPromoCode(text, fb, false);
+    // Check Reward / Promo Codes FIRST (WELCOME / LEELE / CHEATING / ADMINXMAS / unlocked milestone codes)
+    const promo = await redeemPromoCode(text, fb, false);
     if (promo.handled) return promo.ok;
 
     // Check Friend Invite code (INV-XXXX-XXXX) FIRST — no monthly cap applies!
@@ -6777,7 +6971,7 @@
       <section class="data-sec inline">
         <h3>${esc(t('statsSecTitle'))}</h3>
         <div class="ss-inline">
-          <span>${esc(t('statsPlays'))} <b>${fmt(siteStats.totalPlays)}</b></span>
+          <span>${esc(t('msCount'))} <b>${fmt(siteStats.qualifiedPlayers)}</b></span>
           <span>${esc(t('statsUniq'))} <b>${fmt(siteStats.uniquePlayers)}</b></span>
           <span>${esc(t('statsActive24h'))} <b>${fmt(siteStats.active24h)}</b></span>
         </div>
@@ -6810,11 +7004,11 @@
         ${resetBlock}
       </section>`;
 
-    const tryPromo = () => {
+    const tryPromo = async () => {
       const inp = $('promoCodeInput');
       const fb = $('promoFeedback');
       if (!inp) return;
-      const r = redeemPromoCode(inp.value, fb, true);
+      const r = await redeemPromoCode(inp.value, fb, true);
       if (r.ok && !r.pendingConfirm) inp.value = '';
     };
     $('promoRedeemBtn')?.addEventListener('click', tryPromo);
@@ -7936,7 +8130,7 @@
         ? e.target.closest('button, a, .rc, .dex-card, .adm-switch, [role="tab"]')
         : null;
       if (!target) return;
-      if (target.disabled || target.closest('#envelope, .card-stage, .c3d-wrap, #sfxToggleBtn, [data-set-sfx], #mailBtn, #dailyBtn, #postClaimBtn, [data-buy], [data-item]')) return;
+      if (target.disabled || target.closest('#envelope, .card-stage, .c3d-wrap, #sfxToggleBtn, [data-set-sfx], #mailBtn, #dailyBtn, #postClaimBtn, .ms-claim-btn, [data-buy], [data-item]')) return;
       if (target.matches('.nav a, .dock a, .f-btn, .type-pill, .pull-btn, .adm-switch, [data-set-lang], [data-set-speed], [role="tab"]')) {
         SFX.tab();
       } else {
@@ -8249,7 +8443,7 @@
     checkOnlineSession(true).then(() => {
       tickClaims();
       pollReferRewards(true);
-      loadSiteStats();
+      maybeReportQualifiedPlay().then(() => loadSiteStats());
     });
 
     const urlParams = new URLSearchParams(location.search);

@@ -1,0 +1,98 @@
+// Shared authoritative milestone catalog & D1 schema helpers for USCCG Bank.
+// Codes are NEVER shipped to the client until qualifiedPlayers >= target!
+
+export const MILESTONES = [
+  {
+    target: 50,
+    code: 'CHASE524',
+    pts: 5000,
+    envelopes: { bank: 3 },
+    items: {},
+  },
+  {
+    target: 100,
+    code: 'CENTURION100',
+    pts: 10000,
+    envelopes: { premium: 2, legend: 1 },
+    items: {},
+  },
+  {
+    target: 200,
+    code: 'SUB200K',
+    pts: 18000,
+    envelopes: { archive: 2, legend: 2 },
+    items: { reconBoost: 1 },
+  },
+  {
+    target: 500,
+    code: 'PRIVATE500',
+    pts: 30000,
+    envelopes: { premium: 3, legend: 3 },
+    items: { reconBoost: 2 },
+  },
+  {
+    target: 1000,
+    code: 'USCCG1000',
+    pts: 50000,
+    envelopes: { legend: 5, archive: 3, bank: 3 },
+    items: {},
+  },
+];
+
+let schemaReady = false;
+
+export async function ensureMilestoneSchema(db) {
+  if (schemaReady) return;
+  await db.batch([
+    db.prepare(`
+      CREATE TABLE IF NOT EXISTS qualified_players (
+        device_id TEXT PRIMARY KEY,
+        first_save_id TEXT NOT NULL,
+        qualified_at INTEGER NOT NULL
+      )
+    `),
+    db.prepare(`
+      CREATE TABLE IF NOT EXISTS milestone_claims (
+        save_id TEXT NOT NULL,
+        code TEXT NOT NULL,
+        device_id TEXT NOT NULL,
+        claimed_at INTEGER NOT NULL,
+        PRIMARY KEY (save_id, code)
+      )
+    `),
+    db.prepare(`
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_milestone_claims_dev_code
+      ON milestone_claims(device_id, code)
+    `),
+  ]);
+  schemaReady = true;
+}
+
+export function findMilestoneByCode(rawCode) {
+  const code = String(rawCode || '').trim().toUpperCase();
+  return MILESTONES.find((m) => m.code === code) || null;
+}
+
+export function serializeMilestonesForCount(qualifiedPlayers) {
+  const count = Math.max(0, Number(qualifiedPlayers || 0));
+  return MILESTONES.map((m) => {
+    const unlocked = count >= m.target;
+    return {
+      target: m.target,
+      unlocked,
+      // Keep locked future codes strictly hidden on the server until milestone is reached!
+      code: unlocked ? m.code : null,
+      pts: m.pts,
+      envelopes: m.envelopes,
+      items: m.items,
+    };
+  });
+}
+
+export function pickNextMilestoneTarget(qualifiedPlayers) {
+  const count = Math.max(0, Number(qualifiedPlayers || 0));
+  for (const m of MILESTONES) {
+    if (count < m.target) return m.target;
+  }
+  return MILESTONES[MILESTONES.length - 1].target;
+}

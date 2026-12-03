@@ -4567,7 +4567,126 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 .ss-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #C79A3B, #F3D586); transition: width 0.5s var(--ease-out); }
 .ss-inline { font-family: var(--mono); font-size: 12px; color: var(--tx-2); display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .ss-inline b { color: var(--gold-2); }
+
+/* v47: Top Home Community Milestone Progress Banner */
+.ms-banner {
+  margin-bottom: 18px; padding: 14px 18px 15px; border-radius: 18px;
+  background: linear-gradient(145deg, rgba(232, 199, 122, 0.085), rgba(20, 24, 34, 0.78) 46%, rgba(167, 139, 250, 0.055));
+  border: 1px solid rgba(232, 199, 122, 0.28);
+  box-shadow: 0 14px 34px -22px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 245, 214, 0.08);
+  display: flex; flex-direction: column; gap: 12px;
+}
+.ms-banner.has-claimable {
+  border-color: rgba(240, 199, 94, 0.54);
+  box-shadow: 0 16px 38px -20px rgba(232, 199, 122, 0.34), inset 0 1px 0 rgba(255, 245, 214, 0.14);
+}
+.ms-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px;
+}
+.ms-head-l { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; min-width: 0; }
+.ms-title {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 14px; font-weight: 700; color: var(--gold-2); letter-spacing: 0.01em;
+}
+.ms-count {
+  font-family: var(--mono); font-size: 13px; color: var(--tx);
+  padding: 2px 9px; border-radius: 999px;
+  background: rgba(232, 199, 122, 0.12); border: 1px solid rgba(232, 199, 122, 0.3);
+}
+.ms-count b { color: var(--gold-2); font-weight: 700; }
+.ms-tip { font-size: 11.5px; color: var(--tx-3); }
+.ms-head-r { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.ms-next-lbl { font-family: var(--mono); font-size: 11.5px; color: var(--tx-2); }
+.ms-alert-pill {
+  font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+  background: linear-gradient(135deg, #F3D586, #C99A3B); color: #1A1408;
+  box-shadow: 0 4px 12px -4px rgba(232, 199, 122, 0.7);
+}
+
+/* Segmented Milestone Progress Bar */
+.ms-track-wrap { position: relative; padding: 4px 0; }
+.ms-track {
+  position: relative; width: 100%; height: 7px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07); overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.ms-fill {
+  height: 100%; border-radius: inherit;
+  background: linear-gradient(90deg, #B88625 0%, #E8C77A 55%, #FFF2C2 100%);
+  box-shadow: 0 0 12px rgba(232, 199, 122, 0.65);
+  transition: width 0.65s var(--ease-out);
+}
+.ms-ticks {
+  position: absolute; inset: 0; pointer-events: none;
+}
+.ms-tick {
+  position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #1A1E28; border: 2px solid rgba(255, 255, 255, 0.22);
+  transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.ms-tick.on {
+  background: #F5DD97; border-color: #FFF8DE;
+  box-shadow: 0 0 10px rgba(240, 199, 94, 0.85);
+}
+.ms-tick.claimed {
+  background: #3FB37F; border-color: #B4F5D5;
+  box-shadow: 0 0 8px rgba(63, 179, 127, 0.6);
+}
+
+/* 5 Milestone Reward Cards */
+.ms-nodes {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;
+}
+.ms-node {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+  padding: 9px 10px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.028); border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.2s, background 0.2s, transform 0.16s;
+}
+.ms-node.unlocked {
+  background: linear-gradient(155deg, rgba(232, 199, 122, 0.14), rgba(255, 255, 255, 0.03));
+  border-color: rgba(240, 199, 94, 0.48);
+}
+.ms-node.claimed {
+  background: rgba(63, 179, 127, 0.07);
+  border-color: rgba(63, 179, 127, 0.30);
+}
+.ms-node-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.ms-node-target { font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: var(--tx); }
+.ms-node.unlocked .ms-node-target { color: var(--gold-2); }
+.ms-node.claimed .ms-node-target { color: #7EE2B2; }
+.ms-code-chip {
+  font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.03em;
+  padding: 1px 6px; border-radius: 6px;
+  background: rgba(232, 199, 122, 0.16); border: 1px solid rgba(232, 199, 122, 0.36); color: var(--gold-2);
+}
+.ms-node.claimed .ms-code-chip {
+  background: rgba(63, 179, 127, 0.15); border-color: rgba(63, 179, 127, 0.32); color: #8DE8BC;
+}
+.ms-node-rew {
+  font-size: 11px; line-height: 1.38; color: var(--tx-2);
+}
+.ms-node-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 1px; }
+.ms-state-lock { font-size: 10.5px; color: var(--tx-3); }
+.ms-state-done { font-size: 11px; font-weight: 600; color: #7EE2B2; }
+.ms-claim-btn {
+  width: 100%; height: 26px; padding: 0 10px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 700;
+  background: linear-gradient(180deg, #F5E4BB, #D7B163); color: #1A150B;
+  transition: transform 0.15s var(--ease-back), opacity 0.15s;
+}
+.ms-claim-btn:hover:not(:disabled) { transform: translateY(-1px); }
+.ms-claim-btn:disabled { opacity: 0.55; cursor: default; }
+
+@media (max-width: 820px) {
+  .ms-nodes {
+    display: flex; overflow-x: auto; gap: 8px; padding-bottom: 4px;
+    scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+  }
+  .ms-node { flex: 0 0 156px; scroll-snap-align: start; }
+}
 @media (max-width: 560px) {
-  .site-stats-strip { padding: 11px 13px; gap: 8px; }
-  .ss-mile { width: 100%; justify-content: space-between; }
+  .ms-banner { padding: 12px 13px 13px; margin-bottom: 14px; }
+  .ms-tip { display: none; }
 }

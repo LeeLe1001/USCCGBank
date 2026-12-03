@@ -558,12 +558,13 @@
     });
   }
 
+  const QUALIFIED_KEY = 'usccg_bank_qualified_v1';
   let cachedSiteStats = null;
   let cachedSiteStatsAt = 0;
 
   async function fetchSiteStats(force = false) {
     const now = Date.now();
-    if (!force && cachedSiteStats && (now - cachedSiteStatsAt) < 120_000) {
+    if (!force && cachedSiteStats && (now - cachedSiteStatsAt) < 90_000) {
       return cachedSiteStats;
     }
     const res = await apiFetch('/api/stats', { method: 'GET' });
@@ -573,6 +574,50 @@
       return res;
     }
     return cachedSiteStats || null;
+  }
+
+  async function reportQualifiedPlay(saveId) {
+    if (!saveId) return { offline: true, ok: false };
+    const dev = getDeviceId();
+    try {
+      if (localStorage.getItem(QUALIFIED_KEY) === dev) {
+        return { ok: true, qualified: true, newlyQualified: false, cached: true };
+      }
+    } catch (_) {}
+    return withSessionLock(async () => {
+      const ensured = await ensureSessionUnlocked(saveId);
+      if (ensured.offline || !ensured.ok) return ensured;
+      const res = await apiFetch('/api/stats/qualify', {
+        method: 'POST',
+        body: JSON.stringify({
+          saveId,
+          deviceId: dev,
+          seqToken: getSeqToken(),
+        }),
+      });
+      if (res && !res.offline && res.ok && res.qualified) {
+        try { localStorage.setItem(QUALIFIED_KEY, dev); } catch (_) {}
+        if (res.newlyQualified) cachedSiteStatsAt = 0;
+      }
+      return res;
+    });
+  }
+
+  async function redeemMilestone(code, saveId) {
+    if (!code || !saveId) return { offline: true, ok: false };
+    return withSessionLock(async () => {
+      const ensured = await ensureSessionUnlocked(saveId);
+      if (ensured.offline || !ensured.ok) return ensured;
+      return apiFetch('/api/promo/milestone', {
+        method: 'POST',
+        body: JSON.stringify({
+          saveId,
+          deviceId: getDeviceId(),
+          seqToken: getSeqToken(),
+          code: String(code).trim().toUpperCase(),
+        }),
+      });
+    });
   }
 
   window.USCCG_ONLINE = {
@@ -586,6 +631,8 @@
     getNow,
     fetchServerNow,
     fetchSiteStats,
+    reportQualifiedPlay,
+    redeemMilestone,
     verifyCooldownGate,
     detectLocalTimerTamper,
     verifySession,
