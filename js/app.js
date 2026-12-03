@@ -19,6 +19,15 @@
   const I18N = window.USCCG_I18N;
   const XFER = window.USCCG_TRANSFER;
   const ONLINE = window.USCCG_ONLINE;
+  // Freeze global modules & card catalog to deter casual DevTools console monkey-patching
+  try {
+    CARDS.forEach((c) => { if (c && typeof c === 'object') Object.freeze(c); });
+    Object.freeze(CARDS);
+    if (R) Object.freeze(R);
+    if (FX) Object.freeze(FX);
+    if (XFER) Object.freeze(XFER);
+    if (ONLINE) Object.freeze(ONLINE);
+  } catch (_) {}
   const t = (k, v) => I18N.t(k, v);
   const fmtOffer = (s) => I18N.formatOffer(s);
 
@@ -41,10 +50,11 @@
   const BASE_W = { N: 44, R: 37, SR: 13, SSR: 5.2, UR: 0.8 };
   const PITY_W = { SR: 83, SSR: 15.5, UR: 1.5 };
 
-  const MAIL_MS = 2 * 60 * 1000;
-  const POST_MS = 5 * 60 * 1000;
-  const MAIL_QTY = 5;
-  const POST_QTY = 4;
+  const MAIL_MS = 0;
+  const POST_MS = 0;
+  const MAIL_QTY = 6;
+  const POST_QTY = 6;
+  const QUARTER_QTY = 8;
   const WAIT_MS = 5 * 60 * 1000;
   const DAILY_PTS = 5000;
   const NEW_CARD_BONUS = 100;
@@ -88,6 +98,28 @@
     { type: 'premium',  weight: 2.0,  rarity: 'epic' },
     { type: 'legend',   weight: 0.5,  rarity: 'legend' },
   ];
+
+  // Every 3 months (per banking quarter): 8 varied specialty envelopes with boosted Epic/Legend odds!
+  const QUARTER_POOL = [
+    { type: 'standard', weight: 18, rarity: 'common' },
+    { type: 'bank',     weight: 18, rarity: 'rare' },
+    { type: 'hotel',    weight: 15, rarity: 'rare' },
+    { type: 'airline',  weight: 15, rarity: 'rare' },
+    { type: 'business', weight: 14, rarity: 'rare' },
+    { type: 'archive',  weight: 9,  rarity: 'epic' },
+    { type: 'premium',  weight: 7,  rarity: 'epic' },
+    { type: 'legend',   weight: 4,  rarity: 'legend' },
+  ];
+
+  const defaultAdminCfg = () => ({
+    infPoints: false,
+    freezeScore: false,
+    frozenScore: 850,
+    ignoreRules: false,
+    noCooldown: false,
+    customRates: false,
+    rates: { UR: 20, SSR: 30, SR: 30, R: 15, N: 5 },
+  });
 
   const ENV_TYPES = {
     refer:    { count: 1, price: 0,    allowTen: false, shopHidden: true, theme: 't-refer',    icon: '🎁', weights: BASE_W, pool: () => true },
@@ -153,7 +185,8 @@
     accounts: [], inquiries: [],
     simDate: '2025-01-01', lastAppDate: '2025-01-01', baseOpen: '2025-01-01',
     monthlyUtil: 0.12, monthPayoffDrop: 0, monthUtilPenalty: 0, baseLimitBoost: 0,
-    mailClaimedMonth: null, postClaimedMonth: null, mailNext: 0, postNext: 0, lastFrMonth: null,
+    mailClaimedMonth: null, postClaimedMonth: null, quarterClaimed: null,
+    mailNext: 0, postNext: 0, lastFrMonth: null,
     openedMonth: null, openedCountMonth: null, openedThisMonth: 0,
     appsMonth: null, appsThisMonth: 0,
     closesMonth: null, closesThisMonth: 0,
@@ -162,22 +195,25 @@
     loungeMonth: null, loungePts: 0, loungeScore: 0, loungeTotalScore: 0, loungeBest: {},
     issuerGreed: {}, issuerFreeze: {},
     creditBuilder: null, builderScoreBonus: 0, builderCoolUntil: null, builderHpForgiven: 0,
+    redeemedPromos: [], cheatLuckLeft: 0, cheatDebtLeft: 0,
+    adminMode: false, adminCfg: null,
     logs: [],
     seen: [], everOwned: [], recent: [], trophies: [],
     stats: blankStats(),
-    waitNext: 0, lastPostDrop: [], dailyLast: null, dailyNextAt: 0,
+    waitNext: 0, lastPostDrop: [], lastPostDropMonth: null, lastQuarterDrop: [], lastQuarterDropQ: null,
+    dailyLast: null, dailyNextAt: 0,
   });
 
-  // Synchronous tamper-evident integrity seal over economic & cooldown fields.
-  // Backward-compatible: legacy unsigned saves auto-sign on first load with zero data loss.
-  function computeSaveSig(st) {
+  // Synchronous tamper-evident integrity seal over economic, cooldown, promo & sandbox fields.
+  // Backward-compatible: v2 saves verify cleanly and auto-upgrade to v3 on next save.
+  function computeSaveSig(st, ver = 'v3') {
     if (!st || typeof st !== 'object') return '';
     const envPart = TYPE_ORDER.map((k) => `${k}:${Number(st.envelopes?.[k] || 0)}`).join(',');
     const acctPart = Array.isArray(st.accounts)
       ? st.accounts.map((a) => `${a.cardId || ''}:${a.bonusTier || ''}:${Number(a.bonusVal || 0)}:${a.closedDate ? 1 : 0}`).join('|')
       : '';
-    const payload = [
-      'USCCG_SEAL_V2',
+    const fields = [
+      ver === 'v2' ? 'USCCG_SEAL_V2' : 'USCCG_SEAL_V3',
       String(st.saveId || ''),
       Math.round(Number(st.points || 0)),
       String(st.simDate || ''),
@@ -198,7 +234,18 @@
       Math.round(Number(st.stats?.mailClaims || 0)),
       envPart,
       acctPart,
-    ].join('#');
+    ];
+    if (ver !== 'v2') {
+      fields.push(
+        String(st.postClaimedMonth || ''),
+        String(st.quarterClaimed || ''),
+        (Array.isArray(st.redeemedPromos) ? [...st.redeemedPromos].sort().join(',') : ''),
+        Math.round(Number(st.cheatLuckLeft || 0)),
+        Math.round(Number(st.cheatDebtLeft || 0)),
+        st.adminMode ? '1' : '0'
+      );
+    }
+    const payload = fields.join('#');
     let h1 = 0x811c9dc5 >>> 0;
     let h2 = 0x9e3779b9 >>> 0;
     for (let i = 0; i < payload.length; i++) {
@@ -210,7 +257,7 @@
     }
     h1 = (h1 ^ (h2 >>> 7)) >>> 0;
     h2 = (h2 ^ (h1 >>> 11)) >>> 0;
-    return 'v2:' + h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+    return `${ver === 'v2' ? 'v2' : 'v3'}:` + h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
   }
 
   function encodeGuard(obj) {
@@ -244,6 +291,8 @@
       points: Number(st.points || 0),
       envelopes: { ...st.envelopes },
       mailClaimedMonth: st.mailClaimedMonth || null,
+      postClaimedMonth: st.postClaimedMonth || null,
+      quarterClaimed: st.quarterClaimed || null,
       mailNext: Number(st.mailNext || 0),
       postNext: Number(st.postNext || 0),
       monthStartedAt: Number(st.monthStartedAt || 0),
@@ -255,6 +304,10 @@
       loungeScore: Number(st.loungeScore || 0),
       loungeTotalScore: Number(st.loungeTotalScore || 0),
       items: { ...st.items },
+      redeemedPromos: Array.isArray(st.redeemedPromos) ? [...st.redeemedPromos] : [],
+      cheatLuckLeft: Number(st.cheatLuckLeft || 0),
+      cheatDebtLeft: Number(st.cheatDebtLeft || 0),
+      adminMode: Boolean(st.adminMode),
     };
     const enc = encodeGuard(snap);
     if (!enc) return;
@@ -303,6 +356,7 @@
         baseLimitBoost: Number(raw.baseLimitBoost || 0),
         mailClaimedMonth: raw.mailClaimedMonth || null,
         postClaimedMonth: raw.postClaimedMonth || null,
+        quarterClaimed: raw.quarterClaimed || null,
         mailNext: Number(raw.mailNext || 0),
         postNext: Number(raw.postNext || 0),
         lastFrMonth: raw.lastFrMonth || null,
@@ -347,7 +401,22 @@
         stats: { ...b.stats, ...raw.stats },
         waitNext: Number(raw.waitNext || 0),
         lastPostDrop: Array.isArray(raw.lastPostDrop) ? raw.lastPostDrop : [],
+        lastPostDropMonth: raw.lastPostDropMonth || null,
+        lastQuarterDrop: Array.isArray(raw.lastQuarterDrop) ? raw.lastQuarterDrop : [],
+        lastQuarterDropQ: raw.lastQuarterDropQ || null,
         dailyNextAt: Number(raw.dailyNextAt || 0),
+        redeemedPromos: Array.isArray(raw.redeemedPromos) ? raw.redeemedPromos.map((x) => String(x || '').toUpperCase()).filter(Boolean) : [],
+        cheatLuckLeft: Math.max(0, Math.round(Number(raw.cheatLuckLeft || 0))),
+        cheatDebtLeft: Math.max(0, Math.round(Number(raw.cheatDebtLeft || 0))),
+        adminMode: Boolean(raw.adminMode),
+        adminCfg: raw.adminMode ? {
+          ...defaultAdminCfg(),
+          ...(raw.adminCfg && typeof raw.adminCfg === 'object' ? raw.adminCfg : {}),
+          rates: {
+            ...defaultAdminCfg().rates,
+            ...(raw.adminCfg?.rates && typeof raw.adminCfg.rates === 'object' ? raw.adminCfg.rates : {}),
+          },
+        } : null,
       };
 
       // Seamless migration for legacy v37 saves that were mid-rest or lacked monthStartedAt
@@ -366,9 +435,11 @@
         }
       }
 
-      // Verify integrity seal ONLY for v2-signed saves (legacy v37 & older saves migrate cleanly!)
-      if (typeof raw._sig === 'string' && raw._sig.startsWith('v2:') && raw._sig.length === 19) {
-        const expected = computeSaveSig(loaded);
+      // Verify integrity seal for v2 & v3 signed saves (v2 upgrades cleanly to v3 on next save).
+      // Also blocks the "edit points + delete guard shadow" bypass!
+      if (typeof raw._sig === 'string' && (raw._sig.startsWith('v2:') || raw._sig.startsWith('v3:')) && raw._sig.length === 19) {
+        const sigVer = raw._sig.startsWith('v2:') ? 'v2' : 'v3';
+        const expected = computeSaveSig(loaded, sigVer);
         if (raw._sig !== expected) {
           pendingTamperAlert = true;
           const guard = readGuardShadow(loaded.saveId);
@@ -376,6 +447,8 @@
             loaded.points = guard.points;
             loaded.envelopes = { ...b.envelopes, ...guard.envelopes };
             loaded.mailClaimedMonth = guard.mailClaimedMonth;
+            if (guard.postClaimedMonth !== undefined) loaded.postClaimedMonth = guard.postClaimedMonth;
+            if (guard.quarterClaimed !== undefined) loaded.quarterClaimed = guard.quarterClaimed;
             loaded.mailNext = guard.mailNext;
             loaded.postNext = guard.postNext;
             if (guard.monthStartedAt) loaded.monthStartedAt = guard.monthStartedAt;
@@ -387,6 +460,17 @@
             loaded.loungeScore = guard.loungeScore;
             loaded.loungeTotalScore = guard.loungeTotalScore;
             loaded.items = { ...b.items, ...guard.items };
+            if (Array.isArray(guard.redeemedPromos)) loaded.redeemedPromos = guard.redeemedPromos;
+            if (guard.cheatLuckLeft !== undefined) loaded.cheatLuckLeft = guard.cheatLuckLeft;
+            if (guard.cheatDebtLeft !== undefined) loaded.cheatDebtLeft = guard.cheatDebtLeft;
+            if (guard.adminMode !== undefined) loaded.adminMode = Boolean(guard.adminMode);
+          } else {
+            // Attacker tampered with signed save AND deliberately deleted shadow guard -> neutralize inflated economy!
+            loaded.points = Math.min(Number(loaded.points || 0), 2000);
+            loaded.envelopes = { standard: 0, bank: 0 };
+            loaded.items = { reconBoost: 0 };
+            loaded.adminMode = false;
+            loaded.adminCfg = null;
           }
         }
       }
@@ -395,7 +479,7 @@
   }
   function save() {
     try {
-      const sig = computeSaveSig(mem);
+      const sig = computeSaveSig(mem, 'v3');
       mem._sig = sig;
       localStorage.setItem(KEY, JSON.stringify(mem));
       writeGuardShadow(mem, sig);
@@ -413,6 +497,29 @@
   const fmt = (n) => Number(n || 0).toLocaleString('en-US');
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const curMonth = () => String(mem.simDate || '2025-01-01').slice(0, 7);
+  function curQuarter(ymStr) {
+    const ym = String(ymStr || curMonth() || '2025-01');
+    const [y, m] = ym.split('-').map(Number);
+    const q = Math.floor((Math.max(1, m || 1) - 1) / 3) + 1;
+    return `${y || 2025}-Q${q}`;
+  }
+  function nextQuarterInfo(ymStr) {
+    const ym = String(ymStr || curMonth() || '2025-01');
+    const [y, m] = ym.split('-').map(Number);
+    const yr = y || 2025, mo = Math.max(1, m || 1);
+    const q = Math.floor((mo - 1) / 3) + 1;
+    const nextStart = q * 3 + 1;
+    const ny = nextStart > 12 ? yr + 1 : yr;
+    const nm = nextStart > 12 ? 1 : nextStart;
+    return {
+      nextQ: `${ny}-Q${q === 4 ? 1 : q + 1}`,
+      nextYm: `${ny}-${String(nm).padStart(2, '0')}`,
+      monthsLeft: (ny - yr) * 12 + (nm - mo),
+    };
+  }
+  const isAdminOn = (k) => Boolean(mem.adminMode && mem.adminCfg && mem.adminCfg[k]);
+  const hasPoints = (cost) => isAdminOn('infPoints') || mem.points >= cost;
+  const spendPoints = (cost) => { if (!isAdminOn('infPoints')) mem.points = Math.max(0, mem.points - cost); };
   const envCount = (k) => (k === 'refer' ? (mem.referInbox || []).length : (mem.envelopes[k] || 0));
   const regularEnvelopeCount = () => TYPE_ORDER.filter((k) => k !== 'refer').reduce((s, k) => s + envCount(k), 0);
   const totalEnvelopes = () => TYPE_ORDER.reduce((s, k) => s + envCount(k), 0);
@@ -595,7 +702,7 @@
     const apps = Math.max(0, Number(mem.appsThisMonth || 0));
     const start = Number(mem.monthStartedAt || now);
     const openRatio = clamp(opened / denom, 0, 1);
-    if (apps > 2) {
+    if (isAdminOn('noCooldown') || apps > 2) {
       return { leftMs: 0, readyAt: start, requiredMs: 0, progress: 1, denom, opened, apps, openRatio };
     }
     const openSavedMs = Math.round(WAIT_MS * openRatio);
@@ -681,7 +788,8 @@
   /* ---------------- Mailbox Cap (30) & Boosted Limited-Time Offer Expiry ---------------- */
   function addEnvelopesWithCap(type, qty, expMonth = null, boosted = false) {
     if (type === 'refer') return { added: qty, dropped: 0 };
-    const room = Math.max(0, MAILBOX_CAP - regularEnvelopeCount());
+    const bypass = isAdminOn('noCooldown');
+    const room = bypass ? qty : Math.max(0, MAILBOX_CAP - regularEnvelopeCount());
     const added = Math.min(qty, room);
     const dropped = qty - added;
     if (added > 0) {
@@ -745,6 +853,7 @@
     if ($('envChip')) $('envChip').title = t('chipEnvTitle');
     if ($('settingsBtn')) $('settingsBtn').title = t('settingsBtnTitle');
     if ($('postSub')) $('postSub').innerHTML = t('postSub');
+    if ($('postDialog')?.open) updatePostDialogState();
     if ($('refRedeemDesc')) $('refRedeemDesc').innerHTML = t('refRedeemDesc');
     if ($('referInput')) $('referInput').placeholder = t('refInputPh');
     if ($('factorTipToggle')) $('factorTipToggle').textContent = showFactorTips ? t('rulesHide') : t('rulesShow');
@@ -871,12 +980,19 @@
 
   let shownPts = mem.points;
   function renderTop() {
+    const infPts = isAdminOn('infPoints');
     const target = mem.points;
     const from = shownPts;
     shownPts = target;
     const els = [$('ptsVal'), $('balVal')];
-    if (from === target || animSpeed === 'none') els.forEach((el) => { if (el) el.textContent = fmt(target); });
-    else {
+    $('ptsChip')?.classList.toggle('inf-pts', infPts);
+    const ab = $('adminBadgeBtn');
+    if (ab) { ab.hidden = !mem.adminMode; ab.textContent = t('admBadgeText'); }
+    if (infPts) {
+      els.forEach((el) => { if (el) el.textContent = '∞'; });
+    } else if (from === target || animSpeed === 'none') {
+      els.forEach((el) => { if (el) el.textContent = fmt(target); });
+    } else {
       const dur = ms(650);
       const t0 = performance.now();
       const step = (now) => {
@@ -890,11 +1006,12 @@
     }
     const regCnt = regularEnvelopeCount();
     const refCnt = envCount('refer');
-    $('envVal').textContent = refCnt > 0 ? `${regCnt}/${MAILBOX_CAP}+${refCnt}` : `${regCnt}/${MAILBOX_CAP}`;
+    const capStr = isAdminOn('noCooldown') ? '∞' : String(MAILBOX_CAP);
+    $('envVal').textContent = refCnt > 0 ? `${regCnt}/${capStr}+${refCnt}` : `${regCnt}/${capStr}`;
     const mc = $('mailboxCap');
     if (mc) {
-      mc.textContent = `${regCnt} / ${MAILBOX_CAP}`;
-      mc.classList.toggle('full', regCnt >= MAILBOX_CAP);
+      mc.textContent = `${regCnt} / ${capStr}`;
+      mc.classList.toggle('full', !isAdminOn('noCooldown') && regCnt >= MAILBOX_CAP);
     }
   }
 
@@ -1051,9 +1168,11 @@
     const portfolioDiv = portInfo.total * months;
     mem.points += stipend + portfolioDiv;
 
-    // 6-Month Time Machine skips Rest cooldown without touching Mailbox/Post Office timers and NEVER unlocks monthly 5-pack!
+    // 6-Month Time Machine skips ahead without unlocking extra monthly/quarterly free mail!
     if (opts.preserveMailClaims) {
       mem.mailClaimedMonth = newYm;
+      mem.postClaimedMonth = newYm;
+      mem.quarterClaimed = curQuarter(newYm);
       mem.restUntil = 0;
       mem.restDuration = WAIT_MS;
       mem.pendingMonthAdvance = false;
@@ -1154,7 +1273,10 @@
     const builderBoost = clamp(mem.builderScoreBonus || 0, 0, 75);
     const recentCloses12m = recentClosedCount(ref);
     const churnDrag = recentCloses12m >= 3 ? Math.min(30, (recentCloses12m - 2) * 8) : 0;
-    const score = clamp(Math.round(300 + 550 * sum + loungeBoost + builderBoost - excessInqDrag - excessVelDrag - churnDrag), 300, 850);
+    const rawScore = clamp(Math.round(300 + 550 * sum + loungeBoost + builderBoost - excessInqDrag - excessVelDrag - churnDrag), 300, 850);
+    const score = isAdminOn('freezeScore')
+      ? clamp(Math.round(Number(mem.adminCfg?.frozenScore) || 850), 300, 850)
+      : rawScore;
     const q = (v) => (v >= 0.75 ? 'good' : v >= 0.45 ? 'ok' : 'bad');
     const y = Math.floor(avgM / 12), mo = Math.round(avgM % 12);
 
@@ -1513,6 +1635,12 @@
     if (sum.mailReady) {
       chips.push(`<span class="mf-chip ok"><i></i><b>✉</b>${esc(t('mflipMailReady'))}</span>`);
     }
+    if (sum.postReady) {
+      chips.push(`<span class="mf-chip ok"><i></i><b>📮</b>${esc(t('mflipPostReady'))}</span>`);
+    }
+    if (sum.quarterReady) {
+      chips.push(`<span class="mf-chip gold"><i></i><b>🎁</b>${esc(t('mflipQuarterReady'))}</span>`);
+    }
     if (sum.c524Delta < 0) {
       chips.push(`<span class="mf-chip ok"><i></i><b>5/24</b>${sum.c524Now}/5 (${sum.c524Delta})</span>`);
     }
@@ -1745,7 +1873,10 @@
   function tickClaims() {
     const now = nowMs();
     const ym = curMonth();
+    const qKey = curQuarter(ym);
+    const nq = nextQuarterInfo(ym);
     const mw = getMonthWaitInfo(now);
+    const noCd = isAdminOn('noCooldown');
     const set = (rowId, btnId, timerId, ready, text, allowClickAlways) => {
       const row = $(rowId); if (!row) return;
       row.classList.toggle('ready', ready);
@@ -1753,23 +1884,27 @@
       $(timerId).textContent = text;
     };
 
-    // Monthly Mailbox (5 Standard): independent 5-min cooldown
-    const mailMonthDone = mem.mailClaimedMonth === ym;
-    const mailCdLeft = Math.max(0, (mem.mailNext || 0) - now);
-    const mailReady = !mailMonthDone && mailCdLeft === 0;
-    const mailStatus = mailCdLeft > 0
-      ? (mailMonthDone ? `${t('claimedMonthShort')} · ${mmss(mailCdLeft)}` : mmss(mailCdLeft))
-      : (mailMonthDone ? t('claimedMonth') : t('readyMonth', { ym }));
+    // Monthly Mailbox (6 Standard): claimable immediately upon entering each new banking month!
+    const mailMonthDone = !noCd && mem.mailClaimedMonth === ym;
+    const mailReady = !mailMonthDone;
+    const mailStatus = mailMonthDone ? t('claimedMonth') : t('readyMonth', { ym });
     set('claimMail', 'mailBtn', 'mailTimer', mailReady, mailStatus, false);
 
-    // Post Office (6 Random): pure 15-min cooldown with NO monthly cap
-    const postCdLeft = Math.max(0, (mem.postNext || 0) - now);
-    const postReady = postCdLeft === 0;
-    const postStatus = postCdLeft > 0 ? mmss(postCdLeft) : t('ready15m');
+    // Monthly Post Office (6 Random): claimable once per banking month!
+    const postMonthDone = !noCd && mem.postClaimedMonth === ym;
+    const postReady = !postMonthDone;
+    const postStatus = postMonthDone ? t('claimedMonth') : t('readyMonth', { ym });
     set('claimPost', 'postBtn', 'postTimer', postReady, postStatus, true);
     if ($('postBtn')) $('postBtn').textContent = postReady ? t('btnClaim') : t('btnEnter');
 
-    const dailyReady = mem.dailyLast !== todayStr(now) && now >= (mem.dailyNextAt || 0);
+    // Quarterly Mega Crate (8 Mixed Specialty): claimable once every 3 banking months!
+    const quarterDone = !noCd && mem.quarterClaimed === qKey;
+    const quarterReady = !quarterDone;
+    const quarterStatus = quarterDone ? t('claimedQuarter', { ym: nq.nextYm }) : t('readyQuarter', { q: qKey });
+    set('claimQuarter', 'quarterBtn', 'quarterTimer', quarterReady, quarterStatus, true);
+    if ($('quarterBtn')) $('quarterBtn').textContent = quarterReady ? t('btnClaim') : t('btnEnter');
+
+    const dailyReady = noCd || (mem.dailyLast !== todayStr(now) && now >= (mem.dailyNextAt || 0));
     set('claimDaily', 'dailyBtn', 'dailyTimer', dailyReady, dailyReady ? t('readyNow') : t('comeTomorrow'), false);
 
     // Automatic Monthly Countdown on Home Desk Calendar (starts immediately on entering each month!)
@@ -1804,9 +1939,8 @@
       }
     }
 
-    // Centurion Lounge opens ONLY while waiting on next-month countdown OR monthly mailbox cooldown!
-    // Otherwise hidden completely so it takes zero space on Home.
-    const loungeOpen = waitingNextMonth || mailCdLeft > 0;
+    // Centurion Lounge opens ONLY while waiting on next-month countdown!
+    const loungeOpen = waitingNextMonth;
     const lb = $('openLoungeBtn');
     if (lb) {
       lb.hidden = !loungeOpen;
@@ -1819,22 +1953,24 @@
     if (et) {
       et.textContent = mailReady
         ? t('emptyMailReady', { ym })
-        : (!mailMonthDone && mailCdLeft > 0)
-          ? t('emptyMailWait', { t: mmss(mailCdLeft), ym })
-          : postReady
-            ? t('emptyPostReady')
-            : postCdLeft > 0
-              ? t('emptyPostWait', { t: mmss(postCdLeft) })
-              : waitingNextMonth
-                ? t('calAutoStats', { o: mw.opened, d: mw.denom, a: mw.apps, t: mmss(mw.leftMs) })
-                : t('emptyAllDone', { ym });
+        : postReady
+          ? t('emptyPostReady', { ym })
+          : quarterReady
+            ? t('emptyQuarterReady', { q: qKey })
+            : waitingNextMonth
+              ? t('calAutoStats', { o: mw.opened, d: mw.denom, a: mw.apps, t: mmss(mw.leftMs) })
+              : t('emptyAllDone', { ym });
       if ($('emptyClaimBtn')) {
-        $('emptyClaimBtn').hidden = mailMonthDone;
+        $('emptyClaimBtn').hidden = !mailReady;
         $('emptyClaimBtn').disabled = !mailReady;
       }
       if ($('emptyPostBtn')) {
-        $('emptyPostBtn').hidden = false;
+        $('emptyPostBtn').hidden = !postReady;
         $('emptyPostBtn').disabled = !postReady;
+      }
+      if ($('emptyQuarterBtn')) {
+        $('emptyQuarterBtn').hidden = !quarterReady;
+        $('emptyQuarterBtn').disabled = !quarterReady;
       }
       if ($('emptyNextMonthBtn')) {
         $('emptyNextMonthBtn').disabled = waitingNextMonth || pendingPreq > 0;
@@ -1850,29 +1986,13 @@
 
   async function claimMail(btn) {
     if (mailClaimBusy) return;
-    if (isResting()) { toast(t('tWaitLocked', { t: mmss(mem.restUntil - nowMs()) })); return; }
     const ym = curMonth();
-    if (mem.mailClaimedMonth === ym) { toast(t('tMailDone')); return; }
-    const left = (mem.mailNext || 0) - nowMs();
-    if (left > 0) { toast(t('tMailCd', { t: mmss(left) })); return; }
-    if (regularEnvelopeCount() >= MAILBOX_CAP) { toast(t('tCapFull', { cap: MAILBOX_CAP })); return; }
+    const noCd = isAdminOn('noCooldown');
+    if (!noCd && mem.mailClaimedMonth === ym) { toast(t('tMailDone')); return; }
+    if (!noCd && regularEnvelopeCount() >= MAILBOX_CAP) { toast(t('tCapFull', { cap: MAILBOX_CAP })); return; }
 
     mailClaimBusy = true;
     try {
-      const gate = ONLINE ? await ONLINE.verifyCooldownGate(mem.mailNext) : { allowed: true, serverNow: Date.now() };
-      if ((mem.restUntil || 0) > gate.serverNow + 1200) {
-        addLog('credit', `🚨 ${t('tSpeedHack', { t: mmss(mem.restUntil - gate.serverNow) })}`);
-        toast(t('tSpeedHack', { t: mmss(mem.restUntil - gate.serverNow) }));
-        tickClaims();
-        return;
-      }
-      if (!gate.allowed) {
-        addLog('credit', `🚨 ${t('tSpeedHack', { t: mmss(gate.remainingMs) })}`);
-        toast(t('tSpeedHack', { t: mmss(gate.remainingMs) }));
-        tickClaims();
-        return;
-      }
-      if (mem.mailClaimedMonth === curMonth()) return;
       const nextYm = R.addMonthsExact(mem.simDate || '2025-01-01', 1, 1).slice(0, 7);
       let added = 0, dropped = 0, boostedCnt = 0;
       for (let i = 0; i < MAIL_QTY; i++) {
@@ -1883,7 +2003,7 @@
         if (res.added && isBoosted) boostedCnt++;
       }
       mem.mailClaimedMonth = curMonth();
-      mem.mailNext = gate.serverNow + MAIL_MS; // 5-min timer anchored to authoritative server clock!
+      mem.mailNext = 0;
       mem.stats.mailClaims++;
       addLog('mail', `${t('claimMailTitle')} (+${added}${boostedCnt ? `, ⚡${boostedCnt}` : ''}${dropped ? `, cap -${dropped}` : ''})`);
       save();
@@ -1898,29 +2018,58 @@
     }
   }
 
-  /* ---- Post Office Sorting Hub (Once per Banking Month -> 6 Random Envelopes) ---- */
+  /* ---- Monthly Post Office (6 Random) & Quarterly Mega Crate (8 Mixed Specialty) ---- */
+  let postDialogMode = 'post'; // 'post' | 'quarter'
+
+  function pickFromPool(pool) {
+    const total = pool.reduce((s, p) => s + p.weight, 0);
+    let r = Math.random() * total;
+    for (const p of pool) { r -= p.weight; if (r <= 0) return p; }
+    return pool[0];
+  }
+
   function rollPostDrop() {
-    const pickFrom = (pool) => {
-      const total = pool.reduce((s, p) => s + p.weight, 0);
-      let r = Math.random() * total;
-      for (const p of pool) { r -= p.weight; if (r <= 0) return p; }
-      return pool[0];
-    };
     const items = [];
-    for (let i = 0; i < POST_QTY; i++) items.push(pickFrom(POST_POOL));
+    for (let i = 0; i < POST_QTY; i++) items.push(pickFromPool(POST_POOL));
     if (!items.some((x) => x.type !== 'standard')) {
-      items[POST_QTY - 1] = pickFrom(POST_POOL.filter((p) => p.type !== 'standard'));
+      items[POST_QTY - 1] = pickFromPool(POST_POOL.filter((p) => p.type !== 'standard'));
     }
     return items;
   }
 
-  function renderPostDropGrid(items) {
+  function rollQuarterDrop() {
+    const items = [];
+    for (let i = 0; i < QUARTER_QTY; i++) items.push(pickFromPool(QUARTER_POOL));
+    // Guarantee at least 1 Epic/Legend (archive / premium / legend)
+    if (!items.some((x) => x.rarity === 'epic' || x.rarity === 'legend')) {
+      items[QUARTER_QTY - 1] = pickFromPool(QUARTER_POOL.filter((p) => p.rarity === 'epic' || p.rarity === 'legend'));
+    }
+    // Guarantee rich variety: at least 4 distinct envelope types across the 8 drops!
+    const distinct = () => new Set(items.map((x) => x.type));
+    let guard = 0;
+    while (distinct().size < 4 && guard < 12) {
+      guard++;
+      const seenSet = distinct();
+      const missing = QUARTER_POOL.filter((p) => !seenSet.has(p.type));
+      if (!missing.length) break;
+      // Replace a duplicate non-epic/non-legend slot
+      const counts = {};
+      items.forEach((x) => { counts[x.type] = (counts[x.type] || 0) + 1; });
+      const dupIdx = items.findIndex((x) => counts[x.type] > 1 && x.rarity !== 'legend' && x.rarity !== 'epic');
+      const targetIdx = dupIdx >= 0 ? dupIdx : 0;
+      items[targetIdx] = pickFromPool(missing);
+    }
+    return items;
+  }
+
+  function renderPostDropGrid(items, isQuarter = false) {
     const box = $('postDrop');
+    box.classList.toggle('q-grid', Boolean(isQuarter));
     if (!items || !items.length) { box.hidden = true; box.innerHTML = ''; return; }
     box.hidden = false;
     box.innerHTML = items.map((it, idx) => {
       const T = ENV_TYPES[it.type];
-      return `<div class="post-item r-${it.rarity}" style="animation-delay:${idx * 0.08}s">
+      return `<div class="post-item r-${it.rarity}" style="animation-delay:${idx * 0.065}s">
         <div class="mini-env ${T.theme}"></div>
         <b>${esc(envName(it.type))}</b>
         <span class="post-rarity">${esc(t(`postRarity_${it.rarity}`))} · ${esc(t('shopQty', { n: T.count }))}</span>
@@ -1929,75 +2078,100 @@
   }
 
   function updatePostDialogState() {
-    const resting = isResting();
-    const cdLeft = Math.max(0, (mem.postNext || 0) - nowMs());
-    const ready = !resting && cdLeft === 0;
+    const isQ = postDialogMode === 'quarter';
+    const noCd = isAdminOn('noCooldown');
+    const ym = curMonth();
+    const qKey = curQuarter(ym);
+    const nq = nextQuarterInfo(ym);
+    const ready = isQ
+      ? (noCd || mem.quarterClaimed !== qKey)
+      : (noCd || mem.postClaimedMonth !== ym);
+    const dlg = $('postDialog');
+    if (dlg) dlg.classList.toggle('is-quarter', isQ);
+    if ($('postEyebrow')) $('postEyebrow').textContent = t(isQ ? 'quarterEyebrow' : 'postEyebrow');
+    if ($('postTitle')) $('postTitle').textContent = t(isQ ? 'quarterTitle' : 'postTitle');
+    if ($('postSub')) $('postSub').innerHTML = t(isQ ? 'quarterSub' : 'postSub');
     const btn = $('postClaimBtn');
     const goBtn = $('postGoDraw');
     const timer = $('postDialogTimer');
     btn.disabled = !ready;
-    btn.textContent = cdLeft > 0
-      ? t('postBtnCd', { t: mmss(cdLeft) })
-      : (resting ? t('restPausedShort') : t('postBtnClaim'));
-    timer.textContent = cdLeft > 0
-      ? t('postTimerCd', { t: mmss(cdLeft) })
-      : (resting ? t('restPausedShort') : t('postTimerReady'));
-    goBtn.hidden = resting || totalEnvelopes() === 0;
+    if (isQ) {
+      btn.textContent = ready ? t('quarterBtnClaim') : t('quarterBtnDone', { ym: nq.nextYm });
+      timer.textContent = ready
+        ? t('quarterTimerReady', { q: qKey })
+        : t('quarterTimerDone', { q: qKey, m: nq.monthsLeft, ym: nq.nextYm });
+    } else {
+      btn.textContent = ready ? t('postBtnClaim') : t('postBtnDone');
+      timer.textContent = ready ? t('postTimerReady', { ym }) : t('postTimerDone');
+    }
+    goBtn.hidden = totalEnvelopes() === 0;
   }
 
   function openPostOffice() {
-    if (isResting()) { toast(t('tWaitLocked', { t: mmss(mem.restUntil - nowMs()) })); return; }
+    postDialogMode = 'post';
     $('postOdds').innerHTML = POST_POOL.map((p) =>
       `<span class="po-pill r-${p.rarity}">${esc(envName(p.type))}<b>${p.weight}%</b></span>`
     ).join('');
-    renderPostDropGrid((mem.postNext || 0) > nowMs() ? mem.lastPostDrop : []);
+    const showLast = mem.postClaimedMonth === curMonth() && mem.lastPostDropMonth === curMonth() ? mem.lastPostDrop : [];
+    renderPostDropGrid(showLast, false);
+    updatePostDialogState();
+    if (!$('postDialog').open) $('postDialog').showModal();
+  }
+
+  function openQuarterCrate() {
+    postDialogMode = 'quarter';
+    $('postOdds').innerHTML = QUARTER_POOL.map((p) =>
+      `<span class="po-pill r-${p.rarity}">${esc(envName(p.type))}<b>${p.weight}%</b></span>`
+    ).join('');
+    const qKey = curQuarter();
+    const showLast = mem.quarterClaimed === qKey && mem.lastQuarterDropQ === qKey ? mem.lastQuarterDrop : [];
+    renderPostDropGrid(showLast, true);
     updatePostDialogState();
     if (!$('postDialog').open) $('postDialog').showModal();
   }
 
   async function claimPostOffice(btn) {
     if (postClaimBusy) return;
-    if (isResting()) { toast(t('tWaitLocked', { t: mmss(mem.restUntil - nowMs()) })); return; }
-    const left = (mem.postNext || 0) - nowMs();
-    if (left > 0) { toast(t('tPostCd', { t: mmss(left) })); return; }
-    if (regularEnvelopeCount() >= MAILBOX_CAP) { toast(t('tCapFull', { cap: MAILBOX_CAP })); return; }
+    const isQ = postDialogMode === 'quarter';
+    const noCd = isAdminOn('noCooldown');
+    const ym = curMonth();
+    const qKey = curQuarter(ym);
+    const nq = nextQuarterInfo(ym);
+    if (isQ) {
+      if (!noCd && mem.quarterClaimed === qKey) { toast(t('tQuarterDone', { ym: nq.nextYm })); return; }
+    } else {
+      if (!noCd && mem.postClaimedMonth === ym) { toast(t('tPostDone')); return; }
+    }
+    if (!noCd && regularEnvelopeCount() >= MAILBOX_CAP) { toast(t('tCapFull', { cap: MAILBOX_CAP })); return; }
 
     postClaimBusy = true;
     try {
-      const gate = ONLINE ? await ONLINE.verifyCooldownGate(mem.postNext) : { allowed: true, serverNow: Date.now() };
-      if ((mem.restUntil || 0) > gate.serverNow + 1200) {
-        addLog('credit', `🚨 ${t('tSpeedHack', { t: mmss(mem.restUntil - gate.serverNow) })}`);
-        toast(t('tSpeedHack', { t: mmss(mem.restUntil - gate.serverNow) }));
-        tickClaims();
-        return;
-      }
-      if (!gate.allowed) {
-        addLog('credit', `🚨 ${t('tSpeedHack', { t: mmss(gate.remainingMs) })}`);
-        toast(t('tSpeedHack', { t: mmss(gate.remainingMs) }));
-        updatePostDialogState();
-        tickClaims();
-        return;
-      }
-      const ym = curMonth();
-      const drops = rollPostDrop();
+      const drops = isQ ? rollQuarterDrop() : rollPostDrop();
       const nextYm = R.addMonthsExact(mem.simDate || '2025-01-01', 1, 1).slice(0, 7);
       let totalAdded = 0, totalDropped = 0;
       const acceptedDrops = [];
       for (const d of drops) {
-        // Only a chance (45% specialty / 20% standard) rolls as a Boosted Limited-Time Offer (bought mail NEVER expires!)
-        const rollLimited = Math.random() < (d.type === 'standard' ? 0.20 : 0.45);
+        const rollLimited = Math.random() < (d.type === 'standard' ? 0.20 : 0.40);
         const exp = rollLimited ? ((d.type === 'legend' || d.type === 'premium') ? ym : nextYm) : null;
         const { added, dropped } = addEnvelopesWithCap(d.type, 1, exp, rollLimited);
         totalAdded += added;
         totalDropped += dropped;
         if (added > 0) acceptedDrops.push(d);
       }
-      mem.postNext = gate.serverNow + POST_MS; // Pure 5-min cooldown anchored to server clock!
-      mem.lastPostDrop = acceptedDrops;
+      if (isQ) {
+        mem.quarterClaimed = qKey;
+        mem.lastQuarterDrop = acceptedDrops;
+        mem.lastQuarterDropQ = qKey;
+      } else {
+        mem.postClaimedMonth = ym;
+        mem.postNext = 0;
+        mem.lastPostDrop = acceptedDrops;
+        mem.lastPostDropMonth = ym;
+      }
       mem.stats.mailClaims++;
-      addLog('mail', `${t('postTitle')}: ${acceptedDrops.map((x) => envName(x.type)).join(', ')}${totalDropped ? ` [cap -${totalDropped}]` : ''}`);
+      addLog('mail', `${t(isQ ? 'quarterTitle' : 'postTitle')}: ${acceptedDrops.map((x) => envName(x.type)).join(', ')}${totalDropped ? ` [cap -${totalDropped}]` : ''}`);
       save();
-      renderPostDropGrid(acceptedDrops);
+      renderPostDropGrid(acceptedDrops, isQ);
       updatePostDialogState();
       renderTop();
       if (route === 'home') renderHome();
@@ -2005,9 +2179,9 @@
       const hasLegend = acceptedDrops.some((d) => d.type === 'legend');
       const hasEpic = acceptedDrops.some((d) => d.type === 'premium' || d.type === 'archive');
       if (hasLegend && animSpeed !== 'none') FX.launchConfetti('UR');
-      else if (hasEpic && animSpeed !== 'none') FX.launchConfetti('SSR');
-      flyTo(btn, $('envChip'), `📮 +${totalAdded}`);
-      toast(totalDropped > 0 ? t('tCapPartial', { cap: MAILBOX_CAP, got: totalAdded, drop: totalDropped }) : t('tPostOk'));
+      else if ((hasEpic || isQ) && animSpeed !== 'none') FX.launchConfetti('SSR');
+      flyTo(btn, $('envChip'), `${isQ ? '🎁' : '📮'} +${totalAdded}`);
+      toast(totalDropped > 0 ? t('tCapPartial', { cap: MAILBOX_CAP, got: totalAdded, drop: totalDropped }) : t(isQ ? 'tQuarterOk' : 'tPostOk'));
       checkTrophies();
     } finally {
       postClaimBusy = false;
@@ -2016,20 +2190,26 @@
 
   async function claimDaily(btn) {
     if (dailyClaimBusy) return;
+    const noCd = isAdminOn('noCooldown');
     const nLocal = nowMs();
-    if (mem.dailyLast === todayStr(nLocal) || nLocal < (mem.dailyNextAt || 0)) return;
+    if (!noCd && (mem.dailyLast === todayStr(nLocal) || nLocal < (mem.dailyNextAt || 0))) return;
     dailyClaimBusy = true;
     try {
-      const tInfo = ONLINE ? await ONLINE.fetchServerNow(true) : { serverNow: Date.now() };
-      const srvToday = todayStr(tInfo.serverNow);
-      if (mem.dailyLast === srvToday || tInfo.serverNow < (mem.dailyNextAt || 0) - 1200) {
-        addLog('credit', `🚨 ${t('tDailyClockGuard')}`);
-        toast(t('tDailyClockGuard'));
-        tickClaims();
-        return;
+      let srvToday = todayStr(nLocal);
+      let srvNow = nLocal;
+      if (!noCd) {
+        const tInfo = ONLINE ? await ONLINE.fetchServerNow(true) : { serverNow: Date.now() };
+        srvNow = tInfo.serverNow;
+        srvToday = todayStr(srvNow);
+        if (mem.dailyLast === srvToday || srvNow < (mem.dailyNextAt || 0) - 1200) {
+          addLog('credit', `🚨 ${t('tDailyClockGuard')}`);
+          toast(t('tDailyClockGuard'));
+          tickClaims();
+          return;
+        }
       }
       mem.dailyLast = srvToday;
-      mem.dailyNextAt = nextLocalMidnightMs(tInfo.serverNow);
+      mem.dailyNextAt = nextLocalMidnightMs(srvNow);
       mem.points += DAILY_PTS;
       addLog('mail', `${t('claimDailyTitle')}`, { dPts: DAILY_PTS });
       save();
@@ -2049,9 +2229,9 @@
     const afterRep = creditReport();
     const afterRules = R.evaluateAllRules(afterRep.ref, mem.accounts, mem.inquiries);
     const now = nowMs();
-    const mailReady = mem.mailClaimedMonth !== adv.newYm && Math.max(0, (mem.mailNext || 0) - now) === 0;
-    const postCdLeft = Math.max(0, (mem.postNext || 0) - now);
-    const postReady = postCdLeft === 0;
+    const mailReady = mem.mailClaimedMonth !== adv.newYm;
+    const postReady = mem.postClaimedMonth !== adv.newYm;
+    const quarterReady = mem.quarterClaimed !== curQuarter(adv.newYm);
     const annivDue = openAccounts().some((a) => {
       const card = BY_ID[a.cardId];
       if (!card || card.af < 49) return false;
@@ -2094,9 +2274,10 @@
       c524Delta: afterRules.chase524.count - beforeRules.chase524.count,
       c524Now: afterRules.chase524.count,
       mailReady,
-      mailCdLeft: Math.max(0, (mem.mailNext || 0) - now),
+      mailCdLeft: 0,
       postReady,
-      postCdLeft,
+      postCdLeft: 0,
+      quarterReady,
       expiredCount: adv.expiredCount,
       builderInfo: adv.builderInfo,
       sockInfo: adv.sockInfo,
@@ -2120,14 +2301,18 @@
     }
     restStartBusy = true;
     try {
-      const gate = ONLINE ? await ONLINE.verifyCooldownGate(mw.readyAt) : { allowed: true, serverNow: Date.now() };
-      if (!gate.allowed) {
-        addLog('credit', `🚨 ${t('tSpeedHack', { t: mmss(gate.remainingMs) })}`);
-        toast(t('tSpeedHack', { t: mmss(gate.remainingMs) }));
-        tickClaims();
-        return;
+      let anchorNow = Date.now();
+      if (!isAdminOn('noCooldown')) {
+        const gate = ONLINE ? await ONLINE.verifyCooldownGate(mw.readyAt) : { allowed: true, serverNow: Date.now() };
+        if (!gate.allowed) {
+          addLog('credit', `🚨 ${t('tSpeedHack', { t: mmss(gate.remainingMs) })}`);
+          toast(t('tSpeedHack', { t: mmss(gate.remainingMs) }));
+          tickClaims();
+          return;
+        }
+        anchorNow = gate.serverNow;
       }
-      commitMonthAdvance(1, { preserveMailClaims: false, skipped: false, fromRest: false, anchorNow: gate.serverNow });
+      commitMonthAdvance(1, { preserveMailClaims: false, skipped: false, fromRest: false, anchorNow });
     } finally {
       restStartBusy = false;
     }
@@ -2138,24 +2323,31 @@
     if (!dlg || dlg.open) { proceedWaitOneMonth(); return; }
     setEventDismissible(true);
     const ym = curMonth();
-    const mailCdLeft = Math.max(0, (mem.mailNext || 0) - nowMs());
-    const canClaimNow = mailCdLeft === 0;
+    const mailPending = mem.mailClaimedMonth !== ym;
+    const postPending = mem.postClaimedMonth !== ym;
+    const parts = [];
+    if (mailPending) parts.push(t('claimMailTitle'));
+    if (postPending) parts.push(t('claimPostTitle'));
+    const listStr = parts.join(' + ');
     $('eventDialogBody').innerHTML = `
       <div class="ev-box">
         <p class="eyebrow" style="color:var(--gold)">${esc(t('unclaimedEyebrow'))}</p>
         <h2 id="evTitle">${esc(t('unclaimedTitle'))}</h2>
-        <p>${canClaimNow ? t('unclaimedDesc', { ym: esc(ym) }) : t('unclaimedDescCd', { ym: esc(ym), t: esc(mmss(mailCdLeft)) })}</p>
+        <p>${t('unclaimedDesc', { ym: esc(ym), list: esc(listStr) })}</p>
         <div class="ev-actions">
-          ${canClaimNow
-            ? `<button type="button" class="btn" data-um-claim autofocus>${esc(t('btnUnclaimedClaim'))}</button>`
-            : `<button type="button" class="btn" data-um-cancel autofocus>${esc(t('btnUnclaimedWait'))}</button>`}
+          ${mailPending ? `<button type="button" class="btn" data-um-claim autofocus>${esc(t('btnUnclaimedClaim'))}</button>` : ''}
+          ${!mailPending && postPending ? `<button type="button" class="btn" data-um-post autofocus>${esc(t('postBtnClaim'))}</button>` : ''}
           <button type="button" class="btn-ghost" data-um-skip>${esc(t('btnUnclaimedSkip'))}</button>
-          ${canClaimNow ? `<button type="button" class="btn-ghost" data-um-cancel>${esc(t('btnUnclaimedCancel'))}</button>` : ''}
+          <button type="button" class="btn-ghost" data-um-cancel>${esc(t('btnUnclaimedCancel'))}</button>
         </div>
       </div>`;
     $('eventDialogBody').querySelector('[data-um-claim]')?.addEventListener('click', () => {
       dlg.close();
       claimMail($('mailBtn') || $('envChip'));
+    });
+    $('eventDialogBody').querySelector('[data-um-post]')?.addEventListener('click', () => {
+      dlg.close();
+      openPostOffice();
     });
     $('eventDialogBody').querySelector('[data-um-skip]')?.addEventListener('click', () => {
       dlg.close();
@@ -2175,7 +2367,8 @@
       toast(t('tWaitLocked', { t: mmss(mw.leftMs) }));
       return;
     }
-    if (mem.mailClaimedMonth !== curMonth() && regularEnvelopeCount() < MAILBOX_CAP) {
+    const ym = curMonth();
+    if (!isAdminOn('noCooldown') && (mem.mailClaimedMonth !== ym || mem.postClaimedMonth !== ym) && regularEnvelopeCount() < MAILBOX_CAP) {
       showUnclaimedMailConfirm();
       return;
     }
@@ -2215,9 +2408,9 @@
     let oopsMode = false;
 
     const renderBody = (msgHtml, msgCls, finalDone) => {
-      const canPayFee = mem.points >= feePts;
+      const canPayFee = hasPoints(feePts);
       const rescueCost = feePts + 400;
-      const canRescue = mem.points >= rescueCost;
+      const canRescue = hasPoints(rescueCost);
       let actionsHtml = '';
       let insuffHtml = '';
       if (finalDone) {
@@ -2328,16 +2521,16 @@
           renderBody(t('retWin', { issuer: esc(card.issuer), bonus: fmt(bonus) }), 'ok', true);
         } else if (norm < 0.74) {
           const half = Math.round(feePts * 0.5);
-          if (mem.points < half) {
+          if (!hasPoints(half)) {
             addLog('event', `RETENTION 50% OFF UNPAID (Insufficient Points) · ${card.name}`);
             save();
             renderBody(t('retHalfInsuff', { half: fmt(half), have: fmt(mem.points) }), 'bad', false);
             return;
           }
           due.annivPaid = yearNum;
-          mem.points -= half;
+          spendPoints(half);
           mem.stats.retentionWins = (mem.stats.retentionWins || 0) + 1;
-          addLog('event', `🙏 RETENTION 50% OFF · ${card.name} (-◆${half})`, { dPts: -half });
+          addLog('event', `🙏 RETENTION 50% OFF · ${card.name} (-◆${half})`, { dPts: isAdminOn('infPoints') ? 0 : -half });
           save(); renderTop(); checkTrophies();
           renderBody(t('retHalf', { half: fmt(half) }), 'ok', true);
         } else {
@@ -2349,9 +2542,9 @@
 
       $('eventDialogBody').querySelector('[data-ev-rescue]')?.addEventListener('click', () => {
         const total = feePts + 400;
-        if (mem.points < total) { toast(t('tNoPts')); return; }
+        if (!hasPoints(total)) { toast(t('tNoPts')); return; }
         due.annivPaid = yearNum;
-        mem.points -= total;
+        spendPoints(total);
         oopsMode = false;
         save(); renderTop();
         renderBody(t('retRescued', { total: fmt(total), name: esc(card.name) }), 'ok', true);
@@ -2368,9 +2561,10 @@
       });
 
       $('eventDialogBody').querySelector('[data-ev-pay]')?.addEventListener('click', () => {
-        if (mem.points < feePts) { toast(t('tNoPts')); return; }
+        if (!hasPoints(feePts)) { toast(t('tNoPts')); return; }
         due.annivPaid = yearNum;
-        mem.points = mem.points - feePts + annivPerkPts;
+        spendPoints(feePts);
+        mem.points += annivPerkPts;
         if (mem.issuerGreed && mem.issuerGreed[card.issuer] > 0) {
           mem.issuerGreed[card.issuer] = Math.max(0, mem.issuerGreed[card.issuer] - 1);
         }
@@ -2404,6 +2598,7 @@
   }
 
   function maybeTriggerFREvent(card) {
+    if (isAdminOn('ignoreRules')) return;
     if (!['Chase', 'AmEx'].includes(card.issuer)) return;
     const ym = curMonth();
     if (mem.lastFrMonth && R.diffDays(`${ym}-01`, `${mem.lastFrMonth}-01`) < 180) return;
@@ -2694,9 +2889,52 @@
     return list[Math.floor(Math.random() * list.length)];
   }
 
+  function effectiveRollWeights(type, baseWeights) {
+    // 1) Admin Sandbox custom pull odds override everything when enabled
+    if (isAdminOn('customRates') && mem.adminCfg?.rates) {
+      const r = mem.adminCfg.rates;
+      const custom = {
+        N: Math.max(0, Number(r.N || 0)),
+        R: Math.max(0, Number(r.R || 0)),
+        SR: Math.max(0, Number(r.SR || 0)),
+        SSR: Math.max(0, Number(r.SSR || 0)),
+        UR: Math.max(0, Number(r.UR || 0)),
+      };
+      const sum = custom.N + custom.R + custom.SR + custom.SSR + custom.UR;
+      if (sum > 0) return custom;
+    }
+
+    // 2) CHEATING code: 50 lucky draws (boosted SSR/UR in normal pools), then 300 silent UR-nerfed draws!
+    const w = { ...baseWeights };
+    if ((mem.cheatLuckLeft || 0) > 0) {
+      mem.cheatLuckLeft = Math.max(0, (mem.cheatLuckLeft || 0) - 1);
+      if (type !== 'legend' && type !== 'premium' && (w.N || 0) > 0) {
+        const ssrAdd = Number(((w.SSR || 0) * 0.75).toFixed(2));
+        const urAdd = Number(((w.UR || 0) * 1.6).toFixed(2));
+        w.SSR = (w.SSR || 0) + ssrAdd;
+        w.UR = (w.UR || 0) + urAdd;
+        w.N = Math.max(2, (w.N || 0) - ssrAdd - urAdd);
+      }
+      return w;
+    }
+    if ((mem.cheatDebtLeft || 0) > 0) {
+      mem.cheatDebtLeft = Math.max(0, (mem.cheatDebtLeft || 0) - 1);
+      if ((w.UR || 0) > 0) {
+        const mult = (type === 'legend' || type === 'premium') ? 0.40 : 0.30;
+        const nextUr = Number((w.UR * mult).toFixed(3));
+        const cut = w.UR - nextUr;
+        w.UR = nextUr;
+        if ((w.N || 0) > 0) w.N += cut;
+        else if ((w.SSR || 0) > 0) w.SSR += cut;
+      }
+      return w;
+    }
+    return w;
+  }
+
   function drawPackCards(type, qty, boostedOffer = false) {
     const T = ENV_TYPES[type];
-    const weights = boostedOffer
+    const baseWeights = boostedOffer
       ? {
         ...T.weights,
         N: Math.max(0, (T.weights.N || 0) - 8),
@@ -2719,6 +2957,7 @@
       }
       const packSeen = new Set();
       for (let i = 0; i < T.count; i++) {
+        const weights = effectiveRollWeights(type, baseWeights);
         const card = pickWeighted(pool, weights, packSeen);
         if (card) { packSeen.add(card.id); pickedCards.push(card); }
       }
@@ -4220,9 +4459,10 @@
       cur.active = i;
       const { card, date } = o;
       if (!mem.baseOpen) mem.baseOpen = '2025-01-01';
+      const ignoreRules = isAdminOn('ignoreRules');
 
       // Credit Builder Gardening Restriction: block premium/high-AF cards cleanly (0 HP!)
-      if (mem.creditBuilder?.active && (card.af >= 95 || card.rep === 'UR' || card.rep === 'SSR')) {
+      if (!ignoreRules && mem.creditBuilder?.active && (card.af >= 95 || card.rep === 'UR' || card.rep === 'SSR')) {
         toast(`${t('bldBlockedTitle')} — ${card.name}`);
         addLog('apply', `${t('bldBlockedTitle')}: ${card.name}`);
         return;
@@ -4233,17 +4473,19 @@
       if (!mem.lastAppDate || date > mem.lastAppDate) mem.lastAppDate = date;
 
       const s0 = creditReport(date).score;
-      const elig = R.checkCardEligibility(card, date, mem.accounts, mem.inquiries);
+      const elig = ignoreRules
+        ? { hardBlock: false, popupRisk: false, highDeclineRisk: false, ruleCode: null, title: '', detail: '' }
+        : R.checkCardEligibility(card, date, mem.accounts, mem.inquiries);
 
       // Hard-rule warning: wait (keep pending), buy Time Machine (+6m), withdraw for free, or gamble (0.5%)
       let zhaIt = false;
-      if (elig.hardBlock) {
+      if (!ignoreRules && elig.hardBlock) {
         const choice = await showHardRuleWarning(card, elig, date);
         if (choice === 'wait') return;
         if (choice === 'timeMachine') {
           const cost = ITEMS.timeMachine.price;
-          if (mem.points < cost) { toast(t('tNoPts')); return; }
-          mem.points -= cost;
+          if (!hasPoints(cost)) { toast(t('tNoPts')); return; }
+          spendPoints(cost);
           mem.restUntil = 0;
           mem.pendingMonthAdvance = false;
           commitMonthAdvance(6, { preserveMailClaims: true, skipped: true, fromTimeMachine: true, keepOpenPreq: true });
@@ -4266,7 +4508,7 @@
       // Interactive AmEx Pop-Up Jail Easter Egg! (unless 18% NLL bypass triggers)
       let forceNoSub = false;
       let bypassedPopup = false;
-      if (card.issuer === 'AmEx' && elig.popupRisk && !elig.hardBlock) {
+      if (!ignoreRules && card.issuer === 'AmEx' && elig.popupRisk && !elig.hardBlock) {
         if (Math.random() < 0.18) {
           bypassedPopup = true;
         } else {
@@ -4296,8 +4538,8 @@
       let approved = true;
       let reason = null;
       const frozenUntil = mem.issuerFreeze && mem.issuerFreeze[card.issuer];
-      const isIssuerFrozen = Boolean(frozenUntil && frozenUntil > curMonth());
-      if (zhaIt) {
+      const isIssuerFrozen = !ignoreRules && Boolean(frozenUntil && frozenUntil > curMonth());
+      if (ignoreRules || zhaIt) {
         approved = true;
       } else if (elig.hardBlock) {
         approved = false;
@@ -4331,7 +4573,7 @@
       } else {
         mem.inquiries.push({ uid, cardId: card.id, name: card.name, issuer: card.issuer, date, approved, img: card.img });
         // Real-world Capital One rule: pulls all 3 credit bureaus (adds 1 extra HP sting)!
-        if (card.issuer === 'Capital One') {
+        if (!ignoreRules && card.issuer === 'Capital One') {
           c1TriplePull = true;
           mem.inquiries.push({ uid: `${uid}-c1tp`, cardId: card.id, name: `${card.name} (C1 3-Bureau Pull)`, issuer: 'Capital One', date, approved, img: card.img });
           mem.stats.c1TriplePulls = (mem.stats.c1TriplePulls || 0) + 1;
@@ -4340,7 +4582,7 @@
 
       // Citi IT 500 Glitch Easter Egg (12% chance on non-hard-blocked Citi apps: duplicate HP!)
       let citiItGlitch = false;
-      if (card.issuer === 'Citi' && !elig.hardBlock && Math.random() < 0.12) {
+      if (!ignoreRules && card.issuer === 'Citi' && !elig.hardBlock && Math.random() < 0.12) {
         citiItGlitch = true;
         mem.inquiries.push({ uid: `${uid}-citi500`, cardId: card.id, name: `${card.name} (Citi IT 500 HP)`, issuer: 'Citi', date, approved, img: card.img });
         mem.stats.citiIt = (mem.stats.citiIt || 0) + 1;
@@ -5065,6 +5307,7 @@
   }
 
   async function notifyReferApprovalIfNeeded(o) {
+    if (mem.adminMode) return;
     if (!o || !o.referMeta || !o.referMeta.code || !ONLINE) return;
     try {
       const res = await ONLINE.approveRefer(o.referMeta.code, mem.saveId);
@@ -5135,6 +5378,7 @@
   }
 
   async function maybeActivateInviteReward(preferredCardId) {
+    if (mem.adminMode) return false;
     if (!mem.invitedByCode || mem.inviteUrActivated) return false;
     const urId = preferredCardId || findNonReferUrCard();
     if (!urId) return false;
@@ -5209,6 +5453,131 @@
     return true;
   }
 
+  /* ---------------- Reward / Promo Codes (WELCOME, LEELE, CHEATING, ADMINXMAS) ---------------- */
+  const PROMO_CODES = new Set(['WELCOME', 'LEELE', 'CHEATING', 'ADMINXMAS']);
+
+  function showAdminConfirmModal(feedbackEl) {
+    const dlg = $('eventDialog');
+    if (!dlg) return;
+    if (dlg.open) dlg.close();
+    setEventDismissible(true);
+    $('eventDialogBody').innerHTML = `
+      <div class="ev-box">
+        <p class="eyebrow" style="color:var(--red)">${esc(t('admWarnEyebrow'))}</p>
+        <h2 id="evTitle">${esc(t('admWarnTitle'))}</h2>
+        <p>${esc(t('admWarnLead'))}</p>
+        <div class="ev-admin-warn">${t('admWarnBody')}</div>
+        <div class="ev-actions">
+          <button type="button" class="btn-ghost" data-adm-cancel autofocus>${esc(t('admWarnCancel'))}</button>
+          <button type="button" class="btn-admin-danger" data-adm-confirm>${esc(t('admWarnConfirm'))}</button>
+        </div>
+      </div>`;
+    $('eventDialogBody').querySelector('[data-adm-cancel]')?.addEventListener('click', () => {
+      dlg.close();
+      if (!$('dataDialog')?.open) openDataDialog();
+      setTimeout(() => {
+        const sec = $('xferExportSec');
+        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+    });
+    $('eventDialogBody').querySelector('[data-adm-confirm]')?.addEventListener('click', () => {
+      dlg.close();
+      mem.adminMode = true;
+      mem.adminCfg = { ...defaultAdminCfg(), ...(mem.adminCfg || {}) };
+      mem.redeemedPromos = Array.isArray(mem.redeemedPromos) ? mem.redeemedPromos : [];
+      if (!mem.redeemedPromos.includes('ADMINXMAS')) mem.redeemedPromos.push('ADMINXMAS');
+      addLog('system', '🎄 ADMINXMAS Sandbox Mode Permanently Enabled');
+      save();
+      if (feedbackEl) {
+        feedbackEl.textContent = t('admActivatedToast');
+        feedbackEl.className = 'refer-hint ok';
+      }
+      toast(t('admActivatedToast'));
+      if (animSpeed !== 'none') FX.launchConfetti('UR');
+      refreshAllUI();
+      if ($('dataDialog')?.open) {
+        renderDataDialog();
+        $('dataDialog').scrollTop = 0;
+      } else {
+        openDataDialog();
+      }
+    });
+    dlg.showModal();
+  }
+
+  function redeemPromoCode(rawInput, feedbackEl, strictUnknown = false) {
+    const code = String(rawInput || '').trim().toUpperCase();
+    const setFb = (msg, cls) => {
+      if (feedbackEl) { feedbackEl.textContent = msg; feedbackEl.className = `refer-hint ${cls || ''}`.trim(); }
+      toast(msg);
+    };
+    if (!code) {
+      if (strictUnknown) setFb(t('promoErrEmpty'), 'err');
+      return { handled: false, ok: false };
+    }
+    if (!PROMO_CODES.has(code)) {
+      if (strictUnknown) setFb(t('promoErrUnknown'), 'err');
+      return { handled: false, ok: false };
+    }
+
+    mem.redeemedPromos = Array.isArray(mem.redeemedPromos) ? mem.redeemedPromos : [];
+
+    if (code === 'ADMINXMAS') {
+      if (mem.adminMode) {
+        setFb(t('promoAlreadyAdmin'), 'ok');
+        return { handled: true, ok: true };
+      }
+      showAdminConfirmModal(feedbackEl);
+      return { handled: true, ok: true, pendingConfirm: true };
+    }
+
+    if (mem.redeemedPromos.includes(code)) {
+      setFb(t('promoErrDup', { code }), 'err');
+      return { handled: true, ok: false };
+    }
+
+    mem.redeemedPromos.push(code);
+    let okMsg = '';
+    if (code === 'WELCOME') {
+      mem.points += 10000;
+      mem.envelopes.legend = (mem.envelopes.legend || 0) + 1;
+      addLog('mail', '🎁 Promo Redeemed: WELCOME (+◆10,000, +1 Legend)', { dPts: 10000 });
+      save();
+      okMsg = t('promoOkWelcome');
+      if (animSpeed !== 'none') FX.launchConfetti('SSR');
+    } else if (code === 'LEELE') {
+      mem.envelopes.legend = (mem.envelopes.legend || 0) + 5;
+      addLog('mail', '🌈 Promo Redeemed: LEELE (+5 Legend)');
+      save();
+      okMsg = t('promoOkLeele');
+      if (animSpeed !== 'none') FX.launchConfetti('UR');
+    } else if (code === 'CHEATING') {
+      mem.cheatLuckLeft = 50;
+      mem.cheatDebtLeft = 300;
+      addLog('event', '😈 Promo Redeemed: CHEATING');
+      save();
+      okMsg = t('promoOkCheating');
+      if (animSpeed !== 'none') FX.launchConfetti('SR');
+    }
+
+    renderTop();
+    if (route === 'home') renderHome();
+    if (route === 'draw' && phase === 'idle') { renderTypeBar(); showEnvelope('preq'); }
+    if (route === 'market') renderMarket();
+    if ($('dataDialog')?.open) {
+      renderDataDialog();
+      const freshFb = $('promoFeedback');
+      if (freshFb && okMsg) { freshFb.textContent = okMsg; freshFb.className = 'refer-hint ok'; }
+    }
+    if (feedbackEl && feedbackEl.isConnected && okMsg) {
+      feedbackEl.textContent = okMsg;
+      feedbackEl.className = 'refer-hint ok';
+    }
+    if (okMsg) toast(okMsg);
+    checkTrophies();
+    return { handled: true, ok: true };
+  }
+
   async function redeemReferInput(rawInput, fromUrl) {
     ensureReferMonth();
     const text = String(rawInput || '').trim();
@@ -5218,6 +5587,10 @@
       toast(msg);
     };
     if (!text) { setFb(t('refErrEmpty'), 'err'); return false; }
+
+    // Check Reward / Promo Codes FIRST (WELCOME / LEELE / CHEATING / ADMINXMAS)
+    const promo = redeemPromoCode(text, fb, false);
+    if (promo.handled) return promo.ok;
 
     // Check Friend Invite code (INV-XXXX-XXXX) FIRST — no monthly cap applies!
     const invCode = extractInviteCode(text);
@@ -5473,8 +5846,8 @@
         <div class="shop-name">${esc(envName(k))}<small>${esc(t('shopOwned', { n: envCount(k) }))}</small></div>
         <p class="shop-desc">${esc(envDesc(k))}</p>
         <div class="shop-buy-row ${T.allowTen ? '' : 'single'}">
-          <button type="button" class="buy-btn ${mem.points < T.price ? 'poor' : ''}" data-buy="${k}" data-bqty="1">×1 ◆${fmt(T.price)}</button>
-          ${T.allowTen ? `<button type="button" class="buy-btn ten ${mem.points < tenPrice ? 'poor' : ''}" data-buy="${k}" data-bqty="10">×10 ◆${fmt(tenPrice)}</button>` : ''}
+          <button type="button" class="buy-btn ${!hasPoints(T.price) ? 'poor' : ''}" data-buy="${k}" data-bqty="1">×1 ◆${fmt(T.price)}</button>
+          ${T.allowTen ? `<button type="button" class="buy-btn ten ${!hasPoints(tenPrice) ? 'poor' : ''}" data-buy="${k}" data-bqty="10">×10 ◆${fmt(tenPrice)}</button>` : ''}
         </div>
       </div>`;
     }).join('');
@@ -5488,7 +5861,7 @@
         <div class="shop-vis"><span class="shop-medal" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="${it.svg}"/></svg></span></div>
         <div class="shop-name">${esc(t(`item_${k}_name`))}${extra}</div>
         <div class="shop-fx" title="${esc(t(`item_${k}_desc`))}">${t(`item_${k}_fx`).split('|').map((x, i) => `<span class="${i === 0 ? 'hl' : ''}">${esc(x)}</span>`).join('')}</div>
-        <button type="button" class="buy-btn ${mem.points < it.price ? 'poor' : ''}" data-item="${k}">◆ ${fmt(it.price)}</button>
+        <button type="button" class="buy-btn ${!hasPoints(it.price) ? 'poor' : ''}" data-item="${k}">◆ ${fmt(it.price)}</button>
       </div>`;
     }).join('');
 
@@ -5800,20 +6173,20 @@
   function buyEnvelope(k, qty, btn) {
     const T = ENV_TYPES[k];
     if (!T || T.shopHidden) return;
-    if (mem.creditBuilder?.active && (k === 'premium' || k === 'legend')) {
+    if (!isAdminOn('ignoreRules') && mem.creditBuilder?.active && (k === 'premium' || k === 'legend')) {
       toast(t('tBldShopLock'));
       return;
     }
     if (qty > 1 && !T.allowTen) { toast(t('tOnlySingleBuy', { name: envName(k) })); return; }
-    if (regularEnvelopeCount() + qty > MAILBOX_CAP) {
+    if (!isAdminOn('noCooldown') && regularEnvelopeCount() + qty > MAILBOX_CAP) {
       toast(t('tCapFull', { cap: MAILBOX_CAP }));
       return;
     }
     const cost = qty === 10 ? Math.round(T.price * 9) : T.price;
-    if (mem.points < cost) { toast(t('tNoPts')); return; }
-    mem.points -= cost;
+    if (!hasPoints(cost)) { toast(t('tNoPts')); return; }
+    spendPoints(cost);
     addEnvelopesWithCap(k, qty, null);
-    addLog('market', `${envName(k)} ×${qty}`, { dPts: -cost });
+    addLog('market', `${envName(k)} ×${qty}`, { dPts: isAdminOn('infPoints') ? 0 : -cost });
     save();
     flyTo(btn, $('envChip'), `${T.icon} +${qty}`);
     renderTop();
@@ -5823,7 +6196,7 @@
   async function buyItem(k, btn) {
     if (busy) return;
     const it = ITEMS[k];
-    if (mem.points < it.price) { toast(t('tNoPts')); return; }
+    if (!hasPoints(it.price)) { toast(t('tNoPts')); return; }
     const repBefore = creditReport();
     const before = repBefore.score;
 
@@ -5831,14 +6204,14 @@
       if (repBefore.util <= 0.02) { toast(t('tPayoffMin')); return; }
       busy = true;
       try {
-        mem.points -= it.price;
+        spendPoints(it.price);
         const u0 = Math.round(repBefore.util * 100);
         if (repBefore.util >= 0.70) mem.stats.highUtilSaves = (mem.stats.highUtilSaves || 0) + 1;
         const dropPct = 5 + Math.floor(Math.random() * 11); // 5..15%
         mem.monthPayoffDrop = (mem.monthPayoffDrop || 0) + dropPct / 100;
         const afterRep = creditReport();
         const u1 = Math.round(afterRep.util * 100);
-        addLog('credit', t('tPayoff', { d: dropPct, u: u1 }), { dPts: -it.price, dScore: afterRep.score - before });
+        addLog('credit', t('tPayoff', { d: dropPct, u: u1 }), { dPts: isAdminOn('infPoints') ? 0 : -it.price, dScore: afterRep.score - before });
         save();
         renderTop();
         renderMarket();
@@ -5850,7 +6223,7 @@
       return;
     } else if (k === 'cli') {
       const pool = openAccounts().filter((a) => !a.isCharge);
-      mem.points -= it.price;
+      spendPoints(it.price);
       let msg;
       if (pool.length) {
         const a = pool[Math.floor(Math.random() * pool.length)];
@@ -5862,19 +6235,19 @@
         msg = t('tCliBase', { n: fmt(BASE_LIMIT + mem.baseLimitBoost) });
       }
       toast(msg);
-      addLog('credit', msg, { dPts: -it.price, dScore: creditReport().score - before });
+      addLog('credit', msg, { dPts: isAdminOn('infPoints') ? 0 : -it.price, dScore: creditReport().score - before });
     } else if (k === 'timeMachine') {
-      mem.points -= it.price;
+      spendPoints(it.price);
       mem.restUntil = 0;
       mem.pendingMonthAdvance = false;
       const keepOpenPreq = Boolean(cur && cur.offers && cur.offers.some((o) => o.status === 'pending'));
       commitMonthAdvance(6, { preserveMailClaims: true, skipped: true, fromTimeMachine: true, keepOpenPreq });
       return;
     } else if (k === 'reconBoost') {
-      mem.points -= it.price;
+      spendPoints(it.price);
       mem.items.reconBoost++;
       toast(t('tReconBoost'));
-      addLog('market', t('tReconBoost'), { dPts: -it.price });
+      addLog('market', t('tReconBoost'), { dPts: isAdminOn('infPoints') ? 0 : -it.price });
     }
 
     const after = creditReport().score;
@@ -5889,7 +6262,7 @@
     const a = mem.accounts.find((x) => x.uid === uid && !x.closedDate);
     if (!a) return;
     ensureMonthTrackers();
-    if ((mem.closesThisMonth || 0) >= MONTHLY_CLOSE_CAP) {
+    if (!isAdminOn('ignoreRules') && (mem.closesThisMonth || 0) >= MONTHLY_CLOSE_CAP) {
       toast(t('tCloseCapHit'));
       return;
     }
@@ -6195,11 +6568,79 @@
              </div>`;
 
     const curLang = I18N.getLang();
+    const cfg = mem.adminMode ? (mem.adminCfg = { ...defaultAdminCfg(), ...(mem.adminCfg || {}), rates: { ...defaultAdminCfg().rates, ...(mem.adminCfg?.rates || {}) } }) : null;
+    const usedPromos = Array.isArray(mem.redeemedPromos) ? mem.redeemedPromos : [];
+    const adminSection = mem.adminMode ? `
+      <section class="data-sec admin-panel" id="adminConsoleSec">
+        <h3>${esc(t('admSecTitle'))}</h3>
+        <div class="admin-lock-banner">${esc(t('admLockBanner'))}</div>
+        <div class="adm-list">
+          <label class="adm-row">
+            <span class="adm-row-info"><b>${esc(t('admInfPts'))}</b><small>${esc(t('admInfPtsSub'))}</small></span>
+            <span class="adm-row-ctrl"><input type="checkbox" switch class="adm-switch" data-adm-toggle="infPoints" ${cfg.infPoints ? 'checked' : ''}></span>
+          </label>
+          <div class="adm-row">
+            <label class="adm-row-info" for="admSwFreeze"><b>${esc(t('admFreezeSc'))}</b><small>${esc(t('admFreezeScSub'))}</small></label>
+            <span class="adm-row-ctrl">
+              <input type="number" class="adm-num" id="admScoreInput" min="300" max="850" step="1" value="${cfg.frozenScore}" aria-label="Frozen FICO">
+              <input type="checkbox" switch id="admSwFreeze" class="adm-switch" data-adm-toggle="freezeScore" ${cfg.freezeScore ? 'checked' : ''}>
+            </span>
+          </div>
+          <label class="adm-row">
+            <span class="adm-row-info"><b>${esc(t('admIgnoreRules'))}</b><small>${esc(t('admIgnoreRulesSub'))}</small></span>
+            <span class="adm-row-ctrl"><input type="checkbox" switch class="adm-switch" data-adm-toggle="ignoreRules" ${cfg.ignoreRules ? 'checked' : ''}></span>
+          </label>
+          <label class="adm-row">
+            <span class="adm-row-info"><b>${esc(t('admNoCd'))}</b><small>${esc(t('admNoCdSub'))}</small></span>
+            <span class="adm-row-ctrl"><input type="checkbox" switch class="adm-switch" data-adm-toggle="noCooldown" ${cfg.noCooldown ? 'checked' : ''}></span>
+          </label>
+          <label class="adm-row">
+            <span class="adm-row-info"><b>${esc(t('admCustomRates'))}</b><small>${esc(t('admCustomRatesSub'))}</small></span>
+            <span class="adm-row-ctrl"><input type="checkbox" switch class="adm-switch" data-adm-toggle="customRates" ${cfg.customRates ? 'checked' : ''}></span>
+          </label>
+        </div>
+        <div class="adm-rates-box" ${cfg.customRates ? '' : 'style="opacity:0.58"'}>
+          <div class="adm-presets">
+            <button type="button" class="adm-preset-btn" data-adm-preset="def">${esc(t('admPresetDef'))}</button>
+            <button type="button" class="adm-preset-btn" data-adm-preset="high">${esc(t('admPresetHigh'))}</button>
+            <button type="button" class="adm-preset-btn" data-adm-preset="ssr">${esc(t('admPresetSsr'))}</button>
+            <button type="button" class="adm-preset-btn" data-adm-preset="ur">${esc(t('admPresetUr'))}</button>
+          </div>
+          <div class="adm-rates-grid">
+            ${['UR', 'SSR', 'SR', 'R', 'N'].map((tier) => `
+              <div class="adm-rate-cell">
+                <label for="admRate_${tier}">${tier}</label>
+                <input type="number" class="adm-num" id="admRate_${tier}" data-adm-rate="${tier}" min="0" max="1000" step="0.5" value="${Number(cfg.rates?.[tier] ?? 0)}">
+              </div>`).join('')}
+          </div>
+        </div>
+        <div class="adm-tools">
+          <button type="button" class="adm-tool-btn" data-adm-act="pts">${esc(t('admToolPts'))}</button>
+          <button type="button" class="adm-tool-btn" data-adm-act="legend">${esc(t('admToolLegend'))}</button>
+          <button type="button" class="adm-tool-btn" data-adm-act="std">${esc(t('admToolStd'))}</button>
+          <button type="button" class="adm-tool-btn" data-adm-act="month">${esc(t('admToolMonth'))}</button>
+          <button type="button" class="adm-tool-btn" data-adm-act="dex">${esc(t('admToolDex'))}</button>
+        </div>
+      </section>` : '';
+
     $('dataDialogBody').innerHTML = `
       <div class="data-head">
         <p class="eyebrow">${esc(t('dataEyebrow'))}</p>
         <h2 id="dataTitle">${esc(t('dataTitle'))}</h2>
       </div>
+
+      ${adminSection}
+
+      <section class="data-sec promo-sec">
+        <h3>${esc(t('promoSecTitle'))}</h3>
+        <p>${esc(t('promoSecDesc'))}</p>
+        <div class="refer-input-row">
+          <input type="text" id="promoCodeInput" class="refer-input" placeholder="${esc(t('promoInputPh'))}" autocomplete="off" spellcheck="false">
+          <button type="button" class="claim-btn refer-redeem-btn" id="promoRedeemBtn">${esc(t('promoBtn'))}</button>
+        </div>
+        <p class="refer-hint" id="promoFeedback"></p>
+        ${usedPromos.length ? `<div class="promo-tags"><span style="font-size:11px;color:var(--tx-3)">${esc(t('promoUsedLbl'))}</span>${usedPromos.map((c) => `<span class="promo-tag">✓ ${esc(c)}</span>`).join('')}</div>` : ''}
+      </section>
 
       <section class="data-sec inline">
         <h3>${esc(t('langSecTitle'))}</h3>
@@ -6231,7 +6672,7 @@
         </div>
       </section>
 
-      <section class="data-sec">
+      <section class="data-sec" id="xferExportSec">
         <h3>${esc(t('xferExportTitle'))}</h3>
         <p>${t('xferExportDesc')}</p>
         <div class="data-row">
@@ -6257,6 +6698,94 @@
         <p>${esc(t('resetDesc'))}</p>
         ${resetBlock}
       </section>`;
+
+    const tryPromo = () => {
+      const inp = $('promoCodeInput');
+      const fb = $('promoFeedback');
+      if (!inp) return;
+      const r = redeemPromoCode(inp.value, fb, true);
+      if (r.ok && !r.pendingConfirm) inp.value = '';
+    };
+    $('promoRedeemBtn')?.addEventListener('click', tryPromo);
+    $('promoCodeInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryPromo(); });
+
+    if (mem.adminMode && mem.adminCfg) {
+      $('dataDialogBody').querySelectorAll('[data-adm-toggle]').forEach((el) => {
+        el.addEventListener('change', () => {
+          const k = el.dataset.admToggle;
+          mem.adminCfg[k] = Boolean(el.checked);
+          save();
+          renderTop();
+          if (route === 'home') renderHome();
+          if (route === 'market') renderMarket();
+          tickClaims();
+          if (k === 'customRates') renderDataDialog();
+        });
+      });
+      $('admScoreInput')?.addEventListener('change', (e) => {
+        const v = clamp(Math.round(Number(e.target.value) || 850), 300, 850);
+        e.target.value = String(v);
+        mem.adminCfg.frozenScore = v;
+        save();
+        if (route === 'home') renderHome();
+      });
+      $('dataDialogBody').querySelectorAll('[data-adm-rate]').forEach((el) => {
+        el.addEventListener('change', () => {
+          const tier = el.dataset.admRate;
+          const v = Math.max(0, Math.min(1000, Number(el.value) || 0));
+          el.value = String(v);
+          mem.adminCfg.rates = mem.adminCfg.rates || { ...defaultAdminCfg().rates };
+          mem.adminCfg.rates[tier] = v;
+          save();
+        });
+      });
+      const PRESETS = {
+        def:  { UR: 0.8, SSR: 5.2, SR: 13, R: 37, N: 44 },
+        high: { UR: 20,  SSR: 30,  SR: 25, R: 15, N: 10 },
+        ssr:  { UR: 35,  SSR: 65,  SR: 0,  R: 0,  N: 0 },
+        ur:   { UR: 100, SSR: 0,   SR: 0,  R: 0,  N: 0 },
+      };
+      $('dataDialogBody').querySelectorAll('[data-adm-preset]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const p = PRESETS[b.dataset.admPreset];
+          if (!p) return;
+          mem.adminCfg.customRates = true;
+          mem.adminCfg.rates = { ...p };
+          save();
+          renderDataDialog();
+        });
+      });
+      $('dataDialogBody').querySelectorAll('[data-adm-act]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const act = b.dataset.admAct;
+          if (act === 'pts') {
+            mem.points += 100000;
+            save(); renderTop();
+            toast(t('admToolDonePts'));
+          } else if (act === 'legend') {
+            mem.envelopes.legend = (mem.envelopes.legend || 0) + 10;
+            save(); renderTop();
+            if (route === 'home') renderHome();
+            if (route === 'draw' && phase === 'idle') { renderTypeBar(); showEnvelope('preq'); }
+            toast(t('admToolDoneEnv', { n: 10, name: envName('legend') }));
+          } else if (act === 'std') {
+            mem.envelopes.standard = (mem.envelopes.standard || 0) + 10;
+            save(); renderTop();
+            if (route === 'home') renderHome();
+            if (route === 'draw' && phase === 'idle') { renderTypeBar(); showEnvelope('preq'); }
+            toast(t('admToolDoneEnv', { n: 10, name: envName('standard') }));
+          } else if (act === 'month') {
+            $('dataDialog').close();
+            commitMonthAdvance(1, { preserveMailClaims: false, skipped: false, fromRest: false, anchorNow: nowMs() });
+          } else if (act === 'dex') {
+            mem.seen = CARDS.map((c) => c.id);
+            save();
+            if (route === 'dex') renderDex();
+            toast(t('admToolDoneDex'));
+          }
+        });
+      });
+    }
 
     $('dataDialogBody').querySelectorAll('[data-set-lang]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -6696,12 +7225,14 @@
   function loungeBoardRows() {
     const curNow = nowMs();
     const ym = curMonth();
+    const qKey = curQuarter(ym);
     const rows = [];
     const mailDone = mem.mailClaimedMonth === ym;
-    const mailCd = Math.max(0, (mem.mailNext || 0) - curNow);
-    rows.push({ k: t('lgBoardMail'), v: mailDone ? t('lgStDone') : mailCd > 0 ? mmss(mailCd) : t('lgStReady'), st: mailDone ? 'done' : mailCd > 0 ? 'wait' : 'ok' });
-    const postCd = Math.max(0, (mem.postNext || 0) - curNow);
-    rows.push({ k: t('lgBoardPost'), v: postCd > 0 ? mmss(postCd) : t('lgStReady'), st: postCd > 0 ? 'wait' : 'ok' });
+    rows.push({ k: t('lgBoardMail'), v: mailDone ? t('lgStDone') : t('lgStReady'), st: mailDone ? 'done' : 'ok' });
+    const postDone = mem.postClaimedMonth === ym;
+    rows.push({ k: t('lgBoardPost'), v: postDone ? t('lgStDone') : t('lgStReady'), st: postDone ? 'done' : 'ok' });
+    const qDone = mem.quarterClaimed === qKey;
+    rows.push({ k: t('lgBoardQuarter'), v: qDone ? t('claimedQuarterShort') : t('lgStReady'), st: qDone ? 'done' : 'ok' });
     const dailyReady = mem.dailyLast !== todayStr(curNow) && curNow >= (mem.dailyNextAt || 0);
     rows.push({ k: t('lgBoardDaily'), v: dailyReady ? t('lgStReady') : t('lgStTomorrow'), st: dailyReady ? 'ok' : 'done' });
     const mw = getMonthWaitInfo(curNow);
@@ -6935,9 +7466,9 @@
     if (mem.creditBuilder?.active) return;
     const score = creditReport().score;
     if (score >= BUILDER_SCORE_THRESHOLD) return;
-    if (deposit > 0 && mem.points < deposit) { toast(t('tNoPts')); return; }
+    if (deposit > 0 && !hasPoints(deposit)) { toast(t('tNoPts')); return; }
     const s0 = score;
-    if (deposit > 0) mem.points -= deposit;
+    if (deposit > 0) spendPoints(deposit);
     mem.creditBuilder = {
       active: true,
       deposit,
@@ -7004,7 +7535,7 @@
           <div><dt>${esc(t('bldRowReb'))}</dt><dd class="g">+◆${fmt(reb)}</dd></div>
           <div><dt>${esc(t('bldRowGrad'))}</dt><dd class="g">+◆${fmt(grad)}</dd></div>
         </dl>
-        <button type="button" class="${primary ? 'btn-gold' : 'btn-line'} bp-btn ${!primary && mem.points < dep ? 'poor' : ''}" id="${key === 'free' ? 'bldFreeBtn' : 'bldDepBtn'}">${esc(t('bldPick'))}</button>
+        <button type="button" class="${primary ? 'btn-gold' : 'btn-line'} bp-btn ${!primary && !hasPoints(dep) ? 'poor' : ''}" id="${key === 'free' ? 'bldFreeBtn' : 'bldDepBtn'}">${esc(t('bldPick'))}</button>
       </div>`;
 
     let actionArea = '';
@@ -7270,6 +7801,7 @@
     bindEnvTilt();
 
     $('settingsBtn')?.addEventListener('click', openDataDialog);
+    $('adminBadgeBtn')?.addEventListener('click', openDataDialog);
     $('openCalBtn')?.addEventListener('click', openCalendarDialog);
     $('kpiCardsBtn')?.addEventListener('click', () => { mtab = 'sell'; go('market'); });
     $('kpi524Btn')?.addEventListener('click', openCalendarDialog);
@@ -7282,6 +7814,8 @@
     $('emptyClaimBtn').addEventListener('click', (e) => claimMail(e.currentTarget));
     $('postBtn').addEventListener('click', openPostOffice);
     $('emptyPostBtn').addEventListener('click', openPostOffice);
+    $('quarterBtn')?.addEventListener('click', openQuarterCrate);
+    $('emptyQuarterBtn')?.addEventListener('click', openQuarterCrate);
     $('postClaimBtn').addEventListener('click', (e) => claimPostOffice(e.currentTarget));
     $('postGoDraw').addEventListener('click', () => { $('postDialog').close(); });
     $('dailyBtn').addEventListener('click', (e) => claimDaily(e.currentTarget));
