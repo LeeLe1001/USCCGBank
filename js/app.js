@@ -1833,11 +1833,8 @@
     const dir = !initialRouteDone || prevIdx === nextIdx ? 'none' : (nextIdx > prevIdx ? 'fwd' : 'back');
     const activeDomView = document.querySelector('.view.active')?.dataset?.view;
     const changed = route !== name || activeDomView !== name || !initialRouteDone;
-    if (name !== 'draw' && phase === 'parade' && cur && cur.offers?.length) {
-      paradeToken++;
-      cur.offers.forEach((o) => { o.flipped = true; });
-      cur.paradeDone = true;
-      phase = 'preq';
+    if (name !== 'draw') {
+      settleDrawOnLeave();
     }
     route = name;
 
@@ -1866,15 +1863,7 @@
     if (route === 'trophy') renderTrophies();
     if (route === 'market') renderMarket();
     if (route === 'draw') {
-      renderTypeBar();
-      if (phase === 'idle') showEnvelope('preq');
-      else if ((phase === 'preq' || phase === 'parade') && cur) {
-        paradeToken++;
-        cur.offers.forEach((o) => { o.flipped = true; });
-        cur.paradeDone = true;
-        const L = buildPreqLetter(); showLetterDirect(L.el); L.activate();
-      }
-      else if (phase === 'result' && cur) { const L = buildResultLetter(false); showLetterDirect(L.el); L.activate(); }
+      enterDraw();
     }
     if ($('postDialog')?.open) openPostOffice();
     if ($('dataDialog')?.open) renderDataDialog();
@@ -3296,6 +3285,29 @@
   function enterDraw() {
     if (!(envCount(selType) > 0)) selType = TYPE_ORDER.find((k) => envCount(k) > 0) || 'standard';
     renderTypeBar();
+    $('envScene')?.classList.remove('leaving', 'arriving');
+    if (phase === 'opening' || phase === 'parade') {
+      // Defensive recovery: settle any interrupted tear/parade straight to its final letter
+      openSeq++;
+      paradeToken++;
+      tearing = false;
+      envLaunching = false;
+      busy = false;
+      prepared = false;
+      pendingLetter = null;
+      openAllRequested = false;
+      openEveryRequested = false;
+      resetEnvelopeDom();
+      if (mode === 'preq' && cur && cur.offers?.length) {
+        cur.offers.forEach((o) => { o.flipped = true; });
+        cur.paradeDone = true;
+        phase = 'preq';
+      } else if (mode === 'decision' && cur && cur.decision) {
+        phase = 'result';
+      } else {
+        phase = 'idle';
+      }
+    }
     if (phase === 'idle') {
       showEnvelope('preq');
     } else if (phase === 'preq' && cur && cur.offers?.length) {
@@ -3306,6 +3318,15 @@
       const L = buildPreqLetter();
       showLetterDirect(L.el);
       L.activate();
+    } else if (phase === 'decision' && cur && cur.decision) {
+      showEnvelope('decision');
+    } else if (phase === 'result' && cur && cur.decision) {
+      const L = buildResultLetter(false);
+      showLetterDirect(L.el);
+      L.activate();
+    } else {
+      phase = 'idle';
+      showEnvelope('preq');
     }
   }
 
@@ -3935,6 +3956,38 @@
   /* ---- Real-Time High-Impact 3D Tear Strip Physics ---- */
   let tearP = 0, lastShredP = 0, envLaunching = false, tearing = false, startX = 0, baseP = 0, moved = false, prepared = false;
   let paradeToken = 0;
+  let openSeq = 0;
+
+  function settleDrawOnLeave() {
+    openSeq++;
+    const hadInFlight = phase === 'opening' || phase === 'parade' || tearing || envLaunching;
+    if (!hadInFlight) {
+      openAllRequested = false;
+      openEveryRequested = false;
+      return;
+    }
+    paradeToken++;
+    tearing = false;
+    envLaunching = false;
+    busy = false;
+    prepared = false;
+    pendingLetter = null;
+    openAllRequested = false;
+    openEveryRequested = false;
+    resetEnvelopeDom();
+    $('envScene')?.classList.remove('leaving', 'arriving');
+    if (mode === 'preq' && cur && cur.offers?.length) {
+      cur.offers.forEach((o) => { o.flipped = true; });
+      cur.paradeDone = true;
+      phase = 'preq';
+      checkTrophies();
+    } else if (mode === 'decision' && cur && cur.decision) {
+      phase = 'result';
+      checkTrophies();
+    } else {
+      phase = 'idle';
+    }
+  }
 
   function envelopePaperColor() {
     try {
@@ -4042,17 +4095,21 @@
     return 0.62 + 0.38 * (1 - Math.pow(1 - u, 2.6));
   }
 
-  function animateTearTo(target, dur) {
+  function animateTearTo(target, dur, mySeq = openSeq) {
     const scaled = ms(dur);
-    if (scaled <= 0 || prefersReducedMotion()) { setTear(target); return Promise.resolve(); }
+    if (scaled <= 0 || prefersReducedMotion()) {
+      if (mySeq === openSeq && route === 'draw') setTear(target);
+      return Promise.resolve();
+    }
     return new Promise((res) => {
       const from = tearP;
       const t0 = performance.now();
       const step = (now) => {
+        if (mySeq !== openSeq || route !== 'draw') return res();
         const k = Math.min(1, (now - t0) / scaled);
         const e = from < 0.15 ? ripEase(k) : (1 - Math.pow(1 - k, 2.8));
         setTear(from + (target - from) * e);
-        if (!prepared) return res();
+        if (!prepared || mySeq !== openSeq || route !== 'draw') return res();
         if (k < 1) requestAnimationFrame(step); else res();
       };
       requestAnimationFrame(step);
@@ -4062,18 +4119,28 @@
   async function autoTear() {
     if (busy) return;
     if (!(phase === 'idle' || phase === 'decision' || phase === 'opening')) return;
+    const mySeq = ++openSeq;
     busy = true;
-    await animateTearTo(1, 380);
+    await animateTearTo(1, 380, mySeq);
+    if (mySeq !== openSeq || route !== 'draw') {
+      if (!prepared) {
+        openAllRequested = false;
+        openEveryRequested = false;
+      }
+      if (phase === 'idle' || phase === 'preq' || phase === 'result') busy = false;
+      return;
+    }
     busy = false;
-    if (prepared) finishTear();
+    if (prepared) finishTear(mySeq);
   }
 
-  async function finishTear() {
+  async function finishTear(existingSeq = null) {
     if (busy && tearP < 1) return;
+    const mySeq = existingSeq !== null ? existingSeq : ++openSeq;
     busy = true;
     try {
-      if (tearP < 1) await animateTearTo(1, 115);
-      if (!prepared) return;
+      if (tearP < 1) await animateTearTo(1, 115, mySeq);
+      if (mySeq !== openSeq || route !== 'draw' || !prepared || !pendingLetter) return;
 
       const env = $('envelope');
       const peel = $('tearPeel');
@@ -4106,7 +4173,7 @@
             : 'translate3d(124px, -165px, 60px) rotateX(48deg) rotateY(-38deg) rotateZ(-46deg) scale(0.82)',
             opacity: 0 },
         ], { duration: ms(280), easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)', fill: 'forwards' });
-        peelAnim.finished.then(() => { $('tear').style.display = 'none'; }).catch(() => {});
+        peelAnim.finished.then(() => { if (mySeq === openSeq) $('tear').style.display = 'none'; }).catch(() => {});
 
         // Pressurized paper shreds + rarity energy burst right out of the ripped slit!
         if (FX.launchTearBurst) {
@@ -4126,6 +4193,7 @@
           // Crisp single-beat recoil snap into launch (zero sluggish pause!)
           await wait(140);
         }
+        if (mySeq !== openSeq || route !== 'draw' || !pendingLetter) return;
       } else {
         $('tear').style.display = 'none';
       }
@@ -4136,22 +4204,26 @@
       envLaunching = true;
       $('envLetter').classList.add('out');
       if (useMotion) await wait(isUR ? 300 : 240);
+      if (mySeq !== openSeq || route !== 'draw' || !pendingLetter) return;
 
-      await flipOut(pendingLetter.el);
+      const pl = pendingLetter;
+      await flipOut(pl.el, mySeq);
+      if (mySeq !== openSeq || route !== 'draw') return;
       envLaunching = false;
       prepared = false;
-      const pl = pendingLetter;
       pendingLetter = null;
       busy = false;
       pl.activate();
     } finally {
-      envLaunching = false;
-      busy = false;
+      if (mySeq === openSeq) {
+        envLaunching = false;
+        busy = false;
+      }
     }
   }
 
-  async function flipOut(el) {
-    if (animSpeed === 'none' || prefersReducedMotion()) {
+  async function flipOut(el, mySeq = openSeq) {
+    const mountDirect = () => {
       const scene = $('letterScene');
       scene.innerHTML = '';
       scene.hidden = false;
@@ -4160,16 +4232,24 @@
       el.style.transformOrigin = '';
       scene.appendChild(el);
       $('envScene').hidden = true;
+      $('envScene').classList.remove('leaving');
       $('rays').classList.remove('on');
+    };
+    if (animSpeed === 'none' || prefersReducedMotion() || route !== 'draw' || mySeq !== openSeq) {
+      if (mySeq === openSeq) mountDirect();
       return;
     }
     const env = $('envelope');
     const rectA = el.getBoundingClientRect();
+    const W = parseFloat(el.style.width);
+    const k = W > 0 ? rectA.width / W : 0;
+    if (rectA.width < 10 || !Number.isFinite(k) || k <= 0) {
+      mountDirect();
+      return;
+    }
     const topBarBottom = document.querySelector('.top')?.getBoundingClientRect().bottom || 64;
     const safeStartTop = Math.max(topBarBottom + 8, rectA.top);
     const frontTop = env.querySelector('.env-front').getBoundingClientRect().top;
-    const W = parseFloat(el.style.width);
-    const k = rectA.width / W;
     const visH = Math.max(40, frontTop - safeStartTop);
 
     const scene = $('letterScene');
@@ -4182,14 +4262,18 @@
 
     $('envScene').classList.add('leaving');
     el.style.transformOrigin = '0 0';
-    await el.animate([
-      { transform: `translate3d(${rectA.left - rectB.left}px, ${safeStartTop - rectB.top}px, 0) scale(${k})`, clipPath: `inset(0px 0px ${insetB}px 0px)` },
-      { transform: `translate3d(${(rectA.left - rectB.left) * 0.14}px, ${Math.max(-12, (safeStartTop - rectB.top) * 0.22 - 10)}px, 0) scale(${k + (1 - k) * 0.78})`, clipPath: `inset(0px 0px ${insetB * 0.28}px 0px)`, offset: 0.48 },
-      { transform: 'translate3d(0px, 0px, 0) scale(1)', clipPath: 'inset(0px 0px 0px 0px)' },
-    ], { duration: ms(560), easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }).finished;
+    try {
+      await el.animate([
+        { transform: `translate3d(${rectA.left - rectB.left}px, ${safeStartTop - rectB.top}px, 0) scale(${k})`, clipPath: `inset(0px 0px ${insetB}px 0px)` },
+        { transform: `translate3d(${(rectA.left - rectB.left) * 0.14}px, ${Math.max(-12, (safeStartTop - rectB.top) * 0.22 - 10)}px, 0) scale(${k + (1 - k) * 0.78})`, clipPath: `inset(0px 0px ${insetB * 0.28}px 0px)`, offset: 0.48 },
+        { transform: 'translate3d(0px, 0px, 0) scale(1)', clipPath: 'inset(0px 0px 0px 0px)' },
+      ], { duration: ms(560), easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }).finished;
+    } catch (_) {}
+    if (mySeq !== openSeq) return;
     el.style.width = '';
     el.style.transformOrigin = '';
     $('envScene').hidden = true;
+    $('envScene').classList.remove('leaving');
     $('rays').classList.remove('on');
     if (window.scrollY > 12) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -4247,6 +4331,14 @@
     };
 
     const activate = () => {
+      if (route !== 'draw') {
+        if (cur && cur.offers?.length) {
+          cur.offers.forEach((o) => { o.flipped = true; });
+          cur.paradeDone = true;
+          phase = 'preq';
+        }
+        return;
+      }
       phase = 'parade';
       const myToken = ++paradeToken;
       const spot = el.querySelector('[data-parade-spot]');
