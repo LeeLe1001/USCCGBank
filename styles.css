@@ -307,8 +307,8 @@ main { min-height: 100dvh; }
 .type-pill:hover { border-color: var(--line-2); color: var(--tx); }
 .type-pill.active { border-color: rgba(232, 199, 122, 0.6); background: rgba(232, 199, 122, 0.1); color: var(--tx); }
 
-.stage { position: relative; min-height: calc(100dvh - 180px); display: grid; padding: 24px 16px; overflow-x: clip; overflow-y: visible; }
-.stage > .env-scene, .stage > .letter-scene, .stage > .draw-empty { grid-area: 1 / 1; }
+.stage { position: relative; min-height: calc(100dvh - 180px); display: grid; grid-template-columns: minmax(0, 1fr); padding: 24px 16px; overflow-x: clip; overflow-y: visible; }
+.stage > .env-scene, .stage > .letter-scene, .stage > .draw-empty { grid-area: 1 / 1; min-width: 0; }
 .rays {
   position: absolute; left: 50%; top: 42%; width: 920px; height: 920px; margin: -460px 0 0 -460px; z-index: -1; border-radius: 50%;
   background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--glow) 34%, transparent) 0deg 5deg, transparent 5deg 18deg);
@@ -610,7 +610,7 @@ main { min-height: 100dvh; }
 .regen { font-family: var(--mono); font-size: 12px; color: var(--tx-3); }
 
 /* ================= Letter ================= */
-.letter-scene { align-self: start; position: relative; z-index: 3; width: 100%; display: flex; justify-content: center; padding-top: 8px; }
+.letter-scene { align-self: start; position: relative; z-index: 3; width: 100%; min-width: 0; max-width: 100%; display: flex; justify-content: center; padding-top: 8px; }
 .letter {
   position: relative; width: min(560px, 100%);
   background:
@@ -4030,9 +4030,10 @@ dialog.sheet[open]:where(:not([data-closing]))::backdrop {
 
 /* 3) Sequential One-by-One Batch Reveal Parade Stage */
 .parade-shell {
-  width: min(580px, 100%);
+  width: min(580px, 100%); min-width: 0; max-width: 100%;
   padding: 24px 24px 22px;
   display: flex; flex-direction: column; gap: 16px;
+  overflow-x: clip;
 }
 .parade-head {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -4056,6 +4057,7 @@ dialog.sheet[open]:where(:not([data-closing]))::backdrop {
 .parade-skip-btn:hover { background: #EBE4D6; transform: translateY(-1px); }
 
 .parade-dots {
+  width: 100%; min-width: 0;
   display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
 }
 .p-dot {
@@ -4134,11 +4136,13 @@ dialog.sheet[open]:where(:not([data-closing]))::backdrop {
 }
 
 .parade-tray {
+  width: 100%; min-width: 0; max-width: 100%;
   padding-top: 14px; border-top: 1px solid var(--hair);
   display: flex; flex-direction: column; gap: 10px;
 }
 .parade-tally { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 22px; }
 .parade-thumbs {
+  width: 100%; min-width: 0; max-width: 100%; contain: inline-size;
   display: flex; align-items: center; gap: 7px; overflow-x: auto; padding-bottom: 4px;
   scrollbar-width: none;
 }
