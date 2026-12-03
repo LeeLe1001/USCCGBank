@@ -3672,13 +3672,12 @@
 
   function slam(tier) {
     const el = $('tierSlam');
+    const fl = $('flash');
     el.className = `tier-slam ${tier}`;
     el.textContent = tier;
+    fl.className = `flash ${tier === 'UR' ? 'rainbow' : tier === 'SSR' ? 'gold' : ''}`;
     void el.offsetWidth;
     el.classList.add('go');
-    const fl = $('flash');
-    fl.className = `flash ${tier === 'UR' ? 'rainbow' : tier === 'SSR' ? 'gold' : ''}`;
-    void fl.offsetWidth;
     fl.classList.add('go');
   }
 

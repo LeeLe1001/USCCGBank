@@ -176,13 +176,8 @@ main { min-height: 100dvh; }
     linear-gradient(118deg, transparent 15%, rgba(255, 255, 255, 0.85) 42%, rgba(215, 240, 255, 0.95) 50%, rgba(255, 255, 255, 0.25) 58%, transparent 80%),
     linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(232, 240, 248, 0.78));
   background-size: 240% 100%, 100% 100%;
-  background-position: var(--glare-x, 30%) 50%, 0 0;
+  background-position: var(--glare-x, 38%) 50%, 0 0;
   box-shadow: inset 0 1.5px 3.5px rgba(10, 18, 32, 0.25), inset 0 -0.8px 0 rgba(255, 255, 255, 0.75);
-  animation: mini-plastic-glint 4.8s ease-in-out infinite;
-}
-@keyframes mini-plastic-glint {
-  0%, 100% { background-position: 10% 50%, 0 0; }
-  50% { background-position: 92% 50%, 0 0; }
 }
 .mini-env::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 15%; background: var(--band); }
 .t-business.mini-env::before, .t-premium.mini-env::before, .t-bilt.mini-env::before {
@@ -193,7 +188,7 @@ main { min-height: 100dvh; }
 }
 .mini-env.big { width: 200px; }
 .mini-env.ghost { opacity: 0.35; filter: grayscale(1); }
-.t-legend.mini-env { background: linear-gradient(120deg, #F3D9FF, #C9F1FF 30%, #FFF3C9 55%, #E3D4FF 80%, #C9FFE9); background-size: 300% 300%; animation: holo 5s linear infinite; }
+.t-legend.mini-env { background: linear-gradient(125deg, #F3D9FF, #C9F1FF 30%, #FFF3C9 55%, #E3D4FF 80%, #C9FFE9); }
 
 /* ================= HOME ================= */
 .acct-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px; margin: 8px 0 22px; }
@@ -305,11 +300,12 @@ main { min-height: 100dvh; }
 .stage { position: relative; min-height: calc(100dvh - 180px); display: grid; padding: 24px 16px; overflow-x: clip; overflow-y: visible; }
 .stage > .env-scene, .stage > .letter-scene, .stage > .draw-empty { grid-area: 1 / 1; }
 .rays {
-  position: absolute; left: 50%; top: 42%; width: 1300px; height: 1300px; margin: -650px 0 0 -650px; z-index: -1; border-radius: 50%;
+  position: absolute; left: 50%; top: 42%; width: 920px; height: 920px; margin: -460px 0 0 -460px; z-index: -1; border-radius: 50%;
   background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--glow) 34%, transparent) 0deg 5deg, transparent 5deg 18deg);
   -webkit-mask: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.55) 22%, transparent 58%);
           mask: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.55) 22%, transparent 58%);
-  opacity: 0; transform: scale(0.7); transition: opacity 0.8s, transform 1.2s var(--ease-out); pointer-events: none;
+  opacity: 0; transform: scale(0.7); transition: opacity 0.55s, transform 0.85s var(--ease-out); pointer-events: none;
+  will-change: transform, opacity;
 }
 .rays.on { opacity: 0.5; transform: scale(1); animation: spin 40s linear infinite; }
 
@@ -431,8 +427,8 @@ main { min-height: 100dvh; }
   mix-blend-mode: soft-light;
 }
 .t-legend .env-front::after, .t-legend.envelope .tear-remain::after {
-  background: linear-gradient(120deg, #FF9DE6, #7FE3FF 25%, #FFF08A 50%, #B79CFF 75%, #8AFFC8);
-  background-size: 300% 300%; mix-blend-mode: soft-light; opacity: 0.9; animation: holo 5s linear infinite;
+  background: linear-gradient(125deg, #FF9DE6, #7FE3FF 28%, #FFF08A 52%, #B79CFF 76%, #8AFFC8);
+  mix-blend-mode: soft-light; opacity: 0.9;
 }
 .envelope.torn .env-front::before {
   content: ""; position: absolute; left: 0; right: 0; top: -5px; height: 6px;
@@ -650,9 +646,7 @@ main { min-height: 100dvh; }
 .tier { display: inline-flex; align-items: center; justify-content: center; min-width: 42px; height: 24px; padding: 0 9px; border-radius: 999px; font-family: var(--mono); font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; color: #fff; background: var(--tier-c, #9AA0AA); white-space: nowrap; }
 .tier.sm { height: 19px; min-width: 30px; padding: 0 6px; font-size: 10px; }
 .tier-UR {
-  background: linear-gradient(110deg, #FF5E7E, #FFAE42, #FFE45E, #4ADE80, #38BDF8, #A78BFA, #F472B6, #FF5E7E);
-  background-size: 260% 100%;
-  animation: ur-rainbow calc(3.6s * var(--anim-scale, 1)) linear infinite;
+  background: linear-gradient(110deg, #FF5E7E, #FFAE42 22%, #FFE45E 42%, #4ADE80 60%, #38BDF8 78%, #A78BFA 92%, #F472B6);
   color: #16131C; font-weight: 700;
   box-shadow: 0 0 12px rgba(244, 114, 182, 0.42);
 }
@@ -733,10 +727,8 @@ main { min-height: 100dvh; }
 .bonus.b-UR {
   background:
     linear-gradient(135deg, #FFF7FB, #FFFDF5 36%, #F3FBFF 68%, #FAF5FF) padding-box,
-    linear-gradient(110deg, #FF5E7E, #FFAE42, #FFE45E, #4ADE80, #38BDF8, #A78BFA, #F472B6, #FF5E7E) border-box;
+    linear-gradient(110deg, #FF5E7E, #FFAE42, #FFE45E, #4ADE80, #38BDF8, #A78BFA, #F472B6) border-box;
   border: 2px solid transparent;
-  background-size: 100% 100%, 280% 100%;
-  animation: ur-border-flow calc(4.2s * var(--anim-scale, 1)) linear infinite;
   box-shadow: 0 12px 30px -14px rgba(236, 72, 153, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
 }
 .bonus.b-UR .bonus-hero {
@@ -765,15 +757,15 @@ main { min-height: 100dvh; }
 }
 .bonus.b-SSR .bonus-perk { color: #7C520C; border-color: rgba(212, 164, 62, 0.45); }
 
-/* Extended UR Rainbow Aura + Iridescent Sheen on Card Reveals */
+/* GPU-Composited UR Rainbow Aura + Iridescent Sheen on Card Reveals (Zero Main-Thread Repaints!) */
 .card-stage.is-ur::before {
-  background: linear-gradient(120deg, #FF5E7E, #FFAE42, #FFE45E, #4ADE80, #38BDF8, #A78BFA, #F472B6, #FF5E7E);
-  background-size: 260% 260%;
-  filter: blur(28px);
+  background: linear-gradient(125deg, #FF5E7E, #FFAE42 22%, #FFE45E 40%, #4ADE80 58%, #38BDF8 78%, #A78BFA 92%, #F472B6);
+  filter: blur(18px);
+  will-change: transform, opacity;
 }
 .card-stage.is-ur.revealed::before {
-  opacity: 0.78;
-  animation: ur-rainbow calc(3.2s * var(--anim-scale, 1)) linear infinite;
+  opacity: 0.84;
+  animation: ur-aura-pulse calc(2.6s * var(--anim-scale, 1)) ease-in-out infinite;
 }
 .card-stage.is-ur .face.front .sheen {
   width: 72%;
@@ -867,11 +859,10 @@ main { min-height: 100dvh; }
 .app-grade.g-myth {
   background:
     linear-gradient(125deg, #161024, #1E1330 48%, #101A2C) padding-box,
-    linear-gradient(110deg, #FF5E7E, #FFAE42, #FFE45E, #4ADE80, #38BDF8, #A78BFA, #F472B6, #FF5E7E) border-box;
-  border: 2px solid transparent; background-size: 100% 100%, 260% 100%;
+    linear-gradient(110deg, #FF5E7E, #FFAE42, #FFE45E, #4ADE80, #38BDF8, #A78BFA, #F472B6) border-box;
+  border: 2px solid transparent;
   color: #FFF7FC;
   box-shadow: 0 10px 26px -12px rgba(236, 72, 153, 0.5), 0 0 18px -6px rgba(56, 189, 248, 0.35);
-  animation: ur-border-flow calc(4s * var(--anim-scale, 1)) linear infinite;
 }
 .app-grade.g-myth .ag-emblem {
   background: linear-gradient(135deg, #FF5E7E, #FFE45E 45%, #38BDF8 75%, #A78BFA);
@@ -1473,23 +1464,25 @@ main { min-height: 100dvh; }
 .post-timer-line { margin-top: 12px; font-family: var(--mono); font-size: 12px; color: var(--tx-3); min-height: 16px; }
 @keyframes post-pop { from { opacity: 0; transform: translateY(16px) scale(0.86); } to { opacity: 1; transform: none; } }
 
-/* ================= Overlays ================= */
-.tier-slam { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; pointer-events: none; font-family: var(--serif); font-weight: 600; font-style: italic; font-size: clamp(110px, 22vw, 260px); letter-spacing: -0.04em; color: transparent; opacity: 0; }
+/* ================= Overlays (100% GPU-Composited Transform/Opacity) ================= */
+.tier-slam {
+  position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; pointer-events: none;
+  font-family: var(--serif); font-weight: 600; font-style: italic; font-size: clamp(110px, 22vw, 250px);
+  letter-spacing: -0.04em; color: transparent; opacity: 0;
+  will-change: transform, opacity; contain: layout style;
+}
 .tier-slam.go { animation: slam calc(1.3s * var(--anim-scale, 1)) var(--ease-out) forwards; }
 .tier-slam.UR {
-  background: linear-gradient(105deg, #FF5E7E, #FFAE42, #FFE45E, #4ADE80, #38BDF8, #A78BFA, #F472B6, #FF5E7E);
-  background-size: 280% 100%;
+  background: linear-gradient(105deg, #FF5E7E, #FFAE42 20%, #FFE45E 38%, #4ADE80 56%, #38BDF8 74%, #A78BFA 90%, #F472B6);
   -webkit-background-clip: text; background-clip: text;
-  filter: drop-shadow(0 0 46px rgba(244, 114, 182, 0.65)) drop-shadow(0 0 22px rgba(56, 189, 248, 0.45));
+  filter: drop-shadow(0 6px 20px rgba(244, 114, 182, 0.56));
 }
 .tier-slam.UR.go {
-  animation:
-    slam-ur calc(2.35s * var(--anim-scale, 1)) var(--ease-out) forwards,
-    ur-rainbow calc(2.0s * var(--anim-scale, 1)) linear infinite;
+  animation: slam-ur calc(2.75s * var(--anim-scale, 1)) var(--ease-out) forwards;
 }
-.tier-slam.SSR { background: linear-gradient(180deg, #FFF5C8, #F0C75E 55%, #B88625); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 42px rgba(240, 199, 94, 0.62)); }
-.tier-slam.SR { background: linear-gradient(180deg, #F0EAFF, #A78BFA 60%, #6D4EE3); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 40px rgba(167, 139, 250, 0.58)); }
-.flash { position: fixed; inset: 0; z-index: 94; background: #fff; opacity: 0; pointer-events: none; }
+.tier-slam.SSR { background: linear-gradient(180deg, #FFF5C8, #F0C75E 55%, #B88625); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 6px 18px rgba(240, 199, 94, 0.55)); }
+.tier-slam.SR { background: linear-gradient(180deg, #F0EAFF, #A78BFA 60%, #6D4EE3); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 6px 16px rgba(167, 139, 250, 0.52)); }
+.flash { position: fixed; inset: 0; z-index: 94; background: #fff; opacity: 0; pointer-events: none; will-change: opacity, transform; contain: strict; }
 .flash.go { animation: flash 0.75s ease-out; }
 .flash.gold { background: radial-gradient(circle, #FFF6D8, #F0C75E 60%, transparent); }
 .flash.rainbow { background: conic-gradient(from 45deg at 50% 50%, rgba(255, 94, 126, 0.48), rgba(255, 228, 94, 0.45), rgba(74, 222, 128, 0.42), rgba(56, 189, 248, 0.48), rgba(167, 139, 250, 0.48), rgba(244, 114, 182, 0.48), rgba(255, 94, 126, 0.48)); }
@@ -3110,9 +3103,8 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 .cd-rec.b-UR {
   background:
     linear-gradient(135deg, #FFF7FB, #FFFDF5 40%, #F3FBFF 75%, #FAF5FF) padding-box,
-    linear-gradient(110deg, #FF5E7E, #FFAE42, #FFE45E, #4ADE80, #38BDF8, #A78BFA, #F472B6, #FF5E7E) border-box;
-  border: 2px solid transparent; background-size: 100% 100%, 260% 100%;
-  animation: ur-border-flow calc(4.2s * var(--anim-scale, 1)) linear infinite;
+    linear-gradient(110deg, #FF5E7E, #FFAE42, #FFE45E, #4ADE80, #38BDF8, #A78BFA, #F472B6) border-box;
+  border: 2px solid transparent;
 }
 .cd-rec.b-SSR { background: linear-gradient(135deg, #FBF3DE, #FFFBF1); border-color: #E2C77E; }
 .cd-rec.b-SR { background: linear-gradient(135deg, #F3EEFF, #FBF9FF); border-color: #D4C4FA; }
@@ -3562,27 +3554,24 @@ dialog.sheet[open]:where(:not([data-closing]))::backdrop {
 /* 1) Envelope Rainbow Prism, Mixed Multi-Tier Spectrum & Blazing Gold Rays */
 .env-glow.ur-prism {
   left: 2%; right: 2%; top: -44%; height: 86%;
-  background: linear-gradient(90deg, #FF4D8D, #FFAE42, #FFE45E, #4ADE80, #38BDF8, #A78BFA, #F472B6, #FF4D8D);
-  background-size: 260% 100%;
-  filter: blur(28px);
-  animation: ur-rainbow calc(2.2s * var(--anim-scale, 1)) linear infinite;
+  background: linear-gradient(90deg, #FF4D8D, #FFAE42 22%, #FFE45E 42%, #4ADE80 60%, #38BDF8 78%, #A78BFA 92%, #F472B6);
+  filter: blur(18px);
+  will-change: transform, opacity;
 }
 .env-glow.ur-prism.pulse {
-  animation:
-    ur-rainbow calc(1.9s * var(--anim-scale, 1)) linear infinite,
-    glow-pulse calc(0.85s * var(--anim-scale, 1)) ease-in-out infinite;
+  animation: glow-pulse calc(0.85s * var(--anim-scale, 1)) ease-in-out infinite;
 }
 .env-glow.mixed-glow {
   left: 4%; right: 4%; top: -38%; height: 74%;
   background: var(--mix-glow);
-  background-size: 220% 100%;
-  filter: blur(26px);
-  animation: ur-rainbow calc(3.0s * var(--anim-scale, 1)) linear infinite;
+  filter: blur(18px);
+  will-change: transform, opacity;
 }
 .env-glow.ssr-gold {
   left: 6%; right: 6%; top: -36%; height: 72%;
   background: radial-gradient(ellipse at 50% 62%, #FFF5C8, #F4C857 48%, rgba(217, 168, 78, 0.35) 75%, transparent);
-  filter: blur(24px);
+  filter: blur(16px);
+  will-change: transform, opacity;
 }
 
 .rays.ur-prism {
@@ -3603,11 +3592,11 @@ dialog.sheet[open]:where(:not([data-closing]))::backdrop {
 .rays.ssr-gold.on { opacity: 0.68; animation: spin 30s linear infinite; }
 
 @keyframes rumble-ur {
-  0% { transform: translate(0, 0) rotate(0) scale(1); filter: drop-shadow(0 0 18px rgba(255, 77, 141, 0.55)); }
-  25% { transform: translate(-3px, 1.5px) rotate(-0.9deg) scale(1.012); filter: drop-shadow(0 0 26px rgba(56, 189, 248, 0.65)); }
-  50% { transform: translate(3px, -1.5px) rotate(0.9deg) scale(1.018); filter: drop-shadow(0 0 30px rgba(255, 224, 85, 0.7)); }
-  75% { transform: translate(-2px, -1px) rotate(-0.5deg) scale(1.01); filter: drop-shadow(0 0 24px rgba(167, 139, 250, 0.65)); }
-  100% { transform: translate(2px, 1px) rotate(0.5deg) scale(1); filter: drop-shadow(0 0 18px rgba(74, 222, 128, 0.55)); }
+  0%   { transform: translate3d(0, 0, 0) rotate(0) scale(1); }
+  25%  { transform: translate3d(-3px, 1.5px, 0) rotate(-0.85deg) scale(1.012); }
+  50%  { transform: translate3d(3px, -1.5px, 0) rotate(0.85deg) scale(1.018); }
+  75%  { transform: translate3d(-2px, -1px, 0) rotate(-0.45deg) scale(1.01); }
+  100% { transform: translate3d(2px, 1px, 0) rotate(0.45deg) scale(1); }
 }
 .envelope.rumble-ur { animation: rumble-ur 0.14s linear infinite; }
 
@@ -3640,23 +3629,20 @@ dialog.sheet[open]:where(:not([data-closing]))::backdrop {
   100% { opacity: 0; }
 }
 @keyframes burst-ur {
-  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.18); box-shadow: 0 0 24px #FF4D8D, inset 0 0 20px #38BDF8; }
-  50% { opacity: 0.85; border-color: #FFE45E; box-shadow: 0 0 42px #38BDF8, inset 0 0 24px #A78BFA; }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(3.9); border-width: 1px; border-color: #A78BFA; }
+  0%   { opacity: 0.98; transform: translate(-50%, -50%) scale(0.2); }
+  55%  { opacity: 0.75; transform: translate(-50%, -50%) scale(2.1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(3.7); }
 }
-@keyframes ur-rim-glow {
-  0%, 100% { box-shadow: 0 0 0 2px rgba(255, 77, 141, 0.75), 0 0 34px -4px rgba(255, 174, 66, 0.65), 0 22px 44px -14px rgba(0, 0, 0, 0.6); }
-  33% { box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.75), 0 0 38px -4px rgba(56, 189, 248, 0.7), 0 22px 44px -14px rgba(0, 0, 0, 0.6); }
-  66% { box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.8), 0 0 38px -4px rgba(244, 114, 182, 0.72), 0 22px 44px -14px rgba(0, 0, 0, 0.6); }
+@keyframes ur-aura-pulse {
+  0%, 100% { opacity: 0.74; transform: scale(1); }
+  50%      { opacity: 0.94; transform: scale(1.055); }
 }
 
 .tier-slam.UR {
-  filter: drop-shadow(0 0 56px rgba(255, 77, 141, 0.78)) drop-shadow(0 0 28px rgba(56, 189, 248, 0.62)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 6px 20px rgba(244, 114, 182, 0.58));
 }
 .tier-slam.UR.go {
-  animation:
-    slam-ur calc(2.75s * var(--anim-scale, 1)) var(--ease-out) forwards,
-    ur-rainbow calc(1.5s * var(--anim-scale, 1)) linear infinite;
+  animation: slam-ur calc(2.75s * var(--anim-scale, 1)) var(--ease-out) forwards;
 }
 .tier-slam.SSR.go {
   animation: slam-ssr calc(1.85s * var(--anim-scale, 1)) var(--ease-out) forwards;
@@ -3670,17 +3656,19 @@ dialog.sheet[open]:where(:not([data-closing]))::backdrop {
 .flash.gold.go { animation: flash-ssr calc(0.85s * var(--anim-scale, 1)) ease-out; }
 
 .card-stage.is-ur.revealed::before {
-  opacity: 0.92;
-  filter: blur(32px);
-  animation: ur-rainbow calc(2.4s * var(--anim-scale, 1)) linear infinite;
+  opacity: 0.88;
+  filter: blur(18px);
+  animation: ur-aura-pulse calc(2.6s * var(--anim-scale, 1)) ease-in-out infinite;
 }
 .card-stage.is-ur.revealed .burst {
-  border-width: 4px;
-  border-color: #FF4D8D;
-  animation: burst-ur calc(1.25s * var(--anim-scale, 1)) var(--ease-out);
+  border-width: 3px;
+  border-color: #FF5E99;
+  box-shadow: 0 0 18px rgba(255, 94, 153, 0.65);
+  will-change: transform, opacity;
+  animation: burst-ur calc(0.95s * var(--anim-scale, 1)) var(--ease-out);
 }
 .card-stage.is-ur.revealed .face.front {
-  animation: ur-rim-glow calc(3.2s * var(--anim-scale, 1)) linear infinite;
+  box-shadow: 0 0 0 2px rgba(244, 114, 182, 0.72), 0 18px 38px -12px rgba(167, 139, 250, 0.55), 0 22px 44px -14px rgba(0, 0, 0, 0.6);
 }
 
 /* 3) Airy, Spacious Mobile Redesign (Eliminates Cramped Feeling on <= 640px Phones!) */
