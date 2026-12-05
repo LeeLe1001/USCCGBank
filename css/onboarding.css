@@ -1,0 +1,728 @@
+/* ==========================================================================
+   USCCG Bank · Career Compass, Top Guide Chip, Interactive Coach & Letter Tips
+   ========================================================================== */
+
+@layer components {
+  /* ---------------- Top-Bar "? Guide" Button ---------------- */
+  .chip-guide {
+    cursor: pointer;
+    border-color: rgba(232, 199, 122, 0.28);
+    color: var(--tx-2);
+    padding: 0 11px;
+    gap: 6px;
+  }
+
+  .chip-guide:hover {
+    border-color: rgba(232, 199, 122, 0.6);
+    background: rgba(232, 199, 122, 0.1);
+    color: var(--tx);
+  }
+
+  .chip-guide .cg-q {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    display: inline-grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(232, 199, 122, 0.18);
+    color: var(--gold-2);
+    border: 1px solid rgba(232, 199, 122, 0.42);
+  }
+
+  .chip-guide.needs-tour {
+    border-color: rgba(232, 199, 122, 0.55);
+    box-shadow: 0 0 0 1px rgba(232, 199, 122, 0.16), 0 6px 18px -8px rgba(232, 199, 122, 0.45);
+  }
+
+  /* ---------------- Spotlight Highlight for Interactive Tour ---------------- */
+  [data-tour-spot="1"] {
+    position: relative;
+    outline: 2px solid var(--gold-2);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 5px rgba(232, 199, 122, 0.22), 0 0 24px rgba(232, 199, 122, 0.42);
+    animation: tour-spot-pulse 1.9s ease-in-out infinite;
+  }
+
+  .goal-focus-pulse {
+    animation: goal-focus-flash 1.4s var(--ease-out) both;
+  }
+
+  /* ---------------- Floating 5-Step Interactive Rookie Coach ---------------- */
+  .rookie-coach {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: var(--z-popover);
+    width: min(372px, calc(100vw - 24px));
+    border-radius: 15px;
+    background: linear-gradient(160deg, rgba(22, 27, 40, 0.96) 0%, rgba(12, 15, 22, 0.97) 100%);
+    border: 1px solid rgba(232, 199, 122, 0.48);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(232, 199, 122, 0.14);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    animation: coach-slide-up 0.28s var(--ease-out) both;
+  }
+
+  .rc-inner {
+    padding: 13px 15px 13px;
+    display: grid;
+    gap: 10px;
+  }
+
+  .rc-prog {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+  }
+
+  .rc-prog i {
+    display: block;
+    height: 3.5px;
+    border-radius: var(--r-pill);
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .rc-prog i.done { background: rgba(95, 211, 160, 0.8); }
+  .rc-prog i.cur { background: linear-gradient(90deg, var(--gold), #FFF0BE); }
+
+  .rc-main {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+  }
+
+  .rc-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: rgba(232, 199, 122, 0.14);
+    border: 1px solid rgba(232, 199, 122, 0.34);
+    font-size: 17px;
+  }
+
+  .rc-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+
+  .rc-head-row b {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold-2);
+    line-height: 1.3;
+  }
+
+  .rc-close {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    color: var(--tx-3);
+    background: rgba(255, 255, 255, 0.06);
+    flex-shrink: 0;
+  }
+
+  .rc-close:hover {
+    color: var(--tx);
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .rc-copy p {
+    margin: 0;
+    font-size: 12.3px;
+    line-height: 1.5;
+    color: var(--tx-2);
+  }
+
+  .rc-copy p b {
+    color: var(--tx);
+    font-weight: 600;
+  }
+
+  .rc-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+  }
+
+  .rc-btn-sub {
+    height: 31px;
+    padding: 0 11px;
+    border-radius: var(--r-pill);
+    font-size: 11.8px;
+    font-weight: 500;
+    color: var(--tx-2);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line);
+  }
+
+  .rc-btn-sub:hover {
+    color: var(--tx);
+    border-color: var(--line-2);
+  }
+
+  .rc-btn-main {
+    height: 31px;
+    padding: 0 14px;
+    border-radius: var(--r-pill);
+    font-size: 12px;
+    font-weight: 700;
+    color: #161209;
+    background: var(--grad-gold);
+    box-shadow: 0 6px 16px -6px rgba(232, 199, 122, 0.55);
+  }
+
+  @media (max-width: 900px) {
+    .chip-guide {
+      padding: 0 9px;
+      min-width: 34px;
+      justify-content: center;
+    }
+
+    .rookie-coach {
+      left: 12px;
+      right: 12px;
+      width: auto;
+      bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    }
+
+    body:has(.rookie-coach:not([hidden])) main {
+      padding-bottom: 185px;
+    }
+  }
+}
+
+@layer views {
+  /* ---------------- Home Career Rank & Active Goals Compass ---------------- */
+  .career-compass {
+    margin: 0 0 16px;
+    padding: 15px 18px;
+    border-radius: var(--r-lg);
+    background:
+      radial-gradient(90% 120% at 0% 0%, rgba(232, 199, 122, 0.11), transparent 58%),
+      linear-gradient(160deg, rgba(255, 255, 255, 0.042), rgba(255, 255, 255, 0.018));
+    border: 1px solid rgba(232, 199, 122, 0.26);
+    box-shadow: 0 18px 38px -26px rgba(0, 0, 0, 0.85);
+  }
+
+  .career-compass.is-collapsed {
+    padding: 8px 12px;
+    margin: 0 0 12px;
+    border-radius: 13px;
+  }
+
+  .cc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+
+  .cc-rank-badge {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: var(--r-pill);
+    background: linear-gradient(135deg, rgba(232, 199, 122, 0.22), rgba(201, 165, 92, 0.08));
+    border: 1px solid rgba(232, 199, 122, 0.46);
+    color: var(--gold-2);
+    font-size: 12px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: border-color 0.16s, transform 0.16s;
+  }
+
+  .cc-rank-badge:hover {
+    border-color: rgba(232, 199, 122, 0.78);
+  }
+
+  .cc-rk-pct {
+    font-style: normal;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    opacity: 0.84;
+    padding-left: 4px;
+    border-left: 1px solid rgba(232, 199, 122, 0.3);
+  }
+
+  .cc-rank-badge i { font-style: normal; font-size: 14px; }
+  .cc-rank-badge b { font-weight: 700; letter-spacing: 0.02em; }
+
+  .cc-rank-badge.lv-6 {
+    background: var(--grad-ur);
+    border-color: transparent;
+    color: #160F1D;
+  }
+
+  .cc-title-group {
+    min-width: 0;
+    flex: 1;
+    display: grid;
+    gap: 5px;
+  }
+
+  .cc-headline {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+
+  .cc-stage-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--tx);
+    line-height: 1.3;
+  }
+
+  .cc-next-pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--tx-3);
+  }
+
+  .cc-rank-bar {
+    height: 4px;
+    max-width: 340px;
+    border-radius: var(--r-pill);
+    background: rgba(255, 255, 255, 0.09);
+    overflow: hidden;
+  }
+
+  .cc-rank-bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--gold), #FCE7A8, var(--ok));
+    transition: width 0.35s var(--ease-out);
+  }
+
+  .cc-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .cc-mini-next {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: var(--r-pill);
+    background: rgba(255, 255, 255, 0.038);
+    border: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--tx-2);
+    flex: 1 1 240px;
+    min-width: 0;
+    transition: border-color 0.16s, background 0.16s;
+  }
+
+  .cc-mini-next:hover {
+    border-color: rgba(232, 199, 122, 0.45);
+    background: rgba(232, 199, 122, 0.08);
+  }
+
+  .cc-mini-next .cc-mn-lbl {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cc-hide-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-grid;
+    place-items: center;
+    font-size: 11px;
+    color: var(--tx-3);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid transparent;
+    flex-shrink: 0;
+  }
+
+  .cc-hide-btn:hover {
+    color: var(--tx);
+    border-color: var(--line);
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .cc-mini-next em {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--gold-2);
+    white-space: nowrap;
+  }
+
+  .cc-btn,
+  .cc-toggle {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: var(--r-pill);
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.045);
+    color: var(--tx-2);
+    white-space: nowrap;
+    transition: border-color 0.16s, color 0.16s, background 0.16s;
+  }
+
+  .cc-btn:hover,
+  .cc-toggle:hover {
+    border-color: var(--line-2);
+    color: var(--tx);
+  }
+
+  .cc-btn.gold {
+    background: var(--grad-gold);
+    border-color: transparent;
+    color: #161209;
+  }
+
+  .cc-body {
+    margin-top: 13px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    display: grid;
+    gap: 11px;
+  }
+
+  .cc-northstar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 11px;
+    background: rgba(232, 199, 122, 0.07);
+    border: 1px solid rgba(232, 199, 122, 0.2);
+  }
+
+  .cc-ns-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: rgba(232, 199, 122, 0.2);
+    color: var(--gold-2);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .cc-northstar p {
+    margin: 0;
+    font-size: 12.2px;
+    line-height: 1.48;
+    color: var(--tx-2);
+  }
+
+  .cc-northstar p b { color: var(--tx); font-weight: 600; }
+
+  .cc-quests {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .cc-quest {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 7px;
+    padding: 11px 13px;
+    border-radius: 13px;
+    background: rgba(11, 13, 18, 0.46);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: border-color 0.18s, transform 0.18s;
+  }
+
+  .cc-quest:hover {
+    border-color: rgba(232, 199, 122, 0.34);
+  }
+
+  .cc-q-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .cc-q-idx {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--gold);
+    padding-top: 2px;
+  }
+
+  .cc-q-ico {
+    font-size: 14px;
+    line-height: 1.25;
+  }
+
+  .cc-q-title {
+    font-size: 12.8px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--tx);
+  }
+
+  .cc-q-why {
+    margin: 0;
+    font-size: 11.6px;
+    line-height: 1.44;
+    color: var(--tx-3);
+  }
+
+  .cc-q-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 4px;
+  }
+
+  .cc-q-prog {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .cc-q-bar {
+    flex: 1;
+    max-width: 78px;
+    height: 4px;
+    border-radius: var(--r-pill);
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+  }
+
+  .cc-q-bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--gold-2);
+  }
+
+  .cc-q-prog span {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--tx-2);
+    white-space: nowrap;
+  }
+
+  .cc-q-cta {
+    height: 26px;
+    padding: 0 10px;
+    border-radius: var(--r-pill);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--gold-2);
+    background: rgba(232, 199, 122, 0.11);
+    border: 1px solid rgba(232, 199, 122, 0.34);
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.16s, color 0.16s;
+  }
+
+  .cc-q-cta:hover {
+    background: var(--grad-gold);
+    color: #151109;
+  }
+
+  .cc-pillars {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .cc-pillar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 11px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.028);
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    text-align: left;
+    transition: border-color 0.16s, background 0.16s;
+  }
+
+  .cc-pillar:hover {
+    border-color: rgba(232, 199, 122, 0.38);
+    background: rgba(232, 199, 122, 0.07);
+  }
+
+  .cc-p-ico { font-size: 15px; flex-shrink: 0; }
+
+  .cc-p-txt { min-width: 0; flex: 1; }
+  .cc-p-txt small { display: block; font-size: 10.5px; color: var(--tx-3); line-height: 1.2; }
+  .cc-p-txt b {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11.8px;
+    color: var(--tx);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cc-p-arr {
+    font-style: normal;
+    font-size: 12px;
+    color: var(--tx-3);
+  }
+
+  /* ---------------- Rookie Pre-Qual Banker's Advisor on Paper Letters ---------------- */
+  .rookie-preq-tip {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 14px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: #F4EFE3;
+    border: 1px solid #DFD4BC;
+    color: #363025;
+    font-size: 12.2px;
+    line-height: 1.46;
+    text-align: left;
+  }
+
+  .rookie-preq-tip.tone-gold {
+    background: #FCF5E1;
+    border-color: #DFBC6A;
+  }
+
+  .rookie-preq-tip.tone-good {
+    background: #ECF8F2;
+    border-color: #9DD8BC;
+    color: #163C2B;
+  }
+
+  .rookie-preq-tip.tone-warn {
+    background: #FDF4E7;
+    border-color: #E5BE83;
+    color: #4A3211;
+  }
+
+  .rpt-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: #1D2230;
+    color: #F6DFA0;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .rookie-preq-tip.tone-good .rpt-badge {
+    background: #145338;
+    color: #D7FCE9;
+  }
+
+  .rpt-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .rpt-text b {
+    font-weight: 700;
+    color: #15130E;
+  }
+
+  .rpt-close {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    color: #766E5E;
+    background: rgba(0, 0, 0, 0.05);
+    flex-shrink: 0;
+  }
+
+  .rpt-close:hover {
+    background: rgba(0, 0, 0, 0.11);
+    color: #191610;
+  }
+
+  @media (max-width: 920px) {
+    .cc-quests {
+      grid-template-columns: 1fr;
+    }
+
+    .cc-pillars {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .career-compass {
+      padding: 13px 13px;
+    }
+
+    .cc-northstar {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+    }
+
+    .cc-mini-next {
+      flex-basis: 100%;
+      order: 3;
+    }
+
+    .rookie-preq-tip {
+      flex-wrap: wrap;
+    }
+  }
+}
+
+@keyframes tour-spot-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(232, 199, 122, 0.18), 0 0 18px rgba(232, 199, 122, 0.34);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(232, 199, 122, 0.32), 0 0 28px rgba(232, 199, 122, 0.62);
+  }
+}
+
+@keyframes goal-focus-flash {
+  0% { box-shadow: 0 0 0 0 rgba(232, 199, 122, 0.72); }
+  45% { box-shadow: 0 0 0 10px rgba(232, 199, 122, 0.28); }
+  100% { box-shadow: 0 0 0 0 rgba(232, 199, 122, 0); }
+}
+
+@keyframes coach-slide-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}

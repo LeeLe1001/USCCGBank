@@ -59,9 +59,29 @@ export async function onRequestPost({ request, env }) {
       return json({ ok: false, status: 'already_used' }, 409);
     }
 
-    await db.prepare(
-      'INSERT OR IGNORE INTO redeemed_codes (code_hash, save_id, redeemed_by_device_id, redeemed_at) VALUES (?, ?, ?, ?)'
-    ).bind(codeHash, saveId, newDeviceId, now).run();
+    // Record burned code and keep referral/invite device bindings aligned with the transferred save
+    await db.batch([
+      db.prepare(
+        'INSERT OR IGNORE INTO redeemed_codes (code_hash, save_id, redeemed_by_device_id, redeemed_at) VALUES (?, ?, ?, ?)'
+      ).bind(codeHash, saveId, newDeviceId, now),
+      db.prepare(
+        'UPDATE OR IGNORE referral_claims SET redeemer_device_id = ? WHERE redeemer_save_id = ?'
+      ).bind(newDeviceId, saveId),
+      db.prepare(
+        'UPDATE referrals SET referrer_device_id = ? WHERE referrer_save_id = ?'
+      ).bind(newDeviceId, saveId),
+    ]);
+    // Optional invite tables (may not exist on legacy DBs before first invite)
+    try {
+      await db.batch([
+        db.prepare(
+          'UPDATE OR IGNORE invite_claims SET invitee_device_id = ? WHERE invitee_save_id = ?'
+        ).bind(newDeviceId, saveId),
+        db.prepare(
+          'UPDATE invites SET inviter_device_id = ? WHERE inviter_save_id = ?'
+        ).bind(newDeviceId, saveId),
+      ]);
+    } catch (_) {}
 
     return json({ ok: true, status: 'redeemed', seqToken: nextSeq });
   }

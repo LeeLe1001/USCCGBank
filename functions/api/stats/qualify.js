@@ -5,7 +5,7 @@ import {
   requireDb,
   verifySaveAuth,
 } from '../_util.js';
-import { ensureMilestoneSchema } from '../_milestones.js';
+import { withMilestoneSchema } from '../_milestones.js';
 import { invalidateStatsCache } from '../stats.js';
 
 /**
@@ -13,7 +13,8 @@ import { invalidateStatsCache } from '../stats.js';
  * Marks the authenticated device_id as a valid qualified player (drew >= 1 card).
  * Strictly deduplicated by device_id PRIMARY KEY (1 device = 1 count forever).
  */
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost(context) {
+  const { request, env } = context;
   const db = requireDb(env);
   if (!db) return json({ ok: false, status: 'no_db' }, 503);
 
@@ -32,14 +33,16 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, status: auth.status }, auth.httpStatus);
   }
 
-  await ensureMilestoneSchema(db);
-
-  const ins = await db.prepare(
-    'INSERT OR IGNORE INTO qualified_players (device_id, first_save_id, qualified_at) VALUES (?, ?, ?)'
-  ).bind(deviceId, saveId, now).run();
+  const ins = await withMilestoneSchema(db, () =>
+    db.prepare(
+      'INSERT OR IGNORE INTO qualified_players (device_id, first_save_id, qualified_at) VALUES (?, ?, ?)'
+    ).bind(deviceId, saveId, now).run()
+  );
 
   const newlyQualified = Boolean(ins.meta && ins.meta.changes === 1);
-  if (newlyQualified) invalidateStatsCache();
+  if (newlyQualified) {
+    invalidateStatsCache(request.url, typeof context.waitUntil === 'function' ? (p) => context.waitUntil(p) : null);
+  }
 
   return json({
     ok: true,

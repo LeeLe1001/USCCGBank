@@ -1,8 +1,17 @@
 name = "usccgbank"
-compatibility_date = "2026-01-01"
+compatibility_date = "2026-12-01"
 pages_build_output_dir = "."
+
+# Smart Placement runs Pages Functions closer to the D1 primary to cut multi-query latency
+[placement]
+mode = "smart"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "usccgbank-db"
 database_id = "fa0c38bc-82ff-4569-98f2-05b9201a8d90"
+
+# Production secrets (configure via Cloudflare Dashboard or CLI — never commit):
+#   npx wrangler pages secret put IP_HASH_SALT --project-name=usccgbank
+# Apply D1 schema/index updates before deploy:
+#   npx wrangler d1 execute usccgbank-db --remote --file=./schema.sql

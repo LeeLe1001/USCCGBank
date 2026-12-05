@@ -45,7 +45,7 @@ export async function onRequestPost({ request, env }) {
     'SELECT status, redeemer_device_id FROM referral_claims WHERE code = ? AND redeemer_save_id = ?'
   ).bind(code, redeemerSaveId).first();
 
-  if (!claim || claim.redeemer_device_id !== redeemerDeviceId) {
+  if (!claim) {
     return json({ ok: false, status: 'mismatch' }, 403);
   }
   if (claim.status === 'approved' || claim.status === 'paid') {
@@ -55,9 +55,10 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: true, notified: false });
   }
 
+  // verifySaveAuth() already proved the caller owns redeemerSaveId (including after device transfer)
   const upd = await db.prepare(
-    'UPDATE referral_claims SET status = ?, approved_at = ? WHERE code = ? AND redeemer_save_id = ? AND redeemer_device_id = ? AND status = ?'
-  ).bind('approved', now, code, redeemerSaveId, redeemerDeviceId, 'redeemed').run();
+    'UPDATE referral_claims SET status = ?, approved_at = ? WHERE code = ? AND redeemer_save_id = ? AND status = ?'
+  ).bind('approved', now, code, redeemerSaveId, 'redeemed').run();
 
   return json({ ok: true, notified: Boolean(upd.meta && upd.meta.changes === 1) });
 }

@@ -54,6 +54,21 @@
 
   .ev-bullets li b { color: inherit; font-weight: 700; }
 
+  .ev-puj-tip {
+    width: 100%;
+    max-width: 44ch;
+    padding: 9px 13px;
+    border-radius: var(--r-sm);
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: left;
+    color: #0A4D43;
+    background: linear-gradient(135deg, rgba(20, 168, 128, 0.1), rgba(6, 76, 120, 0.08));
+    border: 1px solid rgba(20, 168, 128, 0.34);
+  }
+
+  .ev-puj-tip b { color: #064C78; font-weight: 700; }
+
   .ev-warn {
     width: 100%;
     max-width: 44ch;
@@ -171,6 +186,7 @@
 
   .ev-actions .hw-gamble { color: var(--red); border-color: rgba(163, 40, 58, 0.35); }
   .hw-tm-btn { border-radius: var(--r-pill); font-weight: 700; }
+  .hw-tm524-btn { box-shadow: 0 6px 16px -8px rgba(232, 199, 122, 0.65); }
   .hw-tm-btn.poor { opacity: 0.48; cursor: not-allowed; filter: grayscale(0.45); }
 
   .zhait { gap: 12px; }
@@ -238,7 +254,7 @@
     box-shadow: 0 36px 90px -20px rgba(0, 0, 0, 0.85), 0 0 60px -16px rgba(95, 211, 160, 0.3);
   }
 
-  .recon-roll-sheet[open]:where(:not([data-closing]))::backdrop {
+  dialog.recon-roll-sheet[open]:where(:not([data-closing]))::backdrop {
     background: rgba(5, 7, 11, 0.78);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -300,7 +316,6 @@
     width: 7%;
     border-radius: var(--r-pill) 0 0 var(--r-pill);
     background: linear-gradient(90deg, #324A6B 0%, #7E6327 45%, #E7BC52 84%, #FFE696 100%);
-    will-change: width;
   }
 
   .rc-roll-fill.emerald {
@@ -335,7 +350,6 @@
     background: #FFFBF0;
     box-shadow: 0 0 0 2px rgba(20, 15, 6, 0.85), 0 0 18px 3px rgba(255, 224, 130, 0.95);
     z-index: 4;
-    will-change: left;
   }
 
   .rc-roll-needle.emerald {

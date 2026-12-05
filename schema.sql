@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS saves (
 
 CREATE INDEX IF NOT EXISTS idx_saves_pending_hash ON saves(pending_transfer_hash);
 CREATE INDEX IF NOT EXISTS idx_saves_updated_at ON saves(updated_at);
+CREATE INDEX IF NOT EXISTS idx_saves_bound_device ON saves(bound_device_id);
 
 -- Prevents re-importing legacy/offline Transfer Codes more than once
 CREATE TABLE IF NOT EXISTS redeemed_codes (

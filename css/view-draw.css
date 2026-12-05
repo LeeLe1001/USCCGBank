@@ -36,7 +36,7 @@
     background: var(--panel);
     font-size: 13px;
     color: var(--tx-2);
-    transition: all 0.2s;
+    transition: color 0.2s, background 0.2s, border-color 0.2s;
     white-space: nowrap;
   }
 
@@ -310,6 +310,7 @@
 
   .p-dot.active { background: var(--navy); transform: scaleY(1.45); }
   .p-dot.done.t-N { background: #9AA3B2; }
+  .p-dot.done.t-DUMMY { background: #E69B38; }
   .p-dot.done.t-R { background: #3B82F6; }
   .p-dot.done.t-SR { background: #8B5CF6; }
   .p-dot.done.t-SSR { background: #E0A92E; box-shadow: 0 0 8px rgba(224, 169, 46, 0.6); }
@@ -438,9 +439,27 @@
 
   .p-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .p-thumb.t-R { border-color: #3B82F6; }
+  .p-thumb.t-DUMMY { border-color: #E69B38; border-style: dashed; }
   .p-thumb.t-SR { border-color: #8B5CF6; }
   .p-thumb.t-SSR { border-color: #E0A92E; box-shadow: 0 0 10px rgba(224, 169, 46, 0.45); }
   .p-thumb.t-UR { border-color: #EC4899; box-shadow: 0 0 12px rgba(236, 72, 153, 0.6); }
+  .p-thumb.is-nll { border-color: #18B884; box-shadow: 0 0 10px rgba(24, 184, 132, 0.55); }
+
+  /* NLL surprise highlight frame (GPU-safe static glow, zero animated box-shadow) */
+  .card-stage.is-nll.revealed:not(.is-ur) .face.front {
+    box-shadow:
+      0 0 0 2px rgba(24, 184, 132, 0.72),
+      0 14px 30px -10px rgba(10, 145, 118, 0.48),
+      0 0 24px -6px rgba(232, 199, 122, 0.42);
+  }
+
+  .offer.is-nll {
+    position: relative;
+  }
+
+  .parade-card-wrap.is-nll .parade-name {
+    color: #06485C;
+  }
 
   /* ---------------- Responsive Breakpoints ---------------- */
   @media (max-width: 900px) {
@@ -474,7 +493,7 @@
   }
 
   @media (max-width: 560px) {
-    .stage { min-height: calc(100dvh - 220px); }
+    .view-draw .stage { min-height: calc(100dvh - 220px); }
     .view-draw .envelope { width: min(520px, 94vw); aspect-ratio: 1.54; }
     .view-draw .env-letter.out { transform: translate3d(0, -48%, 10px) rotateX(-4deg); }
 

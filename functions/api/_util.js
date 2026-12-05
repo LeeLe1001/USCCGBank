@@ -18,13 +18,57 @@ export function json(data, status = 200, extraHeaders = null) {
   return new Response(JSON.stringify(data), { status, headers });
 }
 
+export function logApiError(scope, err, extra = null) {
+  try {
+    console.error(JSON.stringify({
+      level: 'error',
+      scope,
+      error: err instanceof Error ? err.message : String(err || 'unknown'),
+      ...(extra || {}),
+    }));
+  } catch (_) {}
+}
+
+export function isMissingTableError(err) {
+  const msg = String(err instanceof Error ? err.message : err || '').toLowerCase();
+  return msg.includes('no such table') || msg.includes('no such column');
+}
+
 export async function readJson(request, maxBytes = MAX_JSON_BYTES) {
   try {
     const cl = request.headers.get('Content-Length');
     if (cl !== null && Number(cl) > maxBytes) return { __tooLarge: true };
-    const text = await request.text();
-    if (text.length > maxBytes) return { __tooLarge: true };
-    if (!text) return null;
+
+    let text = '';
+    if (request.body && typeof request.body.getReader === 'function') {
+      const reader = request.body.getReader();
+      const chunks = [];
+      let total = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (!value) continue;
+        total += value.byteLength;
+        if (total > maxBytes) {
+          try { await reader.cancel(); } catch (_) {}
+          return { __tooLarge: true };
+        }
+        chunks.push(value);
+      }
+      if (total === 0) return null;
+      const merged = new Uint8Array(total);
+      let offset = 0;
+      for (const c of chunks) {
+        merged.set(c, offset);
+        offset += c.byteLength;
+      }
+      text = new TextDecoder().decode(merged);
+    } else {
+      text = await request.text();
+      if (new TextEncoder().encode(text).byteLength > maxBytes) return { __tooLarge: true };
+      if (!text) return null;
+    }
+
     const body = JSON.parse(text);
     return body && typeof body === 'object' && !Array.isArray(body) ? body : null;
   } catch (_) {
@@ -58,10 +102,22 @@ export async function sha256Hex(text) {
   return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+let warnedDefaultIpSalt = false;
+
 export async function hashClientIp(request, env) {
   const ip = getClientIp(request);
   if (!ip || ip === 'unknown') return null;
-  const secret = (env && env.IP_HASH_SALT) ? String(env.IP_HASH_SALT) : 'usccgbank-ip-v1-set-IP_HASH_SALT-env';
+  const hasSecret = Boolean(env && env.IP_HASH_SALT);
+  if (!hasSecret && !warnedDefaultIpSalt) {
+    warnedDefaultIpSalt = true;
+    try {
+      const host = new URL(request.url).hostname;
+      if (host !== 'localhost' && host !== '127.0.0.1') {
+        console.warn(JSON.stringify({ level: 'warn', scope: 'ip_hash', message: 'IP_HASH_SALT secret is not configured; using fallback salt' }));
+      }
+    } catch (_) {}
+  }
+  const secret = hasSecret ? String(env.IP_HASH_SALT) : 'usccgbank-ip-v1-set-IP_HASH_SALT-env';
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
     'raw',
@@ -72,6 +128,23 @@ export async function hashClientIp(request, env) {
   );
   const sig = await crypto.subtle.sign('HMAC', key, enc.encode(ip));
   return Array.from(new Uint8Array(sig), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+}
+
+export async function timingSafeStrEq(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) return false;
+  const enc = new TextEncoder();
+  const [ha, hb] = await Promise.all([
+    crypto.subtle.digest('SHA-256', enc.encode(a)),
+    crypto.subtle.digest('SHA-256', enc.encode(b)),
+  ]);
+  if (typeof crypto.subtle.timingSafeEqual === 'function') {
+    return crypto.subtle.timingSafeEqual(ha, hb);
+  }
+  const ua = new Uint8Array(ha);
+  const ub = new Uint8Array(hb);
+  let diff = 0;
+  for (let i = 0; i < ua.length; i++) diff |= (ua[i] ^ ub[i]);
+  return diff === 0;
 }
 
 export function requireDb(env) {
@@ -97,13 +170,13 @@ export async function verifySaveAuth(db, saveId, deviceId, seqToken, now = Date.
   if (row.bound_device_id !== deviceId) {
     return { ok: false, status: 'cloned', httpStatus: 409, row };
   }
-  const isCurrent = Boolean(seqToken && row.seq_token === seqToken);
+  const isCurrent = Boolean(seqToken && row.seq_token && await timingSafeStrEq(row.seq_token, seqToken));
   const isGrace = Boolean(
     !isCurrent &&
     seqToken &&
     row.prev_seq_token &&
-    row.prev_seq_token === seqToken &&
-    (now - Number(row.updated_at || 0)) <= SEQ_GRACE_MS
+    (now - Number(row.updated_at || 0)) <= SEQ_GRACE_MS &&
+    await timingSafeStrEq(row.prev_seq_token, seqToken)
   );
   if (!isCurrent && !isGrace) {
     return { ok: false, status: 'desynced', httpStatus: 409, row };

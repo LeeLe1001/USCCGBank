@@ -19,13 +19,16 @@
   Cache-Control: public, max-age=2592000, immutable
 
 /js/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=2592000, immutable
+
+/vendor/*
+  Cache-Control: public, max-age=2592000, immutable
 
 /data/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=2592000, immutable
 
 /css/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=2592000, immutable
 
 /api/*
   Cache-Control: no-store

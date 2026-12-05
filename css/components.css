@@ -223,7 +223,7 @@
     font-size: 12.5px;
     font-weight: 500;
     color: var(--tx-2);
-    transition: all 0.18s;
+    transition: color 0.18s, background 0.18s, border-color 0.18s, transform 0.18s;
   }
 
   .f-btn:hover {
@@ -237,8 +237,8 @@
     border-color: var(--tx);
   }
 
-  /* Tactile active press */
-  :is(.claim-btn, .btn-gold, .btn, .btn-ghost, .rt-btn, .f-btn, .buy-btn):active:not(:disabled) {
+  /* Tactile active press (.buy-btn active lives in view-collections.css @layer views) */
+  :is(.claim-btn, .btn-gold, .btn, .btn-ghost, .rt-btn, .f-btn):active:not(:disabled) {
     transform: scale(0.96);
   }
 
@@ -356,6 +356,45 @@
     color: #262B36;
   }
 
+  .tier-DUMMY {
+    background: repeating-linear-gradient(-45deg, #F5B841 0 6px, #E09222 6px 12px);
+    color: #231604;
+    border: 1px solid rgba(130, 68, 8, 0.45);
+    padding: 0 9px;
+  }
+
+  .tag-dummy {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: var(--r-pill);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(230, 155, 56, 0.18);
+    color: #9A5508;
+    border: 1px dashed rgba(212, 128, 22, 0.65);
+    white-space: nowrap;
+  }
+
+  .tag-dummy.sm { padding: 2px 7px; font-size: 10px; }
+
+  .tag-dummy-void {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: var(--r-pill);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #B4232C;
+    background: rgba(180, 35, 44, 0.1);
+    border: 1px dashed rgba(180, 35, 44, 0.45);
+    white-space: nowrap;
+  }
+
   .tag-mute {
     font-size: 11px;
     color: var(--ink-3);
@@ -374,6 +413,89 @@
     border-radius: var(--r-pill);
     padding: 3px 8px;
     animation: pop 0.5s var(--ease-back);
+  }
+
+  .tag-blackstar {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #F8DF8A;
+    background: linear-gradient(135deg, #171B26, #283044);
+    border: 1px solid rgba(232, 199, 122, 0.72);
+    border-radius: var(--r-pill);
+    padding: 2px 8px;
+    box-shadow: 0 2px 8px rgba(232, 199, 122, 0.22);
+    white-space: nowrap;
+  }
+
+  .tag-mdd {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #0F4B32;
+    background: linear-gradient(135deg, #D2F7E4, #9BE7C1);
+    border: 1px solid rgba(30, 122, 80, 0.45);
+    border-radius: var(--r-pill);
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+
+  .tag-nll {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #E8FFF6;
+    background: linear-gradient(135deg, #064C78, #0D8C7A 62%, #19A97E);
+    border: 1px solid rgba(232, 199, 122, 0.78);
+    border-radius: var(--r-pill);
+    padding: 2px 8px;
+    box-shadow: 0 2px 10px rgba(20, 175, 134, 0.28);
+    white-space: nowrap;
+  }
+
+  .tag-nll-bypass {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #704B06;
+    background: linear-gradient(135deg, #FBF0C4, #F2D479);
+    border: 1px solid rgba(196, 148, 42, 0.55);
+    border-radius: var(--r-pill);
+    padding: 2px 7px;
+    white-space: nowrap;
+  }
+
+  .tag-ll {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #8C3B0C;
+    background: rgba(234, 156, 62, 0.18);
+    border: 1px solid rgba(196, 108, 28, 0.42);
+    border-radius: var(--r-pill);
+    padding: 2px 7px;
+    white-space: nowrap;
   }
 
   .egg-pill {
@@ -404,6 +526,12 @@
     background: rgba(47, 157, 108, 0.14);
     color: #1E7A50;
     border: 1px solid rgba(47, 157, 108, 0.35);
+  }
+
+  .egg-pill.nll {
+    background: linear-gradient(135deg, rgba(6, 76, 120, 0.14), rgba(20, 168, 128, 0.2));
+    color: #085A4B;
+    border: 1px solid rgba(20, 168, 128, 0.52);
   }
 
   .info-chip {
@@ -736,7 +864,6 @@
     }
 
     .claim-btn {
-      height: 36px;
       min-height: 38px;
       padding: 0 16px;
       font-size: 13px;

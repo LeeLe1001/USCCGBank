@@ -6,7 +6,7 @@ import {
   requireDb,
   verifySaveAuth,
 } from '../_util.js';
-import { INV_RE, INV_STARTER_STANDARD, ensureInviteSchema } from './_schema.js';
+import { INV_RE, INV_STARTER_STANDARD, withInviteSchema } from './_schema.js';
 
 const IP_WINDOW_MS = 24 * 60 * 60 * 1000;
 const MAX_IP_INVITES_24H = 3;
@@ -39,11 +39,11 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, status: auth.status }, auth.httpStatus);
   }
 
-  await ensureInviteSchema(db);
-
-  const inv = await db.prepare(
-    'SELECT code, inviter_save_id, inviter_device_id FROM invites WHERE code = ?'
-  ).bind(code).first();
+  const inv = await withInviteSchema(db, () =>
+    db.prepare(
+      'SELECT code, inviter_save_id, inviter_device_id FROM invites WHERE code = ?'
+    ).bind(code).first()
+  );
   if (!inv) {
     return json({ ok: false, status: 'not_found' }, 400);
   }

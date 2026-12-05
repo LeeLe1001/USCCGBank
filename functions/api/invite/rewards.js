@@ -5,7 +5,7 @@ import {
   requireDb,
   verifySaveAuth,
 } from '../_util.js';
-import { INV_REWARD_LEGEND, ensureInviteSchema, getInviteStats } from './_schema.js';
+import { INV_REWARD_LEGEND, withInviteSchema, getInviteStats } from './_schema.js';
 
 export async function onRequestGet() {
   return json({ ok: false, error: 'Use POST /api/invite/rewards' }, 405, { Allow: 'POST' });
@@ -36,15 +36,15 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, status: auth.status }, auth.httpStatus);
   }
 
-  await ensureInviteSchema(db);
-
-  const readyRes = await db.prepare(
-    `SELECT invitee_save_id, ur_card_id
-     FROM invite_claims
-     WHERE inviter_save_id = ? AND status = 'activated'
-     ORDER BY activated_at ASC
-     LIMIT 25`
-  ).bind(saveId).all();
+  const readyRes = await withInviteSchema(db, () =>
+    db.prepare(
+      `SELECT invitee_save_id, ur_card_id
+       FROM invite_claims
+       WHERE inviter_save_id = ? AND status = 'activated'
+       ORDER BY activated_at ASC
+       LIMIT 25`
+    ).bind(saveId).all()
+  );
 
   const readyRows = readyRes?.results || [];
   let newlyPaid = 0;

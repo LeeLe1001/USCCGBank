@@ -1,3 +1,5 @@
+import { isMissingTableError } from './_util.js';
+
 // Shared authoritative milestone catalog & D1 schema helpers for USCCG Bank.
 // Codes are NEVER shipped to the client until qualifiedPlayers >= target!
 
@@ -81,6 +83,20 @@ export async function ensureMilestoneSchema(db) {
     `),
   ]);
   schemaReady = true;
+}
+
+/**
+ * Runs a D1 query function without hot-path DDL; lazily initializes tables ONLY if D1 reports missing table.
+ */
+export async function withMilestoneSchema(db, fn) {
+  try {
+    return await fn();
+  } catch (err) {
+    if (!isMissingTableError(err)) throw err;
+    schemaReady = false;
+    await ensureMilestoneSchema(db);
+    return await fn();
+  }
 }
 
 export function findMilestoneByCode(rawCode) {

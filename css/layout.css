@@ -115,6 +115,28 @@
     color: var(--gold-2);
   }
 
+  .chip-pts-link {
+    cursor: pointer;
+    border-color: rgba(232, 199, 122, 0.28);
+  }
+
+  .chip-pts-link:hover {
+    border-color: rgba(232, 199, 122, 0.62);
+    background: rgba(232, 199, 122, 0.11);
+    color: var(--tx);
+  }
+
+  .chip-pts-link.active {
+    background: linear-gradient(180deg, #F3E3BC, #D9B86E);
+    border-color: transparent;
+    color: #16140F;
+  }
+
+  .chip-pts-link.active b,
+  .chip-pts-link.active svg {
+    color: #16140F;
+  }
+
   #envChip svg {
     color: #9CB7E6;
   }
@@ -273,15 +295,15 @@
 
     .dock {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       align-items: end;
       position: fixed;
       left: 12px;
       right: 12px;
       bottom: max(10px, env(safe-area-inset-bottom, 0px));
       z-index: var(--z-dock);
-      height: calc(64px + env(safe-area-inset-bottom, 0px));
-      padding: 0 6px max(8px, env(safe-area-inset-bottom, 0px));
+      height: 64px;
+      padding: 0 6px 6px;
       border-radius: 22px;
       background: rgba(20, 22, 28, 0.86);
       border: 1px solid var(--line);
@@ -343,7 +365,7 @@
     .dock {
       left: 14px;
       right: 14px;
-      height: calc(58px + env(safe-area-inset-bottom, 0px));
+      height: 58px;
       border-radius: 20px;
     }
 

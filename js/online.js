@@ -152,6 +152,14 @@
   }
 
   let backendOnline = null;
+  let backendOfflineAt = 0;
+  const OFFLINE_RETRY_MS = 30_000;
+
+  function isBackendStaleOffline() {
+    if (backendOnline !== false) return false;
+    if (location.protocol === 'file:') return true;
+    return (_DateNow() - backendOfflineAt) < OFFLINE_RETRY_MS;
+  }
 
   // Capture raw timing functions at script boot for anti-speed-hack drift checks
   const _DateNow = Date.now.bind(Date);
@@ -196,10 +204,12 @@
         const pRatio = pDelta / sDelta;
         const dRatio = dDelta / sDelta;
         lastSpeedRatio = Math.max(pRatio, dRatio);
-        // Flag speed-up (> 1.55x) or active foreground slow-mo (< 0.55x without tab backgrounding)
+        // Flag speed-up (> 1.55x) or active foreground slow-mo (< 0.55x without tab backgrounding or OS sleep).
+        // When a laptop sleeps without firing visibilitychange, wall-clock dDelta advances while perf pDelta pauses.
+        const likelySleep = dDelta > pDelta + 5000;
         if (pDelta > sDelta * 1.55 + 2200 || dDelta > sDelta * 1.55 + 3000) {
           speedDriftFlag = true;
-        } else if (!tabHidSinceSync && pDelta >= 0 && pDelta < sDelta * 0.55 - 2200) {
+        } else if (!tabHidSinceSync && !likelySleep && pDelta >= 0 && pDelta < sDelta * 0.55 - 2200) {
           speedDriftFlag = true;
         } else if (pRatio >= 0.8 && pRatio <= 1.25 && dRatio >= 0.8 && dRatio <= 1.25) {
           speedDriftFlag = false;
@@ -241,7 +251,7 @@
         speedRatio: lastSpeedRatio,
       };
     }
-    if (backendOnline === false || location.protocol === 'file:') {
+    if (isBackendStaleOffline() || location.protocol === 'file:') {
       const n = _DateNow();
       return {
         online: false,
@@ -308,21 +318,25 @@
   async function apiFetch(path, opts) {
     if (location.protocol === 'file:') {
       backendOnline = false;
+      backendOfflineAt = _DateNow();
       return { offline: true, ok: false, status: 'offline' };
     }
     try {
+      const method = String(opts?.method || 'GET').toUpperCase();
+      const baseHeaders = method === 'GET' || method === 'HEAD' ? {} : { 'Content-Type': 'application/json' };
       const res = await fetch(path, {
         cache: 'no-store',
         credentials: 'same-origin',
         ...opts,
         headers: {
-          'Content-Type': 'application/json',
+          ...baseHeaders,
           ...(opts && opts.headers ? opts.headers : {}),
         },
       });
       const ct = res.headers.get('content-type') || '';
       if ((res.status === 404 || res.status === 405 || res.status === 501) && !ct.includes('application/json')) {
         backendOnline = false;
+        backendOfflineAt = _DateNow();
         return { offline: true, ok: false, status: 'offline' };
       }
       if (res.status === 429) {
@@ -330,12 +344,18 @@
         return { offline: false, ok: false, httpStatus: 429, status: 'rate_limited' };
       }
       if (!ct.includes('application/json')) {
+        // Transient 5xx proxy/HTML error: back off briefly instead of permanently disabling online sync
+        if (res.status >= 500) {
+          return { offline: true, ok: false, httpStatus: res.status, status: 'network_error' };
+        }
         backendOnline = false;
+        backendOfflineAt = _DateNow();
         return { offline: true, ok: false, status: 'offline' };
       }
       const data = await res.json();
       if (res.status === 503 && data && data.status === 'no_db') {
         backendOnline = false;
+        backendOfflineAt = _DateNow();
         return { offline: true, ok: false, status: 'no_db' };
       }
       backendOnline = true;
@@ -368,7 +388,7 @@
 
   async function ensureSessionUnlocked(saveId) {
     if (getSeqToken()) return { offline: false, ok: true };
-    if (backendOnline === false) return { offline: true, ok: false, status: 'offline' };
+    if (isBackendStaleOffline()) return { offline: true, ok: false, status: 'offline' };
     return verifySessionUnlocked(saveId);
   }
 
@@ -381,6 +401,7 @@
     const cleanCode = String(codeStr || '').trim().replace(/\s+/g, '');
     const codeHash = await sha256Hex(cleanCode);
     return withSessionLock(async () => {
+      const hadToken = Boolean(getSeqToken());
       const res = await apiFetch('/api/transfer/issue', {
         method: 'POST',
         body: JSON.stringify({
@@ -390,10 +411,13 @@
           codeHash,
         }),
       });
-      if (res.ok || res.offline) {
+      // Only wipe local seqToken if the server confirmed issuance OR this is a genuinely serverless local preview.
+      // Never wipe seqToken on transient network_error — otherwise the user's save is permanently bricked!
+      const pureOffline = Boolean(res.offline && res.status !== 'network_error' && !hadToken);
+      if (res.ok || pureOffline) {
         clearSeqToken();
       }
-      return res;
+      return { ...res, pureOffline };
     });
   }
 

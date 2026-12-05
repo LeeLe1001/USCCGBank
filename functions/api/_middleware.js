@@ -1,4 +1,4 @@
-import { json, getClientIp, checkRateLimit, MAX_JSON_BYTES } from './_util.js';
+import { json, getClientIp, checkRateLimit, logApiError, MAX_JSON_BYTES } from './_util.js';
 
 const ALLOWED_METHODS = new Set(['GET', 'POST']);
 
@@ -76,7 +76,8 @@ export async function onRequest(context) {
       statusText: res.statusText,
       headers,
     });
-  } catch (_) {
+  } catch (err) {
+    logApiError('middleware', err, { method: request.method, path: url.pathname });
     return json({ ok: false, error: 'Internal server error' }, 500);
   }
 }

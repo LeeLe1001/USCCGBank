@@ -44,7 +44,13 @@
       </div>`;
     const btn = host.querySelector('.lgx-start');
     const go = () => { cleanup(); onStart(); };
-    const key = (e) => { if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); go(); } };
+    const key = (e) => {
+      if (e.code !== 'Space' && e.key !== 'Enter') return;
+      const ae = document.activeElement;
+      if (ae && ae !== btn && ae.matches && ae.matches('button, a, input, select, textarea')) return;
+      e.preventDefault();
+      go();
+    };
     const cleanup = () => document.removeEventListener('keydown', key);
     btn.addEventListener('click', go);
     document.addEventListener('keydown', key);
@@ -135,7 +141,7 @@
         slot.innerHTML = '';
         slot.appendChild(b);
         let done = false;
-        b.addEventListener('pointerdown', (e) => {
+        const triggerBill = (e) => {
           e.preventDefault();
           if (done || ended) return;
           done = true;
@@ -153,7 +159,9 @@
           b.classList.add('hit');
           const id = setTimeout(() => b.remove(), 180); timers.add(id);
           refresh();
-        });
+        };
+        b.addEventListener('pointerdown', triggerBill);
+        b.addEventListener('click', (e) => { if (e.detail === 0) triggerBill(e); });
         const expire = setTimeout(() => {
           if (done) return;
           done = true;
@@ -274,6 +282,7 @@
         const id = setTimeout(() => { if (round >= ROUNDS) finish(); else setupRound(); }, 750); timers.add(id);
       }
       btn.addEventListener('pointerdown', (e) => { e.preventDefault(); hit(); });
+      btn.addEventListener('click', (e) => { if (e.detail === 0) { e.preventDefault(); hit(); } });
       keyFn = (e) => { if (e.code === 'Space') { e.preventDefault(); hit(); } };
       document.addEventListener('keydown', keyFn);
 
@@ -294,6 +303,7 @@
       function finish() {
         ended = true;
         cancelAnimationFrame(raf);
+        if (keyFn) { document.removeEventListener('keydown', keyFn); keyFn = null; }
         opts.onEnd({ game: 'swipe', score, perfect, miss, rounds: ROUNDS, clientMs: Math.round(now() - playT0), wallMs: Math.round(_dateNow() - playW0) });
       }
     }
@@ -341,18 +351,24 @@
       const grid = document.createElement('div');
       grid.className = 'lgx-match';
       grid.innerHTML = deck.map((d, i) => `
-        <button type="button" class="lgx-mcard" data-i="${i}" aria-label="card">
-          <span class="lgx-mface back"><img src="assets/usccg-bank-logo-white.png" alt=""></span>
-          <span class="lgx-mface front">${d.c.img ? `<img src="${esc(d.c.img)}" alt="${esc(d.c.name)}" loading="eager">` : `<b>${esc(d.c.name)}</b>`}</span>
+        <button type="button" class="lgx-mcard" data-i="${i}" aria-label="Card ${i + 1}">
+          <span class="lgx-mface back"><img src="assets/usccg-bank-logo-white.png" alt="" decoding="async"></span>
+          <span class="lgx-mface front" aria-hidden="true">${d.c.img ? `<img src="${esc(d.c.img)}" alt="${esc(d.c.name)}" loading="eager" decoding="async">` : `<b>${esc(d.c.name)}</b>`}</span>
         </button>`).join('');
       host.appendChild(grid);
       const els = [...grid.children];
+
+      const setCardUp = (el, up) => {
+        el.classList.toggle('up', up);
+        const front = el.querySelector('.lgx-mface.front');
+        if (front) front.setAttribute('aria-hidden', String(!up));
+      };
 
       let open = [], pairs = 0, moves = 0, t0 = 0, w0 = 0, busy = true;
       if (typeof opts.onStartPlay === 'function') opts.onStartPlay('match');
       els.forEach((el, i) => el.addEventListener('click', () => {
         if (busy || ended || el.classList.contains('up') || open.length >= 2) return;
-        el.classList.add('up');
+        setCardUp(el, true);
         open.push(i);
         if (open.length === 2) {
           moves++; set('moves', String(moves));
@@ -364,16 +380,16 @@
             if (pairs === 8) { const id = setTimeout(finish, 450); timers.add(id); }
           } else {
             busy = true;
-            const id = setTimeout(() => { els[a].classList.remove('up'); els[b].classList.remove('up'); open = []; busy = false; }, 720);
+            const id = setTimeout(() => { setCardUp(els[a], false); setCardUp(els[b], false); open = []; busy = false; }, 720);
             timers.add(id);
           }
         }
       }));
 
       // Brief peek so the round starts fair, then go
-      els.forEach((el) => el.classList.add('up'));
+      els.forEach((el) => setCardUp(el, true));
       const peek = setTimeout(() => {
-        els.forEach((el) => el.classList.remove('up'));
+        els.forEach((el) => setCardUp(el, false));
         busy = false;
         t0 = now(); w0 = _dateNow();
         const loop = () => {
@@ -442,6 +458,8 @@
     // AmEx Rules & Cards
     { zh: ['AmEx 信用卡（不含签账卡）最多同时持有几张？', ['5 张', '3 张', '4 张', '10 张']],
       en: ['Max AmEx credit cards (charge cards excluded)?', ['5', '3', '4', '10']] },
+    { zh: ['近期 AmEx 签账卡槽收紧后，社区常按哪套卡槽组合规划持卡？', ['5 信用卡 + 5 签账卡（各自独立计槽）', '总共只能持有 2 张 AmEx 卡', '信用卡不限张数', '签账卡计入 2/90 限制']],
+      en: ['Under tightened AmEx slot limits, how are credit & charge card caps commonly tracked?', ['5 credit cards + 5 charge cards (separate pools)', 'Max 2 AmEx cards total', 'Unlimited credit cards', 'Charge cards count toward 2/90']] },
     { zh: ['AmEx 2/90：90 天内最多批几张信用卡？', ['2 张', '1 张', '3 张', '5 张']],
       en: ['AmEx 2/90: max credit card approvals in 90 days?', ['2', '1', '3', '5']] },
     { zh: ['AmEx 老客户再申请新的 AmEx 个人或商业卡时，通常会产生？', ['Soft Pull（0 Hard Pull，不扣硬查询）', '三家信用局各拉 1 次 HP', '固定产生 2 次 HP', '必须寄送纸质信件']],
@@ -674,6 +692,7 @@
       function finish() {
         ended = true;
         cancelAnimationFrame(raf);
+        if (keyFn) { document.removeEventListener('keydown', keyFn); keyFn = null; }
         opts.onEnd({ game: 'quiz', correct, total: N, clientMs: Math.round(now() - playT0), wallMs: Math.round(_dateNow() - playW0) });
       }
     }

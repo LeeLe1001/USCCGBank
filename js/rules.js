@@ -1,9 +1,9 @@
 /**
  * USCCG Bank — Real Multi-Bank Rules Engine & Random Application Date Generator
- * Calculates Chase 5/24, Chase 2/30, BoA 2/3/4, Citi 1/8 & 2/65,
- * AmEx 2/90 & 5-Credit-Card Slot (Charge exempt) & 1/Lifetime,
+ * Calculates Chase 5/24 (with Black Star & 4/24 MDD), Chase 2/30, BoA 2/3/4,
+ * Citi 1/8 & 2/65, AmEx 2/90 & 5+5 Slots (5 Credit + 5 Charge) & 1/Lifetime,
  * Capital One 1/6, Barclays 6/24, and US Bank 0/12 strictly from
- * each card's randomly generated application date.
+ * each card's application date.
  */
 (function () {
   'use strict';
@@ -106,6 +106,176 @@
     return false;
   }
 
+  // Chase co-branded cards (Amazon, UA, Hyatt, IHG, Marriott, Southwest, Aeroplan, Avios, Disney, etc.)
+  // Core Chase families (Sapphire, Freedom, Ink, Slate, J.P. Morgan) are NOT co-branded.
+  const CHASE_CORE_RE = /^(chase-(sapphire|freedom|ink|slate)|jp-morgan-)/;
+  function isChaseCobrand(card) {
+    if (!card || card.issuer !== 'Chase') return false;
+    return !CHASE_CORE_RE.test(String(card.id || ''));
+  }
+
+  // True MDD (Modified Double Dip — "4冲6"):
+  // At exactly 5/24, if a Chase 5/24-counting card was just approved within ±5 days
+  // (or in the same Pre-Q batch) before hitting credit bureaus, a 2nd Chase app can bypass 5/24.
+  function canChaseMDD(appDateISO, accounts, opts) {
+    const ref = appDateISO || '2025-06-01';
+    const allAccts = accounts || [];
+    const accts524 = allAccts.filter((a) => countsFor524(a) && isWithinMonths(a.openDate, ref, 24));
+    if (accts524.length !== 5) return false;
+    const batchUids = opts && Array.isArray(opts.batchApprovedUids) && opts.batchApprovedUids.length
+      ? new Set(opts.batchApprovedUids)
+      : null;
+    return accts524.some((a) => {
+      if (a.issuer !== 'Chase') return false;
+      if (batchUids && a.uid && batchUids.has(a.uid)) return true;
+      return Math.abs(diffDays(ref, a.openDate)) <= 5;
+    });
+  }
+
+  // Exact integer calendar months (jumping to day 01 via addMonthsExact) needed to drop under Chase 5/24
+  function monthsToClearChase524(refDateISO, accounts) {
+    const ref = refDateISO || '2025-01-01';
+    const allAccts = accounts || [];
+    const cur524 = allAccts.filter((a) => countsFor524(a) && isWithinMonths(a.openDate, ref, 24));
+    if (cur524.length < 5) return null;
+    for (let m = 1; m <= 25; m++) {
+      const targetDate = addMonthsExact(ref, m, 1);
+      const rem = allAccts.filter((a) => countsFor524(a) && isWithinMonths(a.openDate, targetDate, 24));
+      if (rem.length < 5) {
+        return { months: m, targetDate, targetYm: targetDate.slice(0, 7), afterCount: rem.length };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Authentic AmEx Family Language ladders (Personal MR Charge, Delta Personal,
+   * Blue Cash, EveryDay). Having held a higher tier blocks welcome bonus on lower
+   * tiers (and Personal Platinum flavors share family language with each other).
+   * Hilton cards intentionally have NO family language (only exact 1/Lifetime).
+   */
+  const AMEX_FAMILY_LADDERS = [
+    {
+      id: 'mr_personal',
+      zh: 'MR 个人签账系列（Green → Gold → Platinum）',
+      en: 'Personal MR Charge family (Green → Gold → Platinum)',
+      tiers: [
+        ['amex-green'],
+        ['amex-premier-rewards-gold', 'amex-gold', 'amex-gold-for-ameriprise'],
+        ['amex-platinum', 'amex-platinum-for-schwab', 'amex-platinum-for-morgan-stanley', 'amex-platinum-for-goldman-sachs', 'amex-platinum-for-ameriprise', 'amex-platinum-for-mercedes-benz'],
+      ],
+      sameTierBlockAt: 2,
+    },
+    {
+      id: 'delta_personal',
+      zh: 'Delta 个人航司系列（Blue → Gold → Platinum → Reserve）',
+      en: 'Delta Personal family (Blue → Gold → Platinum → Reserve)',
+      tiers: [
+        ['amex-blue-delta-skymiles'],
+        ['amex-gold-delta-skymiles'],
+        ['amex-platinum-delta-skymiles'],
+        ['amex-delta-reserve'],
+      ],
+    },
+    {
+      id: 'blue_cash',
+      zh: 'Blue Cash 返现系列（BCE → BCP）',
+      en: 'Blue Cash family (BCE → BCP)',
+      tiers: [
+        ['blue-cash-everyday'],
+        ['blue-cash-preferred', 'amex-blue-cash-preferred-for-morgan-stanley'],
+      ],
+    },
+    {
+      id: 'everyday',
+      zh: 'EveryDay 系列（ED → EDP）',
+      en: 'EveryDay family (ED → EDP)',
+      tiers: [
+        ['amex-everyday'],
+        ['amex-everyday-preferred'],
+      ],
+    },
+  ];
+
+  function resolveCardDisplayName(cardId, accounts) {
+    const acct = (accounts || []).find((a) => a.cardId === cardId && a.name);
+    if (acct) return acct.name;
+    const cat = Array.isArray(window.USCCG_CARDS) ? window.USCCG_CARDS.find((c) => c.id === cardId) : null;
+    return cat ? cat.name : cardId;
+  }
+
+  function checkAmexFamilyBlock(card, accounts, everOwned) {
+    if (!card || card.issuer !== 'AmEx') return null;
+    const ownedIds = new Set((accounts || []).map((a) => a.cardId));
+    if (Array.isArray(everOwned)) {
+      for (const id of everOwned) ownedIds.add(id);
+    }
+    if (!ownedIds.size) return null;
+
+    for (const ladder of AMEX_FAMILY_LADDERS) {
+      let tierIdx = -1;
+      for (let t = 0; t < ladder.tiers.length; t++) {
+        if (ladder.tiers[t].includes(card.id)) {
+          tierIdx = t;
+          break;
+        }
+      }
+      if (tierIdx < 0) continue;
+      for (let t = ladder.tiers.length - 1; t >= tierIdx; t--) {
+        if (t === tierIdx && (ladder.sameTierBlockAt == null || tierIdx < ladder.sameTierBlockAt)) continue;
+        for (const id of ladder.tiers[t]) {
+          if (id === card.id) continue;
+          if (ownedIds.has(id)) {
+            return {
+              familyId: ladder.id,
+              familyZh: ladder.zh,
+              familyEn: ladder.en,
+              blockerId: id,
+              blockerName: resolveCardDisplayName(id, accounts),
+              sameTier: t === tierIdx,
+            };
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function computeAmexPujRisk(appDateISO, accounts, opts = {}) {
+    const ref = appDateISO || '2025-06-01';
+    const allAccts = accounts || [];
+    const recentClosedAmex = allAccts.filter((a) => a.issuer === 'AmEx' && a.closedDate && isWithinMonths(a.closedDate, ref, 12)).length;
+    const recentOpenedAmex12m = allAccts.filter((a) => a.issuer === 'AmEx' && isWithinMonths(a.openDate, ref, 12)).length;
+    const amexGreed = Number(opts?.amexGreed || 0);
+    const amexFrozen = Boolean(opts?.amexFrozen);
+
+    let prob = 0;
+    const reasonsZh = [];
+    const reasonsEn = [];
+    if (recentClosedAmex > 0) {
+      prob += recentClosedAmex * 0.28;
+      reasonsZh.push(`近 12 月有关卡记录（${recentClosedAmex} 张 AmEx）`);
+      reasonsEn.push(`${recentClosedAmex} AmEx closure(s) in last 12m`);
+    }
+    if (recentOpenedAmex12m >= 3) {
+      prob += 0.18 + (recentOpenedAmex12m - 3) * 0.10;
+      reasonsZh.push(`近 12 月开卡密集（${recentOpenedAmex12m} 张 AmEx）`);
+      reasonsEn.push(`high AmEx velocity (${recentOpenedAmex12m} in 12m)`);
+    }
+    if (amexGreed >= 2) {
+      prob += 0.15;
+      reasonsZh.push(`多次向 AmEx 化缘 Retention`);
+      reasonsEn.push(`frequent AmEx retention requests`);
+    }
+    if (amexFrozen) {
+      prob += 0.18;
+      reasonsZh.push(`AmEx 账户巡检关注中`);
+      reasonsEn.push(`active AmEx account review`);
+    }
+    prob = Math.min(0.65, Number(prob.toFixed(2)));
+    return { prob, recentClosedAmex, recentOpenedAmex12m, reasonsZh, reasonsEn };
+  }
+
   // Product Category Tabs (Clean Flagship Bank Navigation)
   const CATEGORIES = [
     { id: 'all',          name: '全部卡片', en: 'All Cards',     theme: '',                   filter: () => true },
@@ -166,9 +336,10 @@
     const citi8 = allInq.filter((q) => q.issuer === 'Citi' && isWithinDays(q.date, ref, 8));
     const citi65 = allInq.filter((q) => q.issuer === 'Citi' && isWithinDays(q.date, ref, 65));
 
-    // 5. AmEx 2/90 & 5-Credit-Card Slot (Charge cards exempt!)
+    // 5. AmEx 2/90 & 5+5 Slots (5 Credit + 5 Charge, personal & business combined)
     const amexCredit90 = allAccts.filter((a) => a.issuer === 'AmEx' && !a.isCharge && isWithinDays(a.openDate, ref, 90)).length;
     const amexOpenCredit = openAccts.filter((a) => a.issuer === 'AmEx' && !a.isCharge).length;
+    const amexOpenCharge = openAccts.filter((a) => a.issuer === 'AmEx' && a.isCharge).length;
 
     // 6. Capital One 1/6
     const c1_6m = allAccts.filter((a) => a.issuer === 'Capital One' && isWithinMonths(a.openDate, ref, 6));
@@ -180,7 +351,7 @@
     const accts12 = allAccts.filter((a) => a.segment === 'personal' && isWithinMonths(a.openDate, ref, 12)).length;
 
     // 9. Wells Fargo 1/6 (6 months between WF personal cards)
-    const wf_6m = allAccts.filter((a) => a.issuer === 'Wells Fargo' && isWithinMonths(a.openDate, ref, 6));
+    const wf_6m = allAccts.filter((a) => a.issuer === 'Wells Fargo' && a.segment === 'personal' && isWithinMonths(a.openDate, ref, 6));
 
     return {
       refDate: ref,
@@ -223,10 +394,14 @@
       amex: {
         d90: amexCredit90,
         slots: amexOpenCredit,
+        chargeSlots: amexOpenCharge,
         blocked90: amexCredit90 >= 2,
         blockedSlot: amexOpenCredit >= 5,
-        status: (amexCredit90 >= 2 || amexOpenCredit >= 5) ? 'danger' : (amexCredit90 === 1 || amexOpenCredit === 4) ? 'warn' : 'ok',
-        desc: `90 天信用卡 ${amexCredit90}/2 · 持卡卡槽 ${amexOpenCredit}/5（Charge 签账卡不占槽）`,
+        blockedCharge: amexOpenCharge >= 5,
+        status: (amexCredit90 >= 2 || amexOpenCredit >= 5 || amexOpenCharge >= 5)
+          ? 'danger'
+          : (amexCredit90 === 1 || amexOpenCredit === 4 || amexOpenCharge === 4) ? 'warn' : 'ok',
+        desc: `90 天信用卡 ${amexCredit90}/2 · 信用卡槽 ${amexOpenCredit}/5 · 签账卡槽 ${amexOpenCharge}/5（个+商合并）`,
       },
       c1: {
         m6: c1_6m.length,
@@ -270,28 +445,38 @@
    * Evaluates eligibility of `card` when applying on its random `appDateISO`.
    * Hard bank rules ALWAYS evaluate first (including for discontinued cards!).
    */
-  function checkCardEligibility(card, appDateISO, accounts, inquiries) {
+  function checkCardEligibility(card, appDateISO, accounts, inquiries, opts = {}) {
     const en = isEn();
     const r = evaluateAllRules(appDateISO, accounts, inquiries);
     const heldEver = (accounts || []).some((a) => a.cardId === card.id);
     const heldOpen = (accounts || []).some((a) => a.cardId === card.id && !a.closedDate);
 
-    // 1. Chase 5/24 & 2/30
+    // 1. Chase 5/24 (with Black Star Targeted Offer & True 4/24 MDD) & Chase 2/30
+    let chaseBypass = null;
     if (card.issuer === 'Chase') {
       if (r.chase524.blocked) {
-        const latest = r.chase524.cards[r.chase524.cards.length - 1];
-        return {
-          status: 'danger',
-          hardBlock: true,
-          ruleCode: 'CHASE_524',
-          title: en
-            ? `Chase 5/24 Rule Triggered (${r.chase524.count}/5)`
-            : `触发 Chase 5/24 规则（当前 ${r.chase524.count}/5）`,
-          detail: en
-            ? `As of ${appDateISO}, you opened ${r.chase524.count} personal cards in the last 24 months (most recent on ${latest ? latest.openDate : appDateISO}).`
-            : `截至申请日 ${appDateISO}，过去 24 个月内已有 ${r.chase524.count} 张计入 5/24 的个人卡（最近一张开卡于 ${latest ? latest.openDate : appDateISO}）。`,
-          reconRate: 0.10,
-        };
+        if (opts && opts.blackStar) {
+          chaseBypass = 'blackStar';
+        } else if (!r.chase230.blocked && canChaseMDD(appDateISO, accounts, opts)) {
+          chaseBypass = 'mdd';
+        } else {
+          const latest = r.chase524.cards[r.chase524.cards.length - 1];
+          const cobrand = isChaseCobrand(card);
+          return {
+            status: 'danger',
+            hardBlock: true,
+            ruleCode: 'CHASE_524',
+            cobrand,
+            title: en
+              ? `Chase 5/24 Rule Triggered (${r.chase524.count}/5)`
+              : `触发 Chase 5/24 规则（当前 ${r.chase524.count}/5）`,
+            detail: en
+              ? `As of ${appDateISO}, you opened ${r.chase524.count} personal cards in the last 24 months (most recent on ${latest ? latest.openDate : appDateISO}).${cobrand ? ' Co-branded Chase cards have higher Recon & IT-glitch bypass odds.' : ''}`
+              : `截至申请日 ${appDateISO}，过去 24 个月内已有 ${r.chase524.count} 张计入 5/24 的个人卡（最近一张开卡于 ${latest ? latest.openDate : appDateISO}）。${cobrand ? '联名卡 Recon 翻盘与渣 IT 放行率略高。' : ''}`,
+            reconRate: cobrand ? 0.35 : 0.22,
+            glitchRate: cobrand ? 0.06 : 0.03,
+          };
+        }
       }
       if (r.chase230.blocked) {
         return {
@@ -305,6 +490,37 @@
             ? `As of ${appDateISO}, you already submitted ${r.chase230.count} Chase applications within 30 days.`
             : `截至 ${appDateISO}，近 30 天内已有 ${r.chase230.count} 次 Chase 申请记录，超额将直接拒批。`,
           reconRate: 0.18,
+          glitchRate: 0.005,
+        };
+      }
+      if (chaseBypass === 'blackStar') {
+        return {
+          status: 'ok',
+          hardBlock: false,
+          blackStarBypass: true,
+          ruleCode: 'CHASE_BLACK_STAR',
+          title: en
+            ? `★ Black Star Pre-Approved · Bypasses 5/24 (${r.chase524.count}/5)`
+            : `★ 黑星定向预批 · 豁免 Chase 5/24（当前 ${r.chase524.count}/5）`,
+          detail: en
+            ? `Targeted Black Star offer ignores Chase 5/24 for this application (2/30 still applies).`
+            : `本张卡刷出黑星定向预批 Offer，可直接无视 5/24 申请（仍受 2/30 限制）。`,
+          reconRate: 0.55,
+        };
+      }
+      if (chaseBypass === 'mdd') {
+        return {
+          status: 'ok',
+          hardBlock: false,
+          mddBypass: true,
+          ruleCode: 'CHASE_MDD',
+          title: en
+            ? `🧙 MDD Window Active · 4→6 Bypasses 5/24`
+            : `🧙 真·MDD 窗口激活 · 4 冲 6 绕过 5/24`,
+          detail: en
+            ? `You just hit 5/24 on a Chase card in this window — apply for your 2nd Chase card before it reports!`
+            : `你刚刚在同批/近期通过 Chase 卡升至 5/24，在新卡上报信用局前连申第 2 张可卡 bug 破 5/24！`,
+          reconRate: 0.52,
         };
       }
     }
@@ -347,8 +563,11 @@
       };
     }
 
-    // 4. AmEx 2/90, 5 Credit Card Slots, & 1/Lifetime Pop-Up Jail
+    // 4. AmEx 2/90, 5+5 Slots (5 Credit + 5 Charge), 1/Lifetime, Family Language, PUJ & NLL Bypass
     if (card.issuer === 'AmEx') {
+      const hasNll = Boolean(opts && opts.isNll);
+      const nllHardNoteZh = hasNll ? '（即使持有 NLL 链接，2/90 与 5+5 卡槽仍属于系统硬限制）' : '';
+      const nllHardNoteEn = hasNll ? ' (Note: Even NLL offers cannot bypass AmEx 2/90 or 5+5 slot limits.)' : '';
       if (!card.isCharge && r.amex.blocked90) {
         return {
           status: 'danger',
@@ -358,9 +577,10 @@
             ? `AmEx 2/90 Rule Triggered (${r.amex.d90} credit cards in 90d)`
             : `触发 AmEx 2/90 规则（90 天内已批 ${r.amex.d90} 张信用卡）`,
           detail: en
-            ? `AmEx allows max 2 credit cards per 90 days (Charge cards exempt).`
-            : `AmEx 限制 90 天内最多获批 2 张信用卡（Charge 签账卡不受限制）。`,
+            ? `AmEx allows max 2 credit cards per 90 days (Charge cards exempt from 2/90).${nllHardNoteEn}`
+            : `AmEx 限制 90 天内最多获批 2 张信用卡（Charge 签账卡不受 2/90 限制）。${nllHardNoteZh}`,
           reconRate: 0.12,
+          glitchRate: 0.005,
         };
       }
       if (!card.isCharge && r.amex.blockedSlot) {
@@ -370,24 +590,142 @@
           ruleCode: 'AMEX_5SLOT',
           title: en
             ? `AmEx 5-Credit-Card Slot Limit (${r.amex.slots}/5)`
-            : `触发 AmEx 5 卡槽上限（当前持有 ${r.amex.slots}/5 张）`,
+            : `触发 AmEx 5 信用卡槽上限（当前持有 ${r.amex.slots}/5 张）`,
           detail: en
-            ? `You already hold 5 open AmEx credit cards. Close an existing card in Market or try Recon.`
-            : `你已持有 5 张未关的 AmEx 信用卡，需前往市场先关卡腾出卡槽，或通过 Recon 申请关旧换新。`,
+            ? `You already hold 5 open AmEx credit cards (personal + business combined, 5+5 rule). Close an existing credit card in Market or try Recon.${nllHardNoteEn}`
+            : `你已持有 5 张未关的 AmEx 信用卡（个+商合并，5+5 规则），需去市场关卡腾位，或通过 Recon 关旧换新。${nllHardNoteZh}`,
           reconRate: 0.35,
+          glitchRate: 0.005,
         };
       }
-      if (heldEver) {
+      if (card.isCharge && r.amex.blockedCharge) {
+        return {
+          status: 'danger',
+          hardBlock: true,
+          ruleCode: 'AMEX_5CHARGE',
+          title: en
+            ? `AmEx 5-Charge-Card Slot Limit (${r.amex.chargeSlots}/5)`
+            : `触发 AmEx 5 签账卡槽上限（当前持有 ${r.amex.chargeSlots}/5 张）`,
+          detail: en
+            ? `You already hold 5 open AmEx charge cards (personal + business combined, 5+5 rule). Close a charge card in Market or try Recon.${nllHardNoteEn}`
+            : `你已持有 5 张未关的 AmEx 签账卡（个人+商业合并，5+5 规则），需去市场关一张签账卡腾位，或通过 Recon 关旧换新。${nllHardNoteZh}`,
+          reconRate: 0.35,
+          glitchRate: 0.005,
+        };
+      }
+
+      const heldEverAmex = heldEver || (Array.isArray(opts && opts.everOwned) && opts.everOwned.includes(card.id));
+      const familyBlock = heldEverAmex ? null : checkAmexFamilyBlock(card, accounts, opts && opts.everOwned);
+      const pujInfo = (!heldEverAmex && !familyBlock) ? computeAmexPujRisk(appDateISO, accounts, opts) : null;
+
+      if (hasNll) {
+        const bypassedRule = heldEverAmex
+          ? 'AMEX_LL'
+          : familyBlock
+            ? 'AMEX_FAMILY_LL'
+            : (pujInfo && pujInfo.prob > 0 ? 'AMEX_PUJ' : null);
+        if (bypassedRule) {
+          return {
+            status: 'ok',
+            hardBlock: false,
+            popupRisk: false,
+            nllActive: true,
+            nllBypassed: true,
+            bypassedRule,
+            bypassedBlocker: familyBlock ? familyBlock.blockerName : null,
+            ruleCode: 'AMEX_NLL_BYPASS',
+            title: en
+              ? (bypassedRule === 'AMEX_LL'
+                ? '🏄 NLL Active · Bypasses AmEx 1/Lifetime'
+                : bypassedRule === 'AMEX_FAMILY_LL'
+                  ? '🏄 NLL Active · Bypasses AmEx Family Language'
+                  : '🏄 NLL Active · Immune to AmEx Pop-Up Jail')
+              : (bypassedRule === 'AMEX_LL'
+                ? '🏄 NLL 破限生效 · 无视 AmEx 终身一次（1/Lifetime）'
+                : bypassedRule === 'AMEX_FAMILY_LL'
+                  ? '🏄 NLL 破限生效 · 无视 AmEx 同系列限制'
+                  : '🏄 NLL 破限生效 · 免疫 AmEx 弹窗监狱'),
+            detail: en
+              ? (bypassedRule === 'AMEX_FAMILY_LL'
+                ? `No Lifetime Language offer bypasses your prior ${familyBlock.blockerName} family restriction — full SR+ welcome bonus unlocked!`
+                : 'No Lifetime Language offer bypasses Lifetime / Pop-Up restrictions — full SR+ welcome bonus unlocked!')
+              : (bypassedRule === 'AMEX_FAMILY_LL'
+                ? `无终身限制（NLL）定向链接已自动绕过已持 ${familyBlock.blockerName} 引发的同系列限制，直接锁定 SR+ 真实开卡奖！`
+                : '无终身限制（NLL）定向链接已自动绕过终身一次与弹窗监狱，直接锁定 SR+ 真实开卡奖！'),
+            reconRate: 0.56,
+          };
+        }
+        return {
+          status: 'ok',
+          hardBlock: false,
+          popupRisk: false,
+          nllActive: true,
+          nllBypassed: false,
+          ruleCode: 'AMEX_NLL_PASS',
+          title: en
+            ? '🏄 AmEx NLL Targeted Offer · Pop-Up Immune'
+            : '🏄 AmEx NLL 定向链接 · 免疫弹窗并提升开卡奖档位',
+          detail: en
+            ? `No Lifetime Language offer guarantees welcome bonus eligibility (0% Pop-Up Jail, boosted bonus odds).${card.isCharge ? ` Charge ${r.amex.chargeSlots}/5.` : ` Credit ${r.amex.slots}/5.`}`
+            : `NLL 无终身限制链接：0% 弹窗风险并提升开卡奖档位（仍受 2/90 与 5+5 卡槽校验）。`,
+          reconRate: 0.56,
+        };
+      }
+
+      if (heldEverAmex) {
         return {
           status: 'warn',
           hardBlock: false,
           ruleCode: 'AMEX_LL',
           popupRisk: true,
-          title: en ? 'AmEx Once-Per-Lifetime Pop-Up Risk' : 'AmEx 1/Lifetime 提示：高概率触发弹窗无开卡奖励',
+          pujProb: 0.94,
+          popupReason: 'll',
+          title: en ? 'AmEx 1/Lifetime (LL) · Pop-Up Jail' : '触发 AmEx 1/Lifetime（终身一次限制）· 将弹窗无开卡奖',
           detail: en
-            ? 'Prior card ownership detected — high probability of Pop-Up Jail ($0 welcome bonus).'
-            : '银行记忆显示你曾持有该卡，获批后极可能触发 Pop-Up Jail（$0 开卡奖励）。',
+            ? 'Prior ownership of this exact AmEx card detected — standard links trigger Pop-Up Jail ($0 SUB) unless you hit an NLL offer.'
+            : '银行记忆显示你曾持有该卡，常规含 LL 条款链接极高概率触发弹窗（$0 开卡奖），需刷出 NLL 链接破限。',
           reconRate: 0.45,
+        };
+      }
+      if (familyBlock) {
+        return {
+          status: 'warn',
+          hardBlock: false,
+          ruleCode: 'AMEX_FAMILY_LL',
+          popupRisk: true,
+          pujProb: 0.94,
+          popupReason: 'family',
+          blockerId: familyBlock.blockerId,
+          blockerName: familyBlock.blockerName,
+          familyId: familyBlock.familyId,
+          familyName: en ? familyBlock.familyEn : familyBlock.familyZh,
+          title: en
+            ? `AmEx Family Language · Blocked by ${familyBlock.blockerName}`
+            : `触发 AmEx 同系列限制（曾持 ${familyBlock.blockerName}）`,
+          detail: en
+            ? `AmEx Family Language (${familyBlock.familyEn}) blocks welcome bonuses when applying downward or across Platinum variants — only an NLL offer bypasses it.`
+            : `AmEx 同系列条款（${familyBlock.familyZh}）：已持更高阶/同级白金卡后常规申请本卡将触发弹窗（$0 开卡奖），仅 NLL 链接可破限。`,
+          reconRate: 0.45,
+        };
+      }
+      if (pujInfo && pujInfo.prob > 0) {
+        const pct = Math.round(pujInfo.prob * 100);
+        const why = (en ? pujInfo.reasonsEn : pujInfo.reasonsZh).join(en ? '; ' : '、');
+        return {
+          status: 'warn',
+          hardBlock: false,
+          ruleCode: 'AMEX_PUJ',
+          popupRisk: true,
+          pujProb: pujInfo.prob,
+          popupReason: 'velocity',
+          pujWhy: why,
+          title: en
+            ? `AmEx Pop-Up Jail Risk (~${pct}%)`
+            : `AmEx 弹窗监狱风险预警（约 ${pct}%）`,
+          detail: en
+            ? `Elevated Pop-Up Jail risk (${why}). An NLL offer grants full immunity.`
+            : `因${why}，常规申请存在约 ${pct}% 弹窗无开卡奖风险（刷到 NLL 链接可完全免疫）。`,
+          reconRate: 0.48,
         };
       }
     }
@@ -408,7 +746,7 @@
       };
     }
 
-    // 6. Barclays 6/24
+    // 6. Barclays 6/24 (YMMV: elevated Recon & IT-glitch bypass odds)
     if (card.issuer === 'Barclays' && r.barclays.blocked) {
       return {
         status: 'danger',
@@ -418,9 +756,10 @@
           ? `Barclays 6/24 Rule Triggered (${r.barclays.count} cards in 24m)`
           : `触发 Barclays 6/24 规则（24 个月内 ${r.barclays.count} 张新卡）`,
         detail: en
-          ? `Barclays strictly denies applicants with 6+ personal accounts opened in the last 24 months.`
-          : `Barclays 对过去 24 个月新开 6 张及以上个人卡的申请人极其严格，大概率秒拒。`,
-        reconRate: 0.22,
+          ? `Barclays flags 6+ personal accounts in 24 months, though 6/24 is famously YMMV — higher Recon & IT-glitch odds apply.`
+          : `Barclays 对 24 个月内 ≥6 张个人卡敏感，但现实执行偏玄学（YMMV），Recon 翻盘与渣 IT 放行率较高。`,
+        reconRate: 0.38,
+        glitchRate: 0.10,
       };
     }
 
@@ -495,8 +834,8 @@
       ruleCode: 'PASS',
       title: en ? `Eligible for ${card.issuer}` : `实时规则校验通过 · 符合 ${card.issuer} 申卡要求`,
       detail: en
-        ? `Chase 5/24: ${r.chase524.count}/5${card.segment === 'business' && card.issuer !== 'Capital One' ? ' · Business exempt from 5/24' : ''}${card.isCharge ? ' · AmEx Charge exempt from 5-slot' : ''}`
-        : `当前 Chase 5/24 为 ${r.chase524.count}/5${card.segment === 'business' && card.issuer !== 'Capital One' ? ' · 商业卡不占 5/24' : ''}${card.isCharge ? ' · AmEx 签账卡不占卡槽' : ''}`,
+        ? `Chase 5/24: ${r.chase524.count}/5${card.segment === 'business' && card.issuer !== 'Capital One' ? ' · Business exempt from 5/24' : ''}${card.issuer === 'AmEx' && card.isCharge ? ` · AmEx Charge ${r.amex.chargeSlots}/5 (2/90 exempt)` : ''}${card.issuer === 'Chase' && opts && opts.blackStar ? ' · ★ Black Star Offer' : ''}`
+        : `当前 Chase 5/24 为 ${r.chase524.count}/5${card.segment === 'business' && card.issuer !== 'Capital One' ? ' · 商业卡不占 5/24' : ''}${card.issuer === 'AmEx' && card.isCharge ? ` · AmEx 签账卡槽 ${r.amex.chargeSlots}/5（不占 2/90）` : ''}${card.issuer === 'Chase' && opts && opts.blackStar ? ' · ★ 黑星定向预批' : ''}`,
       reconRate: 0.52,
     };
   }
@@ -655,23 +994,33 @@
       addEvent(usbZeroDate, 'US Bank', 'US Bank 0/12', usbZeroAcct.name, usbZeroAcct.openDate, 'US Bank 回归 0/12 完美状态', 'US Bank returns to 0/12', false, '0/12');
     }
 
+    const chaseBlocked = r.chase524.blocked || r.chase230.blocked;
+    const chaseClearDates = [
+      r.chase524.blocked ? c524ClearDate : null,
+      r.chase230.blocked ? c230ClearDate : null,
+    ].filter(Boolean).sort();
+    const chaseClearDate = chaseClearDates.length ? chaseClearDates[chaseClearDates.length - 1] : null;
+    const chaseStatus = chaseBlocked ? 'danger' : (r.chase524.status === 'warn' || r.chase230.status === 'warn' ? 'warn' : 'ok');
+
     const issuers = [
       {
-        id: 'chase524', issuer: 'Chase', ruleName: '5/24',
-        status: r.chase524.status, blocked: r.chase524.blocked,
-        metric: `${c524Count}/5`,
-        meters: [{ k: '24m', used: c524Count, cap: 5 }],
-        clearDate: c524ClearDate,
-        clearMonth: c524ClearDate ? c524ClearDate.slice(0, 7) : null,
-        nextDate: c524NextDate,
-        nextMonth: c524NextDate ? c524NextDate.slice(0, 7) : null,
-        nextCard: (c524ClearAcct || c524NextAcct)?.name || null,
-        monthsAway: c524ClearDate ? monthsBetween(ref, c524ClearDate) : (c524NextDate ? monthsBetween(ref, c524NextDate) : 0),
+        id: 'chase524', issuer: 'Chase', ruleName: '5/24 & 2/30',
+        status: chaseStatus, blocked: chaseBlocked,
+        metric: `${c524Count}/5 · ${r.chase230.count}/2`,
+        meters: [{ k: '24m', used: c524Count, cap: 5 }, { k: '30d', used: r.chase230.count, cap: 2 }],
+        clearDate: chaseClearDate,
+        clearMonth: chaseClearDate ? chaseClearDate.slice(0, 7) : null,
+        nextDate: c524NextDate || c230ClearDate,
+        nextMonth: (c524NextDate || c230ClearDate) ? (c524NextDate || c230ClearDate).slice(0, 7) : null,
+        nextCard: (c524ClearAcct || c230ClearItem || c524NextAcct)?.name || null,
+        monthsAway: chaseClearDate ? monthsBetween(ref, chaseClearDate) : (c524NextDate ? monthsBetween(ref, c524NextDate) : 0),
         note: r.chase524.blocked
           ? (en ? `Drops to 4/24 in ${c524ClearDate.slice(0, 7)} (${c524ClearAcct.name})` : `将于 ${c524ClearDate.slice(0, 7)} 出 5/24（${c524ClearAcct.name} 满 24 月）`)
-          : c524NextDate
-            ? (en ? `Open (${5 - c524Count} slots left) · oldest drops ${c524NextDate.slice(0, 7)}` : `可申（剩 ${5 - c524Count} 槽）· 最老卡 ${c524NextDate.slice(0, 7)} 出槽`)
-            : (en ? 'Wide open — 0/24' : '畅通无阻 · 当前 0/24'),
+          : r.chase230.blocked
+            ? (en ? `Chase 2/30 clears on ${c230ClearDate}` : `Chase 2/30 冷却将于 ${c230ClearDate} 解除`)
+            : c524NextDate
+              ? (en ? `Open (${5 - c524Count} slots left) · oldest drops ${c524NextDate.slice(0, 7)}` : `可申（剩 ${5 - c524Count} 槽）· 最老卡 ${c524NextDate.slice(0, 7)} 出槽`)
+              : (en ? 'Wide open — 0/24' : '畅通无阻 · 当前 0/24'),
       },
       {
         id: 'boa234', issuer: 'BoA', ruleName: '2/3/4',
@@ -706,21 +1055,29 @@
           : (en ? 'Eligible — no active Citi cooldown' : '可申 · 无 Citi 申请冷却'),
       },
       {
-        id: 'amex', issuer: 'AmEx', ruleName: '2/90 & 5-Slot',
-        status: r.amex.status, blocked: r.amex.blocked90 || r.amex.blockedSlot,
-        metric: `${r.amex.d90}/2 · ${r.amex.slots}/5`,
-        meters: [{ k: '90d', used: r.amex.d90, cap: 2 }, { k: 'slot', used: r.amex.slots, cap: 5 }],
+        id: 'amex', issuer: 'AmEx', ruleName: '2/90 & 5+5',
+        status: r.amex.status, blocked: r.amex.blocked90 || r.amex.blockedSlot || r.amex.blockedCharge,
+        metric: `${r.amex.d90}/2 · ${r.amex.slots}/5 · ${r.amex.chargeSlots}/5`,
+        meters: [
+          { k: '90d', used: r.amex.d90, cap: 2 },
+          { k: 'slot', used: r.amex.slots, cap: 5 },
+          { k: 'cslot', used: r.amex.chargeSlots, cap: 5 },
+        ],
         clearDate: amex90ClearDate,
         clearMonth: amex90ClearDate ? amex90ClearDate.slice(0, 7) : null,
         nextDate: amex90ClearDate,
         nextMonth: amex90ClearDate ? amex90ClearDate.slice(0, 7) : null,
         nextCard: amex90ClearAcct?.name || null,
         monthsAway: amex90ClearDate ? monthsBetween(ref, amex90ClearDate) : 0,
-        note: r.amex.blockedSlot
-          ? (en ? '5/5 Credit Slots full — close 1 AmEx credit card in Market (Charge cards exempt)' : '5/5 信用卡槽已满，需去市场关卡腾位（签账卡不占槽）')
-          : r.amex.blocked90
-            ? (en ? `2/90 clears on ${amex90ClearDate}` : `2/90 冷却将于 ${amex90ClearDate} 解除`)
-            : (en ? `Eligible · ${5 - r.amex.slots} credit slot(s) free` : `可申 · 剩余 ${5 - r.amex.slots} 个信用卡卡槽`),
+        note: (r.amex.blockedSlot && r.amex.blockedCharge)
+          ? (en ? '5/5 Credit & 5/5 Charge full — close a card in Market to free a slot' : '5/5 信用卡槽与 5/5 签账卡槽均已满，需去市场关卡腾位')
+          : r.amex.blockedSlot
+            ? (en ? `5/5 Credit Slots full — close an AmEx credit card (Charge ${r.amex.chargeSlots}/5)` : `5/5 信用卡槽已满，需去市场关信用卡腾位（签账卡槽 ${r.amex.chargeSlots}/5）`)
+            : r.amex.blockedCharge
+              ? (en ? `5/5 Charge Slots full — close an AmEx charge card (Credit ${r.amex.slots}/5)` : `5/5 签账卡槽已满，需去市场关签账卡腾位（信用卡槽 ${r.amex.slots}/5）`)
+              : r.amex.blocked90
+                ? (en ? `2/90 clears on ${amex90ClearDate} (Charge cards exempt from 2/90)` : `2/90 冷却将于 ${amex90ClearDate} 解除（签账卡不占 2/90）`)
+                : (en ? `Eligible · ${5 - r.amex.slots} credit / ${5 - r.amex.chargeSlots} charge slot(s) free` : `可申 · 剩 ${5 - r.amex.slots} 信用槽 · ${5 - r.amex.chargeSlots} 签账槽`),
       },
       {
         id: 'c1', issuer: 'Capital One', ruleName: '1/6',
@@ -801,6 +1158,12 @@
     diffDays,
     rollRandomAppDate,
     countsFor524,
+    isChaseCobrand,
+    canChaseMDD,
+    monthsToClearChase524,
+    AMEX_FAMILY_LADDERS,
+    checkAmexFamilyBlock,
+    computeAmexPujRisk,
     CATEGORIES,
     BANKS,
     REP_LABELS,

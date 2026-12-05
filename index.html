@@ -4,29 +4,42 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0B0D12">
+  <meta name="description" content="USCCG Bank — Bilingual US credit card gacha &amp; credit-building simulator with 357 real cards, authentic Chase 5/24, AmEx Pop-Up Jail, Recon, and USCCG Lounge mini-games.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="USCCG Bank — US Credit Card Simulator">
+  <meta property="og:description" content="Collect 357 real US credit cards, tear 3D pre-approval envelopes, navigate Chase 5/24 &amp; AmEx rules, and build your FICO score.">
+  <meta property="og:image" content="https://usccgbank.skytrace.uk/assets/usccg-bank-logo.png">
+  <meta property="og:url" content="https://usccgbank.skytrace.uk/">
+  <meta name="twitter:card" content="summary">
   <title>USCCG Bank</title>
   <link rel="icon" type="image/png" href="assets/usccg-bank-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+  <link id="gfontsCss" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" media="print">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet"></noscript>
   <!-- Layered Modular Stylesheets (zero-build parallel HTTP/2+3 loading) -->
-  <link rel="stylesheet" href="css/tokens.css?v=55">
-  <link rel="stylesheet" href="css/base.css?v=55">
-  <link rel="stylesheet" href="css/layout.css?v=55">
-  <link rel="stylesheet" href="css/components.css?v=55">
-  <link rel="stylesheet" href="css/cards-3d.css?v=55">
-  <link rel="stylesheet" href="css/envelopes.css?v=55">
-  <link rel="stylesheet" href="css/view-home.css?v=55">
-  <link rel="stylesheet" href="css/view-draw.css?v=55">
-  <link rel="stylesheet" href="css/letters.css?v=55">
-  <link rel="stylesheet" href="css/view-collections.css?v=55">
-  <link rel="stylesheet" href="css/dialogs.css?v=55">
-  <link rel="stylesheet" href="css/dialog-events.css?v=55">
-  <link rel="stylesheet" href="css/dialog-settings.css?v=55">
-  <link rel="stylesheet" href="css/dialog-calendar.css?v=55">
-  <link rel="stylesheet" href="css/dialog-lounge.css?v=55">
-  <link rel="stylesheet" href="css/dialog-guide.css?v=55">
-  <link rel="stylesheet" href="css/effects.css?v=55">
+  <link rel="stylesheet" href="css/tokens.css?v=68">
+  <link rel="stylesheet" href="vendor/flatpickr.min.css?v=68">
+  <link rel="stylesheet" href="vendor/tom-select.min.css?v=68">
+  <link rel="stylesheet" href="css/base.css?v=68">
+  <link rel="stylesheet" href="css/layout.css?v=68">
+  <link rel="stylesheet" href="css/components.css?v=68">
+  <link rel="stylesheet" href="css/cards-3d.css?v=68">
+  <link rel="stylesheet" href="css/envelopes.css?v=68">
+  <link rel="stylesheet" href="css/view-home.css?v=68">
+  <link rel="stylesheet" href="css/view-draw.css?v=68">
+  <link rel="stylesheet" href="css/letters.css?v=68">
+  <link rel="stylesheet" href="css/view-collections.css?v=68">
+  <link rel="stylesheet" href="css/view-redeem.css?v=68">
+  <link rel="stylesheet" href="css/view-portals.css?v=68">
+  <link rel="stylesheet" href="css/dialogs.css?v=68">
+  <link rel="stylesheet" href="css/dialog-events.css?v=68">
+  <link rel="stylesheet" href="css/dialog-settings.css?v=68">
+  <link rel="stylesheet" href="css/dialog-calendar.css?v=68">
+  <link rel="stylesheet" href="css/dialog-lounge.css?v=68">
+  <link rel="stylesheet" href="css/dialog-guide.css?v=68">
+  <link rel="stylesheet" href="css/onboarding.css?v=68">
+  <link rel="stylesheet" href="css/effects.css?v=68">
 </head>
 <body>
   <!-- Branded Initial Vault Loader -->
@@ -55,20 +68,23 @@
       <a href="#home" data-route="home" data-i18n="navHome">主页</a>
       <a href="#draw" data-route="draw" data-i18n="navDraw">拆信</a>
       <a href="#dex" data-route="dex" data-i18n="navDex">图鉴</a>
-      <a href="#trophy" data-route="trophy" data-i18n="navTrophy">奖杯</a>
       <a href="#market" data-route="market" data-i18n="navMarket">市场</a>
     </nav>
 
     <div class="top-actions">
       <button type="button" class="admin-pill" id="adminBadgeBtn" hidden>🎄 SANDBOX</button>
-      <span class="chip" id="ptsChip">
+      <a href="#redeem" class="chip chip-pts-link" id="ptsChip" data-route="redeem">
         <svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M10 1.5 18 8l-8 10.5L2 8l8-6.5Z"/></svg>
         <b id="ptsVal">0</b>
-      </span>
+      </a>
       <span class="chip" id="envChip">
         <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M3.5 6.5h17v11h-17zM3.5 6.5l8.5 7 8.5-7"/></svg>
         <b id="envVal">0</b>
       </span>
+      <button type="button" class="chip chip-guide" id="helpGuideBtn" aria-label="Game Guide &amp; Goals">
+        <span class="cg-q" aria-hidden="true">?</span>
+        <span class="hide-sm" data-i18n="guideBtn">指南</span>
+      </button>
       <button type="button" class="chip chip-sfx" id="sfxToggleBtn" aria-pressed="true" aria-label="Sound Effects">
         <svg class="ic-sfx-on" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="M11 5.5 6.5 9H3.5v6h3L11 18.5V5.5Zm4.5 3.2a4.8 4.8 0 0 1 0 6.6m2.8-9.2a8.5 8.5 0 0 1 0 11.8"/></svg>
         <svg class="ic-sfx-off" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" hidden><path fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="M11 5.5 6.5 9H3.5v6h3L11 18.5V5.5Zm10 4-5 5m0-5 5 5"/></svg>
@@ -110,6 +126,8 @@
         </div>
 
         <section class="ms-banner" id="milestoneBanner" hidden aria-label="Community Milestones"></section>
+        <section class="career-compass" id="careerCompass" aria-label="Career Rank &amp; Current Goals"></section>
+        <section class="home-pts-strip" id="homePointsStrip" aria-label="Points &amp; Travel Vault"></section>
 
         <div class="home-grid">
           <!-- Left: Mailbox -->
@@ -221,7 +239,7 @@
                   <span class="ef-paper-light" aria-hidden="true"></span>
                   <div class="ef-top">
                     <div class="ef-sender">
-                      <img class="ef-logo" src="assets/usccg-bank-logo.png" alt="">
+                      <img class="ef-logo" src="assets/usccg-bank-logo.png" alt="" width="28" height="20" decoding="async">
                       <div>
                         <b>USCCG Bank, N.A.</b>
                         <span>Wilmington, DE</span>
@@ -317,7 +335,7 @@
       </div>
     </section>
 
-    <!-- ================= DEX ================= -->
+    <!-- ================= DEX (CARDS, TROPHIES & MILESTONES) ================= -->
     <section class="view" id="view-dex" data-view="dex">
       <div class="wrap">
         <div class="page-head">
@@ -325,38 +343,63 @@
             <p class="eyebrow">COLLECTION</p>
             <h1 class="page-title"><span data-i18n="dexTitle">图鉴</span> <span id="dexCount" class="page-count">0 / 357</span></h1>
           </div>
-          <div class="dex-bars" id="dexBars"></div>
+          <div class="market-tabs dex-mode-tabs" id="dexModeTabs" role="tablist" aria-label="Collection Sections">
+            <button type="button" class="f-btn active" role="tab" aria-selected="true" data-dtab="cards" data-i18n="dexTabCards">卡牌</button>
+            <button type="button" class="f-btn" role="tab" aria-selected="false" data-dtab="trophies"><span data-i18n="dexTabTrophies">奖杯</span> <span class="tab-cnt" id="trophyCount">0/0</span></button>
+            <button type="button" class="f-btn" role="tab" aria-selected="false" data-dtab="milestones"><span data-i18n="dexTabMilestones">里程碑</span> <span class="tab-cnt" id="dexMsCount">0/22</span></button>
+          </div>
         </div>
-        <div class="filters" id="dexFilters">
-          <button type="button" class="f-btn active" data-tier="ALL" data-i18n="fAll">全部</button>
-          <button type="button" class="f-btn" data-tier="UR">UR</button>
-          <button type="button" class="f-btn" data-tier="SSR">SSR</button>
-          <button type="button" class="f-btn" data-tier="SR">SR</button>
-          <button type="button" class="f-btn" data-tier="R">R</button>
-          <button type="button" class="f-btn" data-tier="N">N</button>
-          <span class="f-sep"></span>
-          <button type="button" class="f-btn" data-own="seen" data-i18n="fSeen">已解锁</button>
-          <button type="button" class="f-btn" data-own="owned" data-i18n="fOwned">持有中</button>
+
+        <div id="dexCardsPane">
+          <div class="dex-bars dex-bars-strip" id="dexBars"></div>
+          <div class="filters" id="dexFilters">
+            <div class="dex-bank-dd" id="dexBankFilters"></div>
+            <span class="f-sep"></span>
+            <button type="button" class="f-btn active" data-tier="ALL" data-i18n="fAll">全部</button>
+            <button type="button" class="f-btn" data-tier="UR">UR</button>
+            <button type="button" class="f-btn" data-tier="SSR">SSR</button>
+            <button type="button" class="f-btn" data-tier="SR">SR</button>
+            <button type="button" class="f-btn" data-tier="R">R</button>
+            <button type="button" class="f-btn" data-tier="N">N</button>
+            <span class="f-sep"></span>
+            <button type="button" class="f-btn" data-own="seen" data-i18n="fSeen">已解锁</button>
+            <button type="button" class="f-btn" data-own="owned" data-i18n="fOwned">持有中</button>
+          </div>
+          <div class="dex-grid" id="dexGrid"></div>
         </div>
-        <div class="dex-grid" id="dexGrid"></div>
+
+        <div id="dexTrophiesPane" hidden>
+          <div class="filters" id="trophyFilters" role="tablist" aria-label="Trophy Filters">
+            <button type="button" class="f-btn active" role="tab" aria-selected="true" data-tfilter="all" data-i18n="fAll">全部</button>
+            <button type="button" class="f-btn" role="tab" aria-selected="false" data-tfilter="done" data-i18n="fSeen">已解锁</button>
+            <button type="button" class="f-btn" role="tab" aria-selected="false" data-tfilter="todo" data-i18n="fTodo">未解锁</button>
+          </div>
+          <div class="trophy-grid" id="trophyGrid"></div>
+        </div>
+
+        <div id="dexMilestonesPane" hidden>
+          <div id="dexMilestoneBody"></div>
+        </div>
       </div>
     </section>
 
-    <!-- ================= TROPHY ================= -->
-    <section class="view" id="view-trophy" data-view="trophy">
+    <!-- ================= REDEEM (POINTS VAULT, AWARD FLIGHTS & HOTELS) ================= -->
+    <section class="view" id="view-redeem" data-view="redeem">
       <div class="wrap">
-        <div class="page-head">
+        <div class="page-head rd-lobby-head">
           <div>
-            <p class="eyebrow">ACHIEVEMENTS</p>
-            <h1 class="page-title"><span data-i18n="trophyTitle">奖杯</span> <span id="trophyCount" class="page-count">0 / 0</span></h1>
+            <p class="eyebrow">POINTS & TRAVEL</p>
+            <h1 class="page-title" data-i18n="rdTitle">积分烧点</h1>
           </div>
-          <div class="market-tabs" id="trophyFilters" role="tablist">
-            <button type="button" class="f-btn active" data-tfilter="all" data-i18n="fAll">全部</button>
-            <button type="button" class="f-btn" data-tfilter="done" data-i18n="fSeen">已解锁</button>
-            <button type="button" class="f-btn" data-tfilter="todo" data-i18n="fTodo">未解锁</button>
+          <div class="rd-tabs" id="redeemTabs" role="tablist" aria-label="Redemption Sections">
+            <button type="button" class="f-btn active" role="tab" aria-selected="true" data-rtab="flights" data-i18n="rdTabFlights">航司官网</button>
+            <button type="button" class="f-btn" role="tab" aria-selected="false" data-rtab="hotels" data-i18n="rdTabHotels">酒店官网</button>
+            <button type="button" class="f-btn" role="tab" aria-selected="false" data-rtab="collection"><span data-i18n="rdTabCol">机票与房卡</span><span class="rp-badge" id="rdColCount" hidden>0</span></button>
+            <button type="button" class="f-btn" role="tab" aria-selected="false" data-rtab="vault" data-i18n="rdTabVault">点数与转点</button>
           </div>
         </div>
-        <div class="trophy-grid" id="trophyGrid"></div>
+        <div id="redeemHero"></div>
+        <div id="redeemContent"></div>
       </div>
     </section>
 
@@ -368,11 +411,11 @@
             <p class="eyebrow">MARKETPLACE</p>
             <h1 class="page-title" data-i18n="marketTitle">市场</h1>
           </div>
-          <div class="market-tabs" role="tablist">
-            <button type="button" class="f-btn active" data-mtab="buy" data-i18n="mBuy">信函</button>
-            <button type="button" class="f-btn" data-mtab="svc" data-i18n="mSvc">信用服务</button>
-            <button type="button" class="f-btn" data-mtab="refer" data-i18n="mRefer">Refer 推荐</button>
-            <button type="button" class="f-btn" data-mtab="sell"><span data-i18n="mSell">持卡管理</span><span class="rp-badge" id="mSellBadge" hidden>0</span></button>
+          <div class="market-tabs" role="tablist" aria-label="Market Sections">
+            <button type="button" class="f-btn active" role="tab" aria-selected="true" data-mtab="buy" data-i18n="mBuy">信函</button>
+            <button type="button" class="f-btn" role="tab" aria-selected="false" data-mtab="svc" data-i18n="mSvc">信用服务</button>
+            <button type="button" class="f-btn" role="tab" aria-selected="false" data-mtab="refer" data-i18n="mRefer">Refer 推荐</button>
+            <button type="button" class="f-btn" role="tab" aria-selected="false" data-mtab="sell"><span data-i18n="mSell">持卡管理</span><span class="rp-badge" id="mSellBadge" hidden>0</span></button>
           </div>
         </div>
         <div id="marketBuy"><div class="shop-grid" id="shopEnvelopes"></div></div>
@@ -411,9 +454,8 @@
   <!-- ================= MOBILE DOCK ================= -->
   <nav class="dock" aria-label="Bottom Navigation">
     <a href="#home" data-route="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z"/></svg><span data-i18n="navHome">主页</span></a>
-    <a href="#dex" data-route="dex"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg><span data-i18n="navDex">图鉴</span></a>
     <a href="#draw" data-route="draw" class="dock-main"><span class="dock-orb"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.5 6.5h17v11h-17zM3.5 6.5l8.5 7 8.5-7"/></svg></span><span data-i18n="navDraw">拆信</span></a>
-    <a href="#trophy" data-route="trophy"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8.5 20h7l-1-3h-5z"/></svg><span data-i18n="navTrophy">奖杯</span></a>
+    <a href="#dex" data-route="dex"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg><span data-i18n="navDex">图鉴</span></a>
     <a href="#market" data-route="market"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M4 9h16l-1.2 10.5H5.2zM8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg><span data-i18n="navMarket">市场</span></a>
   </nav>
 
@@ -477,9 +519,17 @@
     <div id="guideDialogBody" class="guide-box"></div>
   </dialog>
 
-  <dialog id="monthFlipDialog" class="sheet sheet-dark sheet-center mflip-sheet" closedby="any" aria-labelledby="mflipTitle">
+  <dialog id="monthFlipDialog" class="sheet sheet-dark sheet-center mflip-sheet" aria-labelledby="mflipTitle">
     <div id="monthFlipBody" class="mflip-box"></div>
   </dialog>
+
+  <dialog id="redeemConfirmDialog" class="sheet sheet-dark sheet-center" closedby="any" aria-labelledby="rdCfmTitle">
+    <div class="sheet-chrome"><span class="sheet-grab" aria-hidden="true"></span><button type="button" class="sheet-close dark" data-close aria-label="Close">✕</button></div>
+    <div id="redeemConfirmBody"></div>
+  </dialog>
+
+  <!-- Interactive 5-Step Hands-On Rookie Coach -->
+  <aside id="rookieCoach" class="rookie-coach" role="region" aria-label="Interactive Tutorial" hidden></aside>
 
   <!-- Full-screen Offline Handoff Seal (after exporting Transfer Code on this device!) -->
   <div id="offlineScreen" class="offline-screen" hidden>
@@ -492,14 +542,25 @@
   <canvas id="confettiCanvas" class="confetti" aria-hidden="true"></canvas>
   <div id="toast" class="toast" role="status" aria-live="polite" popover="manual"></div>
 
-  <script src="data/cards.js?v=55"></script>
-  <script src="js/i18n.js?v=55"></script>
-  <script src="js/rules.js?v=55"></script>
-  <script src="js/online.js?v=55"></script>
-  <script src="js/transfer.js?v=55"></script>
-  <script src="js/lounge.js?v=55"></script>
-  <script src="js/fx.js?v=55"></script>
-  <script src="js/sfx.js?v=55"></script>
-  <script src="js/app.js?v=55"></script>
+  <script defer src="vendor/lucide.min.js?v=68"></script>
+  <script defer src="vendor/flatpickr.min.js?v=68"></script>
+  <script defer src="vendor/flatpickr-zh.js?v=68"></script>
+  <script defer src="vendor/tom-select.min.js?v=68"></script>
+  <script defer src="vendor/jsbarcode.min.js?v=68"></script>
+  <script defer src="vendor/anime.min.js?v=68"></script>
+  <script defer src="data/cards.js?v=68"></script>
+  <script defer src="data/travel.js?v=68"></script>
+  <script defer src="js/i18n.js?v=68"></script>
+  <script defer src="js/rules.js?v=68"></script>
+  <script defer src="js/dummy.js?v=68"></script>
+  <script defer src="js/online.js?v=68"></script>
+  <script defer src="js/transfer.js?v=68"></script>
+  <script defer src="js/redeem.js?v=68"></script>
+  <script defer src="js/redeem-ui.js?v=68"></script>
+  <script defer src="js/lounge.js?v=68"></script>
+  <script defer src="js/guide.js?v=68"></script>
+  <script defer src="js/fx.js?v=68"></script>
+  <script defer src="js/sfx.js?v=68"></script>
+  <script defer src="js/app.js?v=68"></script>
 </body>
 </html>

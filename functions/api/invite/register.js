@@ -5,7 +5,7 @@ import {
   requireDb,
   verifySaveAuth,
 } from '../_util.js';
-import { INV_RE, ensureInviteSchema, getInviteStats } from './_schema.js';
+import { INV_RE, withInviteSchema, getInviteStats } from './_schema.js';
 
 /**
  * POST /api/invite/register
@@ -34,12 +34,12 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, status: auth.status }, auth.httpStatus);
   }
 
-  await ensureInviteSchema(db);
-
   // Return existing personal code if already registered for this save
-  const mine = await db.prepare(
-    'SELECT code FROM invites WHERE inviter_save_id = ?'
-  ).bind(saveId).first();
+  const mine = await withInviteSchema(db, () =>
+    db.prepare(
+      'SELECT code FROM invites WHERE inviter_save_id = ?'
+    ).bind(saveId).first()
+  );
   if (mine) {
     const stats = await getInviteStats(db, saveId);
     return json({ ok: true, code: mine.code, stats });

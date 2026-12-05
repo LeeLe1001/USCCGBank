@@ -6,7 +6,7 @@ import {
   verifySaveAuth,
 } from '../_util.js';
 import { isUrCard } from '../_card_bonus.js';
-import { ensureInviteSchema } from './_schema.js';
+import { withInviteSchema } from './_schema.js';
 
 /**
  * POST /api/invite/activate
@@ -35,27 +35,26 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, status: auth.status }, auth.httpStatus);
   }
 
-  await ensureInviteSchema(db);
-
-  const claim = await db.prepare(
-    'SELECT status, invitee_device_id FROM invite_claims WHERE invitee_save_id = ?'
-  ).bind(inviteeSaveId).first();
+  const claim = await withInviteSchema(db, () =>
+    db.prepare(
+      'SELECT status, invitee_device_id FROM invite_claims WHERE invitee_save_id = ?'
+    ).bind(inviteeSaveId).first()
+  );
 
   if (!claim) {
     return json({ ok: true, activated: false, status: 'no_invite' });
-  }
-  if (claim.invitee_device_id !== inviteeDeviceId) {
-    return json({ ok: false, status: 'mismatch' }, 403);
   }
   if (claim.status === 'activated' || claim.status === 'paid') {
     return json({ ok: true, activated: true, already: true });
   }
 
+  // verifySaveAuth() already proved (inviteeSaveId, inviteeDeviceId, seqToken) owns this save,
+  // including after a legitimate cross-device Transfer Code handoff.
   const upd = await db.prepare(
     `UPDATE invite_claims
      SET status = 'activated', ur_card_id = ?, activated_at = ?
-     WHERE invitee_save_id = ? AND invitee_device_id = ? AND status = 'redeemed'`
-  ).bind(cardId, now, inviteeSaveId, inviteeDeviceId).run();
+     WHERE invitee_save_id = ? AND status = 'redeemed'`
+  ).bind(cardId, now, inviteeSaveId).run();
 
   return json({
     ok: true,

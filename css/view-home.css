@@ -214,7 +214,7 @@
     white-space: nowrap;
   }
 
-  .panel-wait:hover:not(:disabled) {
+  .panel-wait:not(.ready-go):hover:not(:disabled) {
     background: rgba(232, 199, 122, 0.22);
     transform: translateY(-1px);
   }
@@ -234,6 +234,13 @@
     border-color: transparent;
     font-weight: 700;
     box-shadow: 0 6px 18px -6px rgba(232, 199, 122, 0.65);
+  }
+
+  .panel-wait.ready-go:hover:not(:disabled) {
+    background: linear-gradient(135deg, #FBF0CD, #E4BE6A);
+    color: #120D05;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px -6px rgba(232, 199, 122, 0.85);
   }
 
   .panel-wait.preq-locked,
@@ -1374,7 +1381,7 @@
     .hcal-mon { margin-top: 2px; }
 
     .home-grid { gap: 20px; }
-    .stack { width: min(210px, 66%); margin: 2px auto 18px; }
+    .mailbox .stack { width: min(210px, 66%); margin: 2px auto 18px; }
     .claims { gap: 10px; }
     .claim { padding: 12px 12px 12px 14px; border-radius: var(--r-md); gap: 12px; }
     .claim-body { gap: 3px; }
@@ -1443,7 +1450,7 @@
     .builder-banner { flex-direction: row; align-items: flex-start; flex-wrap: wrap; }
     .bb-art { width: 48px; }
     .bb-main { flex: 1 1 calc(100% - 64px); }
-    .builder-banner .claim-btn { flex: 1 1 100%; margin-left: 0; height: 34px; }
+    .builder-banner .claim-btn { flex: 1 1 100%; margin-left: 0; height: 34px; min-height: 34px; }
 
     .rc { width: 140px; }
   }

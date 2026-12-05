@@ -1,3 +1,5 @@
+import { isMissingTableError } from '../_util.js';
+
 // Shared Friend-Invite schema & constants for USCCG Bank Cloudflare Pages Functions
 
 export const INV_RE = /^INV-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}$/;
@@ -38,6 +40,17 @@ export async function ensureInviteSchema(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS idx_inv_claims_ip_time ON invite_claims(redeemed_ip_hash, redeemed_at)'),
   ]);
   schemaEnsured = true;
+}
+
+export async function withInviteSchema(db, fn) {
+  try {
+    return await fn();
+  } catch (err) {
+    if (!isMissingTableError(err)) throw err;
+    schemaEnsured = false;
+    await ensureInviteSchema(db);
+    return await fn();
+  }
 }
 
 export async function getInviteStats(db, inviterSaveId) {

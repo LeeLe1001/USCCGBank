@@ -1,4 +1,4 @@
-import { json, requireDb } from './_util.js';
+import { json, requireDb, logApiError } from './_util.js';
 
 /**
  * GET /api/health
@@ -15,7 +15,8 @@ export async function onRequestGet({ env }) {
       return json({ ok: false, error: 'Database unavailable' }, 503);
     }
     return json({ ok: true, db: 'connected' });
-  } catch (_) {
+  } catch (err) {
+    logApiError('health', err);
     return json({ ok: false, error: 'Database unavailable' }, 503);
   }
 }

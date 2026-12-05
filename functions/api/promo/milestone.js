@@ -6,7 +6,7 @@ import {
   verifySaveAuth,
 } from '../_util.js';
 import {
-  ensureMilestoneSchema,
+  withMilestoneSchema,
   findMilestoneByCode,
 } from '../_milestones.js';
 
@@ -43,9 +43,9 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, status: auth.status }, auth.httpStatus);
   }
 
-  await ensureMilestoneSchema(db);
-
-  const qRow = await db.prepare('SELECT COUNT(*) AS cnt FROM qualified_players').first();
+  const qRow = await withMilestoneSchema(db, () =>
+    db.prepare('SELECT COUNT(*) AS cnt FROM qualified_players').first()
+  );
   const qualifiedPlayers = Number(qRow?.cnt || 0);
   if (qualifiedPlayers < m.target) {
     return json({
@@ -56,14 +56,7 @@ export async function onRequestPost({ request, env }) {
     }, 403);
   }
 
-  const existing = await db.prepare(
-    'SELECT 1 AS hit FROM milestone_claims WHERE code = ? AND (save_id = ? OR device_id = ?) LIMIT 1'
-  ).bind(m.code, saveId, deviceId).first();
-
-  if (existing) {
-    return json({ ok: false, status: 'already_claimed', code: m.code }, 409);
-  }
-
+  // PK (save_id, code) + UNIQUE (device_id, code) atomically enforce single claim per save & device
   try {
     await db.prepare(
       'INSERT INTO milestone_claims (save_id, code, device_id, claimed_at) VALUES (?, ?, ?, ?)'

@@ -77,26 +77,23 @@
   }
 
   dialog.sheet::backdrop {
-    background: rgba(5, 6, 9, 0);
-    backdrop-filter: blur(0px);
-    -webkit-backdrop-filter: blur(0px);
-    transition-property: background-color, backdrop-filter, display, overlay;
+    opacity: 0;
+    background: rgba(5, 6, 9, 0.74);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition-property: opacity, display, overlay;
     transition-duration: 0.24s;
     transition-timing-function: ease-out;
     transition-behavior: allow-discrete;
   }
 
   dialog.sheet[open]:where(:not([data-closing]))::backdrop {
-    background: rgba(5, 6, 9, 0.74);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    opacity: 1;
   }
 
   @starting-style {
     dialog.sheet[open]:where(:not([data-closing]))::backdrop {
-      background: rgba(5, 6, 9, 0);
-      backdrop-filter: blur(0px);
-      -webkit-backdrop-filter: blur(0px);
+      opacity: 0;
     }
   }
 
@@ -189,15 +186,6 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
-  }
-
-  .cd .card-img {
-    width: min(360px, 100%);
-    aspect-ratio: var(--card-ratio);
-    object-fit: cover;
-    border-radius: var(--r-md);
-    box-shadow: 0 22px 40px -16px rgba(0, 0, 0, 0.55);
-    margin-bottom: 20px;
   }
 
   .cd-refer-row {
@@ -508,6 +496,8 @@
     flex-direction: column;
     gap: 4px;
     font-size: 12.5px;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 64px;
   }
 
   .log-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--mono); font-size: 10.5px; color: var(--tx-3); }

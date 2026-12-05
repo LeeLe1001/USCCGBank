@@ -73,6 +73,7 @@
     width: 100%;
     aspect-ratio: var(--card-ratio);
     transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
     transition: transform calc(0.85s * var(--anim-scale, 1)) cubic-bezier(0.5, 0.02, 0.2, 1);
     cursor: pointer;
   }
@@ -95,8 +96,22 @@
     box-shadow: 0 22px 40px -16px rgba(0, 0, 0, 0.55), 0 4px 10px rgba(0, 0, 0, 0.15);
   }
 
+  .face.cardback {
+    transform: rotateY(0deg) translateZ(1px);
+    z-index: 2;
+  }
+
   .face.front {
-    transform: rotateY(180deg);
+    transform: rotateY(180deg) translateZ(1px);
+    z-index: 1;
+  }
+
+  .flip.flipped:not(.inspect-back) .face.cardback {
+    z-index: 1;
+  }
+
+  .flip.flipped:not(.inspect-back) .face.front {
+    z-index: 2;
   }
 
   .card-stage.is-ur.revealed .face.front {
@@ -105,6 +120,89 @@
       0 18px 38px -12px rgba(167, 139, 250, 0.55),
       0 22px 44px -14px rgba(0, 0, 0, 0.6);
   }
+
+  .card-stage.is-dummy.revealed .face.front {
+    box-shadow:
+      0 0 0 1.5px rgba(230, 155, 56, 0.55),
+      0 14px 28px -14px rgba(0, 0, 0, 0.5);
+  }
+
+  .card-stage.is-dummy .face.front {
+    animation: none;
+    background: transparent;
+  }
+
+  /* Glossy translucent rubber booger glue dots sticking fake PVC cards to mailers */
+  .dummy-glue {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    transition: opacity 0.32s ease, transform 0.32s var(--ease-back);
+  }
+
+  .dummy-glue i {
+    position: absolute;
+    border-radius: 50% 44% 56% 48%;
+    background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.85), rgba(240, 232, 206, 0.52) 48%, rgba(212, 198, 160, 0.22) 82%, transparent);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.78), 0 2px 5px rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+  }
+
+  .dummy-glue i:first-child {
+    width: 14%;
+    height: 11%;
+    top: 14%;
+    left: 44%;
+    transform: rotate(-14deg);
+  }
+
+  .dummy-glue i:last-child {
+    width: 16%;
+    height: 12%;
+    bottom: 15%;
+    right: 17%;
+    transform: rotate(22deg);
+  }
+
+  .card-stage.glue-peeled .dummy-glue {
+    opacity: 0;
+    transform: scale(1.25) translateY(-10px);
+  }
+
+  /* Scissor shred cut lines triggered on Shred */
+  .dummy-shred-cuts {
+    position: absolute;
+    inset: -12%;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+  }
+
+  .dummy-shred-cuts i {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    height: 3px;
+    background: repeating-linear-gradient(90deg, #FFFDF8 0 10px, rgba(20, 26, 38, 0.92) 10px 14px);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+    transform-origin: center;
+  }
+
+  .dummy-shred-cuts i:nth-child(1) { top: 34%; transform: rotate(-16deg) scaleX(0); transition: transform 0.26s var(--ease-out); }
+  .dummy-shred-cuts i:nth-child(2) { top: 53%; transform: rotate(-16deg) scaleX(0); transition: transform 0.26s var(--ease-out) 0.06s; }
+  .dummy-shred-cuts i:nth-child(3) { top: 71%; transform: rotate(-16deg) scaleX(0); transition: transform 0.26s var(--ease-out) 0.12s; }
+
+  .card-stage.is-shredded .face.front {
+    filter: grayscale(0.55) contrast(0.92);
+    transform: rotateY(180deg) translateZ(1px) rotate(-2.4deg) scale(0.96);
+    opacity: 0.78;
+    transition: transform 0.32s var(--ease-back), filter 0.3s ease, opacity 0.3s ease;
+  }
+
+  .card-stage.is-shredded .dummy-shred-cuts { opacity: 1; }
+  .card-stage.is-shredded .dummy-shred-cuts i { transform: rotate(-16deg) scaleX(1); }
 
   .face.front img {
     width: 100%;
@@ -181,11 +279,18 @@
   .dx-art,
   .sell-art-wrap,
   .face.front,
-  .rc img,
-  .cd .card-img {
+  .rc img {
     background: var(--grad-shimmer);
     background-size: 220% 100%;
     animation: card-shimmer 2.1s linear infinite;
+  }
+
+  .dx-art.img-loaded,
+  .sell-art-wrap.img-loaded,
+  .face.front.img-loaded,
+  .rc img.img-loaded {
+    animation: none;
+    background: none;
   }
 
   /* ---------------- Volumetric 3D Flippable Physical Credit Card ---------------- */
@@ -220,6 +325,7 @@
     width: 100%;
     height: 100%;
     transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
     border-radius: var(--r-md);
     transition: transform calc(0.66s * var(--anim-scale, 1)) cubic-bezier(0.22, 1.08, 0.36, 1);
     will-change: transform;
@@ -267,12 +373,22 @@
   }
 
   .c3d-front {
-    transform: translateZ(2px);
+    transform: rotateY(0deg) translateZ(2px);
+    z-index: 2;
     background: #141B29;
   }
 
   .c3d-back {
     transform: rotateY(180deg) translateZ(2px);
+    z-index: 1;
+  }
+
+  .c3d-wrap.is-flipped .c3d-front {
+    z-index: 1;
+  }
+
+  .c3d-wrap.is-flipped .c3d-back {
+    z-index: 2;
   }
 
   .c3d-wrap.is-ur .c3d-front,
@@ -359,6 +475,23 @@
 
   .c3d-back-body.cb-silver {
     background: linear-gradient(152deg, #323A48 0%, #202632 58%, #161B24 100%);
+  }
+
+  .c3d-back-body.cb-dummy {
+    background: repeating-linear-gradient(135deg, #2D323B 0 12px, #262B33 12px 24px);
+    border: 1px dashed rgba(230, 155, 56, 0.55);
+  }
+
+  .c3d-magstripe.dummy-mag {
+    background: repeating-linear-gradient(90deg, #575E6B 0 8px, #434955 8px 16px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 2.3cqw;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: rgba(255, 255, 255, 0.72);
   }
 
   .c3d-magstripe {

@@ -325,13 +325,67 @@
   :root[data-speed="none"] *::before,
   :root[data-speed="none"] *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
-    transition-delay: 0ms !important;
+    transition-delay: 0ms;
+  }
+
+  :root[data-speed="none"]::view-transition-group(*),
+  :root[data-speed="none"]::view-transition-old(*),
+  :root[data-speed="none"]::view-transition-new(*) {
+    animation: none;
+  }
+
+  :root[data-speed="none"] .stack,
+  :root[data-speed="none"] .lounge-strip.pulse,
+  :root[data-speed="none"] .envelope.env-snap,
+  :root[data-speed="none"] .envelope.rumble,
+  :root[data-speed="none"] .envelope.rumble-ur,
+  :root[data-speed="none"] .env-glow.pulse,
+  :root[data-speed="none"] .rays.on,
+  :root[data-speed="none"] .tear-remain::before,
+  :root[data-speed="none"] .env-hint,
+  :root[data-speed="none"] .parade-enter,
+  :root[data-speed="none"] .parade-exit,
+  :root[data-speed="none"] .card-stage.is-ur.revealed::before,
+  :root[data-speed="none"] .dx-art,
+  :root[data-speed="none"] .sell-art-wrap,
+  :root[data-speed="none"] .face.front,
+  :root[data-speed="none"] .rc img,
+  :root[data-speed="none"] .recon-line.calling::before,
+  :root[data-speed="none"] .lgb-dot,
+  :root[data-speed="none"] .bs.cur i,
+  :root[data-speed="none"] .zh-screen span:last-child,
+  :root[data-speed="none"] .is-loading::after,
+  :root[data-speed="none"] .al-ring,
+  :root[data-speed="none"] .al-bar i,
+  :root[data-speed="none"] .gh-aura,
+  :root[data-speed="none"] .gh-sparks i,
+  :root[data-speed="none"] .gh-env3d,
+  :root[data-speed="none"] .gh-env-tear::after,
+  :root[data-speed="none"] .gh-fc,
+  :root[data-speed="none"] .gh-mc-leaf.over,
+  :root[data-speed="none"] .gh-arc-fg,
+  :root[data-speed="none"] [data-tour-spot="1"] {
+    animation: none;
+  }
+
+  :root[data-speed="none"] .gh-arc-fg {
+    stroke-dashoffset: 24;
+  }
+
+  :root[data-speed="none"] .env-letter,
+  :root[data-speed="none"] .env-scene,
+  :root[data-speed="none"] .c3d-body {
+    transition: none;
   }
 
   :root[data-speed="none"] .face.front .sheen,
-  :root[data-speed="none"] .bonus.b-UR::before {
+  :root[data-speed="none"] .c3d-front .ur-sheen,
+  :root[data-speed="none"] .bonus.b-UR::before,
+  :root[data-speed="none"] .bonus.b-SSR::before,
+  :root[data-speed="none"] .mflip-leaf.over {
     display: none;
   }
 
@@ -354,15 +408,45 @@
     dialog.sheet,
     dialog.sheet::backdrop,
     .toast {
-      transition-duration: 0.1s;
+      transition-duration: 0.1s !important;
     }
 
-    .mini-env::before,
     .stack,
+    .lounge-strip.pulse,
     .envelope.env-snap,
+    .envelope.rumble,
+    .envelope.rumble-ur,
+    .env-glow.pulse,
+    .rays.on,
+    .tear-remain::before,
+    .env-hint,
     .parade-enter,
-    .parade-exit {
+    .parade-exit,
+    .card-stage.is-ur.revealed::before,
+    .dx-art,
+    .sell-art-wrap,
+    .face.front,
+    .rc img,
+    .recon-line.calling::before,
+    .lgb-dot,
+    .bs.cur i,
+    .zh-screen span:last-child,
+    .is-loading::after,
+    .al-ring,
+    .al-bar i,
+    .gh-aura,
+    .gh-sparks i,
+    .gh-env3d,
+    .gh-env-tear::after,
+    .gh-fc,
+    .gh-mc-leaf.over,
+    .gh-arc-fg,
+    [data-tour-spot="1"] {
       animation: none;
+    }
+
+    .gh-arc-fg {
+      stroke-dashoffset: 24;
     }
 
     .env-letter,
@@ -371,8 +455,11 @@
       transition: none;
     }
 
-    .mflip-leaf.over,
-    .c3d-front .ur-sheen {
+    .face.front .sheen,
+    .c3d-front .ur-sheen,
+    .bonus.b-UR::before,
+    .bonus.b-SSR::before,
+    .mflip-leaf.over {
       display: none;
     }
   }

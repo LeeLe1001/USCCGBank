@@ -8,6 +8,7 @@ LICENSE
 .wrangler
 deploy
 scripts
+tests
 functions
 node_modules
 *.log

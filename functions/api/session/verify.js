@@ -5,6 +5,7 @@ import {
   requireDb,
   getClientIp,
   checkRateLimit,
+  timingSafeStrEq,
   SEQ_GRACE_MS,
 } from '../_util.js';
 
@@ -75,13 +76,13 @@ export async function onRequestPost({ request, env }) {
 
   // Cloned entire browser profile (same deviceId + saveId) -> seqToken desyncs immediately.
   // Allow a one-shot 4-second grace window ONLY for mid-flight F5 page refreshes.
-  const isCurrent = Boolean(seqToken && row.seq_token === seqToken);
+  const isCurrent = Boolean(seqToken && row.seq_token && await timingSafeStrEq(row.seq_token, seqToken));
   const isMidFlightGrace = Boolean(
     !isCurrent &&
     seqToken &&
     row.prev_seq_token &&
-    row.prev_seq_token === seqToken &&
-    (now - Number(row.updated_at || 0)) <= SEQ_GRACE_MS
+    (now - Number(row.updated_at || 0)) <= SEQ_GRACE_MS &&
+    await timingSafeStrEq(row.prev_seq_token, seqToken)
   );
   if (!isCurrent && !isMidFlightGrace) {
     return json({ ok: false, status: 'desynced' }, 409);

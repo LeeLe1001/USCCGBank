@@ -150,37 +150,43 @@
     if (confRaf) cancelAnimationFrame(confRaf);
     if (tearRaf) { cancelAnimationFrame(tearRaf); tearRaf = null; tearParticles = []; tearWaves = []; }
     clearConfTimers();
-    // Crisp normal-speed follow-up bursts for UR during its longer spotlight hold (zero slow-mo!)
+    // Crisp normal-speed follow-up bursts for UR during its longer spotlight hold (skip if tab hidden)
     if (isUR) {
       confTimers.push(setTimeout(() => {
+        if (document.hidden || !confRaf) return;
         for (let i = 0; i < 56; i++) {
           pieces.push(makePiece(W * (0.26 + Math.random() * 0.48), H * 0.28, W * 0.34, 6.2));
         }
       }, 420));
       confTimers.push(setTimeout(() => {
+        if (document.hidden || !confRaf) return;
         for (let i = 0; i < 46; i++) {
           pieces.push(makePiece(W * (0.28 + Math.random() * 0.44), H * 0.24, W * 0.36, 5.8));
         }
       }, 880));
     }
 
-    let frame = 0;
-    function tick() {
-      frame++;
+    let elapsedFrames = 0;
+    let lastT = performance.now();
+    function tick(nowT) {
+      const dt = Math.min(2.4, Math.max(0.25, ((nowT || performance.now()) - lastT) / 16.667));
+      lastT = nowT || performance.now();
+      elapsedFrames += dt;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, W, H);
       let alive = 0;
+      const dragX = Math.pow(0.99, dt);
       for (let i = 0; i < pieces.length; i++) {
         const p = pieces[i];
-        p.age++;
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.24;
-        p.vx *= 0.99;
-        p.rot += p.vrot;
-        p.twinkle += 0.22;
-        if (p.age > 90) p.alpha -= 0.017;
+        p.age += dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 0.24 * dt;
+        p.vx *= dragX;
+        p.rot += p.vrot * dt;
+        p.twinkle += 0.22 * dt;
+        if (p.age > 90) p.alpha -= 0.017 * dt;
         if (p.alpha > 0.02 && p.y < H + 60) {
           alive++;
           const flick = p.isStar ? 0.72 + 0.28 * Math.sin(p.twinkle) : 1;
@@ -199,7 +205,7 @@
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalAlpha = 1;
-      if (alive > 0 && frame < maxFrames + 75) {
+      if (alive > 0 && elapsedFrames < maxFrames + 75) {
         confRaf = requestAnimationFrame(tick);
       } else {
         ctx.clearRect(0, 0, W, H);
@@ -283,15 +289,18 @@
     const canvas = document.getElementById('confettiCanvas');
     if (!canvas) return;
     const { ctx, dpr, W, H } = prepOverlayCanvas(canvas);
+    let lastT = performance.now();
 
-    function tick() {
+    function tick(nowT) {
+      const dt = Math.min(2.4, Math.max(0.25, ((nowT || performance.now()) - lastT) / 16.667));
+      lastT = nowT || performance.now();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, W, H);
       // Expanding subtle slit energy wave(s)
       for (let i = tearWaves.length - 1; i >= 0; i--) {
         const w = tearWaves[i];
-        w.t += 1;
+        w.t += dt;
         const p = w.t / w.dur;
         if (p >= 1) { tearWaves.splice(i, 1); continue; }
         const ease = 1 - Math.pow(1 - p, 3);
@@ -310,14 +319,14 @@
       // Flying paper shreds + pre-rendered luminous spark sprites
       for (let i = tearParticles.length - 1; i >= 0; i--) {
         const p = tearParticles[i];
-        p.age++;
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += p.g;
-        p.vx *= p.drag;
-        p.rot += p.vrot;
-        p.flip += p.vflip;
-        if (p.age > p.fadeAt) p.alpha -= p.fadeRate;
+        p.age += dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += p.g * dt;
+        p.vx *= Math.pow(p.drag, dt);
+        p.rot += p.vrot * dt;
+        p.flip += p.vflip * dt;
+        if (p.age > p.fadeAt) p.alpha -= p.fadeRate * dt;
         if (p.alpha <= 0.02 || p.y > H + 50 || p.y < -80) {
           tearParticles.splice(i, 1);
           continue;
@@ -351,6 +360,7 @@
   function spawnTearShreds(x, y, paperColor = '#F3EFE4', accentColor = '#E8C35A', count = 4) {
     if (reducedMotion()) return;
     if (confRaf) { cancelAnimationFrame(confRaf); confRaf = null; clearConfTimers(); }
+    if (tearParticles.length > 240) tearParticles.splice(0, tearParticles.length - 200);
     for (let i = 0; i < count; i++) {
       const isSpark = i === count - 1 && Math.random() < 0.72;
       if (isSpark) {
@@ -520,15 +530,21 @@
     off.height = Math.max(1, Math.round(cardH));
     const octx = off.getContext('2d');
     try {
-      octx.drawImage(imgEl, 0, 0, off.width, off.height);
+      if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+        octx.drawImage(imgEl, 0, 0, off.width, off.height);
+      } else {
+        throw new Error('Image not decoded');
+      }
     } catch (_) {
       octx.fillStyle = '#1E293B';
       octx.fillRect(0, 0, off.width, off.height);
     }
 
     const particles = [];
-    const totalFrames = 92; // Deliberate, dramatic ~1.5s disintegration
+    const totalFrames = 92; // Deliberate, dramatic ~1.5s disintegration (normalized to 60fps)
     let frame = 0;
+    let spawnAcc = 0;
+    let lastT = performance.now();
 
     function spawnEmbers(burnX) {
       for (let i = 0; i < 9; i++) {
@@ -550,8 +566,11 @@
       }
     }
 
-    function tick() {
-      frame++;
+    function tick(nowT) {
+      const dt = Math.min(2.4, Math.max(0.25, ((nowT || performance.now()) - lastT) / 16.667));
+      lastT = nowT || performance.now();
+      frame += dt;
+      spawnAcc += dt;
       const t = Math.min(1, frame / totalFrames);
       const burnFront = cardW * (1 - t); // Burns smoothly right-to-left
 
@@ -579,16 +598,20 @@
         ctx.fillRect(pad + burnFront - 26, pad, 28, cardH);
         ctx.restore();
 
-        if (frame % 2 === 0) spawnEmbers(burnFront);
+        if (spawnAcc >= 2) {
+          spawnAcc -= 2;
+          spawnEmbers(burnFront);
+        }
       }
 
       // Draw drifting ash & glowing embers
       let alive = 0;
+      const dampY = Math.pow(0.985, dt);
       for (const p of particles) {
-        p.age++;
-        p.x += p.vx + Math.sin(p.age * 0.18) * 0.35;
-        p.y += p.vy;
-        p.vy *= 0.985;
+        p.age += dt;
+        p.x += (p.vx + Math.sin(p.age * 0.18) * 0.35) * dt;
+        p.y += p.vy * dt;
+        p.vy *= dampY;
         const a = Math.max(0, 1 - p.age / p.life);
         if (a > 0.02) {
           alive++;

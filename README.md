@@ -47,7 +47,18 @@ npx wrangler pages dev .
    npx wrangler d1 execute usccgbank-db --remote --file=./schema.sql
    ```
 2. Update `database_id` in `wrangler.toml` with your new D1 database ID.
-3. Connect this repository to **Cloudflare Pages** (Framework preset: `None`, Build output directory: `.`) and bind the D1 database as `DB`.
+3. Configure a strong random production secret for IP hashing (used for rate limiting and self-referral protection):
+   ```bash
+   npx wrangler pages secret put IP_HASH_SALT --project-name=usccgbank
+   ```
+4. Connect this repository to **Cloudflare Pages** (Framework preset: `None`, Build output directory: `.`) and bind the D1 database as `DB`.
+
+## Automated Verification
+
+```bash
+python3 scripts/check_css.py
+node --test tests/smoke.test.mjs
+```
 
 ## License
 

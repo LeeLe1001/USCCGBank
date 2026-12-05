@@ -81,17 +81,30 @@
   }
 
   function unlockAudio() {
-    if (unlocked) return;
-    unlocked = true;
-    if (!enabled) return;
+    if (unlocked || !enabled) return;
     const c = getCtx();
-    if (c && c.state === 'suspended') {
+    if (!c) return;
+    unlocked = true;
+    if (c.state === 'suspended') {
       try { c.resume().catch(() => {}); } catch (_) {}
+    }
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('pointerdown', unlockAudio, { capture: true });
+      window.removeEventListener('keydown', unlockAudio, { capture: true });
     }
   }
   if (typeof window !== 'undefined') {
     window.addEventListener('pointerdown', unlockAudio, { passive: true, capture: true });
     window.addEventListener('keydown', unlockAudio, { passive: true, capture: true });
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (!ctx) return;
+      try {
+        if (document.hidden && ctx.state === 'running') ctx.suspend().catch(() => {});
+        else if (!document.hidden && enabled && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      } catch (_) {}
+    });
   }
 
   // Low-level tone helper with click-free attack/release envelope
@@ -365,6 +378,45 @@
     });
   }
 
+  function nllChime() {
+    const c = getCtx(); if (!c) return;
+    // Crisp crystalline emerald-gold arpeggio for AmEx NLL surprise drops & reveals
+    const notes = [659.25, 830.61, 987.77, 1318.51]; // E5 G#5 B5 E6
+    notes.forEach((f, i) => {
+      const d = i * 0.055;
+      const last = i === notes.length - 1;
+      tone(c, { type: 'triangle', f0: f, dur: last ? 0.56 : 0.24, gain: last ? 0.115 : 0.09, delay: d, attack: 0.005, lp: 5800 });
+      tone(c, { type: 'sine', f0: f * 2, dur: last ? 0.44 : 0.16, gain: last ? 0.042 : 0.025, delay: d + 0.012, attack: 0.008, detune: 5 });
+    });
+    noise(c, { filter: 'highpass', f0: 5400, f1: 8200, q: 1.1, dur: 0.24, gain: 0.036, delay: 0.08, attack: 0.04 });
+  }
+
+  function plasticFlip() {
+    const c = getCtx(); if (!c) return;
+    // Hollow light PVC plastic flick + comedic downward blip
+    noise(c, { filter: 'bandpass', f0: 2900, f1: 1800, q: 2.2, dur: 0.055, gain: 0.13, attack: 0.002 });
+    tone(c, { type: 'triangle', f0: 560, f1: 310, dur: 0.09, gain: 0.08, delay: 0.02, attack: 0.004 });
+    tone(c, { type: 'sine', f0: 420, f1: 280, dur: 0.11, gain: 0.055, delay: 0.085, attack: 0.005 });
+  }
+
+  function plasticShred() {
+    const c = getCtx(); if (!c) return;
+    // Three crisp scissor snips through cheap PVC + celebratory coin ping
+    [0, 0.075, 0.15].forEach((d, idx) => {
+      noise(c, { filter: 'bandpass', f0: 3600 + idx * 450, f1: 1600, q: 1.8, dur: 0.06, gain: 0.17, delay: d, attack: 0.002 });
+      tone(c, { type: 'sawtooth', f0: 980 - idx * 140, f1: 380, dur: 0.045, gain: 0.04, delay: d, lp: 2600 });
+    });
+    tone(c, { type: 'sine', f0: 880, f1: 1318.5, dur: 0.16, gain: 0.075, delay: 0.21, attack: 0.005 });
+  }
+
+  function plasticPeel() {
+    const c = getCtx(); if (!c) return;
+    // Stretchy rubber booger-glue peel + soft pop
+    noise(c, { filter: 'bandpass', f0: 900, f1: 2800, q: 3.4, dur: 0.17, gain: 0.12, attack: 0.02 });
+    tone(c, { type: 'sine', f0: 260, f1: 680, dur: 0.14, gain: 0.075, delay: 0.04, attack: 0.01 });
+    tone(c, { type: 'triangle', f0: 784, dur: 0.14, gain: 0.07, delay: 0.16, attack: 0.004 });
+  }
+
   /* ---------------- Controls ---------------- */
   function isEnabled() { return enabled; }
   function getVolume() { return volume; }
@@ -379,7 +431,8 @@
   }
   function toggle() { return setEnabled(!enabled); }
   function setVolume(v) {
-    const nv = Math.max(0.1, Math.min(1, Number(v) || 0.68));
+    const parsed = Number(v);
+    const nv = Math.max(0.1, Math.min(1, Number.isFinite(parsed) ? parsed : 0.68));
     volume = Number(nv.toFixed(2));
     if (!enabled) enabled = true;
     persist();
@@ -395,7 +448,8 @@
     tearTick, tearSnap,
     cardFlip, card3dFlip,
     approve, declineStamp, burnAsh, reconWin, rollTick,
-    coin, claim, buy, monthFlip, trophy,
+    coin, claim, buy, monthFlip, trophy, nllChime,
+    plasticFlip, plasticShred, plasticPeel,
     isEnabled, getVolume, setEnabled, toggle, setVolume,
   });
 })();
